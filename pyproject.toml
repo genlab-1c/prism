@@ -102,7 +102,7 @@ ignore = ["E501"]
 # Тесты: assert — их рабочий инструмент; ET.fromstring парсит СВОЙ сгенерированный XML.
 "tests/**" = ["S101", "S314"]
 # Контрактные инварианты формы конфига (их же валидирует make check) — это assert по делу.
-"harness/loaders.py" = ["S101"]
+"harness/score/metrics.py" = ["S101"]
 "harness/score/quality.py" = ["S101"]
 # Дистракторы — детерминированный ГПСЧ по seed, не криптография.
 "harness/synthconfig/synth.py" = ["S311"]
