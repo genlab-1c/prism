@@ -8,17 +8,11 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from harness.loaders import PRISM, load_constitution, load_protocol_l1
+from harness import PRISM
+from harness.loaders import load_constitution, load_protocol_l1
 from harness.release_schema import Contract, Family, PackageList, Release
 from harness.release_schema import ReleaseDefaults as ReleaseDefaults
-
-
-class _Loader(yaml.SafeLoader):
-    def construct_mapping(self, node, deep=False):
-        mapping = super().construct_mapping(node, deep=deep)
-        if len(node.value) != len(mapping):
-            raise ValueError(f"Повтор ключа YAML в блоке со строки {node.start_mark.line + 1}")
-        return mapping
+from harness.utils.yaml import read_yaml, validation_issues
 
 
 def inside(root: Path, path: Path) -> Path:
@@ -37,15 +31,9 @@ def _file(root: Path, relative: Path) -> Path:
 def _read(root: Path, relative: Path, schema: type[Contract]):
     path = _file(root, relative)
     try:
-        loader = _Loader(path.read_text(encoding="utf-8"))
-        try:
-            return schema.model_validate(loader.get_single_data())
-        finally:
-            loader.dispose()
+        return schema.model_validate(read_yaml(path))
     except ValidationError as exc:
-        issues = "; ".join(
-            f"{'.'.join(map(str, err['loc']))}: {err['msg']}" for err in exc.errors()
-        )
+        issues = validation_issues(exc)
         raise ValueError(f"{relative}: {issues}") from exc
     except (ValueError, yaml.YAMLError) as exc:
         raise ValueError(f"{relative}: {exc}") from exc
