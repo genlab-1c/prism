@@ -42,7 +42,7 @@ def test_movement_with_an_explicit_date_is_generated():
     assert "2026" in code
 
 
-@pytest.mark.parametrize("path", sorted(glob.glob("tasks/category_b/*/fixtures.yaml")))
+@pytest.mark.parametrize("path", sorted(glob.glob("tasks/prism-1/1.0/category_b/*/fixtures.yaml")))
 def test_every_task_fixture_builds(path):
     """Гейт на банк: ни одна задача не должна полагаться на молчаливую дату."""
     generate_fixtures_module(yaml.safe_load(open(path, encoding="utf-8")))

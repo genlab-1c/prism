@@ -83,12 +83,12 @@ Issues (ярлык `good first task`).
 Категория A — алгоритмика на чистом BSL, исполняется в **OneScript** (бесплатно, ставится
 `make setup`, платформа 1С не нужна). Самый простой способ войти — примерно 10 минут.
 
-Задача — это каталог `tasks/category_a/<id>_<slug>/` из **пяти файлов**. Скопируйте
-`tasks/category_a/A1_group_table/` как образец и заполните:
+Задача — это каталог `tasks/prism-1/1.0/category_a/<id>_<slug>/` из **пяти файлов**. Скопируйте
+`tasks/prism-1/1.0/category_a/A1_group_table/` как образец и заполните:
 
 **`task.yaml`** — условие:
 ```yaml
-id: A99                     # свободный id (проверьте, что не занят в tasks/category_a/)
+id: A99                     # свободный id (проверьте, что не занят в tasks/prism-1/1.0/category_a/)
 name: Краткое имя задачи
 category: A
 difficulty: easy            # easy | medium | hard
@@ -193,8 +193,8 @@ make image-onec        # подскажет, куда положить дист�
 
 ### Анатомия B-задачи
 
-Каталог `tasks/category_b/<id>_<slug>/` из **шести файлов**. Образец для копирования —
-`tasks/category_b/B1_stock_balances/`:
+Каталог `tasks/prism-1/1.0/category_b/<id>_<slug>/` из **шести файлов**. Образец для копирования —
+`tasks/prism-1/1.0/category_b/B1_stock_balances/`:
 
 | Файл | Что описывает |
 |---|---|
