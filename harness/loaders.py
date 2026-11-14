@@ -2,7 +2,7 @@
 Загрузчики данных бенчмарка: YAML-контракты → Pydantic-модели.
 
 Скореры берут банды из metrics/smop_l1_auto.yaml, раннер — оси из конституции
-и издания, задачи — из tasks/<категория>/<id>/. Здесь нет ни одного порога.
+и издания, задачи — из пакетов, указанных в манифесте выпуска. Здесь нет ни одного порога.
 
 Pydantic валидирует структуру YAML при загрузке: битый контракт падает сразу
 с понятной ошибкой, а не глубоко в скорере.
@@ -10,10 +10,14 @@ Pydantic валидирует структуру YAML при загрузке: �
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from harness.release_schema import MetadataSearch
 
 PRISM = Path(__file__).resolve().parents[1]
 
@@ -46,8 +50,45 @@ class Constitution(BaseModel):
         return [a for a, spec in self.axes.items() if category in spec.applies_to]
 
 
-def load_constitution(root: Path = PRISM) -> Constitution:
-    doc = _read(root / "metrics" / "smop.yaml")
+def metric_path(root: Path, kind: Literal["l1", "constitution"], version: str) -> Path:
+    """Версии выбираются точно. Исходные файлы PRISM-1.0 остаются по прежним путям."""
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise ValueError(f"Недопустимая версия {kind}: {version!r}")
+    metrics = root / "metrics"
+    base = metrics / {"l1": "smop_l1_auto.yaml", "constitution": "smop.yaml"}[kind]
+    path = metrics / kind / f"{version}.yaml"
+    if path.exists() or path.is_symlink():
+        if not path.is_file() or path.resolve() != root.resolve() / path.relative_to(root):
+            raise ValueError(f"Недопустимая ссылка на версию {kind} {version}")
+        if base.is_file() and _read(base)["meta"]["version"] == version:
+            raise ValueError(f"Две редакции {kind} с одной версией {version}: {base} и {path}")
+        return path
+    return base
+
+
+def _metric(root: Path, kind: Literal["l1", "constitution"], version: str | None) -> dict:
+    if version is None and not (root / "releases/config/defaults.yaml").exists():
+        return _read(
+            root / "metrics" / {"l1": "smop_l1_auto.yaml", "constitution": "smop.yaml"}[kind]
+        )
+    if version is None:
+        from harness import releases
+
+        selected = releases.defaults(root).default_release
+        settings = releases.manifest(root, selected)["evaluation"]
+        version = settings["protocol_version" if kind == "l1" else "constitution_version"]
+    path = metric_path(root, kind, version)
+    if not path.is_file():
+        raise ValueError(f"Нет файла {kind} для версии {version}")
+    doc = _read(path)
+    actual = doc.get("meta", {}).get("version") if isinstance(doc, dict) else None
+    if actual != version:
+        raise ValueError(f"требуется {version}, в {path.relative_to(root)} указана версия {actual}")
+    return doc
+
+
+def load_constitution(root: Path = PRISM, *, version: str | None = None) -> Constitution:
+    doc = _metric(root, "constitution", version)
     return Constitution(
         valid_scores=doc["scale"]["valid_scores"],
         axes=doc["smop"],
@@ -126,10 +167,16 @@ class L1Axis(BaseModel):
     applies_to: list[str] | None = None  # только у P
 
 
+class Acceptance(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    min_o: int = Field(strict=True, ge=0, le=10)
+
+
 class ProtocolL1(BaseModel):
     """metrics/smop_l1_auto.yaml — как машина выводит балл."""
 
     axes: dict[str, L1Axis]
+    acceptance: Acceptance
     version: str
 
     def scoring(self, axis: str) -> Scoring:
@@ -173,9 +220,11 @@ class ProtocolL1(BaseModel):
         return self.o_b_exec_scoring()
 
 
-def load_protocol_l1(root: Path = PRISM) -> ProtocolL1:
-    doc = _read(root / "metrics" / "smop_l1_auto.yaml")
-    return ProtocolL1(axes=doc["axes"], version=doc["meta"]["version"])
+def load_protocol_l1(root: Path = PRISM, *, version: str | None = None) -> ProtocolL1:
+    doc = _metric(root, "l1", version)
+    return ProtocolL1(
+        axes=doc["axes"], acceptance=doc.get("acceptance"), version=doc["meta"]["version"]
+    )
 
 
 # ── задачи ───────────────────────────────────────────────────────────────────
@@ -239,6 +288,9 @@ class Task(BaseModel):
     entry_point: str | None = None  # A: имя функции эталона
     signature: str | None = None  # A: точная сигнатура
     entry_point_patterns: list[str] = Field(default_factory=list)  # B: детекция функции
+    metadata_search: MetadataSearch = Field(
+        default_factory=lambda: MetadataSearch(rounds=8, structures=5, unique_structures=False)
+    )
     expected_objects: list[str] = Field(default_factory=list)  # B: сид оси P
     tests: TaskTests | None = None  # A: скрытые кейсы (tests.yaml)
     perf: TaskPerf | None = None  # A: данные исполнительной оценки O (perf.yaml)
@@ -246,6 +298,13 @@ class Task(BaseModel):
     perf_baseline: Path | None = None  # A: медленный якорь оси O (perf_baseline.bsl), если есть
     m_testing: str | None = None  # пометка вроде pending_harness
     tags: dict[str, list[str]] = Field(default_factory=dict)  # измерение → теги (срезы анализа)
+
+    @field_validator("id")
+    @classmethod
+    def validate_task_number(cls, value: str) -> str:
+        if value.startswith("P1-") and not re.fullmatch(r"P1-[0-9]+-(?!000)[0-9]{3}", value):
+            raise ValueError("Номер задачи PRISM-1 должен состоять из трёх цифр от 001 до 999")
+        return value
 
     @property
     def testable(self) -> bool:
@@ -261,11 +320,35 @@ class Task(BaseModel):
         return self.tests is not None and bool(self.tests.tests)
 
 
-def load_tasks(root: Path = PRISM, category: str | None = None) -> list[Task]:
-    """Все задачи из tasks/category_*/<id>/, отсортированы по id."""
+def load_tasks(
+    root: Path = PRISM, category: str | None = None, release: str | None = None
+) -> list[Task]:
+    """Загрузить пакеты выпуска или задачи из прежней структуры без манифеста."""
+    from harness import releases
+
     tasks = []
-    for task_yaml in sorted((root / "tasks").glob("category_*/*/task.yaml")):
+    data = None
+    search = None
+    if release is None and not (root / "releases/config/defaults.yaml").exists():
+        paths = sorted((root / "tasks").glob("category_*/*/task.yaml"))
+    else:
+        data = releases.manifest(root, release or releases.defaults(root).default_release)
+        paths = releases.package_paths(root, data)
+        search = data["generation"].get("metadata_search")
+    seen = set()
+    for task_yaml in paths:
         doc = _read(task_yaml)
+        if doc["id"] in seen:
+            raise ValueError(f"Повтор идентификатора задачи: {doc['id']}")
+        seen.add(doc["id"])
+        if data is not None:
+            if (
+                "category" in data
+                and doc.setdefault("category", data["category"]) != data["category"]
+            ):
+                raise ValueError(f"{doc['id']}: категория расходится с манифестом")
+            if doc.get("category") not in data["evaluation"]["environments"]:
+                raise ValueError(f"{doc['id']}: для категории задачи не задано окружение")
         if category and doc["category"] != category:
             continue
         task_dir = task_yaml.parent
@@ -277,6 +360,7 @@ def load_tasks(root: Path = PRISM, category: str | None = None) -> list[Task]:
             Task(
                 **doc,
                 dir=task_dir,
+                **({"metadata_search": search} if search is not None else {}),
                 tests=_read(tests_path) if tests_path.exists() else None,
                 perf=_read(perf_path) if perf_path.exists() else None,
                 canonical=canonical_path if canonical_path.exists() else None,

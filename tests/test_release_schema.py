@@ -1,0 +1,201 @@
+"""Валидация выпусков и независимый выбор редакций правил оценки."""
+
+from shutil import copytree
+
+import pytest
+import yaml
+
+from harness import releases
+from harness.loaders import PRISM, Task, load_tasks
+from harness.orchestrate import o_correctness_gate
+
+OLD = "prism-1.0-0626"
+NEW = "prism-1.1-1226"
+
+
+@pytest.fixture
+def bank(tmp_path):
+    folder = tmp_path / "releases"
+    (folder / "config").mkdir(parents=True)
+    (folder / "config/defaults.yaml").write_text(
+        yaml.safe_dump(dict(default_release=OLD, legacy_release=OLD))
+    )
+    for key, version, month in [(OLD, "1.0", "2026-06"), (NEW, "1.1", "2026-12")]:
+        data = dict(
+            id=key,
+            family="prism-1",
+            version=version,
+            title=key,
+            subtitle="Test",
+            description="Test",
+            month=month,
+            status="draft",
+            opened_at=None,
+            closed_at=None,
+            category="B",
+            generation=dict(metadata_search=dict(rounds=12, structures=10, unique_structures=True)),
+            evaluation=dict(
+                methodology="SMOP",
+                protocol_version="1.4.0",
+                constitution_version="1.3.0",
+                hidden_tests=True,
+                audit=True,
+                environments={"B": "1c-enterprise"},
+            ),
+            open_target=25,
+            holdout=dict(count=10, target=10),
+            tasks=[f"tasks/prism-1/{version}/{name}" for name in ("first", "second")],
+        )
+        (folder / f"{key}.yaml").write_text(yaml.safe_dump(data))
+    family = tmp_path / "tasks/prism-1"
+    family.mkdir(parents=True)
+    (family / "family.yaml").write_bytes((PRISM / "tasks/prism-1/family.yaml").read_bytes())
+    return tmp_path
+
+
+def save(bank, data):
+    (bank / "releases" / f"{NEW}.yaml").write_text(yaml.safe_dump(data))
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("extra", 1),
+        ("id", "other"),
+        ("version", 1.1),
+        ("family", "../outside"),
+        ("month", "2026-13"),
+        ("status", "published"),
+        ("closed_at", "2026-01-02"),
+        ("opened_at", "2026-02-30"),
+        ("category", "A"),
+        ("generation.metadata_search.rounds", "12"),
+        ("generation.metadata_search.structures", 0),
+        ("generation.metadata_search.unique_structures", 1),
+        ("evaluation.protocol_version", "../1.0"),
+        ("evaluation.constitution_version", 1.3),
+        ("evaluation.environments.B", "onescript"),
+        ("evaluation.audit", False),
+        ("evaluation.hidden_tests", "false"),
+        ("evaluation.acceptance", {"accepted_min_o": 6}),
+        ("holdout.count", 11),
+        ("holdout.sha256", "a" * 64),
+        ("open_target", 1),
+    ],
+)
+def test_invalid_manifest(bank, key, value):
+    data = releases.manifest(bank, NEW)
+    parts = key.split(".")
+    block = data
+    for part in parts[:-1]:
+        block = block[part]
+    block[parts[-1]] = value
+    save(bank, data)
+    with pytest.raises(ValueError):
+        releases.manifest(bank, NEW)
+
+
+def test_duplicate_yaml_key_and_package(bank):
+    data = releases.manifest(bank, NEW)
+    path = bank / "releases" / f"{NEW}.yaml"
+    path.write_text(path.read_text() + "status: draft\n")
+    with pytest.raises(ValueError, match="Повтор ключа"):
+        releases.manifest(bank, NEW)
+    data["tasks"].append(data["tasks"][0])
+    save(bank, data)
+    with pytest.raises(ValueError, match="Повтор пути"):
+        releases.manifest(bank, NEW)
+
+
+def test_registered_and_default_release(bank):
+    assert [item["id"] for item in releases.registered(bank)] == [OLD, NEW]
+    assert releases.defaults(bank).default_release == OLD
+    for name in ("first", "second"):
+        package = bank / "tasks/prism-1/1.0" / name
+        package.mkdir(parents=True)
+        (package / "task.yaml").write_text(
+            f"id: {name}\nname: test\ndifficulty: hard\nprompt: test\n"
+        )
+    tasks = load_tasks(bank)
+    assert [task.id for task in tasks] == ["first", "second"]
+    assert all(task.category == "B" and task.metadata_search.rounds == 12 for task in tasks)
+
+
+def test_family_and_defaults(bank):
+    path = bank / "tasks/prism-1/family.yaml"
+    path.write_text(path.read_text().replace("id: prism-1", "id: prism-2"))
+    with pytest.raises(ValueError, match="семейством"):
+        releases.manifest(bank, NEW)
+    config = bank / "releases/config/defaults.yaml"
+    config.write_text(config.read_text().replace(OLD, "unknown"))
+    with pytest.raises(ValueError, match="default_release"):
+        releases.defaults(bank)
+
+
+def test_reuse_and_duplicate_ids(bank):
+    data = releases.manifest(bank, NEW)
+    first, second = "tasks/prism-1/1.0/example", "tasks/prism-1/1.1/other"
+    for path in (first, second):
+        folder = bank / path
+        folder.mkdir(parents=True)
+        (folder / "task.yaml").write_text("id: B1\nname: test\ndifficulty: hard\nprompt: test\n")
+    data["tasks"] = [first]
+    save(bank, data)
+    assert load_tasks(bank, release=NEW)[0].id == "B1"
+    data["tasks"].append(second)
+    save(bank, data)
+    with pytest.raises(ValueError, match="Повтор идентификатора"):
+        load_tasks(bank, release=NEW)
+    for path in ("tasks/prism-2/1.0/example", "tasks/prism-1/1.1/../1.0/example"):
+        data["tasks"] = [path]
+        save(bank, data)
+        with pytest.raises(ValueError, match="путь пакета"):
+            load_tasks(bank, release=NEW)
+
+
+def test_parallel_protocols(bank):
+    copytree(PRISM / "metrics", bank / "metrics")
+    data = releases.manifest(bank, NEW)
+    data["evaluation"]["protocol_version"] = "9.0.0"
+    save(bank, data)
+    target = bank / "metrics/l1/9.0.0.yaml"
+    target.parent.mkdir(exist_ok=True)
+    spec = yaml.safe_load((bank / "metrics/smop_l1_auto.yaml").read_text())
+    target.write_text(yaml.safe_dump(spec))
+    with pytest.raises(ValueError, match="9.0.0"):
+        releases.evaluation_for(NEW, bank)
+    spec["meta"]["version"] = "9.0.0"
+    spec["acceptance"]["min_o"] = 7
+    spec["axes"]["O"]["correctness_gate"]["m_below"] = 8
+    target.write_text(yaml.safe_dump(spec))
+    old = releases.evaluation_for(OLD, bank)[1]
+    new = releases.evaluation_for(NEW, bank)[1]
+    assert (o_correctness_gate(old), o_correctness_gate(new)) == (5, 8)
+    assert (old.acceptance.min_o, new.acceptance.min_o) == (6, 7)
+    assert releases.evaluation_for(OLD, bank)[1].version == "1.4.0"
+
+
+def test_two_files_for_same_version_are_ambiguous(bank):
+    copytree(PRISM / "metrics", bank / "metrics")
+    directory = bank / "metrics/l1"
+    directory.mkdir(exist_ok=True)
+    (directory / "1.4.0.yaml").write_bytes((bank / "metrics/smop_l1_auto.yaml").read_bytes())
+    with pytest.raises(ValueError, match="Две редакции"):
+        releases.evaluation_for(OLD, bank)
+
+
+@pytest.mark.parametrize("number", ["001", "042", "100", "999", "000", "1", "01", "1000"])
+def test_fixed_width_task_number(tmp_path, number):
+    fields = dict(
+        id=f"P1-1-{number}",
+        name="test",
+        category="B",
+        difficulty="hard",
+        prompt="test",
+        dir=tmp_path,
+    )
+    if number in {"001", "042", "100", "999"}:
+        assert Task(**fields).id == fields["id"]
+    else:
+        with pytest.raises(ValueError, match="001 до 999"):
+            Task(**fields)
