@@ -130,6 +130,22 @@ def test_tasks_loaded(tasks):
     assert all(i.startswith("B") for i in b_ids)
 
 
+def test_fixed_prism_10_packages():
+    from harness import releases
+    from harness.loaders import PRISM
+
+    release = "prism-1.0-0626"
+    assert releases.defaults(PRISM).legacy_release == release
+    tasks = load_tasks(release=release)
+    assert [t.id for t in tasks] == [
+        *(f"A{i}" for i in range(1, 16)),
+        *(f"B{i}" for i in range(1, 21)),
+    ]
+    assert {t.dir for t in tasks} == {
+        p.parent for p in (PRISM / "tasks/prism-1/1.0").glob("category_*/*/task.yaml")
+    }
+
+
 def test_tasks_category_filter():
     assert all(t.category == "A" for t in load_tasks(category="A"))
     b = load_tasks(category="B")

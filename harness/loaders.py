@@ -67,10 +67,6 @@ def metric_path(root: Path, kind: Literal["l1", "constitution"], version: str) -
 
 
 def _metric(root: Path, kind: Literal["l1", "constitution"], version: str | None) -> dict:
-    if version is None and not (root / "releases/config/defaults.yaml").exists():
-        return _read(
-            root / "metrics" / {"l1": "smop_l1_auto.yaml", "constitution": "smop.yaml"}[kind]
-        )
     if version is None:
         from harness import releases
 
@@ -271,7 +267,7 @@ class TaskPerf(BaseModel):
 
 
 class Task(BaseModel):
-    """Одна задача: tasks/<категория>/<id>/.
+    """Пакет задачи из манифеста выпуска.
 
     Категория A: task.yaml (entry_point, signature) + tests.yaml + canonical.bsl —
     исполняется в OneScript. Категория B: task.yaml (entry_point_patterns,
@@ -323,32 +319,24 @@ class Task(BaseModel):
 def load_tasks(
     root: Path = PRISM, category: str | None = None, release: str | None = None
 ) -> list[Task]:
-    """Загрузить пакеты выпуска или задачи из прежней структуры без манифеста."""
+    """Загрузить пакеты в порядке, заданном манифестом выпуска."""
     from harness import releases
 
     tasks = []
-    data = None
-    search = None
-    if release is None and not (root / "releases/config/defaults.yaml").exists():
-        paths = sorted((root / "tasks").glob("category_*/*/task.yaml"))
-    else:
-        data = releases.manifest(root, release or releases.defaults(root).default_release)
-        paths = releases.package_paths(root, data)
-        search = data["generation"].get("metadata_search")
+    data = releases.manifest(root, release or releases.defaults(root).default_release)
+    paths = releases.package_paths(root, data)
+    search = data["generation"].get("metadata_search")
     seen = set()
     for task_yaml in paths:
         doc = _read(task_yaml)
         if doc["id"] in seen:
             raise ValueError(f"Повтор идентификатора задачи: {doc['id']}")
         seen.add(doc["id"])
-        if data is not None:
-            if (
-                "category" in data
-                and doc.setdefault("category", data["category"]) != data["category"]
-            ):
+        if "category" in data:
+            if doc.setdefault("category", data["category"]) != data["category"]:
                 raise ValueError(f"{doc['id']}: категория расходится с манифестом")
-            if doc.get("category") not in data["evaluation"]["environments"]:
-                raise ValueError(f"{doc['id']}: для категории задачи не задано окружение")
+        if doc.get("category") not in data["evaluation"]["environments"]:
+            raise ValueError(f"{doc['id']}: для категории задачи не задано окружение")
         if category and doc["category"] != category:
             continue
         task_dir = task_yaml.parent

@@ -60,8 +60,8 @@ const taskNum = (id) => parseInt(String(id).replace(/\D/g, ''), 10) || 0;
 // B-задачи с нагрузочным замером O (есть perf.yaml) — у них O мерится ИСПОЛНЕНИЕМ,
 // а не статикой; вердикт по O формулируется иначе.
 const PERF_B = new Set(
-  fs.readdirSync(path.join(REPO, 'tasks', 'category_b'))
-    .filter((d) => fs.existsSync(path.join(REPO, 'tasks', 'category_b', d, 'perf.yaml')))
+  fs.readdirSync(path.join(REPO, 'tasks', 'prism-1', '1.0', 'category_b'))
+    .filter((d) => fs.existsSync(path.join(REPO, 'tasks', 'prism-1', '1.0', 'category_b', d, 'perf.yaml')))
     .map((d) => d.split('_')[0]),
 );
 // коды perf/арх-антипаттернов BSL LS → человеческое имя (для оси O статикой)
@@ -373,7 +373,7 @@ const VT_RESOURCE_SUFFIX = {
 const QUERY_KEYWORD_FIX = { УБЫВАНИЕ: 'УБЫВ', ВОЗРАСТАНИЕ: 'ВОЗР', ГРУППИРОВАТЬ: 'СГРУППИРОВАТЬ' };
 const lowerFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
-// Регистры накопления задачи и их ресурсы — из tasks/category_b/<id>_*/config_spec.yaml.
+// Регистры накопления задачи и их ресурсы — из tasks/prism-1/1.0/category_b/<id>_*/config_spec.yaml.
 // Подсказка про суффикс даётся только если поле и правда ресурс: иначе модель выдумала поле,
 // и совет «допиши Остаток» был бы враньём. У бухгалтерских регистров ресурсы в схеме не
 // перечислены — для них подсказки нет.
@@ -382,7 +382,7 @@ function registerResources(taskId) {
   if (!taskId) return new Map();
   if (schemaCache.has(taskId)) return schemaCache.get(taskId);
   const regs = new Map();
-  const base = path.join(REPO, 'tasks', 'category_b');
+  const base = path.join(REPO, 'tasks', 'prism-1', '1.0', 'category_b');
   const dir = fs.existsSync(base) && fs.readdirSync(base).find((d) => d.startsWith(`${taskId}_`));
   const cfg = dir && path.join(base, dir, 'config_spec.yaml');
   if (cfg && fs.existsSync(cfg)) {
@@ -781,7 +781,7 @@ function loadTaskInfo() {
   const info = {};
   let cases = 0;
   for (const cat of ['a', 'b']) {
-    const base = path.join(REPO, 'tasks', `category_${cat}`);
+    const base = path.join(REPO, 'tasks', 'prism-1', '1.0', `category_${cat}`);
     if (!fs.existsSync(base)) continue;
     for (const dir of fs.readdirSync(base)) {
       const tp = path.join(base, dir, 'task.yaml');
