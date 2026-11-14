@@ -18,6 +18,7 @@ import shutil
 from rich.table import Table
 from rich.text import Text
 
+from harness import __version__ as _VERSION
 from harness.check import Item, Section, _check_instruments
 from harness.execute.onec import runner as onec
 from harness.execute.runner import get_runner
@@ -30,13 +31,6 @@ from harness.generate.types import ChatMessage
 from harness.loaders import load_generation
 from harness.settings import credentials_env
 from harness.ui import STATUS_STYLE, brand_title, console, print_status_sections
-
-try:
-    from importlib.metadata import version as _pkg_version
-
-    _VERSION = _pkg_version("prism-bench")
-except Exception:  # noqa: BLE001 — запуск из исходников
-    _VERSION = "dev"
 
 # Короткий запрос пинга: минимум токенов, детерминированно.
 _PING_PROMPT = "Ответь одним символом: 1"

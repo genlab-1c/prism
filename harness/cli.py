@@ -21,15 +21,9 @@ import os
 import sys
 from pathlib import Path
 
+from harness import __version__ as VERSION
 from harness import check, orchestrate
 from harness.ui import ACCENT, brand_title, console, print_logo, print_status_sections
-
-try:  # версия из метаданных установленного пакета (pyproject [project].version)
-    from importlib.metadata import version as _pkg_version
-
-    VERSION = _pkg_version("prism-bench")
-except Exception:  # не установлен как пакет (запуск из исходников) — не падаем
-    VERSION = "dev"
 
 # Русификация стандартных строк argparse (заголовки справки и тексты ошибок). argparse
 # берёт их через модульный gettext-хелпер `_`; подменяем его словарём-переводчиком. Важно

@@ -14,13 +14,11 @@ import re
 from pathlib import Path
 from typing import Literal
 
-import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from harness import PRISM as PRISM
 from harness.release_schema import MetadataSearch
-
-PRISM = Path(__file__).resolve().parents[1]
-
+from harness.utils.yaml import read_yaml
 
 # ── метрика: конституция ─────────────────────────────────────────────────────
 
@@ -60,7 +58,7 @@ def metric_path(root: Path, kind: Literal["l1", "constitution"], version: str) -
     if path.exists() or path.is_symlink():
         if not path.is_file() or path.resolve() != root.resolve() / path.relative_to(root):
             raise ValueError(f"Недопустимая ссылка на версию {kind} {version}")
-        if base.is_file() and _read(base)["meta"]["version"] == version:
+        if base.is_file() and read_yaml(base)["meta"]["version"] == version:
             raise ValueError(f"Две редакции {kind} с одной версией {version}: {base} и {path}")
         return path
     return base
@@ -76,7 +74,7 @@ def _metric(root: Path, kind: Literal["l1", "constitution"], version: str | None
     path = metric_path(root, kind, version)
     if not path.is_file():
         raise ValueError(f"Нет файла {kind} для версии {version}")
-    doc = _read(path)
+    doc = read_yaml(path)
     actual = doc.get("meta", {}).get("version") if isinstance(doc, dict) else None
     if actual != version:
         raise ValueError(f"требуется {version}, в {path.relative_to(root)} указана версия {actual}")
@@ -328,7 +326,7 @@ def load_tasks(
     search = data["generation"].get("metadata_search")
     seen = set()
     for task_yaml in paths:
-        doc = _read(task_yaml)
+        doc = read_yaml(task_yaml)
         if doc["id"] in seen:
             raise ValueError(f"Повтор идентификатора задачи: {doc['id']}")
         seen.add(doc["id"])
@@ -349,8 +347,8 @@ def load_tasks(
                 **doc,
                 dir=task_dir,
                 **({"metadata_search": search} if search is not None else {}),
-                tests=_read(tests_path) if tests_path.exists() else None,
-                perf=_read(perf_path) if perf_path.exists() else None,
+                tests=read_yaml(tests_path) if tests_path.exists() else None,
+                perf=read_yaml(perf_path) if perf_path.exists() else None,
                 canonical=canonical_path if canonical_path.exists() else None,
                 perf_baseline=baseline_path if baseline_path.exists() else None,
             )
@@ -394,13 +392,13 @@ class TagsVocab(BaseModel):
 
 
 def load_tags_vocab(root: Path = PRISM) -> TagsVocab:
-    doc = _read(root / "tasks" / "tags.yaml")
+    doc = read_yaml(root / "tasks" / "tags.yaml")
     return TagsVocab(dimensions=doc["dimensions"], version=doc["meta"]["version"])
 
 
 def load_error_taxonomy(root: Path = PRISM) -> dict:
     """metrics/error_taxonomy.yaml — словарь «текст ошибки → код» для воронки отказа."""
-    return _read(root / "metrics" / "error_taxonomy.yaml")
+    return read_yaml(root / "metrics" / "error_taxonomy.yaml")
 
 
 # ── издание и генерация ──────────────────────────────────────────────────────
@@ -417,7 +415,7 @@ class Edition(BaseModel):
 
 
 def load_edition(name: str, root: Path = PRISM) -> Edition:
-    return Edition(**_read(root / "editions" / f"{name}.yaml"))
+    return Edition(**read_yaml(root / "editions" / f"{name}.yaml"))
 
 
 class ModelAccess(BaseModel):
@@ -452,15 +450,7 @@ class Generation(BaseModel):
 
 def load_generation(root: Path = PRISM) -> Generation:
     return Generation(
-        models=_read(root / "generation" / "models.yaml")["models"],
-        params=_read(root / "generation" / "params.yaml")["defaults"],
-        prompts=_read(root / "generation" / "prompts.yaml")["system"],
+        models=read_yaml(root / "generation" / "models.yaml")["models"],
+        params=read_yaml(root / "generation" / "params.yaml")["defaults"],
+        prompts=read_yaml(root / "generation" / "prompts.yaml")["system"],
     )
-
-
-# ── внутреннее ───────────────────────────────────────────────────────────────
-
-
-def _read(path: Path) -> dict:
-    with open(path, encoding="utf-8") as f:
-        return yaml.safe_load(f)

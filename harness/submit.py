@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from harness import __version__ as _VERSION
 from harness.generate.hashing import compute_hash
 from harness.loaders import PRISM, load_constitution, load_protocol_l1, load_tasks
 from harness.orchestrate import newest_auto
@@ -33,13 +34,6 @@ _TASK_FILES = (
     "fixtures.yaml",
     "perf.yaml",
 )
-
-try:
-    from importlib.metadata import version as _pkg_version
-
-    _VERSION = _pkg_version("prism-bench")
-except Exception:  # noqa: BLE001
-    _VERSION = "dev"
 
 
 def benchmark_fingerprint() -> str:
