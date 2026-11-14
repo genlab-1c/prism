@@ -9,7 +9,6 @@ import yaml
 from pydantic import ValidationError
 
 from harness import PRISM
-from harness.loaders import load_constitution, load_protocol_l1
 from harness.schemas.releases import Contract, Family, PackageList, Release
 from harness.schemas.releases import ReleaseDefaults as ReleaseDefaults
 from harness.utils.yaml import read_yaml, validation_issues
@@ -33,8 +32,7 @@ def _read(root: Path, relative: Path, schema: type[Contract]):
     try:
         return schema.model_validate(read_yaml(path))
     except ValidationError as exc:
-        issues = validation_issues(exc)
-        raise ValueError(f"{relative}: {issues}") from exc
+        raise ValueError(f"{relative}: {validation_issues(exc)}") from exc
     except (ValueError, yaml.YAMLError) as exc:
         raise ValueError(f"{relative}: {exc}") from exc
 
@@ -68,29 +66,6 @@ def manifest(root: Path, release: str) -> dict:
 def private_manifest(root: Path, public: dict) -> dict:
     data = _release(root, public["id"], PackageList)
     return {**data.model_dump(), "family": public["family"]}
-
-
-def evaluation_for(release: str, root: Path = PRISM):
-    """Конкретные правила выбранного банка, независимо от выпуска по умолчанию."""
-    data = manifest(root, release)
-    evaluation = data["evaluation"]
-    try:
-        version = evaluation.get("protocol_version")
-        if not version:
-            raise ValueError("версия не указана")
-        protocol = load_protocol_l1(root, version=version)
-    except ValueError as exc:
-        raise ValueError(f"{release}: evaluation.protocol_version — {exc}") from exc
-    try:
-        version = evaluation.get("constitution_version")
-        if not version:
-            raise ValueError("версия не указана")
-        constitution = load_constitution(root, version=version)
-    except ValueError as exc:
-        raise ValueError(f"{release}: evaluation.constitution_version — {exc}") from exc
-    if set(protocol.axes) != set(constitution.axes):
-        raise ValueError(f"{release}: оси протокола и конституции не совпадают")
-    return constitution, protocol
 
 
 def package_paths(root: Path, data: dict) -> list[Path]:

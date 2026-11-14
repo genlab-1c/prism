@@ -131,7 +131,7 @@ def test_tasks_loaded(tasks):
 
 
 def test_fixed_prism_10_packages():
-    from harness import releases
+    from harness.bank import releases
     from harness.loaders import PRISM
 
     release = "prism-1.0-0626"

@@ -38,7 +38,7 @@ def _tags(t: Task, dim: str) -> str:
 
 def render(root: Path = PRISM) -> str:
     """Markdown банка задач из текущих task.yaml. Детерминирован (стабильный порядок)."""
-    from harness.releases import defaults
+    from harness.bank.releases import defaults
 
     legacy = defaults(root).legacy_release
     tasks = sorted(load_tasks(root, release=legacy), key=_order)

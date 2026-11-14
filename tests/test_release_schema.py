@@ -5,9 +5,10 @@ from shutil import copytree
 import pytest
 import yaml
 
-from harness import releases
+from harness.bank import releases
 from harness.loaders import PRISM, Task, load_tasks
 from harness.orchestrate import o_correctness_gate
+from harness.score.metrics import evaluation_for
 
 OLD = "prism-1.0-0626"
 NEW = "prism-1.1-1226"
@@ -156,23 +157,24 @@ def test_reuse_and_duplicate_ids(bank):
 def test_parallel_protocols(bank):
     copytree(PRISM / "metrics", bank / "metrics")
     data = releases.manifest(bank, NEW)
-    data["evaluation"]["protocol_version"] = "9.0.0"
+    data["evaluation"]["protocol_version"] = "1.5.0"
     save(bank, data)
-    target = bank / "metrics/l1/9.0.0.yaml"
+    target = bank / "metrics/l1/1.5.0.yaml"
     target.parent.mkdir(exist_ok=True)
     spec = yaml.safe_load((bank / "metrics/smop_l1_auto.yaml").read_text())
     target.write_text(yaml.safe_dump(spec))
-    with pytest.raises(ValueError, match="9.0.0"):
-        releases.evaluation_for(NEW, bank)
-    spec["meta"]["version"] = "9.0.0"
+    with pytest.raises(ValueError, match="1.5.0"):
+        evaluation_for(NEW, bank)
+    spec["meta"]["version"] = "1.5.0"
     spec["acceptance"]["min_o"] = 7
     spec["axes"]["O"]["correctness_gate"]["m_below"] = 8
     target.write_text(yaml.safe_dump(spec))
-    old = releases.evaluation_for(OLD, bank)[1]
-    new = releases.evaluation_for(NEW, bank)[1]
+    old = evaluation_for(OLD, bank)[1]
+    new = evaluation_for(NEW, bank)[1]
+    assert (old.version, new.version) == ("1.4.0", "1.5.0")
     assert (o_correctness_gate(old), o_correctness_gate(new)) == (5, 8)
     assert (old.acceptance.min_o, new.acceptance.min_o) == (6, 7)
-    assert releases.evaluation_for(OLD, bank)[1].version == "1.4.0"
+    assert evaluation_for(OLD, bank)[1].version == "1.4.0"
 
 
 def test_two_files_for_same_version_are_ambiguous(bank):
@@ -181,7 +183,7 @@ def test_two_files_for_same_version_are_ambiguous(bank):
     directory.mkdir(exist_ok=True)
     (directory / "1.4.0.yaml").write_bytes((bank / "metrics/smop_l1_auto.yaml").read_bytes())
     with pytest.raises(ValueError, match="Две редакции"):
-        releases.evaluation_for(OLD, bank)
+        evaluation_for(OLD, bank)
 
 
 @pytest.mark.parametrize("number", ["001", "042", "100", "999", "000", "1", "01", "1000"])
