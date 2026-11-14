@@ -10,8 +10,8 @@ from pydantic import ValidationError
 
 from harness import PRISM
 from harness.loaders import load_constitution, load_protocol_l1
-from harness.release_schema import Contract, Family, PackageList, Release
-from harness.release_schema import ReleaseDefaults as ReleaseDefaults
+from harness.schemas.releases import Contract, Family, PackageList, Release
+from harness.schemas.releases import ReleaseDefaults as ReleaseDefaults
 from harness.utils.yaml import read_yaml, validation_issues
 
 

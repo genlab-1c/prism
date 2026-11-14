@@ -17,7 +17,12 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from harness import PRISM as PRISM
-from harness.release_schema import MetadataSearch
+from harness.schemas.generation import Edition, Generation
+from harness.schemas.generation import ModelAccess as ModelAccess
+from harness.schemas.generation import ModelEntry as ModelEntry
+from harness.schemas.profiles import COUNT_MODES as COUNT_MODES
+from harness.schemas.profiles import ROWS_COUNT_MODES, TaskPerf, TaskTests
+from harness.schemas.releases import MetadataSearch
 from harness.utils.yaml import read_yaml
 
 # ── метрика: конституция ─────────────────────────────────────────────────────
@@ -223,46 +228,6 @@ def load_protocol_l1(root: Path = PRISM, *, version: str | None = None) -> Proto
 
 # ── задачи ───────────────────────────────────────────────────────────────────
 
-# Чем меряется рост в кат. B (perf.count). Числом обращений — ловит «N+1»; числом
-# поднятых строк — ловит «подними всё и разберись в коде». См. score/optimization_b_exec.
-ROWS_COUNT_MODES = frozenset({"rows", "reg_rows"})
-COUNT_MODES = frozenset({"sdbl", "register"}) | ROWS_COUNT_MODES
-
-
-class TaskTests(BaseModel):
-    """tests.yaml задачи: скрытые кейсы оси M."""
-
-    entry_point_patterns: list[str] = Field(default_factory=list)
-    tests: list[dict]  # {args: [...], expected: ...}
-
-
-class TaskPerf(BaseModel):
-    """perf.yaml: данные исполнительной оценки O.
-
-    Общее: sizes — лесенка размеров входа; p_opt — оптимальный показатель роста задачи
-    (балл O — по ОТКЛОНЕНИЮ роста кандидата от p_opt); call — замерочный вызов кандидата.
-    Категория A: gen — BSL, строит вход размера {n} (call с {entry}).
-    Категория B: grow — спека роста БАЗЫ (harness/execute/onec/perf_run.scale_fixtures),
-    count — что растёт: число обращений к СУБД (sdbl | register) или число поднятых
-    строк (rows | reg_rows); call c {{ENTRY}}.
-    """
-
-    model_config = ConfigDict(extra="forbid")
-
-    p_opt: float
-    sizes: list[int]
-    call: str
-    gen: str | None = None  # A: BSL строит вход размера {n}
-    grow: dict | None = None  # B: спека роста базы (композиция блоков)
-    count: str = "sdbl"  # B: метрика роста (sdbl | register | rows | reg_rows)
-
-    @field_validator("count")
-    @classmethod
-    def _known_count(cls, v: str) -> str:
-        # Опечатка в count молча уехала бы в дефолт sdbl и тихо сменила смысл замера.
-        assert v in COUNT_MODES, f"perf.count: {v!r} — допустимо {sorted(COUNT_MODES)}"
-        return v
-
 
 class Task(BaseModel):
     """Пакет задачи из манифеста выпуска.
@@ -404,48 +369,8 @@ def load_error_taxonomy(root: Path = PRISM) -> dict:
 # ── издание и генерация ──────────────────────────────────────────────────────
 
 
-class Edition(BaseModel):
-    """editions/<имя>.yaml — конфиг-профиль прогона."""
-
-    name: str
-    mode: str  # single-shot | agentic
-    context: str  # none | mcp | ab
-    scorers: list[str]  # оси, которые издание хочет считать
-    leaderboard_view: str
-
-
 def load_edition(name: str, root: Path = PRISM) -> Edition:
     return Edition(**read_yaml(root / "editions" / f"{name}.yaml"))
-
-
-class ModelAccess(BaseModel):
-    """Канал доступа к модели (адаптер харнесса)."""
-
-    adapter: str  # openrouter | openai_compat | gigachat | …
-    endpoint: str | None = None  # для openai_compat (Ollama/vLLM)
-    reasoning_effort: str | None = (
-        None  # Responses API: "none" — отключить reasoning (Qwen3.6 и др.)
-    )
-
-
-class ModelEntry(BaseModel):
-    """Запись каталога generation/models.yaml."""
-
-    id: str
-    name: str
-    vendor: str
-    weights: str | None = None  # open | proprietary; полноту каталога гейтит prism check
-    released: str | None = None  # дата релиза модели, YYYY-MM-DD (или YYYY-MM, если известен месяц)
-    access: ModelAccess
-    capabilities: dict
-
-
-class Generation(BaseModel):
-    """generation/: каталог моделей + числовые параметры + system-промпты."""
-
-    models: dict[str, ModelEntry]
-    params: dict  # defaults из params.yaml
-    prompts: dict[str, str]  # категория → system-промпт
 
 
 def load_generation(root: Path = PRISM) -> Generation:
