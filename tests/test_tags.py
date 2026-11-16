@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from harness.loaders import Task
+from harness.bank.tasks import Task
 from harness.stats.tags import tag_profile
 
 
