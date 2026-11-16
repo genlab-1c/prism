@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -57,7 +57,22 @@ class Evaluation(Contract):
 class Holdout(Contract):
     count: int = Field(ge=0)
     target: int = Field(gt=0)
-    sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+
+Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
+class Integrity(Contract):
+    revision: int = Field(ge=1)
+    frozen_at: str = Field(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
+    algorithm: Literal["sha256"]
+    open_digest: Digest
+    holdout_digest: Digest
+
+    @model_validator(mode="after")
+    def check_time(self):
+        datetime.strptime(self.frozen_at, "%Y-%m-%dT%H:%M:%SZ")
+        return self
 
 
 class PackageList(Contract):
@@ -88,6 +103,7 @@ class Release(PackageList):
     evaluation: Evaluation
     open_target: int | None = Field(default=None, ge=0)
     holdout: Holdout | None = None
+    integrity: Integrity | None = None
 
     @model_validator(mode="after")
     def check_release(self):
@@ -111,8 +127,9 @@ class Release(PackageList):
                 raise ValueError("Для holdout нужны open_target и evaluation.audit")
             if self.holdout.count > self.holdout.target:
                 raise ValueError("holdout.count превышает holdout.target")
-            if self.holdout.sha256 and (
-                self.holdout.count != self.holdout.target or len(self.tasks) != self.open_target
-            ):
+        if self.integrity is not None:
+            if not self.holdout:
+                raise ValueError("Паспорт целостности требует обеих частей выпуска")
+            if self.holdout.count != self.holdout.target or len(self.tasks) != self.open_target:
                 raise ValueError("Нельзя фиксировать неполный выпуск")
         return self
