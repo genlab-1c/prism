@@ -36,7 +36,12 @@ class TagsVocab(BaseModel):
                 errors.append(f"измерение {dim!r} неприменимо к категории {category}")
             if not spec.multi and len(values) > 1:
                 errors.append(f"измерение {dim!r} одно­значно, а задано {values}")
+            seen = set()
             for v in values:
+                if v in seen:
+                    errors.append(f"{dim}: повтор тега {v!r}")
+                    continue
+                seen.add(v)
                 if v not in spec.values:
                     errors.append(f"{dim}: неизвестный тег {v!r}")
         return errors
