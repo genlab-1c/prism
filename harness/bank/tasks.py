@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 
 from harness import PRISM
 from harness.bank import releases
 from harness.schemas.profiles import TaskPerf, TaskTests
 from harness.schemas.releases import MetadataSearch
+from harness.schemas.tasks import TaskId
 from harness.utils.yaml import read_yaml
 
 
@@ -23,7 +23,7 @@ class Task(BaseModel):
     исполняется против синтетической базы 1С (harness/execute/onec).
     """
 
-    id: str
+    id: TaskId
     name: str
     category: str  # "A" | "B"
     difficulty: str
@@ -42,13 +42,6 @@ class Task(BaseModel):
     perf_baseline: Path | None = None  # A: медленный якорь оси O (perf_baseline.bsl), если есть
     m_testing: str | None = None  # пометка вроде pending_harness
     tags: dict[str, list[str]] = Field(default_factory=dict)  # измерение → теги (срезы анализа)
-
-    @field_validator("id")
-    @classmethod
-    def validate_task_number(cls, value: str) -> str:
-        if value.startswith("P1-") and not re.fullmatch(r"P1-[0-9]+-(?!000)[0-9]{3}", value):
-            raise ValueError("Номер задачи PRISM-1 должен состоять из трёх цифр от 001 до 999")
-        return value
 
     @property
     def testable(self) -> bool:
