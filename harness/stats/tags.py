@@ -50,7 +50,7 @@ def tag_profile(model_tasks: list[dict], tasks_by_id: dict[str, Task]) -> dict[s
             continue
         for dim, values in (task.tags or {}).items():
             dim_bucket = profile.setdefault(dim, {})
-            for tag in values:
+            for tag in dict.fromkeys(values):
                 tag_bucket = dim_bucket.setdefault(tag, {a: [] for a in AXES})
                 for axis in AXES:
                     if axis_means[axis] is not None:
