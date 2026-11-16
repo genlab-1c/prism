@@ -9,6 +9,7 @@ from harness.bank.tags import TagDimension as TagDimension
 from harness.bank.tags import TagsVocab as TagsVocab
 from harness.bank.tags import load_tags_vocab as load_tags_vocab
 from harness.bank.tasks import Task as Task
+from harness.bank.tasks import TaskEvaluation as TaskEvaluation
 from harness.bank.tasks import load_tasks as load_tasks
 from harness.schemas.generation import Edition, Generation
 from harness.schemas.generation import ModelAccess as ModelAccess
@@ -18,6 +19,7 @@ from harness.schemas.profiles import ROWS_COUNT_MODES as ROWS_COUNT_MODES
 from harness.schemas.profiles import TaskPerf as TaskPerf
 from harness.schemas.profiles import TaskTests as TaskTests
 from harness.schemas.releases import MetadataSearch as MetadataSearch
+from harness.schemas.tasks import TaskAuthor as TaskAuthor
 from harness.score.metrics import Acceptance as Acceptance
 from harness.score.metrics import AxisSpec as AxisSpec
 from harness.score.metrics import Constitution as Constitution

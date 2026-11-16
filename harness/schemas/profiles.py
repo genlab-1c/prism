@@ -1,4 +1,6 @@
-"""Контракты tests.yaml и perf.yaml."""
+"""Контракты tests.yaml и perf.yaml, включая дополнительные профили."""
+
+import re
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -42,3 +44,17 @@ class TaskPerf(BaseModel):
         if v not in COUNT_MODES:
             raise ValueError(f"perf.count: {v!r} — допустимо {sorted(COUNT_MODES)}")
         return v
+
+    def validate_platform(self, *, document: str | None, min_sizes: int) -> None:
+        """Общие требования к основному и дополнительным профилям B."""
+        invoked = "{{ENTRY}}" in self.call or (
+            document and re.search(r"\.(?:Записать|Write)\s*\(", self.call, re.IGNORECASE)
+        )
+        if self.grow is None or not invoked:
+            raise ValueError("incomplete profile: нужны grow и вызов решения")
+        if (
+            len(self.sizes) < min_sizes
+            or sorted(set(self.sizes)) != self.sizes
+            or self.sizes[0] <= 0
+        ):
+            raise ValueError(f"sizes: минимум {min_sizes} возрастающих положительных размеров")
