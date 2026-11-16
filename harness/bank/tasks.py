@@ -9,7 +9,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
 from harness import PRISM
-from harness.bank import releases
+from harness.bank import holdout, integrity, releases
 from harness.bank.task_yaml import read_task_yaml
 from harness.schemas.profiles import TaskPerf, TaskTests
 from harness.schemas.releases import MetadataSearch
@@ -145,12 +145,25 @@ def load_tasks(
     root: Path = PRISM,
     category: str | None = None,
     release: str | None = None,
+    *,
+    split: str | None = None,
 ) -> list[Task]:
-    """Загрузить пакеты в порядке, заданном манифестом выпуска."""
+    """По умолчанию доступны только открытые пакеты."""
+    split = holdout.current() if split is None else split
+    if split not in holdout.SPLITS:
+        raise ValueError("Неизвестный раздел")
     tasks = []
+    private = set()
+    if not release and split != "open":
+        raise ValueError("Закрытому разделу нужен --release")
     data = releases.manifest(root, release or releases.defaults(root).default_release)
     paths = releases.package_paths(root, data)
+    integrity.verify_open(root, data, paths)
     search = data["generation"].get("metadata_search")
+    if split != "open":
+        extra = holdout.private_paths(root, data)
+        private = set(extra)
+        paths.extend(extra)
     seen = set()
     for task_yaml in paths:
         doc = read_task_yaml(task_yaml)
@@ -162,6 +175,8 @@ def load_tasks(
         if doc["id"] in seen:
             raise ValueError(f"Повтор идентификатора задачи: {doc['id']}")
         seen.add(doc["id"])
+        if split == "holdout" and task_yaml not in private:
+            continue
         if "category" in data:
             if doc.setdefault("category", data["category"]) != data["category"]:
                 raise ValueError(f"{doc['id']}: категория расходится с манифестом")

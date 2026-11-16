@@ -59,7 +59,7 @@ def manifest(root: Path, release: str) -> dict:
     family = _read(root, Path("tasks") / data.family / "family.yaml", Family)
     if family.id != data.family:
         raise ValueError(f"Выпуск {release} несовместим с семейством {data.family}")
-    # Оставляем исходную структуру для записи holdout.sha256 без добавления полей.
+    # Оставляем исходную структуру для фиксации состава без добавления полей.
     return data.model_dump(exclude_unset=True)
 
 
