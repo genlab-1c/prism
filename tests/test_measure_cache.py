@@ -226,3 +226,50 @@ def test_cpu_budget_is_part_of_the_key(tmp_path, monkeypatch):
     r.run_os(script, timeout=3)
     r.run_os(script, timeout=60)
     assert len(calls) == 2
+
+
+def test_onec_keys_follow_fixture_output_and_load_size(tmp_path, monkeypatch):
+    from harness.execute.onec import assemble, perf_run, runner
+
+    (tmp_path / "fixtures.yaml").write_text("{}", encoding="utf-8")
+    from harness import PRISM
+
+    task = PRISM / "tasks/prism-1/1.0/category_b/B1_stock_balances/task.yaml"
+    (tmp_path / "task.yaml").write_bytes(task.read_bytes())
+
+    def keys():
+        profile = {"grow": {"catalog": {"name": "Товары"}}}
+        return (
+            runner._run_key("код", tmp_path, "Ф"),
+            perf_run._perf_key("код", tmp_path, profile, 2, "Ф"),
+        )
+
+    original = assemble.generate_fixtures_module
+    base = keys()
+    assert all(base) and base == keys()
+    monkeypatch.setattr(
+        assemble, "generate_fixtures_module", lambda fx: original(fx) + "\nЗаписать();"
+    )
+    changed = keys()
+    assert all(changed) and changed[0] != base[0] and changed[1] != base[1]
+
+    def only_grown(fx):
+        items = fx.get("catalogs", {}).get("Товары", [])
+        return original(fx) + ("\nЗаписать();" if len(items) == 2 else "")
+
+    monkeypatch.setattr(assemble, "generate_fixtures_module", only_grown)
+    assert keys() == (base[0], changed[1])
+
+
+@pytest.mark.parametrize("module", ["assemble", "build_config"])
+def test_onec_assembly_tracks_logic_but_ignores_formatting(tmp_path, monkeypatch, module):
+    from harness.execute.onec import cache
+
+    src = tmp_path / "builder.py"
+    monkeypatch.setattr(getattr(cache, module), "__file__", str(src))
+    src.write_text("x = 1", encoding="utf-8")
+    base = cache.assembly_inputs(tmp_path)
+    src.write_text("# описание\nx=1\n", encoding="utf-8")
+    assert cache.assembly_inputs(tmp_path) == base
+    src.write_text("x = 2", encoding="utf-8")
+    assert cache.assembly_inputs(tmp_path) != base

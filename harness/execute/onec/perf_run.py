@@ -36,6 +36,7 @@ from pydantic import BaseModel
 
 from harness.execute import measure_cache
 from harness.execute.onec.assemble import assemble_run_config
+from harness.execute.onec.cache import assembly_inputs
 from harness.execute.onec.fixtures_gen import NOW_MARKER
 from harness.execute.onec.runner import DOCKER_IMAGE, _empty_cfg_cache, detect_entry_point
 
@@ -279,9 +280,8 @@ def _parse_db_ops(work_dir: Path, size: int) -> DbOpsResult:
 #
 # Почему руками, а не хешем исходника модуля. Первая версия ключа включала
 # `Path(__file__).read_text()`, и кэш обнулялся от любой правки в файле, включая
-# запятую в комментарии: 948 сохранённых замеров пропадали ни за что. Хеш чужого
-# файла (assemble.py) оставлен — он собирает базу целиком, и его правка действительно
-# меняет замер.
+# запятую в комментарии: 948 сохранённых замеров пропадали ни за что.
+# Общие зависимости сборки учитывает assembly_inputs.
 # Единственный исход, который НЕ кэшируется: техжурнала нет вовсе — это отказ окружения.
 TECHLOG_EMPTY = "техжурнал пуст"
 
@@ -311,7 +311,9 @@ def _perf_key(candidate_code: str, task_dir: Path, perf: dict, n: int, entry: st
         for name in ("config_spec.yaml", "fixtures.yaml", "tests.bsl"):
             path = task_dir / name
             parts.append(path.read_text(encoding="utf-8") if path.exists() else "")
-        parts.append((Path(__file__).parent / "assemble.py").read_text(encoding="utf-8"))
+        parts.extend(
+            assembly_inputs(task_dir, scale=lambda fx: scale_fixtures(fx, n, perf.get("grow", {})))
+        )
         return measure_cache.key("onec_perf", *parts)
     except OSError:
         return None
