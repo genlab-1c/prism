@@ -273,3 +273,54 @@ def test_onec_assembly_tracks_logic_but_ignores_formatting(tmp_path, monkeypatch
     assert cache.assembly_inputs(tmp_path) == base
     src.write_text("x = 2", encoding="utf-8")
     assert cache.assembly_inputs(tmp_path) != base
+
+
+def test_concurrent_writers_do_not_share_temporary_files(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from pathlib import Path
+    from threading import Barrier
+
+    key = mc.key("same", "input")
+    target = mc.CACHE_DIR / key[:2] / f"{key}.json"
+    sync = Barrier(4, timeout=10)
+    original = Path.replace
+
+    def publish(path, destination):
+        if destination == target:
+            sync.wait()
+        return original(path, destination)
+
+    monkeypatch.setattr(Path, "replace", publish)
+    records = [{"id": i, "text": "данные" * (i + 1)} for i in range(4)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(lambda value: mc.put(key, value), records))
+    assert mc.get(key) in records
+    assert list(target.parent.iterdir()) == [target]
+
+
+def test_atomic_output_keeps_previous_json_on_error(tmp_path):
+    from harness.utils.json_io import write_json_atomic
+
+    path = tmp_path / "result.json"
+    write_json_atomic(path, {"ok": True})
+    before = path.read_bytes()
+    with pytest.raises(TypeError):
+        write_json_atomic(path, {"bad": object()})
+    assert path.read_bytes() == before
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_bundle_is_reproducible_after_parallel_export(tmp_path, monkeypatch):
+    import gzip
+    from concurrent.futures import ThreadPoolExecutor
+
+    monkeypatch.setattr(mc, "BUNDLE", tmp_path / "artifacts.jsonl.gz")
+    records = {"two": {"rc": 2}, "one": {"rc": 1}}
+    mc.bundle_write(records)
+    expected = mc.BUNDLE.read_bytes()
+    assert gzip.decompress(expected)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert list(pool.map(mc.bundle_write, [records] * 8)) == [2] * 8
+    assert mc.BUNDLE.read_bytes() == expected
+    assert mc.bundle_get("two") == records["two"]
+    assert list(tmp_path.iterdir()) == [mc.BUNDLE]
