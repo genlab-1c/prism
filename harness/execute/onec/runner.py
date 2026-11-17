@@ -30,6 +30,8 @@ from harness.bank.task_yaml import read_task_yaml
 from harness.execute import measure_cache
 from harness.execute.onec.assemble import CAND_CONTEXT, module_marker
 from harness.execute.onec.cache import assembly_inputs
+from harness.execute.onec.lock_trace import lock_before_balance_read
+from harness.execute.onec.techlog import database_evidence
 from harness.utils.bsl import select_entry_point
 
 DOCKER_IMAGE = "prism-onec:latest"
@@ -49,22 +51,24 @@ LOG_LIMIT = 4000
 # Версия СМЫСЛА корректностного прогона: поднимать, когда меняется состав сохраняемых
 # артефактов или скрипт контейнера. Сам скрипт в ключ не хешится — он длинный и правится
 # по мелочам, а вот его СУТЬ (что мы измеряем) версионируется здесь.
-RUN_CACHE_VERSION = "2"  # 2: к прогону добавлен техжурнал — отметка «кандидат ходил в базу»
+RUN_CACHE_VERSION = "4"  # Атрибуция SDBL по кадрам Context, признаки записи и порядка блокировки.
 
-# Техжурнал корректностного прогона. Узкий, в отличие от замерочного (там property All):
-# нужен ровно один факт — обращался ли КОД КАНДИДАТА к данным. Событий два, свойство одно,
-# поэтому лог остаётся крошечным и прогон почти не замедляется.
-#
-# Зачем. Ось P судит о знании метаданных по тому, как упали тесты. Но тест, упавший на общем
-# BSL («Слишком много фактических параметров», «Тип не определен»), до базы, скорее всего,
-# вовсе не дошёл — и свидетельства о метаданных не дал, хотя считался «чистым». На корпусе
-# это 36 записей с P=10 при полностью провалившихся тестах. Техжурнал отвечает на вопрос
-# прямо: было ли хоть одно обращение к данным из кода кандидата.
+# Для задач с контролем блокировки дополнительно нужны TLOCK и состав измерений.
 RUN_LOGCFG = """<?xml version="1.0"?>
 <config xmlns="http://v8.1c.ru/v8/tech-log">
   <log location="/work/techlog" history="1">
     <event><eq property="Name" value="SDBL"/></event>
     <property name="Context"/>
+    <property name="Sdbl"/>
+  </log>
+</config>
+"""
+RUN_LOGCFG_LOCK = """<?xml version="1.0"?>
+<config xmlns="http://v8.1c.ru/v8/tech-log">
+  <log location="/work/techlog" history="1">
+    <event><eq property="Name" value="SDBL"/></event>
+    <event><eq property="Name" value="TLOCK"/></event>
+    <property name="All"/>
   </log>
 </config>
 """
@@ -158,6 +162,9 @@ class OneCRunResult(BaseModel):
     # сеанс не стартовал). Ось P без этого не отличает «метаданные в порядке» от «до базы
     # не дошли»: см. RUN_LOGCFG.
     db_touched: bool | None = None
+    db_write_observed: bool | None = None  # Оператор записи мог быть отменён транзакцией.
+    lock_check_required: bool = False  # задача требует блокировку до чтения остатков
+    lock_before_read: bool | None = None  # TLOCK+SDBL: True, False или нет свидетельства
     # Тесты, не давшие свидетельства об именах метаданных: запрос не разобрался
     # грамматически, до проверки имён платформа не дошла. Не «чисто» и не «провал» —
     # выбрасываются из знаменателя доли оси P (см. platform_verdict).
@@ -293,6 +300,7 @@ def run_candidate(
     # Прогон 1С — самая дорогая операция бенчмарка (поднимается информационная база).
     # Его ВХОД — код кандидата плюс файлы задачи; правка протокола или скорера вход не меняет,
     # поэтому сырьё прогона (логи и result.txt) берём из кэша, а балл выводим заново.
+    lock_check = bool(task_meta.get("lock_order_check"))
     candidate_marker = module_marker(object_document)
     ckey = _run_key(candidate_code, task_dir, entry)
     cached = measure_cache.get(ckey) if ckey else None
@@ -312,7 +320,10 @@ def run_candidate(
             db_touched=cached.get("db"),
             candidate_marker=candidate_marker,
         )
+        out.db_write_observed = cached.get("sdbl_write_v1")
         out.run_key = ckey or ""
+        out.lock_check_required = lock_check
+        out.lock_before_read = cached.get("lock_before_read") if lock_check else None
         return out
 
     # 1) пустая конфа-базис: выгружается платформой ОДИН раз на машину
@@ -341,7 +352,9 @@ def run_candidate(
     # CheckModules проверяет конфигурацию БД → строго ПОСЛЕ UpdateDBCfg; оба
     # безусловно после успешного load (через ;), чтобы ошибки кандидата всплыли,
     # даже если UpdateDBCfg споткнулся. ENTERPRISE — только при чистой компиляции.
-    (work_dir / "logcfg.xml").write_text(RUN_LOGCFG, encoding="utf-8")
+    (work_dir / "logcfg.xml").write_text(
+        RUN_LOGCFG_LOCK if lock_check else RUN_LOGCFG, encoding="utf-8"
+    )
     script = (
         f"rm -rf /work/ib /work/result.txt /work/check.log /work/check.rc /work/enterprise.rc "
         f"/work/techlog; mkdir -p /work/techlog; "
@@ -371,9 +384,25 @@ def run_candidate(
     except subprocess.TimeoutExpired:
         timed_out = True
 
-    res = _verdict(work_dir, entry, timed_out, candidate_marker=candidate_marker)
+    touched, written = database_evidence(work_dir, candidate_marker)
+    res = _verdict(
+        work_dir, entry, timed_out, db_touched=touched, candidate_marker=candidate_marker
+    )
+    res.db_write_observed = written
+    res.lock_check_required = lock_check
+    if lock_check and res.status == "ok":
+        res.lock_before_read = lock_before_balance_read(work_dir, candidate_marker)
     res.run_key = ckey or ""
-    if ckey and not timed_out:
+    missing_evidence = res.status == "ok" and (
+        touched is None or (lock_check and res.lock_before_read is None)
+    )
+    if (
+        ckey
+        and not timed_out
+        and not missing_evidence
+        and res.status not in {"infra_error", "no_result"}
+    ):
+        # Сбой окружения не свойство кандидата: повторный запуск должен попытаться снова.
         measure_cache.put(
             ckey,
             {
@@ -382,8 +411,10 @@ def run_candidate(
                 "load": _read(work_dir / "load.log")[:2000],
                 "check_rc": _read(work_dir / "check.rc"),
                 "ent_rc": _read(work_dir / "enterprise.rc"),
-                # Не сам техжурнал (он большой и нужен ровно одним фактом), а вывод из него.
+                # В кеше остаются только признаки, без текста запросов.
                 "db": res.db_touched,
+                "sdbl_write_v1": res.db_write_observed,
+                "lock_before_read": res.lock_before_read,
             },
         )
     return res
@@ -398,9 +429,11 @@ def _run_key(candidate_code: str, task_dir: Path, entry: str | None) -> str | No
         parts = [RUN_CACHE_VERSION, candidate_code, entry or "", DOCKER_IMAGE]
         for name in ("config_spec.yaml", "fixtures.yaml", "tests.bsl"):
             parts.append(_read(task_dir / name))
-        document = read_task_yaml(task_dir / "task.yaml").get("candidate_object_document")
-        if document:
+        task_meta = read_task_yaml(task_dir / "task.yaml")
+        if document := task_meta.get("candidate_object_document"):
             parts.append(module_marker(document))
+        if task_meta.get("lock_order_check"):
+            parts.append("lock_order_check")
         parts.extend(assembly_inputs(task_dir))
         return measure_cache.key("onec_run", *parts)
     except OSError:
@@ -416,10 +449,8 @@ def _verdict(
 ) -> OneCRunResult:
     """Разобрать артефакты прогона в вердикт. Один путь и для живого прогона, и для кэша.
 
-    db_touched передаётся из кэша; при живом прогоне выводится из техжурнала здесь же.
+    Отсутствие свидетельства в кеше нельзя восполнять логами предыдущего запуска.
     """
-    if db_touched is None:
-        db_touched = _db_touched(work_dir, candidate_marker)
     # ось S — ошибки компиляции модуля кандидата (компилятор 1С, не статика)
     lines, errors = _parse_compile_log(_read(work_dir / "check.log"), candidate_marker)
     check_rc = _read_rc(work_dir / "check.rc")
@@ -480,32 +511,6 @@ def _read(path: Path) -> str:
         return path.read_text(encoding="utf-8-sig", errors="replace") if path.exists() else ""
     except OSError:
         return ""
-
-
-def _db_touched(work_dir: Path, candidate_marker: str = CAND_CONTEXT) -> bool | None:
-    """Ходил ли КОД КАНДИДАТА в базу за сеанс тестов (по техжурналу).
-
-    True  — есть событие SDBL, в Context которого кадр «КодКандидата.Модуль»;
-    False — техжурнал есть, таких событий нет: код до данных не добрался;
-    None  — техжурнала нет вовсе (сеанс не стартовал либо запись из старого кэша),
-            отличать «нет обращений» от «не знаем» обязательно, иначе ось P
-            объявит непроверенным то, что просто не записалось.
-
-    Читаем построчно и выходим на первом совпадении: лог узкий, но на больших базах
-    всё равно бывает в мегабайтах, а нужен один факт.
-    """
-    logs = list((work_dir / "techlog").rglob("*.log")) if (work_dir / "techlog").exists() else []
-    if not logs:
-        return None
-    for path in logs:
-        try:
-            with path.open(encoding="utf-8-sig", errors="replace") as fh:
-                for line in fh:
-                    if candidate_marker in line:
-                        return True
-        except OSError:
-            return None
-    return False
 
 
 def compile_prefix(marker: str) -> str:
