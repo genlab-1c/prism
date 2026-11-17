@@ -167,6 +167,11 @@ def scale_fixtures(fixtures: dict, n: int, grow: dict) -> dict:
     return fx
 
 
+def _render_call(call: str, n: int) -> str:
+    """Размер известен при создании базы. Имя {{ENTRY}} подставит сборщик модуля."""
+    return call.replace("{{N}}", str(n))
+
+
 def _synth_perf_task(task_dir: Path, perf: dict, n: int, dest: Path) -> Path:
     """Собрать временный каталог задачи для замера: config_spec (копия) + растимые фикстуры +
     tests.bsl, подменённый на замерочный харнесс с perf.call."""
@@ -181,9 +186,7 @@ def _synth_perf_task(task_dir: Path, perf: dict, n: int, dest: Path) -> Path:
     (dest / "fixtures.yaml").write_text(
         yaml.safe_dump(grown, allow_unicode=True, sort_keys=False), encoding="utf-8"
     )
-    harness = _PERF_HARNESS.format(
-        call=perf["call"]
-    )  # perf.call содержит {{ENTRY}} — заменит assemble
+    harness = _PERF_HARNESS.format(call=_render_call(perf["call"], n))
     (dest / "tests.bsl").write_text(harness, encoding="utf-8")
     return dest
 
@@ -295,13 +298,17 @@ def _perf_key(candidate_code: str, task_dir: Path, perf: dict, n: int, entry: st
     чем пересчитать при смене парсера.
     """
     try:
+        # Старые замеры с буквальным {{N}} не подходят для вызова с числом.
+        rendered = dict(perf)
+        if "call" in rendered:
+            rendered["call"] = _render_call(rendered["call"], n)
         parts = [
             PERF_CACHE_VERSION,
             candidate_code,
             entry,
             DOCKER_IMAGE,
             str(n),
-            repr(sorted(perf.items())),
+            repr(sorted(rendered.items())),
         ]
         for name in ("config_spec.yaml", "fixtures.yaml", "tests.bsl"):
             path = task_dir / name
