@@ -40,6 +40,7 @@ from harness.execute.onec.assemble import CAND_CONTEXT, assemble_run_config, mod
 from harness.execute.onec.cache import assembly_inputs
 from harness.execute.onec.fixtures_gen import NOW_MARKER
 from harness.execute.onec.runner import DOCKER_IMAGE, _empty_cfg_cache, detect_entry_point
+from harness.execute.onec.techlog import belongs_to, events, fields
 from harness.utils.yaml import read_yaml
 
 # logcfg: все события → /work/techlog. Включаем ТОЛЬКО перед сессией замера.
@@ -52,10 +53,6 @@ LOGCFG = """<?xml version="1.0"?>
 </config>
 """
 
-_EVENT_HEAD = re.compile(r"^\d\d:\d\d\.\d+-\d+,([A-Za-z0-9]+),")
-# Rows=N в событии — число строк, ВОЗВРАЩЁННЫХ оператором приложению (не просканированных
-# внутри подзапроса: скан журнал не квантифицирует, см. память cat-b-o-rows-metric).
-ROWS_RE = re.compile(r"[,\s]Rows=(\d+)")
 STEP_TIMEOUT_S = 180
 
 # Замерочный харнесс: подменяет tests.bsl. Строит (растимую) базу и зовёт кандидата ОДИН раз
@@ -230,21 +227,6 @@ chmod -R a+rwX /work 2>/dev/null; true
         raise
 
 
-def _iter_events(log_text: str):
-    """Событие = строка-заголовок «время-длит,ИМЯ,…» + строки-продолжения (многострочный Context)."""
-    name, block = None, []
-    for line in log_text.splitlines():
-        m = _EVENT_HEAD.match(line)
-        if m:
-            if name is not None:
-                yield name, "\n".join(block)
-            name, block = m.group(1), [line]
-        else:
-            block.append(line)
-    if name is not None:
-        yield name, "\n".join(block)
-
-
 def _parse_db_ops(work_dir: Path, size: int, candidate_marker: str = CAND_CONTEXT) -> DbOpsResult:
     res = DbOpsResult(size=size)
     rf = work_dir / "result.txt"
@@ -252,28 +234,38 @@ def _parse_db_ops(work_dir: Path, size: int, candidate_marker: str = CAND_CONTEX
     res.ok = "PASSED=" in res.result
     logs = list((work_dir / "techlog").rglob("*.log"))
     if not logs:
-        res.note = TECHLOG_EMPTY
-        return res
+        return DbOpsResult(size=size, note=TECHLOG_EMPTY)
     reg_re = re.compile(r"FROM\s+(_AccumRg\w*|_InfoRg\w*|_AccRg\w*|_AccntRg\w*)")
-    for lf in logs:
-        for name, block in _iter_events(lf.read_text(encoding="utf-8-sig", errors="replace")):
-            if name == "SDBL":
-                res.total_sdbl += 1
-            if candidate_marker in block:
+    seen = False
+    try:
+        for path in logs:
+            for name, block in events(path):
+                if name not in ("SDBL", "DBV8DBEng"):
+                    continue
+                seen = True
+                if name == "SDBL":
+                    res.total_sdbl += 1
+                if candidate_marker not in block:
+                    continue
+                data = fields(block)
+                if not belongs_to(data.get("Context", ""), candidate_marker):
+                    continue
                 if name == "SDBL":
                     res.cand_sdbl += 1
-                elif name == "DBV8DBEng":
-                    res.cand_dbeng += 1
-                    hits = len(reg_re.findall(block))
-                    res.cand_reg_reads += hits
-                    # Rows — сколько строк оператор ВЕРНУЛ приложению. Отдельный от числа
-                    # обращений сигнал: «сложи в запросе» против «подними строки и сложи
-                    # в коде» даёт одинаковое число походов и разный объём (см. ROWS_RE).
-                    rows = ROWS_RE.search(block)
-                    if rows:
-                        res.cand_rows += int(rows.group(1))
-                        if hits:
-                            res.cand_reg_rows += int(rows.group(1))
+                    continue
+                res.cand_dbeng += 1
+                hits = len(reg_re.findall(data.get("Sql", "")))
+                res.cand_reg_reads += hits
+                # Rows считает возвращённые приложению строки.
+                rows = data.get("Rows", "")
+                if rows.isdecimal():
+                    res.cand_rows += int(rows)
+                    if hits:
+                        res.cand_reg_rows += int(rows)
+    except OSError:
+        seen = False
+    if not seen:
+        return DbOpsResult(size=size, note=TECHLOG_EMPTY)
     return res
 
 
@@ -292,7 +284,7 @@ TECHLOG_EMPTY = "техжурнал пуст"
 # кладём в кэш» к ним не относится: формат тот же, а всё, что уже лежит, — успешные замеры,
 # и они остаются правильными. Подняв версию на такой правке, я выбросил 948 посчитанных
 # замеров и продлил пересчёт на часы. Ошибка стоила дороже самой правки.
-PERF_CACHE_VERSION = "1"
+PERF_CACHE_VERSION = "2"  # Context, Sql и Rows читаются как отдельные поля события.
 
 
 def _perf_key(candidate_code: str, task_dir: Path, perf: dict, n: int, entry: str) -> str | None:
