@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import threading
@@ -25,8 +26,11 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from harness.bank.task_yaml import read_task_yaml
 from harness.execute import measure_cache
+from harness.execute.onec.assemble import CAND_CONTEXT, module_marker
 from harness.execute.onec.cache import assembly_inputs
+from harness.utils.bsl import select_entry_point
 
 DOCKER_IMAGE = "prism-onec:latest"
 # Путь к бинарю учебного клиента — версия НЕ зашита: находим его глобом в рантайме внутри
@@ -64,7 +68,6 @@ RUN_LOGCFG = """<?xml version="1.0"?>
   </log>
 </config>
 """
-CAND_CONTEXT = "КодКандидата.Модуль"  # кадр стека = код кандидата
 
 
 @lru_cache(maxsize=1)
@@ -78,7 +81,7 @@ def platform_subclasses() -> tuple[dict, ...]:
     дважды: запрос не выполнился → тест провалился → M уже упала.
     Порядок правил важен: частное выше общего.
     """
-    from harness.loaders import load_error_taxonomy
+    from harness.score.metrics import load_error_taxonomy
 
     return tuple(load_error_taxonomy().get("platform_subclasses") or [])
 
@@ -116,7 +119,7 @@ def platform_error_markers() -> tuple[str, ...]:
 
     Список живёт в metrics/error_taxonomy.yaml: пороги и словари — данные, не код.
     """
-    from harness.loaders import load_error_taxonomy
+    from harness.score.metrics import load_error_taxonomy
 
     markers = load_error_taxonomy().get("platform_error_markers") or []
     if not markers:
@@ -188,7 +191,7 @@ _empty_cfg_lock = threading.Lock()
 
 def _empty_cfg_cache() -> Path | None:
     """Выгрузка пустой конфигурации — общий кэш (work/_onec/empty-cfg)."""
-    from harness.loaders import PRISM
+    from harness import PRISM
 
     cache_root = PRISM / "work" / "_onec"
     cache = cache_root / "empty-cfg"
@@ -266,21 +269,9 @@ SUB_RE = re.compile(
 )
 
 
-def detect_entry_point(code: str, patterns: list[str]) -> str | None:
-    """Первая Функция ИЛИ Процедура, чьё имя матчится приоритетным паттерном.
-
-    Шире детекции категории A (только функции): B-задачи бывают процедурами
-    («заполнить ТЧ», «пересчитать суммы»), меняющими аргументы по месту.
-    """
-    names = SUB_RE.findall(code)
-    if not names:
-        return None
-    for pattern in patterns:
-        rx = re.compile(pattern, re.IGNORECASE)
-        for name in names:  # порядок объявления = приоритет
-            if rx.fullmatch(name):
-                return name
-    return names[0]
+def detect_entry_point(code: str, patterns: list[str], *, document: bool = False) -> str | None:
+    """Платформа вызывает обработчик документа по имени. Подставлять помощник нельзя."""
+    return select_entry_point(SUB_RE.findall(code), patterns, fallback=not document)
 
 
 def run_candidate(
@@ -289,7 +280,9 @@ def run_candidate(
     """Полный прогон одного кандидата B: сборка → база → исполнение → результат."""
     from .assemble import assemble_run_config
 
-    entry = detect_entry_point(candidate_code, entry_patterns)
+    task_meta = read_task_yaml(task_dir / "task.yaml")
+    object_document = task_meta.get("candidate_object_document")
+    entry = detect_entry_point(candidate_code, entry_patterns, document=bool(object_document))
     # Точки входа нет — прогон НЕ отменяем: компилятор 1С должен высказаться о модуле.
     # Раньше здесь стоял возврат до контейнера, и ось S выводилась из пустого списка
     # ошибок — «компилируется без ошибок» про модуль, которого компилятор не видел.
@@ -300,6 +293,7 @@ def run_candidate(
     # Прогон 1С — самая дорогая операция бенчмарка (поднимается информационная база).
     # Его ВХОД — код кандидата плюс файлы задачи; правка протокола или скорера вход не меняет,
     # поэтому сырьё прогона (логи и result.txt) берём из кэша, а балл выводим заново.
+    candidate_marker = module_marker(object_document)
     ckey = _run_key(candidate_code, task_dir, entry)
     cached = measure_cache.get(ckey) if ckey else None
     if cached is not None:
@@ -311,7 +305,13 @@ def run_candidate(
             ("enterprise.rc", cached.get("ent_rc", "")),
         ):
             (work_dir / name).write_text(text, encoding="utf-8")
-        out = _verdict(work_dir, entry, timed_out=False, db_touched=cached.get("db"))
+        out = _verdict(
+            work_dir,
+            entry,
+            timed_out=False,
+            db_touched=cached.get("db"),
+            candidate_marker=candidate_marker,
+        )
         out.run_key = ckey or ""
         return out
 
@@ -353,7 +353,7 @@ def run_candidate(
         f"xvfb-run-1c {ONEC_BIN} DESIGNER /IBConnectionString 'File=/work/ib;' "
         f"/CheckModules -Server /Out /work/check.log >/dev/null 2>&1; echo $? > /work/check.rc; "
         + (
-            f"if grep -q 'КодКандидата' /work/check.log 2>/dev/null; then true; else "
+            f"if grep -Fq {shlex.quote(compile_prefix(candidate_marker))} /work/check.log 2>/dev/null; then true; else "
             # Техжурнал включаем ТОЛЬКО на сеанс тестов: конфигуратор нам не интересен,
             # а logcfg действует на весь процесс платформы.
             f"cp /work/logcfg.xml /opt/1cv8t/conf/logcfg.xml 2>/dev/null; "
@@ -371,9 +371,9 @@ def run_candidate(
     except subprocess.TimeoutExpired:
         timed_out = True
 
-    res = _verdict(work_dir, entry, timed_out)
+    res = _verdict(work_dir, entry, timed_out, candidate_marker=candidate_marker)
     res.run_key = ckey or ""
-    if ckey and not timed_out:  # таймаут — свойство машины, его не кэшируем
+    if ckey and not timed_out:
         measure_cache.put(
             ckey,
             {
@@ -383,7 +383,7 @@ def run_candidate(
                 "check_rc": _read(work_dir / "check.rc"),
                 "ent_rc": _read(work_dir / "enterprise.rc"),
                 # Не сам техжурнал (он большой и нужен ровно одним фактом), а вывод из него.
-                "db": _db_touched(work_dir),
+                "db": res.db_touched,
             },
         )
     return res
@@ -398,6 +398,9 @@ def _run_key(candidate_code: str, task_dir: Path, entry: str | None) -> str | No
         parts = [RUN_CACHE_VERSION, candidate_code, entry or "", DOCKER_IMAGE]
         for name in ("config_spec.yaml", "fixtures.yaml", "tests.bsl"):
             parts.append(_read(task_dir / name))
+        document = read_task_yaml(task_dir / "task.yaml").get("candidate_object_document")
+        if document:
+            parts.append(module_marker(document))
         parts.extend(assembly_inputs(task_dir))
         return measure_cache.key("onec_run", *parts)
     except OSError:
@@ -405,16 +408,20 @@ def _run_key(candidate_code: str, task_dir: Path, entry: str | None) -> str | No
 
 
 def _verdict(
-    work_dir: Path, entry: str | None, timed_out: bool, db_touched: bool | None = None
+    work_dir: Path,
+    entry: str | None,
+    timed_out: bool,
+    db_touched: bool | None = None,
+    candidate_marker: str = CAND_CONTEXT,
 ) -> OneCRunResult:
     """Разобрать артефакты прогона в вердикт. Один путь и для живого прогона, и для кэша.
 
     db_touched передаётся из кэша; при живом прогоне выводится из техжурнала здесь же.
     """
     if db_touched is None:
-        db_touched = _db_touched(work_dir)
+        db_touched = _db_touched(work_dir, candidate_marker)
     # ось S — ошибки компиляции модуля кандидата (компилятор 1С, не статика)
-    lines, errors = _parse_compile_log(_read(work_dir / "check.log"))
+    lines, errors = _parse_compile_log(_read(work_dir / "check.log"), candidate_marker)
     check_rc = _read_rc(work_dir / "check.rc")
     if not lines and check_rc:  # компилятор упал молча: лог пуст, код аварийный
         msg = f"компилятор платформы аварийно завершился (код {check_rc}) — модуль не принят"
@@ -437,9 +444,7 @@ def _verdict(
         )
 
     if entry is None:  # модуль собрался, но звать нечего → вина кандидата, оси M и P = 0
-        return OneCRunResult(
-            status="no_entry", infra_detail="в коде кандидата не найдено ни одной функции"
-        )
+        return OneCRunResult(status="no_entry", infra_detail="не найдена точка входа кандидата")
 
     # компилируется → M/P из result.txt
     result_file = work_dir / "result.txt"
@@ -467,10 +472,6 @@ def _read_rc(path: Path) -> int | None:
         return None
 
 
-# лог /CheckModules: «{ОбщийМодуль.КодКандидата.Модуль(строка,колонка)}: Сообщение»
-_COMPILE_RE = re.compile(r"\{ОбщийМодуль\.КодКандидата\.Модуль\((\d+)(?:,\s*\d+)?\)\}\s*:?\s*(.*)")
-
-
 def _read(path: Path) -> str:
     # При таймауте контейнера финальный chmod не успевает отработать → логи остаются
     # root:640 (ловушка headless-1С). Диагностика не должна ронять весь прогон —
@@ -481,7 +482,7 @@ def _read(path: Path) -> str:
         return ""
 
 
-def _db_touched(work_dir: Path) -> bool | None:
+def _db_touched(work_dir: Path, candidate_marker: str = CAND_CONTEXT) -> bool | None:
     """Ходил ли КОД КАНДИДАТА в базу за сеанс тестов (по техжурналу).
 
     True  — есть событие SDBL, в Context которого кадр «КодКандидата.Модуль»;
@@ -500,17 +501,27 @@ def _db_touched(work_dir: Path) -> bool | None:
         try:
             with path.open(encoding="utf-8-sig", errors="replace") as fh:
                 for line in fh:
-                    if CAND_CONTEXT in line:
+                    if candidate_marker in line:
                         return True
         except OSError:
             return None
     return False
 
 
-def _parse_compile_log(text: str) -> tuple[list[int], list[str]]:
+def compile_prefix(marker: str) -> str:
+    name = f"ОбщийМодуль.{marker}" if marker == CAND_CONTEXT else marker
+    return "{" + name + "("
+
+
+def _parse_compile_log(
+    text: str, candidate_marker: str = CAND_CONTEXT
+) -> tuple[list[int], list[str]]:
     """Из лога /CheckModules → (строки ошибок модуля кандидата, тексты ошибок)."""
     lines, errors = [], []
-    for m in _COMPILE_RE.finditer(text or ""):
+    pattern = re.compile(
+        re.escape(compile_prefix(candidate_marker)) + r"(\d+)(?:,\s*\d+)?\)\}\s*:?\s*(.*)"
+    )
+    for m in pattern.finditer(text or ""):
         lines.append(int(m.group(1)))
         errors.append(m.group(2).strip())
     return lines, errors

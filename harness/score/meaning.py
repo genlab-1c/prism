@@ -26,7 +26,9 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from harness.execute.runner import Runner, get_runner
-from harness.loaders import ProtocolL1, TaskTests
+from harness.schemas.profiles import TaskTests
+from harness.score.metrics import ProtocolL1
+from harness.utils.bsl import select_entry_point
 
 # Точка входа: Функция ИЛИ Процедура. Процедуру задачи A решают неверно (тесты ждут
 # возвращаемое значение), но отказ «функция не найдена» прячет настоящую причину —
@@ -80,15 +82,7 @@ def fine_m(passed: int, total: int, executed: bool) -> float:
 
 def detect_entry_point(code: str, patterns: list[str]) -> str | None:
     """Первая объявленная функция или процедура, чьё имя матчится приоритетным паттерном."""
-    names = FUNC_RE.findall(code)
-    if not names:
-        return None
-    for pattern in patterns:
-        rx = re.compile(pattern, re.IGNORECASE)
-        for name in names:  # порядок объявления = приоритет
-            if rx.fullmatch(name):
-                return name
-    return names[0]
+    return select_entry_point(FUNC_RE.findall(code), patterns)
 
 
 def score_m(

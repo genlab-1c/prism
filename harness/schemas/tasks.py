@@ -57,7 +57,7 @@ class TaskAuthor(_Contract):
 
 class TaskInterface(_Contract):
     entry_point_patterns: list[Label] = Field(min_length=1)
-    candidate_object_document: Label | None = None
+    candidate_object_document: Label | None = Field(default=None, pattern=r"^[^\W\d]\w*$")
 
     @field_validator("entry_point_patterns")
     @classmethod

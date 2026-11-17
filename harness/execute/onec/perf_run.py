@@ -34,11 +34,13 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel
 
+from harness.bank.task_yaml import read_task_yaml
 from harness.execute import measure_cache
-from harness.execute.onec.assemble import assemble_run_config
+from harness.execute.onec.assemble import CAND_CONTEXT, assemble_run_config, module_marker
 from harness.execute.onec.cache import assembly_inputs
 from harness.execute.onec.fixtures_gen import NOW_MARKER
 from harness.execute.onec.runner import DOCKER_IMAGE, _empty_cfg_cache, detect_entry_point
+from harness.utils.yaml import read_yaml
 
 # logcfg: все события → /work/techlog. Включаем ТОЛЬКО перед сессией замера.
 LOGCFG = """<?xml version="1.0"?>
@@ -50,7 +52,6 @@ LOGCFG = """<?xml version="1.0"?>
 </config>
 """
 
-CAND_CONTEXT = "КодКандидата.Модуль"  # кадр стека = код кандидата (атрибуция обращений к данным)
 _EVENT_HEAD = re.compile(r"^\d\d:\d\d\.\d+-\d+,([A-Za-z0-9]+),")
 # Rows=N в событии — число строк, ВОЗВРАЩЁННЫХ оператором приложению (не просканированных
 # внутри подзапроса: скан журнал не квантифицирует, см. память cat-b-o-rows-metric).
@@ -176,7 +177,9 @@ def _synth_perf_task(task_dir: Path, perf: dict, n: int, dest: Path) -> Path:
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
     shutil.copy(task_dir / "config_spec.yaml", dest / "config_spec.yaml")
-    fixtures = yaml.safe_load((task_dir / "fixtures.yaml").read_text(encoding="utf-8"))
+    if (task_dir / "task.yaml").exists():
+        shutil.copy(task_dir / "task.yaml", dest / "task.yaml")
+    fixtures = read_yaml(task_dir / "fixtures.yaml")
     grown = scale_fixtures(fixtures, n, perf["grow"])
     (dest / "fixtures.yaml").write_text(
         yaml.safe_dump(grown, allow_unicode=True, sort_keys=False), encoding="utf-8"
@@ -242,7 +245,7 @@ def _iter_events(log_text: str):
         yield name, "\n".join(block)
 
 
-def _parse_db_ops(work_dir: Path, size: int) -> DbOpsResult:
+def _parse_db_ops(work_dir: Path, size: int, candidate_marker: str = CAND_CONTEXT) -> DbOpsResult:
     res = DbOpsResult(size=size)
     rf = work_dir / "result.txt"
     res.result = rf.read_text(encoding="utf-8-sig", errors="replace").strip() if rf.exists() else ""
@@ -256,7 +259,7 @@ def _parse_db_ops(work_dir: Path, size: int) -> DbOpsResult:
         for name, block in _iter_events(lf.read_text(encoding="utf-8-sig", errors="replace")):
             if name == "SDBL":
                 res.total_sdbl += 1
-            if CAND_CONTEXT in block:
+            if candidate_marker in block:
                 if name == "SDBL":
                     res.cand_sdbl += 1
                 elif name == "DBV8DBEng":
@@ -311,6 +314,10 @@ def _perf_key(candidate_code: str, task_dir: Path, perf: dict, n: int, entry: st
         for name in ("config_spec.yaml", "fixtures.yaml", "tests.bsl"):
             path = task_dir / name
             parts.append(path.read_text(encoding="utf-8") if path.exists() else "")
+        meta_path = task_dir / "task.yaml"
+        task_meta = read_task_yaml(meta_path) if meta_path.exists() else {}
+        if task_meta.get("candidate_object_document"):
+            parts.append(task_meta["candidate_object_document"])
         parts.extend(
             assembly_inputs(task_dir, scale=lambda fx: scale_fixtures(fx, n, perf.get("grow", {})))
         )
@@ -328,9 +335,10 @@ def measure_db_ops(
     entry_patterns: list[str],
 ) -> DbOpsResult:
     """Замерить обращения кандидата к данным на базе размера n (техжурнал + атрибуция по Context)."""
-    entry = detect_entry_point(candidate_code, entry_patterns)
+    object_document = read_task_yaml(task_dir / "task.yaml").get("candidate_object_document")
+    entry = detect_entry_point(candidate_code, entry_patterns, document=bool(object_document))
     if entry is None:
-        return DbOpsResult(size=n, note="в коде кандидата нет функции")
+        return DbOpsResult(size=n, note="не найдена точка входа кандидата")
 
     # Замер детерминирован по входу, а стоит он дороже всех прочих: поднимается база
     # растущего размера и пишется техжурнал. Без кэша каждый пересчёт правил (оси S, P, Q)
@@ -352,7 +360,8 @@ def measure_db_ops(
     )
     (work_dir / "logcfg.xml").write_text(LOGCFG, encoding="utf-8")
     _run_container(work_dir)
-    res = _parse_db_ops(work_dir, n)
+    candidate_marker = module_marker(object_document)
+    res = _parse_db_ops(work_dir, n, candidate_marker)
     # Кэшируем всё, что дало ПРОЧИТАННЫЙ техжурнал, включая сорванный замер: если падает
     # сам код кандидата, это свойство кода и повторяется один в один. Раньше условие было
     # `res.ok` («в result.txt есть PASSED=»), и 358 записей корпуса поднимали 1С заново при
