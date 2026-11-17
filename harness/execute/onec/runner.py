@@ -26,6 +26,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from harness.execute import measure_cache
+from harness.execute.onec.cache import assembly_inputs
 
 DOCKER_IMAGE = "prism-onec:latest"
 # Путь к бинарю учебного клиента — версия НЕ зашита: находим его глобом в рантайме внутри
@@ -391,14 +392,13 @@ def run_candidate(
 def _run_key(candidate_code: str, task_dir: Path, entry: str | None) -> str | None:
     """Ключ прогона: код кандидата + файлы задачи + точка входа + версия платформы и сборки.
 
-    Логика сборки конфигурации входит в ключ своим исходником: поменяли assemble.py — ключ
-    другой, кэш инвалидируется сам, без ручного версионирования.
+    Общие зависимости сборки и BSL фикстур учитывает assembly_inputs.
     """
     try:
         parts = [RUN_CACHE_VERSION, candidate_code, entry or "", DOCKER_IMAGE]
         for name in ("config_spec.yaml", "fixtures.yaml", "tests.bsl"):
             parts.append(_read(task_dir / name))
-        parts.append((Path(__file__).parent / "assemble.py").read_text(encoding="utf-8"))
+        parts.extend(assembly_inputs(task_dir))
         return measure_cache.key("onec_run", *parts)
     except OSError:
         return None
