@@ -96,10 +96,39 @@ def scale_fixtures(fixtures: dict, n: int, grow: dict) -> dict:
       accumulation: {register, registrar, record}           — движение регистра накопления
       information:  {register, record}                       — запись независимого РС
       accounting:   {register, registrar, record}            — проводка регистра бухгалтерии
+      fixed:        {size, grow}                             — постоянная часть нагрузки
+      extra_movements: список дополнительных блоков accumulation
+    В information.record значение "$index" заменяется порядковым номером единицы.
     record — шаблон записи (ключ→значение как в fixtures.yaml); "$unit" подставляется новым элементом.
     """
-    fx = copy.deepcopy(fixtures)
+    # Ошибка в имени блока не должна превращать замер в прогон на неизменной базе.
+    unknown = grow.keys() - {
+        "name_prefix",
+        "catalog",
+        "accumulation",
+        "information",
+        "accounting",
+        "extra_movements",
+        "fixed",
+    }
+    if unknown:
+        raise ValueError(f"grow: неизвестные блоки {sorted(unknown)}")
+    # Постоянная часть с отдельным префиксом создаётся до растущего фона.
+    fixed = grow.get("fixed")
+    if "fixed" in grow and (
+        not isinstance(fixed, dict)
+        or type(fixed.get("size")) is not int
+        or fixed["size"] < 1
+        or not isinstance(fixed.get("grow"), dict)
+    ):
+        raise ValueError("grow.fixed: требуются положительный целый size и словарь grow")
+    fx = (
+        scale_fixtures(fixtures, fixed["size"], fixed["grow"]) if fixed else copy.deepcopy(fixtures)
+    )
     prefix = grow.get("name_prefix", "Перф")
+    movements = list(grow.get("extra_movements", []))
+    if primary := grow.get("accumulation"):
+        movements.insert(0, primary)
     for i in range(1, n + 1):
         ref = f"{prefix}{i}"
         cat = grow.get("catalog")
@@ -112,8 +141,7 @@ def scale_fixtures(fixtures: dict, n: int, grow: dict) -> dict:
             for k, v in (cat.get("attrs") or {}).items():
                 item[k] = _subst_unit(v, ref)
             fx.setdefault("catalogs", {}).setdefault(cat["name"], []).append(item)
-        acc = grow.get("accumulation")
-        if acc:
+        for acc in movements:
             block = fx.setdefault("register_records", {}).setdefault(acc["register"], {})
             block["registrar"] = acc["registrar"]
             block.setdefault("records", []).append(
@@ -122,7 +150,13 @@ def scale_fixtures(fixtures: dict, n: int, grow: dict) -> dict:
         inf = grow.get("information")
         if inf:
             fx.setdefault("info_records", {}).setdefault(inf["register"], []).append(
-                {"Период": NOW_MARKER, **{k: _subst_unit(v, ref) for k, v in inf["record"].items()}}
+                {
+                    "Период": NOW_MARKER,
+                    **{
+                        k: (i if v == "$index" else _subst_unit(v, ref))
+                        for k, v in inf["record"].items()
+                    },
+                }
             )
         acn = grow.get("accounting")
         if acn:

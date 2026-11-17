@@ -284,7 +284,7 @@ def cmd_charts(args: argparse.Namespace) -> int:
 def cmd_check(args: argparse.Namespace) -> int:
     _apply_runtime_flags(args)
     only = set(args.task) if args.task else None
-    sections, ok = check.run_checks(only=only, category=args.category)
+    sections, ok = check.run_checks(only=only, category=args.category, static=args.static)
     brand_title("проверка целостности")
     print_status_sections(sections)
     fails = sum(st == "fail" for s in sections for st, _ in s["items"])
@@ -778,6 +778,9 @@ def build_parser() -> argparse.ArgumentParser:
             "  prism check --task B15       быстро: эталон только задачи B15\n"
             "  prism check --category A     эталоны только категории A"
         ),
+    )
+    ch.add_argument(
+        "--static", action="store_true", help="проверить пакеты без запуска эталонов и инструментов"
     )
     ch.add_argument(
         "--task",
