@@ -2,7 +2,7 @@
 
 Выход — дерево /LoadConfigFromFiles:
   объекты задачи (config_spec.yaml → synthconfig)
-  + общий модуль «КодКандидата»  (текст кандидата; ServerCall=false)
+  + код кандидата в общем модуле «КодКандидата» или в модуле объекта документа
   + общий модуль «Тесты»         (фикстуры из fixtures.yaml + проверки tests.bsl; ServerCall=true)
   + Ext/ManagedApplicationModule.bsl — триггер прогона (проверен исполнением):
       ПараметрЗапуска содержит «ПрогонТеста» → через ОбработчикОжидания выполнить
@@ -19,13 +19,21 @@ import re
 import uuid
 from pathlib import Path
 
-import yaml
-
+from harness.bank.task_yaml import read_task_yaml
 from harness.synthconfig import build as build_base_config
+from harness.utils.yaml import read_yaml
 
 from .fixtures_gen import generate_fixtures_module
 
 BOM = "﻿"
+
+CAND_CONTEXT = "КодКандидата.Модуль"
+
+
+def module_marker(document: str | None) -> str:
+    """Имя модуля для журнала компиляции и замеров обоих видов."""
+    return f"Документ.{document}.МодульОбъекта" if document else CAND_CONTEXT
+
 
 _CM_XML = (
     '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -125,17 +133,32 @@ def assemble_run_config(
     result_path: str = "/work/result.txt",
 ) -> None:
     """Собрать готовую к загрузке конфигурацию прогона одного кандидата."""
-    spec = yaml.safe_load((task_dir / "config_spec.yaml").read_text(encoding="utf-8"))
+    spec = read_yaml(task_dir / "config_spec.yaml")
+    object_document = read_task_yaml(task_dir / "task.yaml").get("candidate_object_document")
+    if object_document and object_document not in (spec.get("documents") or {}):
+        raise ValueError(f"candidate_object_document: неизвестный документ {object_document}")
     build_base_config(spec, empty_cfg, out_cfg)
 
-    # кандидат: логические ошибки ловит прогон, но конвенции окружения (промпт про них молчит)
-    # нормализуем — снимаем директивы модуля формы и авто-экспортируем точку входа, чтобы её
-    # вообще можно было позвать из модуля Тесты (см. strip_form_directives / ensure_exported)
-    prepared = ensure_exported(strip_form_directives(candidate_code), entry)
-    _add_common_module(out_cfg, "КодКандидата", prepared, servercall=False)
+    prepared = strip_form_directives(candidate_code)
+    if object_document:
+        target = out_cfg / "Documents" / object_document / "Ext" / "ObjectModule.bsl"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        # Только служебные записи тестов. У свежего объекта, прочитанного из ИБ,
+        # ДополнительныеСвойства пусты, включая сценарии перепроведения.
+        if (entry or "").casefold() in {"передзаписью", "beforewrite"}:
+            prepared = re.sub(
+                r"(?im)^([ \t]*(?:Процедура|Procedure)\s+(?:ПередЗаписью|BeforeWrite)\s*\([^)]*\)(?:[ \t]+(?:Экспорт|Export))?)",
+                r'\1\n    Если ДополнительныеСвойства.Свойство("PRISMФикстура") Тогда Возврат; КонецЕсли;\n',
+                prepared,
+                count=1,
+            )
+        target.write_text(BOM + prepared, encoding="utf-8")
+    else:
+        prepared = ensure_exported(prepared, entry)
+        _add_common_module(out_cfg, "КодКандидата", prepared, servercall=False)
 
     # тесты: сгенерённые фикстуры + проверки задачи с подставленным именем функции
-    fixtures = yaml.safe_load((task_dir / "fixtures.yaml").read_text(encoding="utf-8"))
+    fixtures = read_yaml(task_dir / "fixtures.yaml")
     checks = (task_dir / "tests.bsl").read_text(encoding="utf-8-sig").replace("{{ENTRY}}", entry)
     _add_common_module(
         out_cfg, "Тесты", generate_fixtures_module(fixtures) + "\n" + checks, servercall=True
@@ -154,7 +177,7 @@ def assemble_run_config(
     anchor = "\t\t\t<Language>Русский</Language>\n"
     decl = (
         anchor
-        + "\t\t\t<CommonModule>КодКандидата</CommonModule>\n"
+        + ("" if object_document else "\t\t\t<CommonModule>КодКандидата</CommonModule>\n")
         + "\t\t\t<CommonModule>Тесты</CommonModule>\n"
     )
     if anchor not in s:
