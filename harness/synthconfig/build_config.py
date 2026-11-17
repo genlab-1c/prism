@@ -473,6 +473,11 @@ def _acc_field(tag: str, name: str, type_spec: dict, balance: bool) -> str:
     )
 
 
+def accounting_resources(resources: dict | None) -> dict:
+    """Ресурсы регистра бухгалтерии для XML и инструментов исследования."""
+    return resources or {"Сумма": {"type": "Число", "length": 15, "precision": 2}}
+
+
 def accounting_register_xml(
     name: str,
     chart: str,
@@ -486,7 +491,7 @@ def accounting_register_xml(
     умолчанию — один балансовый ресурс «Сумма». dimensions — доп. измерения учёта
     (напр. Организация); измерение/ресурс с balance=True попадает в остатки.
     """
-    resources = resources or {"Сумма": {"type": "Число", "length": 15, "precision": 2}}
+    resources = accounting_resources(resources)
     types = "".join(_gt(p, name, c) for p, c in AREG_TYPES)
     childs = "".join(
         _acc_field("Resource", n, {"type": "Число", **s}, True) for n, s in resources.items()

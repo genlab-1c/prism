@@ -7,6 +7,8 @@ fixtures.yaml (декларативно) → текст BSL-процедур д�
     Спр(Справочник, Наименование) — поиск ссылки (используется и проверками задачи)
 
 Приёмы — проверенные прогоном:
+ - документ: блок documents[Имя] со служебными ref/Дата/posted; остальные
+   ключи → реквизиты или списки строк табличных частей. ref записывается в Номер;
  - элемент справочника: служебные ключи ref/Наименование/isFolder/parent, остальные
    ключи → РЕКВИЗИТЫ справочника (config_spec.catalogs.<имя>.attributes), напр. ИНН,
    Коэффициент; ключ со значением-СПИСКОМ → строки табличной части справочника
@@ -26,7 +28,9 @@ fixtures.yaml (декларативно) → текст BSL-процедур д�
  - ВидДвижения: Приход (по умолчанию) | Расход — поле «ВидДвижения» в записи РН
    → ВидДвиженияНакопления.<значение> (расходные движения для оборотов/контроля);
  - записи независимого регистра сведений: МенеджерЗаписи (регистратор не нужен);
- - значение-дата в YAML (date) → Дата(ГГГГ,ММ,ДД) — для Период/Дата документа;
+ - дата и время в YAML (date/datetime) → Дата(ГГГГ,ММ,ДД[,ЧЧ,ММ,СС]);
+ - registrar_ref в движении → ref уже созданного документа; записи с одним
+   регистратором пишутся одним набором;
  - значение "$регистратор" в поле записи РН → ссылка на документ-регистратор
    этой записи (измерение «Партия» в FIFO-задачах).
 """
@@ -76,7 +80,12 @@ def _bsl_value(value, var_names: dict[str, str]) -> str:
         value.startswith("Перечисления.") or value.startswith("Справочники.")
     ):
         return value  # готовое BSL: Перечисления.X.Y / Справочники.X.Предопределённый
-    if isinstance(value, (datetime.date, datetime.datetime)):
+    if isinstance(value, datetime.datetime):
+        return (
+            f"Дата({value.year}, {value.month}, {value.day}, "
+            f"{value.hour}, {value.minute}, {value.second})"
+        )
+    if isinstance(value, datetime.date):
         return f"Дата({value.year}, {value.month}, {value.day})"
     if isinstance(value, bool):
         return "Истина" if value else "Ложь"
@@ -99,6 +108,7 @@ def generate_fixtures_module(fixtures: dict) -> str:
 
     body: list[str] = []
     var_names: dict[str, str] = {}  # ref → имя переменной BSL
+    doc_types: dict[str, str] = {}  # ref документа → имя типа для регистратора
 
     # — справочники: элементы и группы, иерархия по parent (порядок YAML = родители раньше).
     #   Служебные ключи — ниже в cat_reserved; прочие ключи трактуются как РЕКВИЗИТЫ
@@ -141,6 +151,47 @@ def generate_fixtures_module(fixtures: dict) -> str:
                     continue
                 body.append(f"\t{var}Об.{field} = {_bsl_value(value, var_names)};")
             body.append(f"\t{var}Об.Записать(); {var} = {var}Об.Ссылка;")
+            body.append("")
+
+    # — документы с реквизитами и табличными частями. ref — явный номер,
+    #   по которому тесты могут получить ссылку через НайтиПоНомеру.
+    for doc_name, docs in (fixtures.get("documents") or {}).items():
+        for doc in docs:
+            ref = doc.get("ref")
+            if not isinstance(ref, str) or not ref:
+                raise ValueError(f"fixtures: документ «{doc_name}» требует непустой ref-номер")
+            if len(ref) > 11:
+                raise ValueError(f"fixtures: номер документа «{ref}» длиннее 11 символов")
+            if ref in var_names:
+                raise ValueError(f"fixtures: повторный ref «{ref}»")
+            if not isinstance(doc.get("posted", False), bool):
+                raise ValueError(f"fixtures: posted у документа «{ref}» должен быть bool")
+            if "Дата" not in doc:
+                raise ValueError(f"fixtures: у документа «{doc_name}/{ref}» не задана Дата")
+            var = f"Д_{len(var_names)}"
+            body.append(f"\t{var}Об = Документы.{doc_name}.СоздатьДокумент();")
+            body.append(f"\t{var}Об.Номер = {_bsl_str(ref)};")
+            body.append(f"\t{var}Об.Дата = {_bsl_value(doc['Дата'], var_names)};")
+            for field, value in doc.items():
+                if field in {"ref", "Дата", "posted"}:
+                    continue
+                if isinstance(value, list):
+                    for row in value:
+                        if not isinstance(row, dict):
+                            raise ValueError(
+                                f"fixtures: строка {doc_name}/{ref}.{field} должна быть объектом"
+                            )
+                        body.append(f"\tСтр = {var}Об.{field}.Добавить();")
+                        for col, cval in row.items():
+                            body.append(f"\tСтр.{col} = {_bsl_value(cval, var_names)};")
+                else:
+                    body.append(f"\t{var}Об.{field} = {_bsl_value(value, var_names)};")
+            if doc.get("posted"):
+                body.append(f"\t{var}Об.Записать(РежимЗаписиДокумента.Проведение);")
+            else:
+                body.append(f"\t{var}Об.Записать();")
+            var_names[ref] = f"{var}Об.Ссылка"
+            doc_types[ref] = doc_name
             body.append("")
 
     # — виды характеристик/субконто (элементы ПВХ): создаются ДАННЫМИ. ТипЗначения —
@@ -201,27 +252,49 @@ def generate_fixtures_module(fixtures: dict) -> str:
                 f"fixtures: у регистра «{reg_name}» не задан registrar — "
                 f"движения без документа-регистратора не записываются"
             )
-        for rec in block.get("records", []):
-            period = _period(rec, reg_name, var_names)
-            body.append(f"\tДок = Документы.{registrar}.СоздатьДокумент();")
-            body.append(f"\tДок.Дата = {period}; Док.Записать();")
+        grouped: dict[str, list[dict]] = {}
+        for idx, rec in enumerate(block.get("records", [])):
+            ref = rec.get("registrar_ref")
+            if ref:
+                if ref not in doc_types:
+                    raise ValueError(f"fixtures: неизвестный registrar_ref «{ref}»")
+                if doc_types[ref] != registrar:
+                    raise ValueError(
+                        f"fixtures: registrar_ref «{ref}» имеет тип «{doc_types[ref]}», "
+                        f"ожидался «{registrar}»"
+                    )
+                key = f"ref:{ref}"
+            else:
+                key = f"auto:{idx}"
+            grouped.setdefault(key, []).append(rec)
+        for key, records in grouped.items():
+            if key.startswith("ref:"):
+                registrar_expr = var_names[key[4:]]
+            else:
+                first_period = _period(records[0], reg_name, var_names)
+                body.append(f"\tДок = Документы.{registrar}.СоздатьДокумент();")
+                body.append(f"\tДок.Дата = {first_period}; Док.Записать();")
+                registrar_expr = "Док.Ссылка"
             body.append(f"\tНабор = РегистрыНакопления.{reg_name}.СоздатьНаборЗаписей();")
-            body.append("\tНабор.Отбор.Регистратор.Установить(Док.Ссылка);")
-            body.append(f"\tЗ = Набор.Добавить(); З.Регистратор = Док.Ссылка; З.Период = {period};")
-            for field, value in rec.items():
-                if field == "Период":
-                    continue
-                if field == "ВидДвижения":
-                    # Приход (по умолчанию у нового движения) | Расход — расходные движения
-                    body.append(f"\tЗ.ВидДвижения = ВидДвиженияНакопления.{value};")
-                elif value == "$регистратор":
-                    body.append(f"\tЗ.{field} = Док.Ссылка;")
-                else:
-                    body.append(f"\tЗ.{field} = {_bsl_value(value, var_names)};")
+            body.append(f"\tНабор.Отбор.Регистратор.Установить({registrar_expr});")
+            for rec in records:
+                period = _period(rec, reg_name, var_names)
+                body.append(
+                    f"\tЗ = Набор.Добавить(); З.Регистратор = {registrar_expr}; З.Период = {period};"
+                )
+                for field, value in rec.items():
+                    if field in {"Период", "registrar_ref"}:
+                        continue
+                    if field == "ВидДвижения":
+                        body.append(f"\tЗ.ВидДвижения = ВидДвиженияНакопления.{value};")
+                    elif value == "$регистратор":
+                        body.append(f"\tЗ.{field} = {registrar_expr};")
+                    else:
+                        body.append(f"\tЗ.{field} = {_bsl_value(value, var_names)};")
             body.append("\tНабор.Записать();")
             body.append("")
 
-    # — записи независимых регистров сведений: МенеджерЗаписи, регистратор не нужен
+    # — записи независимого регистра сведений: МенеджерЗаписи (регистратор не нужен)
     for reg_name, records in (fixtures.get("info_records") or {}).items():
         for rec in records:
             body.append(f"\tМЗ = РегистрыСведений.{reg_name}.СоздатьМенеджерЗаписи();")

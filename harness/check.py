@@ -18,12 +18,12 @@ run_checks() возвращает (секции, ok). ok=False, если ест�
 from __future__ import annotations
 
 import os
-import re
 import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from harness.bank.validation import validate_platform_package
 from harness.execute import bsl_ls
 from harness.execute.onec import runner as onec
 from harness.execute.runner import get_runner
@@ -56,17 +56,15 @@ Section = dict  # {"title": str, "items": list[Item]}
 
 
 def run_checks(
-    only: set[str] | None = None, category: str | None = None
+    only: set[str] | None = None, category: str | None = None, *, static: bool = False
 ) -> tuple[list[Section], bool]:
-    """Контракты + задания всегда (дёшево); прогон эталонов в песочнице (дорого)
-    можно сузить: only — id задач, category — A|B. Это экспресс-режим под итерации
-    над одной задачей (prism check --task B15), чтобы не ждать все эталоны."""
-    sections = [
-        _check_contracts(),
-        _check_tasks(),
-        _check_canonicals(only, category),
-        _check_instruments(),
-    ]
+    """Статические проверки всегда предшествуют запуску эталонов."""
+    section = _check_tasks(only=only, category=category) if static else _check_tasks()
+    sections = [_check_contracts(), section]
+    if any(st == "fail" for s in sections for st, _ in s["items"]):
+        return sections, False
+    if not static:
+        sections.extend([_check_canonicals(only, category), _check_instruments()])
     ok = not any(st == "fail" for s in sections for st, _ in s["items"])
     return sections, ok
 
@@ -194,7 +192,7 @@ def _check_contracts() -> Section:
 # ── 2. контракты заданий ─────────────────────────────────────────────────────
 
 
-def _check_tasks() -> Section:
+def _check_tasks(*, only: set[str] | None = None, category: str | None = None) -> Section:
     items: list[Item] = []
     try:
         tasks = load_tasks()
@@ -202,6 +200,14 @@ def _check_tasks() -> Section:
     except Exception as e:  # noqa: BLE001
         return {"title": "Контракты заданий", "items": [("fail", f"загрузка задач/тегов: {e}")]}
 
+    tasks = [
+        t for t in tasks if (not category or t.category == category) and (not only or t.id in only)
+    ]
+    missing = (only or set()) - {t.id for t in tasks}
+    if missing:
+        items.append(("fail", f"Нет задач в выборке: {', '.join(sorted(missing))}"))
+    elif not tasks:
+        items.append(("fail", "В выборке нет задач"))
     items.append(("ok", f"загружено задач: {len(tasks)} ({', '.join(t.id for t in tasks)})"))
     items.append(("ok", f"словарь тегов v{vocab.version}: измерения {list(vocab.dimensions)}"))
     untagged = [t.id for t in tasks if not t.tags]
@@ -241,45 +247,10 @@ def _check_tasks() -> Section:
 
 
 def _check_task_b(t) -> list[Item]:
-    """Контракт B-задачи: prompt + паттерны + полный комплект исполнения."""
-    items: list[Item] = []
-    if not (t.prompt and t.entry_point_patterns):
-        items.append(("fail", f"{t.id}: пустое обязательное поле (prompt/entry_point_patterns)"))
-    missing = [
-        f for f in ("config_spec.yaml", "fixtures.yaml", "tests.bsl") if not (t.dir / f).exists()
-    ]
-    if missing:
-        items.append(("warn", f"{t.id}: нет {', '.join(missing)} — исполнение B не собрано"))
-    else:
-        items.append(("ok", f"{t.id}: комплект B (спека базы, фикстуры, проверки) на месте"))
-        items += _check_error_text_intact(t)
-    return items
-
-
-# Обрезка текста исключения в tests.bsl. Служебный префикс 1С
-# «{ОбщийМодуль.КодКандидата.Модуль(NN)}: Ошибка при вызове метода контекста (…): »
-# занимает около 85 символов, поэтому Лев(ОписаниеОшибки(), 100) режет ровно там, где
-# начинается сам текст ошибки, и платформенный маркер теряется — балл P завышается.
-# Наблюдалось на B3 и B5: 15 сегментов корпуса, минимум у двух маркер срезан посередине
-# («Ошибка при вызове ме», «{Общи»). Харнесс лог и так хранит целиком (LOG_LIMIT).
-_TRUNCATED_ERROR_RE = re.compile(
-    r"\b(?:Лев|Left|Сред|Mid)\s*\(\s*ОписаниеОшибки\s*\(\s*\)", re.IGNORECASE
-)
-
-
-def _check_error_text_intact(t) -> list[Item]:
-    """tests.bsl не должен обрезать ОписаниеОшибки(): вместе с хвостом теряется маркер оси P."""
-    text = (t.dir / "tests.bsl").read_text(encoding="utf-8-sig")
-    hits = [m.group(0) for m in _TRUNCATED_ERROR_RE.finditer(text)]
-    if hits:
-        return [
-            (
-                "fail",
-                f"{t.id}: tests.bsl обрезает текст исключения ({hits[0]}…) — "
-                f"платформенный маркер теряется, балл P завышается",
-            )
-        ]
-    return []
+    errors = validate_platform_package(t)
+    if errors:
+        return [("fail", f"{t.id}: {error}") for error in errors]
+    return [("ok", f"{t.id}: файлы пакета и связи проверены")]
 
 
 # ── 3. когерентность эталонов (эталон проходит свои тесты) ────────────────────
