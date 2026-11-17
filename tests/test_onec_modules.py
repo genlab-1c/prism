@@ -112,3 +112,18 @@ def test_module_changes_both_cache_keys(tmp_path):
     common, obj = keys(None), keys("Заказ")
     assert all(common) and all(obj)
     assert common[0] != obj[0] and common[1] != obj[1]
+
+
+def test_load_size_is_rendered_before_entry_and_cache_lookup(tmp_path):
+    task = package(tmp_path, None)
+    template = "КодКандидата.{{ENTRY}}({{N}}, {{N}})"
+    profile = {"grow": {}, "call": template}
+    for size in (2, 17):
+        load = perf_run._synth_perf_task(task, profile, size, tmp_path / "load")
+        expected = "КодКандидата.{{ENTRY}}(" + f"{size}, {size})"
+        assert expected in (load / "tests.bsl").read_text(encoding="utf-8")
+        literal = dict(profile, call=expected)
+        assert perf_run._perf_key("код", task, profile, size, "Ф") == perf_run._perf_key(
+            "код", task, literal, size, "Ф"
+        )
+    assert profile["call"] == template
