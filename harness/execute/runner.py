@@ -17,13 +17,13 @@ from __future__ import annotations
 
 import os
 import subprocess
-import uuid
 from pathlib import Path
 
 from pydantic import BaseModel
 
+from harness import PRISM
 from harness.execute import measure_cache
-from harness.loaders import PRISM
+from harness.execute.docker import image_available, run_container
 
 OSCRIPT = PRISM / "tools" / "onescript" / "bin" / "oscript"
 DOCKER_IMAGE = "prism-onescript:2.0.1"
@@ -40,7 +40,7 @@ WALL_FACTOR = 5
 SIGXCPU_RC = 152  # 128 + 24: дочерний процесс исчерпал процессорный бюджет
 
 # Лимиты docker-песочницы
-SANDBOX_OPTS = ["--network=none", "--memory=256m", "--cpus=1", "--pids-limit=128"]
+SANDBOX_OPTS = ["--memory=256m", "--cpus=1", "--pids-limit=128"]
 
 
 class ExecResult(BaseModel):
@@ -96,7 +96,53 @@ def _cache_key(kind: str, script: Path, tag: str, limit: int) -> str | None:
     return measure_cache.key(kind, text, tag, str(limit))
 
 
-class LocalRunner(BaseModel):
+class _OneScriptRunner(BaseModel):
+    def run_os(self, script: Path, timeout: int = TIMEOUT_S) -> ExecResult:
+        return self._run("run_os", script, timeout)
+
+    def check_os(self, script: Path, timeout: int = TIMEOUT_S) -> ExecResult:
+        """Компиляция без исполнения для оси S."""
+        return self._run("check_os", script, timeout)
+
+    def run_os_codestat(
+        self, script: Path, stat_path: Path, timeout: int = TIMEOUT_S
+    ) -> ExecResult:
+        return self._run("codestat", script, timeout, stat_path)
+
+    def _run(
+        self, kind: str, script: Path, timeout: int, stat_path: Path | None = None
+    ) -> ExecResult:
+        if stat_path is not None:
+            if stat_path.resolve() == script.resolve():
+                raise ValueError("Пути исходника и отчёта должны различаться")
+            stat_path.parent.mkdir(parents=True, exist_ok=True)
+            stat_path.unlink(missing_ok=True)
+        key = _cache_key(kind, script, self.tag, timeout)
+        hit = measure_cache.get(key) if key else None
+        if hit is not None and (stat_path is None or hit.get("_stat")):
+            if stat_path is not None:
+                stat_path.write_text(hit["_stat"], encoding="utf-8")
+            return ExecResult(**hit)
+        try:
+            proc = self._invoke(script, timeout, kind == "check_os", stat_path)
+        except subprocess.TimeoutExpired:
+            return ExecResult(timed_out=True)
+        result = _with_cpu_flag(proc)
+        # Коды самого docker run не описывают работу скрипта.
+        if self.name == "docker" and result.rc in (125, 126, 127):
+            return result
+        if key:
+            data = result.model_dump()
+            if stat_path is not None:
+                stat = _read_text(stat_path)
+                if not stat:
+                    return result
+                data["_stat"] = stat
+            measure_cache.put(key, data)
+        return result
+
+
+class LocalRunner(_OneScriptRunner):
     """oscript на хосте (tools/get-onescript.sh)."""
 
     name: str = "local"
@@ -115,74 +161,20 @@ class LocalRunner(BaseModel):
     def unavailable_reason(self) -> str:
         return "oscript не установлен — ./tools/get-onescript.sh"
 
-    def run_os(self, script: Path, timeout: int = TIMEOUT_S) -> ExecResult:
-        k = _cache_key("run_os", script, self.tag, timeout)
-        hit = measure_cache.get(k) if k else None
-        if hit is not None:
-            return ExecResult(**hit)
-        try:
-            proc = subprocess.run(
-                [str(OSCRIPT), str(script)],
-                capture_output=True,
-                text=True,
-                timeout=timeout * WALL_FACTOR,
-                preexec_fn=_cpu_limiter(timeout),
-            )
-        except subprocess.TimeoutExpired:
-            return ExecResult(timed_out=True)  # сторож по часам: свойство машины, не кэшируем
-        res = _with_cpu_flag(proc)
-        if k:
-            measure_cache.put(k, res.model_dump())
-        return res
-
-    def check_os(self, script: Path, timeout: int = TIMEOUT_S) -> ExecResult:
-        """Только разбор и компиляция, без исполнения (`oscript -check`) — вердикт оси S."""
-        k = _cache_key("check_os", script, self.tag, timeout)
-        hit = measure_cache.get(k) if k else None
-        if hit is not None:
-            return ExecResult(**hit)
-        try:
-            proc = subprocess.run(
-                [str(OSCRIPT), "-check", str(script)],
-                capture_output=True,
-                text=True,
-                timeout=timeout * WALL_FACTOR,
-                preexec_fn=_cpu_limiter(timeout),
-            )
-        except subprocess.TimeoutExpired:
-            return ExecResult(timed_out=True)
-        res = _with_cpu_flag(proc)
-        if k:
-            measure_cache.put(k, res.model_dump())
-        return res
-
-    def run_os_codestat(
-        self, script: Path, stat_path: Path, timeout: int = TIMEOUT_S
-    ) -> ExecResult:
-        """Как run_os, но с -codestat: oscript пишет в stat_path счётчик строк (ось O-исп.)."""
-        k = _cache_key("codestat", script, self.tag, timeout)
-        hit = measure_cache.get(k) if k else None
-        if hit is not None:  # вместе с выводом восстанавливаем и файл счётчиков
-            stat_path.parent.mkdir(parents=True, exist_ok=True)
-            stat_path.write_text(hit.pop("_stat", ""), encoding="utf-8")
-            return ExecResult(**hit)
-        try:
-            proc = subprocess.run(
-                [str(OSCRIPT), f"-codestat={stat_path}", str(script)],
-                capture_output=True,
-                text=True,
-                timeout=timeout * WALL_FACTOR,
-                preexec_fn=_cpu_limiter(timeout),
-            )
-        except subprocess.TimeoutExpired:
-            return ExecResult(timed_out=True)
-        res = _with_cpu_flag(proc)
-        if k:
-            measure_cache.put(k, {**res.model_dump(), "_stat": _read_text(stat_path)})
-        return res
+    def _invoke(self, script, timeout, check, stat_path):
+        flags = ["-check"] if check else []
+        if stat_path is not None:
+            flags.append(f"-codestat={stat_path}")
+        return subprocess.run(
+            [str(OSCRIPT), *flags, str(script)],
+            capture_output=True,
+            text=True,
+            timeout=timeout * WALL_FACTOR,
+            preexec_fn=_cpu_limiter(timeout),
+        )
 
 
-class DockerRunner(BaseModel):
+class DockerRunner(_OneScriptRunner):
     """oscript в песочнице: без сети, лимиты, read-only монтирование кода."""
 
     name: str = "docker"
@@ -194,15 +186,7 @@ class DockerRunner(BaseModel):
         return self.image
 
     def available(self) -> bool:
-        try:
-            return (
-                subprocess.run(
-                    ["docker", "image", "inspect", self.image], capture_output=True, timeout=10
-                ).returncode
-                == 0
-            )
-        except (subprocess.TimeoutExpired, FileNotFoundError):
-            return False
+        return image_available(self.image)
 
     def unavailable_reason(self) -> str:
         return (
@@ -210,124 +194,34 @@ class DockerRunner(BaseModel):
             f"docker build -t {self.image} -f docker/onescript.Dockerfile ."
         )
 
-    def run_os(self, script: Path, timeout: int = TIMEOUT_S) -> ExecResult:
+    def _invoke(self, script, timeout, check, stat_path):
         script = script.resolve()
-        k = _cache_key("run_os", script, self.tag, timeout)
-        hit = measure_cache.get(k) if k else None
-        if hit is not None:
-            return ExecResult(**hit)
-        container = f"prism-os-{uuid.uuid4().hex[:12]}"
-        # --user uid хоста: иначе контейнерный пользователь не прочитает каталоги 0700
-        # (например, pytest tmp_path); непривилегированность сохраняется
-        cmd = [
-            "docker",
-            "run",
-            "--rm",
-            "--name",
-            container,
-            *SANDBOX_OPTS,
-            "--user",
-            f"{os.getuid()}:{os.getgid()}",
-            "-v",
-            f"{script.parent}:/sandbox:ro",
-            self.image,
-            "sh",
-            "-c",
-            f"ulimit -S -t {timeout}; ulimit -H -t {timeout + 10}; oscript /sandbox/{script.name}",
-        ]
-        try:
-            proc = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=timeout * WALL_FACTOR + 10
-            )  # сторож по часам с запасом на старт контейнера
-        except subprocess.TimeoutExpired:
-            subprocess.run(["docker", "rm", "-f", container], capture_output=True)
-            return ExecResult(timed_out=True)  # сторож по часам — свойство машины, не входа
-        res = _with_cpu_flag(proc)
-        if k:
-            measure_cache.put(k, res.model_dump())
-        return res
-
-    def check_os(self, script: Path, timeout: int = TIMEOUT_S) -> ExecResult:
-        """Только разбор и компиляция, без исполнения (`oscript -check`) — вердикт оси S."""
-        script = script.resolve()
-        k = _cache_key("check_os", script, self.tag, timeout)
-        hit = measure_cache.get(k) if k else None
-        if hit is not None:
-            return ExecResult(**hit)
-        container = f"prism-os-{uuid.uuid4().hex[:12]}"
-        cmd = [
-            "docker",
-            "run",
-            "--rm",
-            "--name",
-            container,
-            *SANDBOX_OPTS,
-            "--user",
-            f"{os.getuid()}:{os.getgid()}",
-            "-v",
-            f"{script.parent}:/sandbox:ro",
-            self.image,
-            "sh",
-            "-c",
-            f"ulimit -S -t {timeout}; ulimit -H -t {timeout + 10}; "
-            f"oscript -check /sandbox/{script.name}",
-        ]
-        try:
-            proc = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=timeout * WALL_FACTOR + 10
-            )
-        except subprocess.TimeoutExpired:
-            subprocess.run(["docker", "rm", "-f", container], capture_output=True)
-            return ExecResult(timed_out=True)
-        res = _with_cpu_flag(proc)
-        if k:
-            measure_cache.put(k, res.model_dump())
-        return res
-
-    def run_os_codestat(
-        self, script: Path, stat_path: Path, timeout: int = TIMEOUT_S
-    ) -> ExecResult:
-        """Как run_os, но с -codestat. Код смонтирован ro (/sandbox), отчёт пишется в
-        rw-каталог /out — чтобы недоверенный кандидат не писал в каталог с кодом."""
-        k = _cache_key("codestat", script, self.tag, timeout)
-        hit = measure_cache.get(k) if k else None
-        if hit is not None:  # вместе с выводом восстанавливаем и файл счётчиков
-            stat_path.parent.mkdir(parents=True, exist_ok=True)
-            stat_path.write_text(hit.pop("_stat", ""), encoding="utf-8")
-            return ExecResult(**hit)
-        script, stat_path = script.resolve(), stat_path.resolve()
-        stat_path.parent.mkdir(parents=True, exist_ok=True)
-        container = f"prism-os-{uuid.uuid4().hex[:12]}"
-        cmd = [
-            "docker",
-            "run",
-            "--rm",
-            "--name",
-            container,
-            *SANDBOX_OPTS,
-            "--user",
-            f"{os.getuid()}:{os.getgid()}",
-            "-v",
-            f"{script.parent}:/sandbox:ro",
-            "-v",
-            f"{stat_path.parent}:/out",
-            self.image,
-            "sh",
-            "-c",
-            f"ulimit -S -t {timeout}; ulimit -H -t {timeout + 10}; "
-            f"oscript -codestat=/out/{stat_path.name} /sandbox/{script.name}",
-        ]
-        try:
-            proc = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=timeout * WALL_FACTOR + 10
-            )
-        except subprocess.TimeoutExpired:
-            subprocess.run(["docker", "rm", "-f", container], capture_output=True)
-            return ExecResult(timed_out=True)
-        res = _with_cpu_flag(proc)
-        if k:
-            measure_cache.put(k, {**res.model_dump(), "_stat": _read_text(stat_path)})
-        return res
+        mounts = ["-v", f"{script.parent}:/sandbox:ro"]
+        flags = ["-check"] if check else []
+        if stat_path is not None:
+            stat_path = stat_path.resolve()
+            mounts.extend(["-v", f"{stat_path.parent}:/out"])
+            flags.append(f"-codestat=/out/{stat_path.name}")
+        # Пути передаются аргументами, в том числе если имя содержит пробелы.
+        return run_container(
+            [
+                *SANDBOX_OPTS,
+                "--user",
+                f"{os.getuid()}:{os.getgid()}",
+                *mounts,
+                self.image,
+                "sh",
+                "-c",
+                'ulimit -S -t "$1"; ulimit -H -t "$2"; shift 2; oscript "$@"',
+                "prism-os",
+                str(timeout),
+                str(timeout + 10),
+                *flags,
+                f"/sandbox/{script.name}",
+            ],
+            prefix="os",
+            timeout=timeout * WALL_FACTOR + 10,
+        )
 
 
 def _read_text(path: Path) -> str:
