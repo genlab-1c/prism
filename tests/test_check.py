@@ -15,14 +15,35 @@ from harness import check, cli
 pytestmark = pytest.mark.slow
 
 
-def test_run_checks_no_failures():
-    sections, ok = check.run_checks()
+@pytest.fixture(scope="module")
+def bank_check():
+    """Выполняем проверку через CLI один раз и сохраняем её результат для всех тестов."""
+    run_checks = check.run_checks
+    reports = []
+
+    def record(**kwargs):
+        result = run_checks(**kwargs)
+        reports.append(result)
+        return result
+
+    # Модульная фикстура выполняется до изоляции кеша отдельных тестов в conftest.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("PRISM_NO_CACHE", "1")
+        patch.setattr(check, "run_checks", record)
+        rc = cli.main(["check"])
+    assert len(reports) == 1, f"вызовов run_checks — {len(reports)}"
+    sections, ok = reports[0]
+    return sections, ok, rc
+
+
+def test_run_checks_no_failures(bank_check):
+    sections, ok, _ = bank_check
     fails = [(s["title"], text) for s in sections for st, text in s["items"] if st == "fail"]
     assert ok, f"нарушения целостности: {fails}"
 
 
-def test_run_checks_sections_present():
-    sections, _ = check.run_checks()
+def test_run_checks_sections_present(bank_check):
+    sections, _, _ = bank_check
     titles = {s["title"] for s in sections}
     assert {
         "Контракты метрики",
@@ -32,15 +53,15 @@ def test_run_checks_sections_present():
     } <= titles
 
 
-def test_every_item_has_known_status():
-    sections, _ = check.run_checks()
+def test_every_item_has_known_status(bank_check):
+    sections, _, _ = bank_check
     for s in sections:
         for status, _text in s["items"]:
             assert status in {"ok", "warn", "fail", "skip"}, status
 
 
-def test_cli_check_returns_zero():
-    assert cli.main(["check"]) == 0
+def test_cli_check_returns_zero(bank_check):
+    assert bank_check[2] == 0
 
 
 def test_cli_no_subcommand_shows_quickstart(capsys):
