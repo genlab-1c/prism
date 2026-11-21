@@ -20,7 +20,6 @@ import shlex
 import shutil
 import subprocess
 import threading
-import uuid
 from functools import lru_cache
 from pathlib import Path
 
@@ -28,6 +27,7 @@ from pydantic import BaseModel
 
 from harness.bank.task_yaml import read_task_yaml
 from harness.execute import measure_cache
+from harness.execute.docker import image_available, run_container
 from harness.execute.onec.assemble import CAND_CONTEXT, module_marker
 from harness.execute.onec.cache import assembly_inputs
 from harness.execute.onec.lock_trace import lock_before_balance_read
@@ -181,12 +181,7 @@ class OneCRunResult(BaseModel):
 
 def available() -> bool:
     """Docker + образ с платформой на месте."""
-    if shutil.which("docker") is None:
-        return False
-    res = subprocess.run(
-        ["docker", "image", "inspect", DOCKER_IMAGE], capture_output=True, text=True
-    )
-    return res.returncode == 0
+    return image_available(DOCKER_IMAGE)
 
 
 def unavailable_reason() -> str:
@@ -223,12 +218,7 @@ def _empty_cfg_cache() -> Path | None:
 
 
 def _in_container(work_dir: Path, script: str, timeout: int) -> subprocess.CompletedProcess:
-    """Выполнить shell-скрипт в контейнере платформы с примонтированным work_dir.
-
-    Контейнер именован: при таймауте python убивает только docker-клиента,
-    сам контейнер продолжал бы жить зомби и душить следующие прогоны — добиваем явно.
-    """
-    name = f"prism-onec-{uuid.uuid4().hex[:12]}"
+    """Запустить платформу в контейнере с примонтированным рабочим каталогом."""
     # Лимиты ресурсов контейнера — опционально через env (полезно при параллельных
     # прогонах, чтобы 1С-клиенты не выели всю память). По умолчанию НЕ заданы →
     # поведение бит-в-бит как раньше. Нехватка лимита = «не измерено», не неверный балл.
@@ -237,30 +227,11 @@ def _in_container(work_dir: Path, script: str, timeout: int) -> subprocess.Compl
         limits += ["--memory", os.environ["PRISM_ONEC_MEMORY"]]
     if os.environ.get("PRISM_ONEC_CPUS"):
         limits += ["--cpus", os.environ["PRISM_ONEC_CPUS"]]
-    try:
-        return subprocess.run(
-            [
-                "docker",
-                "run",
-                "--rm",
-                "--name",
-                name,
-                "--network=none",
-                *limits,
-                "-v",
-                f"{work_dir}:/work",
-                DOCKER_IMAGE,
-                "bash",
-                "-lc",
-                script,
-            ],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired:
-        subprocess.run(["docker", "kill", name], capture_output=True, text=True)
-        raise
+    return run_container(
+        [*limits, "-v", f"{work_dir}:/work", DOCKER_IMAGE, "bash", "-lc", script],
+        prefix="onec",
+        timeout=timeout,
+    )
 
 
 # Имя-заглушка для сборки, когда точки входа нет: тестам нужно ЧТО-ТО подставить вместо

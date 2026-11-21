@@ -27,8 +27,6 @@ from __future__ import annotations
 import copy
 import re
 import shutil
-import subprocess
-import uuid
 from pathlib import Path
 
 import yaml
@@ -36,6 +34,7 @@ from pydantic import BaseModel
 
 from harness.bank.task_yaml import read_task_yaml
 from harness.execute import measure_cache
+from harness.execute.docker import run_container
 from harness.execute.onec.assemble import CAND_CONTEXT, assemble_run_config, module_marker
 from harness.execute.onec.cache import assembly_inputs
 from harness.execute.onec.fixtures_gen import NOW_MARKER
@@ -204,30 +203,11 @@ timeout 120 xvfb-run-1c "$BIN" ENTERPRISE /IBConnectionString "File=/work/ib;" /
 sleep 2
 chmod -R a+rwX /work 2>/dev/null; true
 """
-    name = f"prism-operf-{uuid.uuid4().hex[:12]}"
-    try:
-        subprocess.run(
-            [
-                "docker",
-                "run",
-                "--rm",
-                "--name",
-                name,
-                "--network=none",
-                "-v",
-                f"{work_dir}:/work",
-                DOCKER_IMAGE,
-                "bash",
-                "-lc",
-                script,
-            ],
-            capture_output=True,
-            text=True,
-            timeout=STEP_TIMEOUT_S * 3,
-        )
-    except subprocess.TimeoutExpired:
-        subprocess.run(["docker", "kill", name], capture_output=True)
-        raise
+    run_container(
+        ["-v", f"{work_dir}:/work", DOCKER_IMAGE, "bash", "-lc", script],
+        prefix="operf",
+        timeout=STEP_TIMEOUT_S * 3,
+    )
 
 
 def _parse_db_ops(work_dir: Path, size: int, candidate_marker: str = CAND_CONTEXT) -> DbOpsResult:

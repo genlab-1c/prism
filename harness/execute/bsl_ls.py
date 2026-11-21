@@ -26,7 +26,8 @@ from urllib.parse import unquote, urlparse
 
 from pydantic import BaseModel
 
-from harness.loaders import PRISM
+from harness import PRISM
+from harness.execute.docker import image_available, run_container
 
 VERSION = "0.29.0"
 JAR = PRISM / "tools" / f"bsl-language-server-{VERSION}-exec.jar"
@@ -89,15 +90,7 @@ class DockerBSL(BaseModel):
     image: str = DOCKER_IMAGE
 
     def available(self) -> bool:
-        try:
-            return (
-                subprocess.run(
-                    ["docker", "image", "inspect", self.image], capture_output=True, timeout=10
-                ).returncode
-                == 0
-            )
-        except (subprocess.TimeoutExpired, FileNotFoundError):
-            return False
+        return image_available(self.image)
 
     def unavailable_reason(self) -> str:
         return (
@@ -113,10 +106,6 @@ class DockerBSL(BaseModel):
         out_dir.mkdir(parents=True, exist_ok=True)
         # --user uid хоста: чтобы bsl-json.json в /out был читаем на хосте (как DockerRunner)
         cmd = [
-            "docker",
-            "run",
-            "--rm",
-            "--network=none",
             "--user",
             f"{os.getuid()}:{os.getgid()}",
             "-v",
@@ -130,7 +119,7 @@ class DockerBSL(BaseModel):
             "--outputDir",
             "/out",
         ]
-        return _run_and_parse(cmd, out_dir)
+        return _run_and_parse(cmd, out_dir, docker=True)
 
 
 BSL = LocalBSL | DockerBSL
@@ -173,10 +162,14 @@ def analyze(src_dir: Path, out_dir: Path) -> dict[str, list[dict]]:
 # ── внутреннее ───────────────────────────────────────────────────────────────
 
 
-def _run_and_parse(cmd: list[str], out_dir: Path) -> dict[str, list[dict]]:
+def _run_and_parse(cmd: list[str], out_dir: Path, *, docker: bool = False) -> dict[str, list[dict]]:
     out_dir.mkdir(parents=True, exist_ok=True)
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_S)
     report_path = out_dir / "bsl-json.json"
+    report_path.unlink(missing_ok=True)
+    if docker:
+        proc = run_container(cmd, prefix="bsl", timeout=TIMEOUT_S)
+    else:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_S)
     if not report_path.exists():
         raise RuntimeError(
             f"BSL LS не создал отчёт (rc={proc.returncode}).\nstderr: {proc.stderr[-2000:]}"
