@@ -6,7 +6,7 @@ import os
 import secrets
 import tempfile
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from threading import RLock
 
@@ -104,7 +104,7 @@ def freeze(release: str, public: Path = PRISM) -> str:
     root = private_root(public)
     private = private_paths(public, data)
     opened = releases.package_paths(public, data)
-    frozen_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    frozen_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     revision = 1
     salt = secrets.token_bytes(32)
     stamp = {

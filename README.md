@@ -32,7 +32,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/1С:Предприятие-8.3.27.1508-red" alt="1С 8.3.27.1508">
   <img src="https://img.shields.io/badge/токенов-9.8M-orange" alt="токенов: 9.8M">
-  <img src="https://img.shields.io/badge/стек-BSL_LS_0.29.0_·_OneScript_2.0.1_·_Python_3.10.12-informational" alt="BSL LS 0.29.0 · OneScript 2.0.1 · Python 3.10.12">
+  <img src="https://img.shields.io/badge/стек-BSL_LS_0.29.0_·_OneScript_2.0.1_·_Python_3.14-informational" alt="BSL LS 0.29.0 · OneScript 2.0.1 · Python 3.14">
 </p>
 <p align="center">
   🔍 <b>Живой интерактивный лидерборд</b> — сортировка, сравнение моделей, реальный код по задачам:<br>
@@ -149,7 +149,7 @@ PRISM создан, чтобы дать индустрии 1С честный, �
 
 ## Быстрый старт
 
-**Что нужно заранее:** **Docker**, **Python 3.10+**, **make**. Для категории B — образ
+**Что нужно заранее:** **Docker**, **Python 3.12+**, **make**. Для категории B — образ
 учебной 1С (`prism-onec`, собирается из своего дистрибутива; как получить — подскажет
 `make onec-guide`) и **ключи API** моделей в `.env` (нужны для генерации; для готового
 лидерборда — нет).

@@ -27,7 +27,7 @@ jobs:
         uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-          python-version: "3.11"
+          python-version: "3.14"
 
       - name: Синхронизация окружения (пакет + dev-группа)
         run: uv sync

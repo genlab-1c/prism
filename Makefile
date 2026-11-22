@@ -90,7 +90,7 @@ onec-guide:  ## как добыть дистрибутив учебной 1С д
 
 ##@ Разработка
 venv: $(VENV)  ## python-окружение (.venv) — uv sync
-$(VENV): pyproject.toml
+$(VENV): pyproject.toml uv.lock .python-version
 	$(UV) sync
 	@touch $(VENV)
 test: venv  ## все тесты параллельно -n auto (интеграция с реальной 1С/OneScript — минуты; MODE=docker)
