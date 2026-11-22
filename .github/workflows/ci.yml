@@ -1,16 +1,11 @@
 name: CI
 
-# Fast-ярус: на каждый push и PR. Линт + гигиена + юнит-тесты без инструментов.
-# Интеграционные тесты (M через OneScript, S/O через BSL LS) и когерентность эталонов
-# гейтятся skipif по наличию инструмента — здесь их нет, поэтому они сами пропускаются.
-# Тяжёлый full-ярус (с инструментами в образе prism-tools) добавим отдельно.
-#
-# Окружение ставит uv (astral-sh/setup-uv): `uv sync` собирает .venv из pyproject.toml
-# (рантайм + dev-группа), `uv run` запускает инструменты в нём. См. Makefile / docs/cli.md.
-
 on:
   push:
   pull_request:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -18,34 +13,57 @@ concurrency:
 
 jobs:
   fast:
-    name: lint + unit (без инструментов)
+    name: Python ${{ matrix.python }}${{ matrix.experimental && ' (эксперимент)' || '' }}
     runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.12"
+            experimental: false
+          - python: "3.13"
+            experimental: false
+          - python: "3.14"
+            experimental: false
+          - python: "3.15"
+            experimental: true
+
     steps:
       - uses: actions/checkout@v4
-
-      - name: Установка uv (+ кеш зависимостей)
-        uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-          python-version: "3.14"
+          python-version: ${{ matrix.python }}
 
-      - name: Синхронизация окружения (пакет + dev-группа)
-        run: uv sync
+      - name: Установка по uv.lock
+        if: ${{ !matrix.experimental }}
+        run: uv sync --python "${{ matrix.python }}" --locked
+
+      # Только в одноразовой копии экспериментальной задачи CI.
+      - name: Проверка совместимости с обновлёнными зависимостями
+        if: matrix.experimental
+        run: uv sync --python "${{ matrix.python }}" -P pydantic -P pydantic-core -P pyyaml -P coverage
+
+      - name: Проверка интерпретатора и CLI
+        run: |
+          .venv/bin/python -c "import sys; assert sys.version_info[:2] == tuple(map(int, '${{ matrix.python }}'.split('.')))"
+          .venv/bin/prism --version
+          .venv/bin/prism check --static
 
       - name: Кеш окружений pre-commit
+        if: matrix.python == '3.14'
         uses: actions/cache@v4
         with:
           path: ~/.cache/pre-commit
-          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
+          key: pre-commit-${{ matrix.python }}-${{ hashFiles('.pre-commit-config.yaml') }}
 
-      - name: Ruff (линт)
-        run: uv run ruff check .
+      - name: Стиль и гигиена файлов
+        if: matrix.python == '3.14'
+        run: |
+          .venv/bin/ruff check .
+          .venv/bin/ruff format --check .
+          .venv/bin/pre-commit run --all-files --show-diff-on-failure
 
-      - name: Ruff format (проверка форматирования)
-        run: uv run ruff format --check .
-
-      - name: Гигиена файлов (pre-commit; commitizen — стадия commit-msg, здесь не запускается)
-        run: uv run pre-commit run --all-files --show-diff-on-failure
-
-      - name: Юнит-тесты + покрытие (интеграция M/S/O скипнется — инструментов нет)
-        run: uv run pytest -q --cov=harness --cov-report=term
+      - name: Быстрые тесты
+        run: .venv/bin/python -m pytest -q -m "not slow" ${{ matrix.python == '3.14' && '--cov=harness --cov-report=term' || '' }}
