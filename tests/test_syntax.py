@@ -12,8 +12,8 @@ from __future__ import annotations
 import pytest
 
 from harness.execute import bsl_ls
-from harness.loaders import load_protocol_l1
 from harness.score import syntax
+from harness.score.metrics import load_protocol_l1
 
 
 @pytest.fixture(scope="module")
@@ -242,3 +242,11 @@ def test_no_engine_verdict_changes_nothing(proto):
     """Раннер недоступен — вердикта нет, считает только парсер (как было раньше)."""
     score, detail = syntax.score_s([], proto, module_text="Функция Ф() КонецФункции")
     assert score == 10 and "engine_parsed" not in detail
+
+
+def test_zero_gap_keeps_adjacent_errors_separate(proto):
+    variant = proto.model_copy(deep=True)
+    variant.axes["S"].cluster_gap = 0
+    errors = [diag("ParseError", 1), diag("ParseError", 2)]
+    assert syntax.score_s(errors, proto)[1]["root_causes"] == 1
+    assert syntax.score_s(errors, variant)[1]["root_causes"] == 2

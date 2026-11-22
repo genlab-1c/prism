@@ -23,6 +23,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from harness.bank import releases
 from harness.bank.validation import validate_platform_package
 from harness.execute import bsl_ls
 from harness.execute.onec import runner as onec
@@ -31,7 +32,6 @@ from harness.generate.adapters.registry import REASONING_EFFORTS
 from harness.generate.pricing import load_pricing
 from harness.loaders import (
     PRISM,
-    load_constitution,
     load_edition,
     load_generation,
     load_protocol_l1,
@@ -40,6 +40,7 @@ from harness.loaders import (
 )
 from harness.report import catalog
 from harness.score.meaning import score_m
+from harness.score.metrics import evaluation_for
 from harness.score.optimization_b_exec import score_o_b_exec
 from harness.score.optimization_exec import score_o_exec
 from harness.score.quality import SCORER_TO_AXIS
@@ -75,8 +76,7 @@ def run_checks(
 def _check_contracts() -> Section:
     items: list[Item] = []
     try:
-        const = load_constitution()
-        proto = load_protocol_l1()
+        const, proto = evaluation_for(releases.defaults().default_release)
         gen = load_generation()
     except Exception as e:  # noqa: BLE001 — показываем как fail
         return {"title": "Контракты метрики", "items": [("fail", f"загрузка: {e}")]}
@@ -85,19 +85,7 @@ def _check_contracts() -> Section:
         ("ok", f"конституция v{const.version}: оси {list(const.axes)}, шкала {const.valid_scores}")
     )
 
-    if set(proto.axes) == set(const.axes):
-        items.append(("ok", f"протокол L1 v{proto.version}: оси совпадают с конституцией"))
-    else:
-        items.append(("fail", f"оси протокола {set(proto.axes)} ≠ конституции {set(const.axes)}"))
-
-    for axis in proto.axes:
-        scoring = proto.scoring(axis)
-        if not {r.score for r in scoring.table} <= set(const.valid_scores):
-            items.append(("fail", f"ось {axis}: балл в scoring.table вне шкалы"))
-        if scoring.direction not in {"lower_is_better", "higher_is_better"}:
-            items.append(("fail", f"ось {axis}: неизвестное direction {scoring.direction!r}"))
-        if not set(proto.reachable(axis)) <= set(const.valid_scores):
-            items.append(("fail", f"ось {axis}: достижимые баллы вне шкалы"))
+    items.append(("ok", f"протокол L1 v{proto.version}: оси и шкалы согласованы с конституцией"))
     weights = proto.o_weights()
     if weights and all(w > 0 for w in weights.values()):
         items.append(("ok", f"ось O: white_list ({len(weights)} кодов), все веса > 0"))

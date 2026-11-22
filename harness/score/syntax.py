@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import re
 
-from harness.loaders import ProtocolL1
+from harness.score.metrics import ProtocolL1
 
 # Структурная парность: открывающее ключевое слово → закрывающее.
 # Считаем ОБА языка: BSL принимает и русские, и английские ключевые слова, а модели их мешают
@@ -63,7 +63,7 @@ def score_s(
 ) -> tuple[int, dict]:
     """S = компилируемость: парность + причины парсера + вердикт движка → балл."""
     s_axis = protocol.axes["S"]
-    gap = s_axis.cluster_gap or 3
+    gap = s_axis.cluster_gap
     blocker_codes = set(s_axis.compile_blocker_codes or [])
 
     balanced, balance_detail = (True, {}) if module_text is None else _check_balance(module_text)
