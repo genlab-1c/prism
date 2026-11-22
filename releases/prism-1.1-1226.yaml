@@ -1,0 +1,47 @@
+id: prism-1.1-1226
+family: prism-1
+version: "1.1"
+title: PRISM-1.1
+subtitle: Прикладная генерация кода 1С
+description: >-
+  Модели решают прикладные задачи на платформе «1С:Предприятие 8».
+  В одной задаче нужно сочетать несколько механизмов платформы, выбрать
+  подходящие источники данных и учесть правила предметной области.
+
+# Месяц выпуска для витрины. До публичного запуска обе даты остаются пустыми.
+month: "2026-12"
+status: draft
+opened_at: null
+closed_at: null
+
+# Все задачи выпуска платформенные. Категорию наследуют пакеты без собственного значения.
+category: B
+
+generation:
+  # Поиск метаданных в категории B. Ограничиваем число раундов и загрузок структур.
+  # При unique_structures: true повторы не расходуют лимит структур.
+  metadata_search:
+    rounds: 12
+    structures: 10
+    unique_structures: true
+
+evaluation:
+  methodology: SMOP
+  protocol_version: "1.4.0"      # Правила автоматической оценки L1 (metrics/smop_l1_auto.yaml)
+  constitution_version: "1.3.0"  # Определения осей и формула Q (metrics/smop.yaml)
+  hidden_tests: true
+  # Сохранять снимок версий пакетов и настроек для проверки совместимости прогонов.
+  audit: true
+  environments:
+    B: 1c-enterprise
+
+# open_target — план открытой части. Для закрытой части count — уже есть, target — запланировано.
+# Текущее число открытых задач определяется длиной списка tasks.
+open_target: 25
+holdout:
+  count: 10
+  target: 10
+
+# Каталоги открытых пакетов относительно корня репозитория.
+tasks:
+  - tasks/prism-1/1.1/P1-1-001_price-list-matching
