@@ -201,3 +201,46 @@ def test_fixed_width_task_number(tmp_path, number):
     else:
         with pytest.raises(ValueError, match="001 до 999"):
             Task(**fields)
+
+
+@pytest.mark.parametrize(
+    "change, error",
+    [
+        ({"direction": "higher_is_beter"}, "direction"),
+        ({"cpu_limit_s": 0}, "cpu_limit_s"),
+        ({"table": [{"score": 10, "bound": float("nan")}, {"score": 2, "else": True}]}, "bound"),
+        ({"table": []}, "else"),
+        ({"table": [{"score": 10, "bound": 1}]}, "else"),
+        ({"table": [{"score": 10}, {"score": 0, "else": True}]}, "bound"),
+        (
+            {
+                "table": [
+                    {"score": 10, "bound": 1},
+                    {"score": 8, "bound": 0},
+                    {"score": 2, "else": True},
+                ]
+            },
+            "Пороги",
+        ),
+        ({"table": [{"score": 9, "bound": 0}, {"score": 2, "else": True}]}, "вне шкалы"),
+    ],
+)
+def test_invalid_release_scoring_rejected(bank, change, error):
+    copytree(PRISM / "metrics", bank / "metrics")
+    path = bank / "metrics/smop_l1_auto.yaml"
+    spec = yaml.safe_load(path.read_text())
+    spec["axes"]["O"]["b_rows_scoring"].update(change)
+    path.write_text(yaml.safe_dump(spec))
+    with pytest.raises(ValueError, match=error):
+        evaluation_for(NEW, bank)
+
+
+@pytest.mark.parametrize("gate", [{"m_belwo": 5}, {"m_below": 11}, {"m_below": -1}])
+def test_bad_gate_does_not_silently_disable_optimization_check(bank, gate):
+    copytree(PRISM / "metrics", bank / "metrics")
+    path = bank / "metrics/smop_l1_auto.yaml"
+    spec = yaml.safe_load(path.read_text())
+    spec["axes"]["O"]["correctness_gate"] = gate
+    path.write_text(yaml.safe_dump(spec))
+    with pytest.raises(ValueError, match="correctness_gate"):
+        evaluation_for(NEW, bank)

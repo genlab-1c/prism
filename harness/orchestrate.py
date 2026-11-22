@@ -29,6 +29,7 @@ from pathlib import Path
 
 from rich.table import Table
 
+from harness.bank import releases
 from harness.execute import bsl_ls
 from harness.execute.onec import runner as onec
 from harness.execute.runner import Runner, get_runner
@@ -37,14 +38,13 @@ from harness.loaders import (
     Constitution,
     ProtocolL1,
     Task,
-    load_constitution,
     load_edition,
     load_generation,
-    load_protocol_l1,
     load_tasks,
 )
 from harness.score.meaning import band as m_band
 from harness.score.meaning import fine_m, score_m
+from harness.score.metrics import evaluation_for
 from harness.score.optimization import score_o
 from harness.score.optimization_b_exec import score_o_b_exec
 from harness.score.optimization_exec import score_o_exec
@@ -62,8 +62,8 @@ def o_correctness_gate(protocol: ProtocolL1) -> float:
     задачу не решает. Значение живёт в YAML — порогов в коде репозиторий не держит;
     ключа нет → гейта нет, а не «подставим пять от себя».
     """
-    gate = (protocol.axes["O"].correctness_gate or {}).get("m_below")
-    return float("-inf") if gate is None else float(gate)
+    gate = protocol.axes["O"].correctness_gate
+    return float("-inf") if gate is None else gate.m_below
 
 
 def _concurrency() -> int:
@@ -193,7 +193,7 @@ def _score_syntax(
                 "errors": run.compile_errors,
                 "compiler_exit": run.compiler_exit,
             }
-        gap = protocol.axes["S"].cluster_gap or 3  # соседние ошибки = одна корневая причина
+        gap = protocol.axes["S"].cluster_gap  # соседние ошибки = одна корневая причина
         clusters = _cluster_lines(sorted(run.compile_error_lines), gap)
         score = protocol.scoring("S").score_for(clusters)
         if clusters:
@@ -368,8 +368,7 @@ def run(
     model_names: set[str] | None = None,
     task_ids: set[str] | None = None,
 ) -> dict:
-    constitution = load_constitution()
-    protocol = load_protocol_l1()
+    constitution, protocol = evaluation_for(releases.defaults().default_release)
     edition = load_edition(edition_name)
     tasks = {t.id: t for t in load_tasks()}
     requested = {SCORER_TO_AXIS[s] for s in edition.scorers if s in SCORER_TO_AXIS}

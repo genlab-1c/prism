@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from harness import PRISM
 from harness.bank import releases
@@ -29,7 +29,7 @@ class Constitution(BaseModel):
 
     valid_scores: list[int]
     axes: dict[str, AxisSpec]
-    q_formula: str  # mean_of_applicable
+    q_formula: Literal["mean_of_applicable"]
     q_primary_result: str  # vector
     thresholds: dict[str, int]  # high / acceptable / low
     version: str
@@ -88,7 +88,9 @@ def load_constitution(root: Path = PRISM, *, version: str | None = None) -> Cons
 class ScoringRule(BaseModel):
     """Строка таблицы scoring.table: порог → балл (см. шапку smop_l1_auto.yaml)."""
 
-    model_config = ConfigDict(populate_by_name=True)
+    model_config = ConfigDict(
+        populate_by_name=True, extra="forbid", strict=True, allow_inf_nan=False
+    )
 
     score: int
     bound: float | None = None  # граница сравнения (нет у хвостовой строки)
@@ -101,26 +103,49 @@ class Scoring(BaseModel):
 
     model_config = ConfigDict(extra="allow")  # unit/floor_note/recall_rule — справочные
 
-    direction: str  # lower_is_better | higher_is_better
+    direction: Literal["lower_is_better", "higher_is_better"]
     table: list[ScoringRule]
-    anchor_max: int | None = None
-    cpu_limit_s: int | None = (
-        None  # O-исп: бюджет процессорного времени на один размер входа  # предел балла для «пойманного» якоря (гейт двух якорей)
-    )
+    anchor_max: int | None = None  # предел балла для медленного якоря
+    cpu_limit_s: int | None = Field(default=None, gt=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_table(self):
+        if not self.table or not self.table[-1].is_else:
+            raise ValueError("Последняя строка таблицы должна содержать else: true")
+        if self.table[-1].bound is not None or self.table[-1].exclusive:
+            raise ValueError("Для else нельзя задавать границу")
+        previous = None
+        for rule in self.table[:-1]:
+            if rule.is_else or rule.bound is None:
+                raise ValueError("До else нужны строки с порогами bound")
+            if previous is not None:
+                ordered = (
+                    rule.bound > previous
+                    if self.direction == "lower_is_better"
+                    else rule.bound < previous
+                )
+                if not ordered:
+                    raise ValueError("Пороги должны идти по порядку от лучшего к худшему")
+            previous = rule.bound
+        return self
 
     def score_for(self, signal: float) -> int:
         """Балл по сигналу: строки сверху вниз, первый подходящий порог."""
         higher = self.direction == "higher_is_better"
-        for rule in self.table:
-            if rule.is_else:
-                return rule.score
+        for rule in self.table[:-1]:
             if higher:
                 hit = signal > rule.bound if rule.exclusive else signal >= rule.bound
             else:
                 hit = signal < rule.bound if rule.exclusive else signal <= rule.bound
             if hit:
                 return rule.score
-        return self.table[-1].score  # подстраховка, если нет else-строки
+        return self.table[-1].score
+
+
+class CorrectnessGate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    m_below: float = Field(strict=True, ge=0, le=10)
+    why: str | None = None
 
 
 class L1Axis(BaseModel):
@@ -128,7 +153,7 @@ class L1Axis(BaseModel):
 
     model_config = ConfigDict(extra="allow")  # instrument/signal/measures — справочные
 
-    scoring: Scoring | None = None
+    scoring: Scoring
     exec_scoring: Scoring | None = (
         None  # O: исполнительная нога (категория A): отклонение роста от оптимума → балл
     )
@@ -140,9 +165,11 @@ class L1Axis(BaseModel):
     )
     pre_check: dict | None = None  # сразу 0 в обход таблицы баллов (оси S, P)
     compile_check: dict | None = None  # S кат. A: вердикт «собирается» от движка исполнения
-    correctness_gate: dict | None = None  # O: ниже какого M оптимальность не меряем
-    cpu_limit_s: int | None = None  # M: бюджет процессорного времени прогона тестов
-    cluster_gap: int | None = None  # S: соседние ParseError ≤N строк = одна причина
+    correctness_gate: CorrectnessGate | None = None  # O: ниже какого M оптимальность не меряем
+    cpu_limit_s: int | None = Field(default=None, gt=0, strict=True)
+    cluster_gap: int = Field(
+        default=3, ge=0, strict=True
+    )  # S: соседние ParseError ≤N строк = одна причина
     compile_blocker_codes: list[str] | None = (
         None  # S: не-ParseError диагностики «не скомпилируется»
     )
@@ -163,9 +190,7 @@ class ProtocolL1(BaseModel):
     version: str
 
     def scoring(self, axis: str) -> Scoring:
-        s = self.axes[axis].scoring
-        assert s, f"у оси {axis} нет блока scoring в протоколе L1"
-        return s
+        return self.axes[axis].scoring
 
     def reachable(self, axis: str) -> list[int]:
         """Достижимые баллы = score из таблицы (+ 0, если у оси есть pre_check)."""
@@ -235,4 +260,17 @@ def evaluation_for(release: str, root: Path = PRISM) -> tuple[Constitution, Prot
         raise ValueError(f"{release}: evaluation.constitution_version — {exc}") from exc
     if set(protocol.axes) != set(constitution.axes):
         raise ValueError(f"{release}: оси протокола и конституции не совпадают")
+    allowed = set(constitution.valid_scores)
+    for name, axis in protocol.axes.items():
+        tables = {"scoring": set(protocol.reachable(name))}
+        for key in ("exec_scoring", "b_exec_scoring", "b_rows_scoring"):
+            scale = getattr(axis, key)
+            if scale is not None:
+                tables[key] = {row.score for row in scale.table}
+        for key, scores in tables.items():
+            invalid = scores - allowed
+            if invalid:
+                raise ValueError(
+                    f"{release}: {name}.{key} содержит баллы вне шкалы SMOP {sorted(invalid)}"
+                )
     return constitution, protocol
