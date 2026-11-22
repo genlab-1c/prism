@@ -17,6 +17,17 @@ from harness.schemas.tasks import TaskAuthor, TaskId
 from harness.utils.yaml import read_yaml
 
 
+def main_profile_paths(folder: Path) -> tuple[Path, Path]:
+    """Одна пара файлов на пакет. При миграции запрещаем смешивать две схемы."""
+    legacy = folder / "perf.yaml", folder / "perf_baseline.bsl"
+    current = folder / "profiles/main.yaml", folder / "profiles/main_baseline.bsl"
+    if any(p.exists() for p in current):
+        if any(p.exists() for p in legacy):
+            raise ValueError(f"{folder.name}: конфликт perf.yaml и profiles/main.yaml")
+        return current
+    return legacy
+
+
 def _load_profile(path: Path) -> TaskPerf:
     try:
         return TaskPerf.model_validate(read_yaml(path))
@@ -79,7 +90,7 @@ class Task(BaseModel):
         if not self.optimization_applicable and (self.perf or self.scored_profiles):
             raise ValueError("профиль O при отключённой оси")
         if self.requires_platform_profile and self.perf is None:
-            raise ValueError("нет файла perf.yaml")
+            raise ValueError(f"нет файла {main_profile_paths(self.dir)[0].relative_to(self.dir)}")
         if self.category == "B" and self.perf is not None:
             try:
                 self.perf.validate_platform(
@@ -87,7 +98,9 @@ class Task(BaseModel):
                     min_sizes=3 if self.requires_platform_profile else 2,
                 )
             except ValueError as exc:
-                raise ValueError(f"perf.yaml: {exc}") from exc
+                raise ValueError(
+                    f"{main_profile_paths(self.dir)[0].relative_to(self.dir)}: {exc}"
+                ) from exc
 
     # Профили принадлежат конкретной сборке задачи. Копии в другом каталоге
     # и изменённые файлы должны проходить повторную проверку.
@@ -186,9 +199,8 @@ def load_tasks(
             continue
         task_dir = task_yaml.parent
         tests_path = task_dir / "tests.yaml"
-        perf_path = task_dir / "perf.yaml"
+        perf_path, baseline_path = main_profile_paths(task_dir)
         canonical_path = task_dir / "canonical.bsl"
-        baseline_path = task_dir / "perf_baseline.bsl"
         tasks.append(
             Task(
                 **doc,

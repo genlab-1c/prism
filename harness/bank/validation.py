@@ -8,10 +8,11 @@ from pathlib import Path
 import yaml
 
 from harness.bank.fixtures import check_fixtures
-from harness.bank.tasks import Task
+from harness.bank.tasks import Task, main_profile_paths
 from harness.execute.onec.perf_run import scale_fixtures
 from harness.execute.onec.runner import SUB_RE
 from harness.generate.context import SpecMetadataProvider
+from harness.schemas.controls import ControlManifest
 from harness.utils.yaml import read_yaml
 
 # Обрезка текста исключения в tests.bsl. Служебный префикс 1С
@@ -44,6 +45,28 @@ def _check_entry(task: Task, path: Path) -> None:
         )
 
 
+def load_controls(task: Task) -> ControlManifest | None:
+    folder = task.dir / "controls"
+    path = folder / "manifest.yaml"
+    if folder.is_symlink() or path.is_symlink():
+        raise ValueError("Ссылки в controls/ запрещены")
+    if not path.exists():
+        return None
+    try:
+        manifest = ControlManifest.model_validate(_mapping(path))
+    except ValueError as exc:
+        raise ValueError(f"controls/manifest.yaml: {exc}") from exc
+    files = {f.name: f for f in folder.glob("*.bsl")}
+    diff = set(manifest.passed) ^ files.keys()
+    if diff:
+        raise ValueError(f"controls/manifest.yaml: расхождение списка файлов {sorted(diff)}")
+    for f in files.values():
+        if f.is_symlink() or not f.is_file():
+            raise ValueError(f"controls/{f.name}: требуется обычный файл")
+        _check_entry(task, f)
+    return manifest
+
+
 def _check_links(task: Task) -> None:
     spec = _mapping(task.dir / "config_spec.yaml")
     objects = SpecMetadataProvider(spec).call("list_objects", {}).splitlines()
@@ -54,6 +77,7 @@ def _check_links(task: Task) -> None:
     if document and document not in spec.get("documents", {}):
         raise ValueError(f"interface.candidate_object_document: неизвестный документ {document}")
     _check_entry(task, task.dir / "canonical.bsl")
+    load_controls(task)
     alternative = task.dir / "alternative.bsl"
     if alternative.exists():
         _check_entry(task, alternative)
@@ -65,7 +89,8 @@ def _check_links(task: Task) -> None:
     task.validate_main_profile()
     if task.perf is None:
         return
-    profiles = {"perf.yaml": (task.perf, task.dir / "perf_baseline.bsl")}
+    main, anchor = main_profile_paths(task.dir)
+    profiles = {str(main.relative_to(task.dir)): (task.perf, anchor)}
     profiles.update({f"profiles/{k}.yaml": v for k, v in task.additional_profiles().items()})
     for filename, (profile, baseline) in profiles.items():
         _check_entry(task, baseline)
@@ -80,15 +105,17 @@ def _check_links(task: Task) -> None:
 def validate_platform_package(task: Task) -> list[str]:
     """Ошибки одного пакета. Не запускает код кандидата, 1С и внешние инструменты."""
     required = ["config_spec.yaml", "fixtures.yaml", "tests.bsl", "canonical.bsl"]
-    if task.requires_platform_profile:
-        required.append("perf.yaml")
-    if task.perf is not None or "perf.yaml" in required:
-        required.append("perf_baseline.bsl")
+    try:
+        main, anchor = (str(p.relative_to(task.dir)) for p in main_profile_paths(task.dir))
+    except ValueError as exc:
+        return [str(exc)]
+    if task.requires_platform_profile or task.perf is not None:
+        required.extend([main, anchor])
     errors = [f"нет файла {name}" for name in required if not (task.dir / name).is_file()]
+    if task.perf is None and (task.dir / anchor).exists():
+        errors.append(f"{anchor} без профиля {main}")
     if not task.prompt.strip() or not task.entry_point_patterns:
         errors.append("task.yaml: пустое условие или список точек входа")
-    if task.perf is None and (task.dir / "perf_baseline.bsl").exists():
-        errors.append("perf_baseline.bsl без профиля perf.yaml")
     if errors:
         return errors
     try:
