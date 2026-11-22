@@ -35,6 +35,7 @@ from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, T
 
 from harness.loaders import PRISM, ModelEntry, Task, load_edition, load_generation, load_tasks
 from harness.ui import console
+from harness.utils.runtime import runtime_snapshot
 
 from .adapters.base import Adapter
 from .budget import CostMeter, estimate_cost
@@ -156,6 +157,8 @@ class GenerationRunner:
         if write:
             parts_dir.mkdir(parents=True, exist_ok=True)
 
+        runtime = runtime_snapshot()
+
         def work(task: Task, key: str) -> tuple[tuple[str, str], TaskResult | None]:
             if meter.exceeded():  # кап исчерпан → новые пары не запускаем
                 self._progress(
@@ -168,7 +171,9 @@ class GenerationRunner:
             if sem:
                 sem.acquire()
             try:
-                tr = self._run_pair(task, key, self.models[key], category, edition.context)
+                tr = self._run_pair(
+                    task, key, self.models[key], category, edition.context, runtime=runtime
+                )
             except Exception as e:  # noqa: BLE001 — пара упала жёстко: не роняем прогон
                 self._progress(
                     f"  ● {task.name} · {self.models[key].name}: {e} — resume повторит",
@@ -313,7 +318,14 @@ class GenerationRunner:
 
     # ── одна пара (задача, модель) ─────────────────────────────────────────────
     def _run_pair(
-        self, task: Task, key: str, entry: ModelEntry, category: str, context_mode: str
+        self,
+        task: Task,
+        key: str,
+        entry: ModelEntry,
+        category: str,
+        context_mode: str,
+        *,
+        runtime: dict[str, str | None],
     ) -> TaskResult:
         adapter = self.adapter_factory(key, entry)
         tr = TaskResult(
@@ -356,6 +368,7 @@ class GenerationRunner:
             ci, co, ct = self._cost(entry.id, out.tokens_input, out.tokens_output)
             run = RunResult(
                 run_index=i,
+                runtime=runtime,
                 seed=seed,
                 temperature=temperature,
                 success=out.success,

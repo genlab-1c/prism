@@ -244,6 +244,7 @@ def test_partial_rescore_filters_by_model_name_not_id(tmp_path, monkeypatch):
 
     assert [g["model_id"] for g in res["tasks"]] == ["z-ai/glm-4.7-flash", "glm-4.7-flash"]
     assert all(g["model_name"] == "GLM-4.7 Flash" for g in res["tasks"])
+    assert all(r["runtime"]["python_version"] for g in res["tasks"] for r in g["runs"])
 
 
 def test_partial_rescore_unknown_name_selects_nothing(tmp_path, monkeypatch):
