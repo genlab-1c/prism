@@ -189,6 +189,8 @@ def test_checkpoint_writes_parts_and_final(tmp_path):
     exp = runner.run_experiment("A", model_keys=["claude"], task_ids=["A1", "A2"])
     assert (tmp_path / f"{exp.experiment_name}.json").exists()  # финал собран
     parts = list((tmp_path / f"{exp.experiment_name}.parts").glob("*.json"))
+    for part in parts:
+        assert json.loads(part.read_text())["runs"][0]["runtime"]["python_version"]
     assert {p.stem for p in parts} == {"A1__claude", "A2__claude"}  # чекпойнт на пару
 
 

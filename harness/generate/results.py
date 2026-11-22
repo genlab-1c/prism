@@ -13,6 +13,7 @@ class RunResult(BaseModel):
     """Один прогон генерации (task × model × run)."""
 
     run_index: int
+    runtime: dict[str, str | None] | None = None
     seed: int | None = None
     temperature: float = 0.0
     response: str = ""

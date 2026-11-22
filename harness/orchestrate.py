@@ -52,6 +52,7 @@ from harness.score.platform import score_p
 from harness.score.quality import SCORER_TO_AXIS, compute_q, coverage
 from harness.score.syntax import _cluster_lines, score_s, syntax_ceiling
 from harness.ui import brand_title, console, progress_bar
+from harness.utils.runtime import runtime_snapshot
 
 
 def o_correctness_gate(protocol: ProtocolL1) -> float:
@@ -403,6 +404,7 @@ def run(
             )
 
     # Фаза 1: один батч BSL LS на всех кандидатов (старт JVM дорог) → {имя: диагностики}
+    runtime = runtime_snapshot()
     diags_by_file = _batch_diagnostics(records, requested, work_root)
 
     # Фаза 2: скоринг по осям. Кандидаты независимы → считаем параллельно (на баллы
@@ -465,6 +467,7 @@ def run(
                 "runs": [],
             },
         )
+        res["run"]["runtime"] = runtime
         group["runs"].append(res["run"])
 
     return {
