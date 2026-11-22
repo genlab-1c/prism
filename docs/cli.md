@@ -19,7 +19,7 @@ description: "Справочник команды prism: установка и �
 `make onec-guide`) и **ключи API** моделей в `.env` (нужны для генерации; чтобы смотреть
 готовый лидерборд — нет).
 
-Для разработки в `.python-version` выбран CPython 3.14. На Python 3.12 и 3.13 можно явно выбрать интерпретатор командой `uv sync --locked --python 3.12` или `uv sync --locked --python 3.13`. Для следующих вызовов `uv run` и `make` задайте ту же версию через `UV_PYTHON`. Проверить фактическую версию можно командой `.venv/bin/python -V`.
+Для разработки в `.python-version` выбран CPython 3.14. На Python 3.12 и 3.13 можно явно выбрать интерпретатор командой `uv sync --locked --python 3.12` или `uv sync --locked --python 3.13`. Для следующих вызовов `uv run` и `make` задайте ту же версию через `UV_PYTHON`. Проверить фактическую версию можно командой `.venv/bin/python -V`. Python 3.15 пока проверяется в CI отдельно с обновлением части зависимостей.
 
 Окружение управляет [uv](https://docs.astral.sh/uv/) (нет uv? — `curl -LsSf
 https://astral.sh/uv/install.sh | sh`; или соберите окружение обычным
