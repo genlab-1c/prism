@@ -1,0 +1,27 @@
+catalogs:
+  Контрагенты: { hierarchical: false }
+  Поставщики: { hierarchical: false }
+  ПрофилиОбмена: { hierarchical: false }
+  КлючиЗамера: { hierarchical: false }
+information_registers:
+  НастройкиОбмена:
+    periodicity: Nonperiodical
+    dimensions:
+      Контрагент: { type: СправочникСсылка.Контрагенты }
+      Ключ: { type: Строка, length: 60 }
+    resources:
+      Значение: { type: Строка, length: 200 }
+  НастройкиПоставщиков:
+    periodicity: Nonperiodical
+    dimensions:
+      Поставщик: { type: СправочникСсылка.Поставщики }
+      Ключ: { type: Строка, length: 60 }
+    resources:
+      Значение: { type: Строка, length: 200 }
+  ПараметрыПрофилей:
+    periodicity: Nonperiodical
+    dimensions:
+      Профиль: { type: СправочникСсылка.ПрофилиОбмена }
+      Ключ: { type: Строка, length: 60 }
+    resources:
+      Значение: { type: Строка, length: 200 }
