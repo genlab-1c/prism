@@ -1,0 +1,45 @@
+catalogs:
+  ЗоныДоставки: { hierarchical: false }
+  Номенклатура:
+    hierarchical: false
+    attributes:
+      Вес: { type: Число, length: 12, precision: 4 }
+      Объем: { type: Число, length: 12, precision: 6 }
+      ВесУпаковки: { type: Число, length: 12, precision: 4 }
+constants:
+  КоэффициентОбъемногоВеса: { type: Число, length: 10, precision: 3 }
+  КоэффициентОбъемногоВесаВозврата: { type: Число, length: 10, precision: 3 }
+documents:
+  ЗаказКлиента:
+    attributes:
+      ЗонаДоставки: { type: СправочникСсылка.ЗоныДоставки }
+    tabular_sections:
+      Товары:
+        attributes:
+          Номенклатура: { type: СправочникСсылка.Номенклатура }
+          Количество: { type: Число, length: 12, precision: 4 }
+  ЗаказПоставщику:
+    attributes:
+      ЗонаДоставки: { type: СправочникСсылка.ЗоныДоставки }
+    tabular_sections:
+      Товары:
+        attributes:
+          Номенклатура: { type: СправочникСсылка.Номенклатура }
+          Количество: { type: Число, length: 12, precision: 4 }
+information_registers:
+  ТарифыДоставки:
+    periodicity: Nonperiodical
+    dimensions:
+      Зона: { type: СправочникСсылка.ЗоныДоставки }
+      ВесОт: { type: Число, length: 12, precision: 4 }
+    resources:
+      ВесДо: { type: Число, length: 12, precision: 4 }
+      Цена: { type: Число, length: 12, precision: 2 }
+  ТарифыВозврата:
+    periodicity: Nonperiodical
+    dimensions:
+      Зона: { type: СправочникСсылка.ЗоныДоставки }
+      ВесОт: { type: Число, length: 12, precision: 4 }
+    resources:
+      ВесДо: { type: Число, length: 12, precision: 4 }
+      Цена: { type: Число, length: 12, precision: 2 }
