@@ -1,0 +1,49 @@
+catalogs:
+  Склады: { hierarchical: false }
+  Номенклатура: { hierarchical: false }
+  ЗоныСклада: { hierarchical: false }
+documents:
+  ЗаказКлиента:
+    registers: [РезервыТоваров]
+    tabular_sections:
+      Товары:
+        attributes:
+          Номенклатура: { type: СправочникСсылка.Номенклатура }
+          Количество: { type: Число, length: 15, precision: 3 }
+  ВводОстатков:
+    registers: [ТоварыНаСкладах]
+  ПланРазмещения:
+    tabular_sections:
+      Товары:
+        attributes:
+          Номенклатура: { type: СправочникСсылка.Номенклатура }
+          Количество: { type: Число, length: 15, precision: 3 }
+accumulation_registers:
+  ТоварыНаСкладах:
+    register_type: Balance
+    dimensions:
+      Склад: { type: СправочникСсылка.Склады }
+      Номенклатура: { type: СправочникСсылка.Номенклатура }
+    resources:
+      Количество: { type: Число, length: 15, precision: 3 }
+  РезервыТоваров:
+    register_type: Balance
+    dimensions:
+      Заказ: { type: ДокументСсылка.ЗаказКлиента }
+      Склад: { type: СправочникСсылка.Склады }
+      Номенклатура: { type: СправочникСсылка.Номенклатура }
+    resources:
+      Количество: { type: Число, length: 15, precision: 3 }
+information_registers:
+  ПриоритетыСкладов:
+    periodicity: Nonperiodical
+    dimensions:
+      Склад: { type: СправочникСсылка.Склады }
+    resources:
+      Приоритет: { type: Число, length: 3, precision: 0 }
+  ПриоритетыЗон:
+    periodicity: Nonperiodical
+    dimensions:
+      Зона: { type: СправочникСсылка.ЗоныСклада }
+    resources:
+      Приоритет: { type: Число, length: 3, precision: 0 }
