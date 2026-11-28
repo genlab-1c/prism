@@ -168,7 +168,7 @@ def test_unknown_text_under_a_marker_is_still_counted_as_platform():
 def test_markers_come_from_the_taxonomy_not_from_code():
     """Словарь — данные: раннер читает metrics/error_taxonomy.yaml, а не держит список у себя."""
     from harness.execute.onec.runner import platform_error_markers
-    from harness.loaders import load_error_taxonomy
+    from harness.score.metrics import load_error_taxonomy
 
     assert set(platform_error_markers()) == set(load_error_taxonomy()["platform_error_markers"])
 
@@ -197,6 +197,36 @@ def test_compile_log_parsing():
     lines, errors = _parse_compile_log(text)
     assert lines == [12, 20]
     assert "ожидается имя переменной" in errors[0]
+
+
+def test_compile_log_parsing_object_module():
+    text = "{Документ.СписаниеТоваров.МодульОбъекта(7,3)}: Ожидается выражение"
+    lines, errors = _parse_compile_log(text, "Документ.СписаниеТоваров.МодульОбъекта")
+    assert lines == [7]
+    assert errors == ["Ожидается выражение"]
+
+
+def test_run_key_tracks_candidate_module_mode(tmp_path):
+    import yaml
+
+    from harness import PRISM
+    from harness.execute.onec.runner import _run_key
+
+    for name in ("config_spec.yaml", "fixtures.yaml"):
+        (tmp_path / name).write_text("{}", encoding="utf-8")
+    (tmp_path / "tests.bsl").write_text("// {{ENTRY}}", encoding="utf-8")
+    meta = tmp_path / "task.yaml"
+
+    package = PRISM / "tasks/prism-1/1.1/P1-1-014_stock-writeoff-posting/task.yaml"
+    data = yaml.safe_load(package.read_text(encoding="utf-8"))
+    data["evaluation"]["lock_order_check"] = False
+    document = data["interface"].pop("candidate_object_document")
+    meta.write_text(yaml.safe_dump(data), encoding="utf-8")
+    common_key = _run_key("code", tmp_path, "ОбработкаПроведения")
+    data["interface"]["candidate_object_document"] = document
+    meta.write_text(yaml.safe_dump(data), encoding="utf-8")
+    object_key = _run_key("code", tmp_path, "ОбработкаПроведения")
+    assert common_key != object_key
 
 
 # ── код завершения компилятора платформы ─────────────────────────────────────
