@@ -8,6 +8,7 @@ class ControlManifest(BaseModel):
     total: int = Field(gt=0)
     passed: dict[str, int] = Field(min_length=1)
     platform_error_tests: dict[str, int] = Field(default_factory=dict)
+    lock_before_read: dict[str, bool] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def check_counts(self):
@@ -17,4 +18,7 @@ class ControlManifest(BaseModel):
         for name, count in self.platform_error_tests.items():
             if name not in self.passed or not 1 <= count <= self.total - self.passed[name]:
                 raise ValueError(f"{name}: неверное число проверок с ошибкой платформы")
+        for name in self.lock_before_read:
+            if name not in self.passed:
+                raise ValueError(f"{name}: нет контрольного решения для проверки блокировки")
         return self
