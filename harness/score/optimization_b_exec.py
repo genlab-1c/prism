@@ -111,3 +111,23 @@ def score_o_b_exec(
         counts=counts,
         sizes=sizes,
     )
+
+
+def aggregate_b_profiles(results: dict[str, OptBExecResult]) -> tuple[int | None, dict]:
+    """Минимум по всем обязательным профилям. Один профиль сохраняет формат PRISM-1.0."""
+    main = results["main"]
+    detail = {**main.model_dump(exclude={"score"}), "leg": "O-исп-B"}
+    if len(results) == 1:
+        return main.score, detail
+    detail.update(
+        profiles={name: result.model_dump() for name, result in results.items()},
+        aggregation="min",
+    )
+    missing = [name for name, result in results.items() if result.score is None]
+    if missing:
+        detail["reason"] = "Нет замера: " + ", ".join(missing)
+        return None, detail
+    limiting = min(results, key=lambda name: results[name].score)
+    selected = results[limiting]
+    detail.update(selected.model_dump(exclude={"score"}), limiting_profile=limiting)
+    return selected.score, detail

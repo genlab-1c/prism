@@ -1,4 +1,4 @@
-"""Ось M (Meaning), категория A — исполнение скрытых тестов в OneScript.
+"""Ось M (Meaning), результаты проверок 1С и исполнение тестов OneScript.
 
 Петля (протокол L1, metrics/smop_l1_auto.yaml):
  1. tests.yaml задачи: entry_point_patterns (приоритетные регэкспы) + кейсы args→expected.
@@ -25,6 +25,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from harness.execute.onec.runner import OneCRunResult
 from harness.execute.runner import Runner, get_runner
 from harness.schemas.profiles import TaskTests
 from harness.score.metrics import ProtocolL1
@@ -328,3 +329,38 @@ _COMPARE_FN = """
     Возврат Факт = Ожидание;
 КонецФункции
 """
+
+
+def score_m_onec(
+    run: OneCRunResult, protocol: ProtocolL1, *, lock_required: bool
+) -> tuple[float | None, dict]:
+    """Рассчитать M по готовому прогону 1С, сохранив исходные счётчики для P."""
+    if run.status in ("infra_error", "no_result"):  # инфраструктура → «не измерено»
+        return None, {
+            "reason": f"исполнение не состоялось ({run.status})",
+            "infra_detail": run.infra_detail[:300],
+        }
+    # no_entry / candidate_error — вина кандидата → floor 0 (как в кат. A)
+    executed = run.status == "ok" and run.total > 0
+    passed, total = run.passed, run.total
+    if executed and (lock_required or run.lock_check_required):
+        if run.lock_before_read is None:
+            # Полный провал функциональных тестов уже измерен. Не добавляем
+            # проверку блокировки без свидетельства о порядке блокировки.
+            if passed:
+                return None, {
+                    **run.model_dump(),
+                    "reason": "порядок блокировки не подтверждён техжурналом",
+                }
+        else:
+            total += 1
+            passed += int(run.lock_before_read)
+    return (
+        fine_m(passed, total, executed),
+        {
+            **run.model_dump(),
+            "meaning_passed": passed,
+            "meaning_total": total,
+            "band": band(passed, total, executed, protocol),
+        },
+    )
