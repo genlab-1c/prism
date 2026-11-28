@@ -15,13 +15,15 @@
 
 from __future__ import annotations
 
-import math
+from collections.abc import Callable
 from pathlib import Path
 
 from pydantic import BaseModel
 
 from harness.execute.onec.perf_run import measure_db_ops
-from harness.loaders import ProtocolL1
+from harness.schemas.profiles import TaskPerf
+from harness.score.metrics import ProtocolL1
+from harness.score.optimization import growth_exponent
 
 
 class OptBExecResult(BaseModel):
@@ -40,10 +42,11 @@ class OptBExecResult(BaseModel):
 def score_o_b_exec(
     candidate_code: str,
     task_dir: Path,
-    perf: dict,
+    perf: TaskPerf | dict,
     protocol: ProtocolL1,
     work_dir: Path,
     entry_patterns: list[str],
+    on_measure: Callable[[int, int, int], None] | None = None,
 ) -> OptBExecResult:
     """Прогнать кандидата на лесенке perf.sizes (размер базы), оценить класс роста обращений к СУБД."""
     if not isinstance(perf, dict):
@@ -53,8 +56,12 @@ def score_o_b_exec(
     if len(sizes) < 2:
         return OptBExecResult(score=None, p_opt=p_opt, note="perf.sizes: нужно ≥2 размеров базы")
 
+    count_mode = perf.get("count", "sdbl")
+    scale = protocol.o_b_scoring_for(count_mode)
     measured = []
-    for n in sizes:
+    for index, n in enumerate(sizes, 1):
+        if on_measure:
+            on_measure(index, len(sizes), n)
         r = measure_db_ops(candidate_code, task_dir, perf, n, work_dir / f"n{n}", entry_patterns)
         if not r.ok:
             return OptBExecResult(
@@ -75,28 +82,27 @@ def score_o_b_exec(
     # Строчные метрики применимы, ТОЛЬКО если у правильного решения ответ ограничен: когда
     # perf.grow доращивает базу внутрь запрашиваемого множества, результат эталона растёт сам
     # и рост строк — свойство задачи, а не порок (см. память cat-b-o-rows-metric).
-    count_mode = perf.get("count", "sdbl")
     by_mode = {
         "sdbl": ("sdbl", [m.cand_sdbl for m in measured]),
         "register": ("reg_reads", [m.cand_reg_reads for m in measured]),
         "rows": ("rows", [m.cand_rows for m in measured]),
         "reg_rows": ("reg_rows", [m.cand_reg_rows for m in measured]),
     }
-    metric, counts = by_mode.get(count_mode, by_mode["sdbl"])
+    metric, counts = by_mode[count_mode]
 
-    if counts[0] <= 0:
+    growth = growth_exponent(sizes, counts)
+    if growth is None:
         return OptBExecResult(
             score=None,
             p_opt=p_opt,
             metric=metric,
             counts=counts,
             sizes=sizes,
-            note=f"кандидат не обратился к данным (счётчик {metric}) на минимальном размере",
+            note=f"недостаточно данных для оценки роста счётчика {metric}",
         )
 
-    growth = math.log(counts[-1] / counts[0]) / math.log(sizes[-1] / sizes[0])
     # Шкала — под счётчик: рост объёма судится мягче роста числа обращений (см. протокол).
-    score = protocol.o_b_scoring_for(count_mode).score_for(growth - p_opt)
+    score = scale.score_for(growth - p_opt)
     return OptBExecResult(
         score=score,
         growth=round(growth, 3),

@@ -7,10 +7,12 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
-from harness.loaders import load_protocol_l1
 from harness.score import optimization as o
+from harness.score.metrics import load_protocol_l1
 
 
 @pytest.fixture(scope="module")
@@ -193,3 +195,71 @@ def test_error_outside_model_code_is_labelled(shift, mark):
     raw = f"{{Модуль / Error in line: {HELPERS_LINES + shift} / сбой}}"
     line, message = _locate(raw, HELPERS_LINES + 40)
     assert line is None and mark in message
+
+
+@pytest.mark.parametrize(
+    "outcome, expected", [("cpu", 2), ("timeout", None), ("zero", None), ("linear", 4)]
+)
+def test_os_growth_and_limits(proto, tmp_path, outcome, expected):
+    from harness.execute.runner import ExecResult
+    from harness.schemas.profiles import TaskPerf
+    from harness.score.optimization_exec import OK_MARKER, score_o_exec
+
+    class Runner:
+        calls = 0
+
+        def available(self):
+            return True
+
+        def run_os_codestat(self, script, stat, timeout):
+            self.calls += 1
+            if self.calls == 2:
+                if outcome == "cpu":
+                    return ExecResult(cpu_exhausted=True)
+                if outcome == "timeout":
+                    return ExecResult(timed_out=True)
+            count = 0 if self.calls == 2 and outcome == "zero" else self.calls
+            stat.write_text(json.dumps({"module": {"lines": {"1": {"count": count}}}}))
+            return ExecResult(stdout=OK_MARKER, rc=0)
+
+    variant = proto.model_copy(deep=True)
+    # Даже если крайний порог больше 99, исчерпание CPU попадает в else.
+    variant.o_exec_scoring().table[-2].bound = 100
+    perf = TaskPerf(sizes=[10, 20], p_opt=0, gen="", call="{entry}();")
+    result = score_o_exec(
+        "Функция Ф()\nВозврат 1;\nКонецФункции", perf, ["Ф"], variant, tmp_path, runner=Runner()
+    )
+    assert result.score == expected
+    assert result.growth == (1 if outcome == "linear" else None)
+
+
+@pytest.mark.parametrize(
+    "mode, expected", [("sdbl", 4), ("register", 4), ("rows", 6), ("reg_rows", 6)]
+)
+def test_platform_counter_scale_and_progress(proto, monkeypatch, tmp_path, mode, expected):
+    from harness.execute.onec.perf_run import DbOpsResult
+    from harness.score import optimization_b_exec as platform
+
+    def measure(code, directory, profile, n, work, patterns):
+        field = "reg_reads" if mode == "register" else mode
+        return DbOpsResult(size=n, ok=True, **{f"cand_{field}": n})
+
+    monkeypatch.setattr(platform, "measure_db_ops", measure)
+    events = []
+    perf = {"sizes": [4, 8, 16], "count": mode}
+    result = platform.score_o_b_exec(
+        "", tmp_path, perf, proto, tmp_path, [], on_measure=lambda *args: events.append(args)
+    )
+    assert result.score == expected
+    assert result.counts == perf["sizes"]
+    assert events == [(1, 3, 4), (2, 3, 8), (3, 3, 16)]
+
+
+def test_unknown_counter_rejected_before_measurement(proto, monkeypatch, tmp_path):
+    from harness.score import optimization_b_exec as platform
+
+    monkeypatch.setattr(platform, "measure_db_ops", lambda *args: pytest.fail("unexpected run"))
+    with pytest.raises(ValueError, match="perf.count"):
+        platform.score_o_b_exec(
+            "", tmp_path, {"sizes": [4, 8], "count": "row"}, proto, tmp_path, []
+        )
