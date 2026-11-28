@@ -14,16 +14,17 @@
 from __future__ import annotations
 
 import json
-import math
 import re
 from pathlib import Path
 
 from pydantic import BaseModel
 
 from harness.execute.runner import Runner, get_runner
-from harness.loaders import ProtocolL1, TaskPerf
+from harness.schemas.profiles import TaskPerf
 from harness.score.cost_model import HELPERS, HELPERS_LINES, instrument
 from harness.score.meaning import detect_entry_point
+from harness.score.metrics import ProtocolL1
+from harness.score.optimization import growth_exponent
 
 OK_MARKER = "PRISM_O_OK"
 
@@ -143,7 +144,7 @@ def score_o_exec(
         if res.cpu_exhausted:
             if ops:  # на меньших размерах считалось, а тут исчерпал бюджет → слишком медленно
                 return OptExecResult(
-                    score=protocol.o_exec_scoring().score_for(99.0),
+                    score=protocol.o_exec_scoring().table[-1].score,
                     growth=None,
                     p_opt=perf.p_opt,
                     ops=ops,
@@ -173,7 +174,8 @@ def score_o_exec(
         ops.append(_count_ops(stat, candidate_lines))
         sizes.append(n)
 
-    if len(ops) < 2 or ops[0] <= 0:
+    growth = growth_exponent(sizes, ops)
+    if growth is None:
         return OptExecResult(
             score=None,
             ops=ops,
@@ -183,7 +185,6 @@ def score_o_exec(
             note="недостаточно данных для оценки роста",
         )
 
-    growth = math.log(ops[-1] / ops[0]) / math.log(sizes[-1] / sizes[0])
     score = protocol.o_exec_scoring().score_for(growth - perf.p_opt)  # отклонение от оптимума
     return OptExecResult(
         score=score,

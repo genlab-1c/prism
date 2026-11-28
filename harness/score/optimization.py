@@ -1,4 +1,4 @@
-"""Ось O (Optimization), категория A — O-авто по статическим perf/арх-антипаттернам.
+"""Ось O, статическая оценка и общий показатель роста для исполнительных замеров.
 
 Петля (протокол L1, metrics/smop_l1_auto.yaml, ось O):
  1. Из диагностик BSL LS берутся только коды из БЕЛОГО СПИСКА весов (weights):
@@ -16,7 +16,9 @@
 
 from __future__ import annotations
 
-from harness.loaders import ProtocolL1
+import math
+
+from harness.score.metrics import ProtocolL1
 
 
 def score_o(diagnostics: list[dict], protocol: ProtocolL1) -> tuple[int, dict]:
@@ -28,3 +30,12 @@ def score_o(diagnostics: list[dict], protocol: ProtocolL1) -> tuple[int, dict]:
     return protocol.scoring("O").score_for(
         w
     ), detail  # нижняя граница O = 2, не 0: машина видит лишь короткий список антипаттернов
+
+
+def growth_exponent(sizes: list[int], counts: list[int]) -> float | None:
+    """Рост между крайними замерами. Оба крайних счётчика должны быть положительными."""
+    if len(sizes) < 2 or len(counts) != len(sizes):
+        return None
+    if not 0 < sizes[0] < sizes[-1] or counts[0] <= 0 or counts[-1] <= 0:
+        return None
+    return math.log(counts[-1] / counts[0]) / math.log(sizes[-1] / sizes[0])

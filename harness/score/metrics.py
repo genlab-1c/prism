@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from harness import PRISM
 from harness.bank import releases
-from harness.schemas.profiles import ROWS_COUNT_MODES
+from harness.schemas.profiles import COUNT_MODES, ROWS_COUNT_MODES
 from harness.utils.yaml import read_yaml
 
 
@@ -34,9 +34,13 @@ class Constitution(BaseModel):
     thresholds: dict[str, int]  # high / acceptable / low
     version: str
 
-    def applicable_axes(self, category: str) -> list[str]:
-        """Оси, применимые к категории задачи (по applies_to конституции)."""
-        return [a for a, spec in self.axes.items() if category in spec.applies_to]
+    def applicable_axes(self, category: str, *, optimization_applicable: bool = True) -> list[str]:
+        """Оси категории с учётом применимости оптимизации к конкретной задаче."""
+        return [
+            axis
+            for axis, spec in self.axes.items()
+            if category in spec.applies_to and (axis != "O" or optimization_applicable)
+        ]
 
 
 def metric_path(root: Path, kind: Literal["l1", "constitution"], version: str) -> Path:
@@ -221,6 +225,8 @@ class ProtocolL1(BaseModel):
         Рост обращений («запрос в цикле») и рост объёма («подними строки и сложи в коде») —
         пороки разной цены, мерить одной линейкой нечестно. См. b_rows_scoring в протоколе.
         """
+        if count_mode not in COUNT_MODES:
+            raise ValueError(f"Неизвестный счётчик perf.count: {count_mode!r}")
         if count_mode in ROWS_COUNT_MODES:
             s = self.axes["O"].b_rows_scoring
             assert s, "у оси O в протоколе L1 нет блока b_rows_scoring (счётчик строк кат. B)"

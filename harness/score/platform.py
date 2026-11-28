@@ -18,7 +18,7 @@ metrics/error_taxonomy.yaml, решение по сегменту — platform_v
 from __future__ import annotations
 
 from harness.execute.onec.runner import OneCRunResult, platform_verdict
-from harness.loaders import ProtocolL1
+from harness.score.metrics import ProtocolL1
 
 # Хвост лога в детали оси P — для чтения человеком; полный лог лежит в detail.M.
 LOG_DETAIL = 400
