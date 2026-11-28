@@ -56,6 +56,8 @@ def load_controls(task: Task) -> ControlManifest | None:
         manifest = ControlManifest.model_validate(_mapping(path))
     except ValueError as exc:
         raise ValueError(f"controls/manifest.yaml: {exc}") from exc
+    if manifest.lock_before_read and not task.lock_order_check:
+        raise ValueError("controls/manifest.yaml: lock_before_read требует lock_order_check")
     files = {f.name: f for f in folder.glob("*.bsl")}
     diff = set(manifest.passed) ^ files.keys()
     if diff:
