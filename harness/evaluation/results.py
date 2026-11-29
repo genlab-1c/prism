@@ -1,0 +1,83 @@
+"""Выбор сохранённого результата без загрузки раннеров и CLI."""
+
+import json
+import re
+from collections.abc import Iterable
+from pathlib import Path
+
+
+def record_release(record: dict, legacy: str) -> str:
+    """Выпуск записи; архивные эксперименты A/B созданы до появления манифестов."""
+    if record.get("release"):
+        return record["release"]
+    name = record.get("experiment_id") or record.get("experiment_name") or ""
+    if record.get("category") in ("A", "B") or re.match(r"^experiment_[AB]_", name):
+        return legacy
+    return ""
+
+
+def _latest(paths: Iterable[Path], release: str, legacy: str, group_key: str) -> Path | None:
+    """Вход отсортирован от новых файлов к старым. Демо допустимо только при отсутствии реальных попыток."""
+    demo = None
+    for path in paths:
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(record, dict) or record_release(record, legacy) != release:
+            continue
+        groups = record.get(group_key)
+        if not isinstance(groups, list):
+            continue
+        models = {
+            group["model_id"]
+            for group in groups
+            if isinstance(group, dict)
+            and isinstance(group.get("model_id"), str)
+            and group["model_id"]
+            and isinstance(group.get("runs"), list)
+            and group["runs"]
+        }
+        if not models:
+            continue
+        if any(not model.lower().startswith("mock") for model in models):
+            return path
+        if demo is None:
+            demo = path
+    return demo
+
+
+def latest_experiment(directory: Path, category: str, release: str, legacy: str) -> Path | None:
+    """Время генерации зафиксировано в имени файла. Дозапись не меняет порядок."""
+    paths = sorted(directory.glob(f"experiment_{category}_*.json"), reverse=True)
+    return _latest(paths, release, legacy, "task_results")
+
+
+def auto_directory(directory: Path, release: str) -> Path:
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", release):
+        raise ValueError(f"Недопустимый ID выпуска: {release!r}")
+    return directory / release
+
+
+def auto_path(directory: Path, release: str, experiment: str) -> Path:
+    if not experiment or Path(experiment).name != experiment:
+        raise ValueError(f"Недопустимый ID эксперимента: {experiment!r}")
+    return auto_directory(directory, release) / f"{experiment}_auto_l1.json"
+
+
+def auto_files(directory: Path, release: str, pattern: str):
+    """Файлы выпуска и старого плоского каталога без повторов после миграции."""
+    nested = auto_directory(directory, release)
+    files = {p.name: p for base in (directory, nested) for p in base.glob(pattern) if p.is_file()}
+    return files.values()
+
+
+def latest_auto(directory: Path, category: str | None, release: str, legacy: str) -> Path | None:
+    """Для оценок важен момент последнего пересчёта, при равенстве — имя файла."""
+    pattern = f"experiment_{category}_*_auto_l1.json" if category else "*_auto_l1.json"
+    files = sorted(
+        auto_files(directory, release, pattern),
+        key=lambda p: (p.stat().st_mtime_ns, p.name),
+        reverse=True,
+    )
+    return _latest(files, release, legacy, "tasks")
