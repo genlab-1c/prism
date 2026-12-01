@@ -413,14 +413,19 @@ def _export_artifacts() -> int:
 
 
 def cmd_audit(args: argparse.Namespace) -> int:
-    from harness import audit
+    from harness.evaluation import audit
 
-    sections, ok = audit.run_audit(
-        category=args.category,
-        experiment=Path(args.experiment) if args.experiment else None,
-        auto=Path(args.auto) if args.auto else None,
-        baseline=Path(args.baseline) if args.baseline else None,
-    )
+    try:
+        sections, ok = audit.run_audit(
+            release=args.release,
+            category=args.category,
+            experiment=Path(args.experiment) if args.experiment else None,
+            auto=Path(args.auto) if args.auto else None,
+            baseline=Path(args.baseline) if args.baseline else None,
+        )
+    except (ValueError, FileNotFoundError) as exc:
+        console.print(str(exc), markup=False)
+        return 2
     brand_title("аудит корпуса результатов")
     print_status_sections(sections)
     if args.out:
@@ -850,9 +855,10 @@ def build_parser() -> argparse.ArgumentParser:
             "                                   сверить с базовой линией (что изменилось и где)"
         ),
     )
+    ad.add_argument("--release", default=None, help="выпуск банка для аудита")
     ad.add_argument("--category", default=None, choices=["A", "B"], help="только эта категория")
     ad.add_argument(
-        "--experiment", default=None, metavar="PATH", help="рулон генерации (по умолчанию свежий)"
+        "--experiment", default=None, metavar="PATH", help="генерации соответствующего эксперимента"
     )
     ad.add_argument(
         "--auto", default=None, metavar="PATH", help="файл оценок (по умолчанию свежий)"
