@@ -1,0 +1,133 @@
+"""Сохранение оценок и дозапись результатов выборочной проверки."""
+
+import json
+import os
+from contextlib import contextmanager
+
+from harness import PRISM
+from harness.bank import holdout, releases
+from harness.evaluation.protocol import summarize
+from harness.evaluation.results import auto_path, record_release
+from harness.utils.json_io import write_json_atomic
+
+
+@contextmanager
+def _write_lock(directory):
+    """На POSIX сериализуем чтение и замену. Сам JSON при замене меняет inode."""
+    if os.name != "posix":
+        yield
+        return
+    import fcntl
+
+    fd = os.open(directory, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
+def _check_compatible(previous, current, *, partial):
+    legacy = releases.defaults().legacy_release
+    if record_release(previous, legacy) != record_release(current, legacy):
+        raise ValueError("Разные выпуски банка. Выберите новый --out")
+    if previous.get("experiment_id") != current["experiment_id"]:
+        raise ValueError("Другой эксперимент. Выберите новый --out")
+    if (previous.get("audit") or {}).get("split", "open") != holdout.current():
+        raise ValueError("Другой раздел банка. Выберите новый --out")
+    # Полный пересчёт может менять методику, так как старые оценки не подмешиваются.
+    if not partial:
+        return
+    for field in (
+        "protocol_version",
+        "constitution_version",
+        "edition",
+        "evaluator_id",
+        "runner",
+        "syntax_analyzer",
+        "leaderboard_view",
+    ):
+        if previous.get(field) != current.get(field):
+            raise ValueError(f"Несовместимые оценки ({field}). Выберите новый --out")
+    if (previous.get("audit") or {}) != (current.get("audit") or {}):
+        raise ValueError("Не совпадают снимки условий оценки. Выберите новый --out")
+
+
+def _groups(tasks):
+    groups = {}
+    for group in tasks:
+        key = group["task_id"], group["model_id"]
+        indices = [r["run_index"] for r in group["runs"]]
+        if key in groups or not indices or len(set(indices)) != len(indices):
+            raise ValueError(f"Пустая или повторная группа либо дубликат попытки {key}")
+        groups[key] = group
+    return groups
+
+
+def _check_attempts(groups, incoming, *, partial):
+    """Пересчёт меняет оценки, но сохраняет идентичность уже полученных ответов."""
+    if not partial and groups.keys() - incoming.keys():
+        raise ValueError("Пересчёт потеряет группы решений. Выберите новый --out")
+    for key in groups.keys() & incoming.keys():
+        new = {run["run_index"]: run.get("response_hash") for run in incoming[key]["runs"]}
+        for run in groups[key]["runs"]:
+            index = run["run_index"]
+            if index not in new:
+                raise ValueError(
+                    f"Пересчёт потеряет попытку {index} для {key}. Выберите новый --out"
+                )
+            # Для архивных попыток без хеша возможна только проверка номера.
+            if run.get("response_hash") and run["response_hash"] != new[index]:
+                raise ValueError(
+                    f"Изменился ответ для {key}, попытка {index}. Выберите новый --out"
+                )
+
+
+def save_result(result, out_path=None, *, model_names=None, task_id_set=None):
+    """Вернуть путь и число сохранённых старых групп при дозаписи."""
+    previous_count = None
+    partial = model_names is not None or task_id_set is not None
+    if not result["tasks"] and not partial:
+        raise ValueError("Нет попыток для сохранения")
+    if partial and not result["tasks"]:
+        # Иначе дозапись ниже молча сохранит ВСЁ прежнее и отчитается об успехе.
+        raise ValueError(
+            "фильтр не совпал ни с одной парой эксперимента — проверьте --models / --task"
+        )
+
+    if (result.get("audit") or {}).get("split", "open") != holdout.current():
+        raise ValueError("Раздел оценки не совпадает с --split")
+    previous_path = out_path
+    if out_path is None:
+        directory = holdout.storage(PRISM) / "results" / "auto"
+        release = record_release(result, releases.defaults().legacy_release)
+        out_path = auto_path(directory, release, result["experiment_id"])
+        previous_path = directory / out_path.name
+    if holdout.current() != "open":
+        holdout.inside(holdout.storage(PRISM) / "results", out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    incoming = _groups(result["tasks"])
+    with _write_lock(out_path.parent):
+        merged = result.copy()
+        # При первой дозаписи читаем прежний плоский файл. Пишем только в новый.
+        if not partial or out_path.exists():
+            previous_path = out_path
+        if previous_path.exists():
+            if holdout.current() != "open":
+                holdout.inside(holdout.storage(PRISM) / "results", previous_path)
+            previous = json.loads(previous_path.read_text(encoding="utf-8"))
+            _check_compatible(previous, result, partial=partial)
+            groups = _groups(previous["tasks"])
+            _check_attempts(groups, incoming, partial=partial)
+            if partial:
+                previous_count = len(groups.keys() - incoming.keys())
+                merged["tasks"] = list((groups | incoming).values())
+        if merged.get("audit"):
+            merged["comparison"] = summarize(
+                merged["tasks"], min_o=merged["audit"]["accepted_min_o"]
+            )
+        write_json_atomic(out_path, merged)
+        result.update(merged)
+
+    return out_path, previous_count
