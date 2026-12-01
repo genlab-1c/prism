@@ -17,12 +17,17 @@ from __future__ import annotations
 
 import json
 import re
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
+from harness import PRISM
+from harness.bank import holdout, releases
+from harness.evaluation.corpus import load_corpus as load_corpus
+from harness.evaluation.corpus import select_corpora
+from harness.evaluation.results import record_release
 from harness.execute.onec.runner import platform_verdict
-from harness.loaders import load_error_taxonomy, load_protocol_l1
-from harness.orchestrate import extract_code, newest_auto, newest_experiments
+from harness.generate.hashing import compute_hash
+from harness.score.metrics import load_error_taxonomy
 
 Item = tuple[str, str]
 Section = dict  # {"title": str, "items": list[Item], "details": dict[str, list[str]]}
@@ -48,126 +53,6 @@ PROC_RE = re.compile(
 # кат. A сдвинуты на неё относительно кода модели (см. score/cost_model.HELPERS).
 O_NOTE_LINE_RE = re.compile(r"Error in line:?\s*(\d+)")
 M_ZERO_TASK_THRESHOLD = 0.55  # доля нулевой M по задаче, выше которой задача идёт на ревизию
-
-
-# ── загрузка корпуса ──────────────────────────────────────────────────────────
-
-
-def load_corpus(category: str, experiment: Path | None = None, auto: Path | None = None) -> dict:
-    """Свести рулон генерации и файл оценок в плоский список записей.
-
-    Ключ записи — (задача, ИМЯ модели, номер прогона). Имя, а не id: id привязан к каналу
-    доступа и у части моделей менялся, поэтому одна модель встречается в корпусе под двумя id.
-    """
-    exp_path = experiment or newest_experiments().get(category)
-    auto_path = auto or newest_auto(category)
-    if exp_path is None or auto_path is None or not Path(exp_path).exists():
-        return {
-            "category": category,
-            "records": [],
-            "meta": {},
-            "exp_path": exp_path,
-            "auto_path": auto_path,
-            "orphans": [],
-            "dups": [],
-            "unscored": [],
-            "model_ids": {},
-        }
-
-    exp = json.loads(Path(exp_path).read_text(encoding="utf-8"))
-    au = json.loads(Path(auto_path).read_text(encoding="utf-8"))
-
-    gen: dict[tuple, dict] = {}
-    gen_ids: dict[str, set[str]] = defaultdict(set)
-    for tr in exp["task_results"]:
-        gen_ids[tr["model_name"]].add(tr["model_id"])
-        for r in tr["runs"]:
-            gen[(tr["task_id"], tr["model_name"], r["run_index"])] = {"tr": tr, "r": r}
-
-    # Одна пара (задача, модель, прогон) может встретиться в оценках дважды: след прошлого
-    # скоринга под прежним id канала. Живая запись — та, чей хеш ответа совпадает с рулоном.
-    by_key: dict[tuple, list[tuple[dict, dict]]] = defaultdict(list)
-    for g in au.get("tasks", []):
-        for r in g["runs"]:
-            by_key[(g["task_id"], g["model_name"], r["run_index"])].append((g, r))
-
-    records, orphans, dups = [], [], []
-    seen = set()
-    for key, entries in by_key.items():
-        src = gen.get(key)
-        if src is None:
-            for g, r in entries:
-                orphans.append(
-                    {
-                        "key": key,
-                        "model_id": g.get("model_id"),
-                        "hash": r.get("response_hash"),
-                        "scores": r.get("scores", {}),
-                    }
-                )
-            continue
-        if len(entries) > 1:
-            live = next(
-                (
-                    e
-                    for e in entries
-                    if (e[1].get("response_hash") or "") == (src["r"].get("response_hash") or "")
-                ),
-                entries[-1],
-            )
-            for entry in entries:
-                if entry is live:
-                    continue
-                g, r = entry
-                dups.append(
-                    {
-                        "key": key,
-                        "model_id": g.get("model_id"),
-                        "hash": r.get("response_hash"),
-                        "scores": r.get("scores", {}),
-                        "detail": r.get("detail", {}),
-                    }
-                )
-            entries = [live]
-        for g, r in entries:
-            seen.add(key)
-            gr = src["r"]
-            records.append(
-                {
-                    "cat": category,
-                    "task_id": g["task_id"],
-                    "model_name": g["model_name"],
-                    "model_id_auto": g.get("model_id"),
-                    "model_id_gen": src["tr"]["model_id"],
-                    "run_index": r["run_index"],
-                    "scores": r.get("scores", {}),
-                    "detail": r.get("detail", {}),
-                    "hash_auto": r.get("response_hash") or "",
-                    "hash_gen": gr.get("response_hash") or "",
-                    "response": gr.get("response") or "",
-                    "code": extract_code(gr.get("response") or ""),
-                    "tokens_output": gr.get("tokens_output", 0),
-                    "max_tokens": gr.get("max_tokens", 0),
-                    "provenance": gr.get("provenance", ""),
-                    "generated_at": gr.get("generated_at", ""),
-                    "success": gr.get("success", True),
-                    "error": gr.get("error"),
-                }
-            )
-
-    return {
-        "category": category,
-        "records": records,
-        "meta": {
-            k: au.get(k) for k in ("protocol_version", "constitution_version", "edition", "runner")
-        },
-        "exp_path": Path(exp_path),
-        "auto_path": Path(auto_path),
-        "orphans": orphans,
-        "dups": dups,
-        "unscored": sorted(set(gen) - seen),
-        "model_ids": {n: sorted(v) for n, v in gen_ids.items()},
-    }
 
 
 # ── вспомогательное ───────────────────────────────────────────────────────────
@@ -237,6 +122,16 @@ def _section_linkage(corpora: list[dict]) -> Section:
     if unscored:
         details["без оценки"] = [f"{cat} {k[0]} · {k[1]} · прогон {k[2]}" for cat, k in unscored]
 
+    changed = [
+        r
+        for c in corpora
+        for r in c["records"]
+        if r["hash_gen"] and compute_hash(r["response"]) != r["hash_gen"]
+    ]
+    items.append((_status(len(changed)), f"код не совпадает с хешем генерации — {len(changed)}"))
+    if changed:
+        details["хеш генерации"] = [_key(r) for r in changed]
+
     mism = [r for c in corpora for r in c["records"] if r["hash_auto"] != r["hash_gen"]]
     items.append(
         (_status(len(mism)), f"оценка посчитана по другому ответу (хеши разошлись) — {len(mism)}")
@@ -265,15 +160,18 @@ def _section_linkage(corpora: list[dict]) -> Section:
             f"{cat} {n}: {', '.join(ids)}" for (cat, n), ids in sorted(split.items())
         ]
 
-    proto = load_protocol_l1().version if hasattr(load_protocol_l1(), "version") else None
-    stale = [c for c in corpora if proto and c["meta"].get("protocol_version") != proto]
+    versions = []
+    stale = False
+    for corpus in corpora:
+        meta = corpus["meta"]
+        release = meta.get("release") or releases.defaults().legacy_release
+        expected = releases.manifest(PRISM, release)["evaluation"]
+        for key in ("protocol_version", "constitution_version"):
+            actual = meta.get(key)
+            stale |= actual != expected[key]
+            versions.append(f"{corpus['category']} {key}={actual} (ожидается {expected[key]})")
     items.append(
-        (
-            "warn" if stale else "ok",
-            "версия протокола в файлах оценок: "
-            + ", ".join(f"{c['category']}={c['meta'].get('protocol_version')}" for c in corpora)
-            + (f" (текущая {proto})" if proto else ""),
-        )
+        ("warn" if stale else "ok", "Версии оценивания по выпускам: " + ", ".join(versions))
     )
 
     legacy = [
@@ -828,12 +726,23 @@ def _section_drift(corpora: list[dict], baseline: Path) -> Section:
             items.append(("skip", f"{c['category']}: в базовой линии нет файла {name}"))
             continue
         old = json.loads(base.read_text(encoding="utf-8"))
+        holdout.check_record(old)
+        if (
+            old.get("experiment_id") != c["experiment_id"]
+            or record_release(old, releases.defaults().legacy_release) != c["meta"]["release"]
+        ):
+            raise ValueError("Базовая линия относится к другому эксперименту или выпуску")
         prev = {
-            (g["task_id"], g["model_name"], r["run_index"]): r.get("scores", {})
+            (g["task_id"], g["model_name"], r["run_index"], g.get("model_id") or ""): r.get(
+                "scores", {}
+            )
             for g in old.get("tasks", [])
             for r in g["runs"]
         }
-        now = {(r["task_id"], r["model_name"], r["run_index"]): r["scores"] for r in c["records"]}
+        now = {
+            (r["task_id"], r["model_name"], r["run_index"], r["model_id_auto"] or ""): r["scores"]
+            for r in c["records"]
+        }
         changed = []
         for k in sorted(set(prev) & set(now)):
             diff = {
@@ -870,11 +779,10 @@ def run_audit(
     experiment: Path | None = None,
     auto: Path | None = None,
     baseline: Path | None = None,
+    release: str | None = None,
 ) -> tuple[list[Section], bool]:
     """Инварианты по корпусу. Возвращает (секции, ok); ok=False при хотя бы одном fail."""
-    cats = [category] if category else ["A", "B"]
-    corpora = [load_corpus(c, experiment=experiment, auto=auto) for c in cats]
-    corpora = [c for c in corpora if c["records"] or c["orphans"]]
+    corpora = select_corpora(category, experiment, auto, release)
     if not corpora:
         return [
             {
