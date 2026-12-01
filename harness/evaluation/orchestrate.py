@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 import json
-import os
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
@@ -36,22 +35,9 @@ from harness.score.optimization_exec import score_o_exec
 from harness.score.platform import score_p_onec
 from harness.score.quality import SCORER_TO_AXIS, compute_q, coverage
 from harness.score.syntax import score_s, score_s_onec
+from harness.settings import evaluation_workers
 from harness.utils.bsl import extract_code as extract_code
 from harness.utils.runtime import runtime_snapshot
-
-
-def _concurrency() -> int:
-    """Сколько кандидатов считать параллельно (env PRISM_CONCURRENCY; по умолчанию ≤4).
-
-    На БАЛЛЫ не влияет — только на скорость: кандидаты независимы (свой work_dir,
-    контейнер B изолирован --network=none). Память: B-прогон поднимает 1С-клиент,
-    поэтому при нехватке RAM снизьте число — нехватка проявится как «не измерено»
-    (None), а НЕ как неверный балл.
-    """
-    env = os.environ.get("PRISM_CONCURRENCY")
-    if env and env.isdigit() and int(env) > 0:
-        return int(env)
-    return min(4, os.cpu_count() or 1)
 
 
 def _task_coverage(scores: dict, task: Task, constitution: Constitution) -> dict[str, int]:
@@ -485,7 +471,7 @@ def run(
         diags_by_file = _batch_diagnostics(records, requested, work_root)
         if progress:
             progress.set_phase("Оценивание решений")
-        workers = _concurrency()
+        workers = evaluation_workers()
         if workers > 1 and len(records) > 1:
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 scored = list(pool.map(evaluate, records))

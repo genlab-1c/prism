@@ -10,6 +10,7 @@ settings): переменные окружения > .env > пусто. Все �
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -19,6 +20,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # .env ищем рядом с репозиторием (harness/ → корень), а не от CWD — чтобы подхват
 # работал из любого рабочего каталога.
 _ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+
+
+def evaluation_workers() -> int:
+    """Общий лимит для оценивания и проверки эталонов. По умолчанию до четырёх."""
+    value = os.environ.get("PRISM_CONCURRENCY", "")
+    if value.isdecimal() and int(value) > 0:
+        return int(value)
+    return min(4, os.cpu_count() or 1)
 
 
 def load_runtime_env() -> None:

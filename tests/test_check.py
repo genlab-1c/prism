@@ -1,4 +1,4 @@
-"""Тесты проверки целостности (harness/check.py) и диспетчера CLI (harness/cli.py).
+"""Тесты проверки целостности (harness/evaluation/check.py) и диспетчера CLI (harness/cli.py).
 
 run_checks на РЕАЛЬНЫХ контрактах репозитория: ни одного fail (skip допустим —
 например, когерентность эталонов без OneScript). Это «прехук» целостности данных.
@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from harness import check, cli
+from harness import cli
+from harness.evaluation import check
 
 # run_checks/cli check поднимают реальную песочницу (эталоны A в OneScript, B в Docker-1С)
 # → медленно. Помечаем модуль slow: `make test-fast` его пропускает, полный `make test` гоняет.

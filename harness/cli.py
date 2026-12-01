@@ -22,7 +22,8 @@ import sys
 from pathlib import Path
 
 from harness import __version__ as VERSION
-from harness import check, orchestrate
+from harness import orchestrate
+from harness.evaluation import check
 from harness.ui import ACCENT, brand_title, console, print_logo, print_status_sections
 
 # Русификация стандартных строк argparse (заголовки справки и тексты ошибок). argparse
