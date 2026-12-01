@@ -99,3 +99,13 @@ def score_p(run: OneCRunResult, protocol: ProtocolL1) -> tuple[int | None, dict]
         "platform_error_tests": run.platform_error_tests,
         "platform_errors": run.platform_errors,
     }
+
+
+def score_p_onec(run: OneCRunResult, protocol: ProtocolL1) -> tuple[float | None, dict]:
+    """Непрерывный балл P для Q и ступень шкалы для сверки с экспертом."""
+    band, detail = score_p(run, protocol)
+    if band is None:
+        return None, detail
+    share = detail.get("clean_share")
+    fine = round(share * 10, 1) if share is not None else float(band)
+    return fine, {**detail, "band": band}

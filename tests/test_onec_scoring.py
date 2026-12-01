@@ -42,3 +42,23 @@ def test_all_mandatory_profiles_are_required(missing):
     else:
         assert score == 6 and detail["limiting_profile"] == "rows"
         assert detail["counts"] == [1]
+
+
+@pytest.mark.parametrize("lines, expected", [([], 10), ([3], 6), ([3, 4], 6)])
+def test_onec_syntax_respects_compiler_ceiling(lines, expected):
+    from harness.score.syntax import score_s_onec
+
+    run = OneCRunResult(status="candidate_error" if lines else "ok", compile_error_lines=lines)
+    score, detail = score_s_onec(run, load_protocol_l1())
+    assert score == expected
+    assert detail["engine_parsed"] == (not lines)
+
+
+def test_platform_continuous_grade_preserves_expert_band():
+    from harness.score.platform import score_p, score_p_onec
+
+    run = OneCRunResult(status="ok", total=3, platform_error_tests=1, db_touched=True)
+    protocol = load_protocol_l1()
+    grade, detail = score_p_onec(run, protocol)
+    assert grade == 6.7
+    assert detail["band"] == score_p(run, protocol)[0]

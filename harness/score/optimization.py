@@ -21,6 +21,25 @@ import math
 from harness.score.metrics import ProtocolL1
 
 
+def o_correctness_gate(protocol: ProtocolL1) -> float:
+    """Ниже какого M оптимальность не меряем (ось O, correctness_gate.m_below протокола).
+
+    Оптимальность нерешённой задачи бессмысленна: быстрее всего работает код, который
+    задачу не решает. Значение живёт в YAML — порогов в коде репозиторий не держит;
+    ключа нет → гейта нет, а не «подставим пять от себя».
+    """
+    gate = protocol.axes["O"].correctness_gate
+    return float("-inf") if gate is None else gate.m_below
+
+
+def blocked_by_meaning(meaning: float | None, protocol: ProtocolL1) -> float | None:
+    """Вернуть порог, если измеренная M исключает оценку O."""
+    if meaning is None:
+        return None
+    threshold = o_correctness_gate(protocol)
+    return threshold if meaning < threshold else None
+
+
 def score_o(diagnostics: list[dict], protocol: ProtocolL1) -> tuple[int, dict]:
     """O-авто = «отсутствие известных perf/арх-антипаттернов» (white_list из протокола)."""
     weights = protocol.o_weights()

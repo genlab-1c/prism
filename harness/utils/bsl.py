@@ -1,6 +1,14 @@
-"""Выбор точки входа BSL без запуска платформы."""
+"""Извлечение BSL и выбор точки входа без запуска платформы."""
 
 import re
+
+FENCE_RE = re.compile(r"```(?:[\wа-яА-Я+]+)?\s*\n(.*?)```", re.DOTALL)
+
+
+def extract_code(response: str) -> str:
+    """Код из ответа модели: первый ```-блок, иначе весь текст как есть."""
+    m = FENCE_RE.search(response)
+    return (m.group(1) if m else response).strip()
 
 
 def select_entry_point(
