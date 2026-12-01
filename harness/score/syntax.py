@@ -1,6 +1,6 @@
-"""Ось S (Syntax), категория A — компилируемость по статическому парсеру BSL LS.
+"""Ось S (Syntax). Категория A использует BSL LS и OneScript, категория B — компилятор 1С.
 
-Петля (протокол L1, metrics/smop_l1_auto.yaml, ось S):
+Категория A (протокол L1, metrics/smop_l1_auto.yaml, ось S):
  1. pre_check парности (Функция/КонецФункции, Если, Цикл, Попытка) на тексте без
     строк/комментариев: дисбаланс → S=0 (ловит обрезанную генерацию, которую
     парсер молча проглатывает).
@@ -23,8 +23,12 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 
 from harness.score.metrics import ProtocolL1
+
+if TYPE_CHECKING:
+    from harness.execute.onec.runner import OneCRunResult
 
 # Структурная парность: открывающее ключевое слово → закрывающее.
 # Считаем ОБА языка: BSL принимает и русские, и английские ключевые слова, а модели их мешают
@@ -55,6 +59,27 @@ def compile_verdict(output: str, protocol: ProtocolL1) -> tuple[bool, str]:
     return False, text.splitlines()[0][:200] if text else ""
 
 
+def _syntax_score(protocol: ProtocolL1, causes: int, parsed: bool) -> int:
+    """Ограничение для несобранного модуля одинаково для обоих компиляторов."""
+    score = protocol.scoring("S").score_for(causes)
+    return score if parsed else min(score, syntax_ceiling(protocol))
+
+
+def score_s_onec(run: OneCRunResult, protocol: ProtocolL1) -> tuple[int | None, dict]:
+    """Результат /CheckModules. Аварийный выход компилятора не даёт списка строк."""
+    if run.status in ("infra_error", "no_result"):
+        return None, {"reason": f"исполнение не состоялось ({run.status})"}
+    detail = {"instrument": "1С /CheckModules", "errors": run.compile_errors}
+    if run.compiler_exit:
+        return 0, dict(
+            detail, root_causes=None, engine_parsed=False, compiler_exit=run.compiler_exit
+        )
+    clusters = _cluster_lines(sorted(run.compile_error_lines), protocol.axes["S"].cluster_gap)
+    return _syntax_score(protocol, clusters, not clusters), dict(
+        detail, root_causes=clusters, engine_parsed=not clusters
+    )
+
+
 def score_s(
     diagnostics: list[dict],
     protocol: ProtocolL1,
@@ -78,11 +103,7 @@ def score_s(
         if not parsed:
             n = max(n, 1)  # движок не собрал — значит причина есть, сколько именно, он не скажет
 
-    score = 0 if not balanced else protocol.scoring("S").score_for(n)  # pre_check → 0 минуя таблицу
-    if not parsed:
-        # Баллы выше потолка утверждают, что модуль собирается. Без потолка одна корневая
-        # причина давала 8 из 10 несобравшемуся модулю, и эта восьмёрка тянула вверх Q.
-        score = min(score, syntax_ceiling(protocol))
+    score = _syntax_score(protocol, n, parsed) if balanced else 0
     detail = {
         "root_causes": n,
         "parse_error_clusters": clusters,

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from harness import PRISM as PRISM
 from harness.bank.tags import TagDimension as TagDimension
 from harness.bank.tags import TagsVocab as TagsVocab
@@ -11,7 +9,10 @@ from harness.bank.tags import load_tags_vocab as load_tags_vocab
 from harness.bank.tasks import Task as Task
 from harness.bank.tasks import TaskEvaluation as TaskEvaluation
 from harness.bank.tasks import load_tasks as load_tasks
-from harness.schemas.generation import Edition, Generation
+from harness.generate.config import load_edition as load_edition
+from harness.generate.config import load_generation as load_generation
+from harness.schemas.generation import Edition as Edition
+from harness.schemas.generation import Generation as Generation
 from harness.schemas.generation import ModelAccess as ModelAccess
 from harness.schemas.generation import ModelEntry as ModelEntry
 from harness.schemas.profiles import COUNT_MODES as COUNT_MODES
@@ -31,18 +32,4 @@ from harness.score.metrics import load_constitution as load_constitution
 from harness.score.metrics import load_error_taxonomy as load_error_taxonomy
 from harness.score.metrics import load_protocol_l1 as load_protocol_l1
 from harness.score.metrics import metric_path as metric_path
-from harness.utils.yaml import read_yaml
-
-# ── издание и генерация ──────────────────────────────────────────────────────
-
-
-def load_edition(name: str, root: Path = PRISM) -> Edition:
-    return Edition(**read_yaml(root / "editions" / f"{name}.yaml"))
-
-
-def load_generation(root: Path = PRISM) -> Generation:
-    return Generation(
-        models=read_yaml(root / "generation" / "models.yaml")["models"],
-        params=read_yaml(root / "generation" / "params.yaml")["defaults"],
-        prompts=read_yaml(root / "generation" / "prompts.yaml")["system"],
-    )
+from harness.utils.yaml import read_yaml as read_yaml
