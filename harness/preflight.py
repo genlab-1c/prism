@@ -19,7 +19,7 @@ from rich.table import Table
 from rich.text import Text
 
 from harness import __version__ as _VERSION
-from harness.check import Item, Section, _check_instruments
+from harness.evaluation.check import Item, Section, _check_instruments
 from harness.execute.onec import runner as onec
 from harness.execute.runner import get_runner
 from harness.generate.adapters.registry import (

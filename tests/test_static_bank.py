@@ -81,7 +81,7 @@ def test_validation_rejects_bad_fixture_before_generation(error):
 
 
 def test_static_failure_stops_execution(tmp_path, monkeypatch):
-    from harness import check
+    from harness.evaluation import check
 
     task = load_tasks(release="prism-1.0-0626", category="B")[0]
     task.dir = tmp_path

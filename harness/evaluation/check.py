@@ -3,11 +3,10 @@
 Три уровня, от дешёвого к дорогому:
  1. Контракты метрики — конституция/протокол/издания/генерация грузятся и
     согласованы между собой (оси, шкала, банды, веса, белый список скореров).
- 2. Контракты заданий — каждая задача валидна; у исполнимых есть тесты и паттерны
-    entry point; задачи без тестов помечаются (pending), это не ошибка.
+ 2. Контракты заданий и связи между файлами пакета. Режим --static завершается здесь.
  3. Когерентность эталонов — самый сильный инвариант: canonical.bsl каждой задачи
     ПРОХОДИТ свои же скрытые тесты на 100%. Разом валидирует и тесты, и эталон.
-    Требует OneScript; нет инструмента → срез пропускается (skip), не падает.
+    Для A нужен OneScript, для B — 1С. При отсутствии инструмента срез пропускается.
 
 Плюс срез доступности инструментов по осям (oscript / BSL LS+java).
 
@@ -17,35 +16,32 @@ run_checks() возвращает (секции, ok). ok=False, если ест�
 
 from __future__ import annotations
 
-import os
 import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from pathlib import Path
 
+from harness import PRISM
 from harness.bank import releases
-from harness.bank.validation import validate_platform_package
+from harness.bank.tags import load_tags_vocab
+from harness.bank.tasks import load_tasks
+from harness.bank.validation import load_controls, validate_platform_package
 from harness.execute import bsl_ls
 from harness.execute.onec import runner as onec
 from harness.execute.runner import get_runner
 from harness.generate.adapters.registry import REASONING_EFFORTS
+from harness.generate.config import load_edition, load_generation
 from harness.generate.pricing import load_pricing
-from harness.loaders import (
-    PRISM,
-    load_edition,
-    load_generation,
-    load_protocol_l1,
-    load_tags_vocab,
-    load_tasks,
-)
 from harness.report import catalog
-from harness.score.meaning import score_m
-from harness.score.metrics import evaluation_for
+from harness.score.meaning import score_m, score_m_onec
+from harness.score.metrics import Constitution, ProtocolL1, evaluation_for
 from harness.score.optimization_b_exec import score_o_b_exec
 from harness.score.optimization_exec import score_o_exec
+from harness.score.platform import score_p_onec
 from harness.score.quality import SCORER_TO_AXIS
-from harness.score.syntax import score_s
-from harness.ui import progress_bar
+from harness.score.syntax import score_s, score_s_onec
+from harness.settings import evaluation_workers
 
 # Якорная проверка оси O (кат. A): baseline мерится лишь на «медленный», точное число не нужно —
 # короткий лимит на размер, иначе патологический O(n²)-якорь ждёт полные 60с на большом входе.
@@ -57,26 +53,115 @@ Section = dict  # {"title": str, "items": list[Item]}
 
 
 def run_checks(
-    only: set[str] | None = None, category: str | None = None, *, static: bool = False
+    only: set[str] | None = None,
+    category: str | None = None,
+    release: str | None = None,
+    *,
+    static: bool = False,
+    controls: bool = False,
+    progress=None,
 ) -> tuple[list[Section], bool]:
-    """Статические проверки всегда предшествуют запуску эталонов."""
-    section = _check_tasks(only=only, category=category) if static else _check_tasks()
-    sections = [_check_contracts(), section]
+    """Сначала контракты и пакеты. К исполнению переходим только после успешной проверки."""
+    if static and controls:
+        raise ValueError("Нельзя запускать контроли при статической проверке")
+    try:
+        selected = release or releases.defaults().default_release
+        const, proto = evaluation_for(selected)
+    except (ValueError, OSError, KeyError) as exc:
+        return [{"title": "Контракты метрики", "items": [("fail", str(exc))]}], False
+    sections = [_check_contracts(const, proto)]
+    try:
+        tasks = load_tasks(release=release)
+    except Exception as exc:  # noqa: BLE001 — ошибка входных данных должна попасть в отчёт
+        sections.append(
+            {"title": "Контракты заданий", "items": [("fail", f"загрузка задач: {exc}")]}
+        )
+        return sections, False
+    chosen = [
+        t for t in tasks if (not category or t.category == category) and (not only or t.id in only)
+    ]
+    section = _check_tasks(release, tasks=chosen)
+    sections.append(section)
+    missing = (only or set()) - {t.id for t in chosen}
+    if missing:
+        section["items"].append(("fail", f"Нет задач в выборке: {', '.join(sorted(missing))}"))
+    elif not chosen:
+        section["items"].append(("fail", "В выборке нет задач"))
     if any(st == "fail" for s in sections for st, _ in s["items"]):
         return sections, False
-    if not static:
-        sections.extend([_check_canonicals(only, category), _check_instruments()])
+    if controls:
+        sections.append(_check_controls(chosen))
+    elif not static:
+        sections.extend(
+            [
+                _check_canonicals(chosen, proto, progress),
+                _check_instruments({t.category for t in chosen}),
+            ]
+        )
     ok = not any(st == "fail" for s in sections for st, _ in s["items"])
     return sections, ok
+
+
+def _lock_label(value: bool | None) -> str:
+    return {True: "да", False: "нет", None: "нет данных"}[value]
+
+
+def _check_controls(tasks) -> Section:
+    items: list[Item] = []
+    section = {"title": "Контрольные решения", "items": items}
+    plans = []
+    for task in tasks:
+        plan = load_controls(task) if task.category == "B" else None
+        if plan is None:
+            items.append(("skip", f"{task.id}: нет controls/manifest.yaml"))
+        else:
+            plans.append((task, plan))
+    if not plans:
+        items.append(("fail", "В выборке нет объявленных контрольных решений"))
+        return section
+    if not onec.available():
+        items.append(("fail", onec.unavailable_reason()))
+        return section
+    with tempfile.TemporaryDirectory(prefix="prism_controls_", ignore_cleanup_errors=True) as work:
+        for task, plan in plans:
+            for name, expected in plan.passed.items():
+                source = task.dir / "controls" / name
+                run = onec.run_candidate(
+                    source.read_text(encoding="utf-8-sig"),
+                    task.dir,
+                    Path(work) / task.id / source.stem,
+                    task.entry_point_patterns,
+                )
+                faults = plan.platform_error_tests.get(name, 0)
+                valid = (
+                    run.status == "ok"
+                    and not run.compile_error_lines
+                    and (faults > 0 or not run.platform_errors)
+                    and run.platform_error_tests == faults
+                    and (run.passed, run.total) == (expected, plan.total)
+                )
+                text = f"{task.id} · {name} · {run.passed}/{run.total}, ожидалось {expected}/{plan.total}"
+                if name in plan.lock_before_read:
+                    expected_lock = plan.lock_before_read[name]
+                    valid = valid and run.lock_before_read is expected_lock
+                    text += (
+                        f" · блокировка до чтения: {_lock_label(run.lock_before_read)},"
+                        f" ожидалось {_lock_label(expected_lock)}"
+                    )
+                if faults or run.platform_error_tests:
+                    text += f" · ошибок платформы {run.platform_error_tests}, ожидалось {faults}"
+                if not valid:
+                    text += f" · {run.status} · {(run.infra_detail or run.log or str(run.platform_errors))[:160]}"
+                items.append(("ok" if valid else "fail", text))
+    return section
 
 
 # ── 1. контракты метрики ─────────────────────────────────────────────────────
 
 
-def _check_contracts() -> Section:
+def _check_contracts(const: Constitution, proto: ProtocolL1) -> Section:
     items: list[Item] = []
     try:
-        const, proto = evaluation_for(releases.defaults().default_release)
         gen = load_generation()
     except Exception as e:  # noqa: BLE001 — показываем как fail
         return {"title": "Контракты метрики", "items": [("fail", f"загрузка: {e}")]}
@@ -180,22 +265,15 @@ def _check_contracts() -> Section:
 # ── 2. контракты заданий ─────────────────────────────────────────────────────
 
 
-def _check_tasks(*, only: set[str] | None = None, category: str | None = None) -> Section:
+def _check_tasks(release: str | None = None, *, tasks=None) -> Section:
     items: list[Item] = []
     try:
-        tasks = load_tasks()
+        if tasks is None:
+            tasks = load_tasks(release=release)
         vocab = load_tags_vocab()
     except Exception as e:  # noqa: BLE001
         return {"title": "Контракты заданий", "items": [("fail", f"загрузка задач/тегов: {e}")]}
 
-    tasks = [
-        t for t in tasks if (not category or t.category == category) and (not only or t.id in only)
-    ]
-    missing = (only or set()) - {t.id for t in tasks}
-    if missing:
-        items.append(("fail", f"Нет задач в выборке: {', '.join(sorted(missing))}"))
-    elif not tasks:
-        items.append(("fail", "В выборке нет задач"))
     items.append(("ok", f"загружено задач: {len(tasks)} ({', '.join(t.id for t in tasks)})"))
     items.append(("ok", f"словарь тегов v{vocab.version}: измерения {list(vocab.dimensions)}"))
     untagged = [t.id for t in tasks if not t.tags]
@@ -226,11 +304,14 @@ def _check_tasks(*, only: set[str] | None = None, category: str | None = None) -
             reason = f" ({t.m_testing})" if t.m_testing else ""
             items.append(("warn", f"{t.id}: без скрытых тестов — ось M не исполнима{reason}"))
 
-    # видимый банк задач (tasks/README.md) не должен отставать от task.yaml
-    if catalog.is_current():
-        items.append(("ok", "банк задач (tasks/README.md) актуален"))
-    else:
-        items.append(("fail", "банк задач (tasks/README.md) устарел — пересоберите: prism tasks"))
+    # tasks/README.md строится командой prism tasks только для банка по умолчанию.
+    if release is None:
+        if catalog.is_current():
+            items.append(("ok", "банк задач (tasks/README.md) актуален"))
+        else:
+            items.append(
+                ("fail", "банк задач (tasks/README.md) устарел — пересоберите: prism tasks")
+            )
     return {"title": "Контракты заданий", "items": items}
 
 
@@ -244,28 +325,28 @@ def _check_task_b(t) -> list[Item]:
 # ── 3. когерентность эталонов (эталон проходит свои тесты) ────────────────────
 
 
-def _check_canonicals(only: set[str] | None = None, category: str | None = None) -> Section:
-    proto = load_protocol_l1()
-    tasks = [t for t in load_tasks() if t.canonical and t.testable]
-    if only:
-        tasks = [t for t in tasks if t.id in only]
-    if category:
-        tasks = [t for t in tasks if t.category == category]
+def _check_canonicals(selected, proto: ProtocolL1, progress=None) -> Section:
+    with tempfile.TemporaryDirectory(prefix="prism_check_", ignore_cleanup_errors=True) as work:
+        return _run_canonicals(selected, proto, Path(work), progress)
+
+
+def _anchor_limit(proto: ProtocolL1, count: str) -> int:
+    """У старой шкалы без явного порога предел 4. Ноль — допустимый порог."""
+    limit = proto.o_b_scoring_for(count).anchor_max
+    return 4 if limit is None else limit
+
+
+def _run_canonicals(selected, proto: ProtocolL1, work: Path, progress=None) -> Section:
+    tasks = [t for t in selected if t.canonical and t.testable]
     tasks_a = [t for t in tasks if t.category == "A"]
     tasks_b = [t for t in tasks if t.category == "B"]
-    runner = get_runner()
-
     items: list[Item] = []
-    work = Path(tempfile.mkdtemp(prefix="prism_check_"))
-    # Эталоны независимы (свой work/<id>, контейнер B изолирован) → считаем параллельно,
-    # как в score. Кап ≤4: B — это 1С-контейнеры, упираемся в RAM. На вердикт не влияет.
-    workers = min(4, os.cpu_count() or 1)
-
-    # — категория A: OneScript
-    if not runner.available():
+    workers = evaluation_workers()
+    runner = get_runner() if tasks_a else None
+    if runner is not None and not runner.available():
         items.append(("skip", f"кат. A: пропуск (M — гейт): {runner.unavailable_reason()}"))
         tasks_a = []
-    diags = _canonical_diagnostics(tasks_a, work)  # S/O — батч BSL LS, {id: [диагностики]} или None
+    diags = _canonical_diagnostics(tasks_a, work) if tasks_a else None
 
     def _check_a(t) -> Item:
         code = t.canonical.read_text(encoding="utf-8")
@@ -288,7 +369,7 @@ def _check_canonicals(only: set[str] | None = None, category: str | None = None)
         if t.perf_baseline is None:
             return (
                 "fail",
-                f"{t.id}: есть perf.yaml, но нет perf_baseline.bsl — ось O не доказана "
+                f"{t.id}: отсутствует дорогое решение для основного профиля — ось O не доказана "
                 "(нужен корректный, но медленный якорь; см. CONTRIBUTING)",
             )
 
@@ -341,83 +422,86 @@ def _check_canonicals(only: set[str] | None = None, category: str | None = None)
     def _run_b(t, code: str, tag: str):
         """Корректность решения кат. B против синтетической базы: (прошёл ли гейт, run)."""
         run = onec.run_candidate(code, t.dir, work / f"{t.id}_{tag}", t.entry_point_patterns)
+        score, detail = score_m_onec(run, proto, lock_required=t.lock_order_check)
         ok = (
-            run.status == "ok"
+            score == 10
             and run.total > 0
-            and run.passed == run.total
+            and detail["meaning_passed"] == detail["meaning_total"]
             and not run.platform_errors
             and not run.compile_error_lines
         )
-        return ok, run
+        counts = (
+            f"{detail.get('meaning_passed', run.passed)}/{detail.get('meaning_total', run.total)}"
+        )
+        if t.lock_order_check:
+            counts += f" · блокировка до чтения: {_lock_label(run.lock_before_read)}"
+        return ok, run, counts
 
     def _check_b(t) -> Item:
         code = t.canonical.read_text(encoding="utf-8-sig")
-        m_ok, run = _run_b(t, code, "cm")
+        m_ok, run, counts = _run_b(t, code, "cm")
+        syntax, _ = score_s_onec(run, proto)
+        platform, _ = score_p_onec(run, proto)
         m_txt = (
-            f"S=10 · M=10 ({run.passed}/{run.total}) · P чисто"
+            f"S={syntax} · M=10 ({counts}) · P={platform if platform is not None else 'нет замера'}"
             if m_ok
-            else f"{run.status}: {run.passed}/{run.total}"
+            else f"{run.status}: {counts}"
             f"{' · компиляция: ' + str(run.compile_errors[:1]) if run.compile_error_lines else ''}"
             f"{' · платформенные ошибки: ' + str(run.platform_errors) if run.platform_errors else ''}"
             f"{' · ' + (run.log or run.infra_detail)[:120] if not m_ok else ''}"
         )
 
-        # Ось O — ДВА ЯКОРЯ, как в категории A. Эталон обязан мериться оптимальным (O≥8), а
-        # нарочно дорогой, но КОРРЕКТНЫЙ baseline — низким (≤4). Так задача машинно доказывает,
-        # что её нагрузочный профиль ловит порок: и что perf.grow растит то, что надо, и что
-        # выбранный perf.count видит именно эту разницу (для строчных метрик это критично —
-        # при росте базы внутрь ответа растёт и правильное решение, см. b_exec_scoring).
+        status = "ok" if m_ok else "fail"
+        lines = [f"{t.id}: эталон (1С) {m_txt}"]
+        alternative = t.dir / "alternative.bsl"
+        if alternative.is_file():
+            valid, _, alt_counts = _run_b(t, alternative.read_text(encoding="utf-8-sig"), "alt")
+            lines.append(f"альтернатива M={alt_counts}")
+            if not valid:
+                status = "fail"
+                lines.append("альтернативное решение не прошло проверку")
+
         if t.perf is None:
-            return ("ok" if m_ok else "fail", f"{t.id}: эталон (1С) {m_txt} · O: без perf.yaml")
+            return status, " · ".join([*lines, "O: без нагрузочного профиля"])
         if t.perf_baseline is None:
-            return (
-                "fail",
-                f"{t.id}: есть perf.yaml, но нет perf_baseline.bsl — ось O не доказана "
-                "(нужен корректный, но дорогой якорь; см. CONTRIBUTING)",
+            return "fail", f"{t.id}: отсутствует дорогое решение для основного профиля"
+
+        # У каждого профиля свой счётчик и свой корректный, но дорогой контроль.
+        profiles = {"main": (t.perf, t.perf_baseline), **t.additional_profiles()}
+        for name, (spec, baseline) in profiles.items():
+            slow = baseline.read_text(encoding="utf-8-sig")
+            tag = "bm" if name == "main" else f"{name}_m"
+            valid, _, slow_counts = _run_b(t, slow, tag)
+            fast_o = score_o_b_exec(
+                code, t.dir, spec, proto, work / f"{t.id}_{name}_oc", t.entry_point_patterns
             )
-
-        oc = score_o_b_exec(code, t.dir, t.perf, proto, work / f"{t.id}_oc", t.entry_point_patterns)
-        bcode = t.perf_baseline.read_text(encoding="utf-8-sig")
-        base_ok, brun = _run_b(t, bcode, "bm")
-        ob = score_o_b_exec(
-            bcode, t.dir, t.perf, proto, work / f"{t.id}_ob", t.entry_point_patterns
-        )
-
-        # Порог «якорь пойман» — из протокола: у шкалы строк он свой, потому что её нижний
-        # балл выше (рост объёма дешевле роста числа обращений, см. b_rows_scoring).
-        anchor_max = proto.o_b_scoring_for(t.perf.count).anchor_max or 4
-
-        canon_ok = m_ok and oc.score is not None and oc.score >= 8
-        base_slow = ob.score is not None and ob.score <= anchor_max
-        gate = canon_ok and base_ok and base_slow
-
-        txt = (
-            f"{t.id}: эталон (1С) {m_txt} · O={oc.score} ({oc.metric} {oc.counts}) · "
-            f"якорь M={brun.passed}/{brun.total} O={ob.score} ({ob.counts})"
-        )
-        if gate:
-            reason = ""
-        elif not m_ok:
-            reason = " — эталон не проходит тесты"
-        elif oc.score is None or oc.score < 8:
-            reason = (
-                f" — эталон не мерится оптимальным (O={oc.score}"
-                f"{', ' + oc.note if oc.note else ''}): проверьте canonical/p_opt/count"
+            slow_o = score_o_b_exec(
+                slow, t.dir, spec, proto, work / f"{t.id}_{name}_ob", t.entry_point_patterns
             )
-        elif not base_ok:
-            reason = " — якорь некорректен: он обязан быть ВЕРНЫМ решением, просто дорогим"
-        elif ob.score is None:
-            reason = f" — якорь не измерен ({ob.note})"
-        else:
-            reason = (
-                f" — якорь не пойман (O={ob.score}>{anchor_max}): СЛЕПАЯ ЗОНА — либо perf.grow "
-                f"растит базу внутрь ответа, либо счётчик {ob.metric} этот порок не видит"
+            lines.append(
+                f"{name} {spec.count} O={fast_o.score} {fast_o.counts}"
+                f" / якорь M={slow_counts} O={slow_o.score} {slow_o.counts}"
             )
-        return ("ok" if gate else "fail", txt + reason)
+            limit = _anchor_limit(proto, spec.count)
+            problems = []
+            if fast_o.score is None or fast_o.score < 8:
+                problems.append(f"эталон O={fast_o.score}, требуется ≥8 {fast_o.note}".strip())
+            if not valid:
+                problems.append("дорогое решение не прошло функциональную проверку")
+            if slow_o.score is None or slow_o.score > limit:
+                problems.append(f"якорь O={slow_o.score}, требуется ≤{limit} {slow_o.note}".strip())
+            if problems:
+                status = "fail"
+                lines.extend(problems)
+        return status, " · ".join(lines)
 
     if tasks_b:
         with (
-            progress_bar("эталоны кат. B (1С)", len(tasks_b)) as advance,
+            (
+                progress("эталоны кат. B (1С)", len(tasks_b))
+                if progress
+                else nullcontext(lambda: None)
+            ) as advance,
             ThreadPoolExecutor(max_workers=workers) as pool,
         ):
             for it in pool.map(_check_b, tasks_b):  # порядок задач сохранён
@@ -444,19 +528,22 @@ def _canonical_diagnostics(tasks, work: Path) -> dict | None:
 # ── 4. доступность инструментов по осям ──────────────────────────────────────
 
 
-def _check_instruments() -> Section:
+def _check_instruments(categories: set[str] | None = None) -> Section:
+    """Общий preflight проверяет всё, prism check — инструменты выбранных категорий."""
     items: list[Item] = []
-    runner = get_runner()
-    if runner.available():
-        items.append(("ok", f"M (meaning): раннер {runner.name}"))
-    else:
-        items.append(("warn", f"M (meaning): {runner.unavailable_reason()} — ось не измеряется"))
-    if bsl_ls.available():
-        items.append(("ok", f"S/O (syntax/optimization): {bsl_ls.describe()}"))
-    else:
-        items.append(("warn", f"S/O: {bsl_ls.unavailable_reason()} — оси не измеряются"))
-    if onec.available():
-        items.append(("ok", f"S/M/P кат. B (1С): docker-образ {onec.DOCKER_IMAGE}"))
-    else:
-        items.append(("warn", f"M/P кат. B: {onec.unavailable_reason()}"))
+    if categories is None or "A" in categories:
+        runner = get_runner()
+        if runner.available():
+            items.append(("ok", f"M/O кат. A: раннер {runner.name}"))
+        else:
+            items.append(("warn", f"M/O кат. A: {runner.unavailable_reason()}"))
+        if bsl_ls.available():
+            items.append(("ok", f"S кат. A: {bsl_ls.describe()}"))
+        else:
+            items.append(("warn", f"S кат. A: {bsl_ls.unavailable_reason()}"))
+    if categories is None or "B" in categories:
+        if onec.available():
+            items.append(("ok", f"1С кат. B: docker-образ {onec.DOCKER_IMAGE}"))
+        else:
+            items.append(("warn", f"1С кат. B: {onec.unavailable_reason()}"))
     return {"title": "Инструменты по осям", "items": items}
