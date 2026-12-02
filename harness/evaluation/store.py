@@ -53,7 +53,7 @@ def _check_compatible(previous, current, *, partial):
         raise ValueError("Не совпадают снимки условий оценки. Выберите новый --out")
 
 
-def _groups(tasks):
+def result_groups(tasks):
     groups = {}
     for group in tasks:
         key = group["task_id"], group["model_id"]
@@ -83,7 +83,7 @@ def _check_attempts(groups, incoming, *, partial):
                 )
 
 
-def save_result(result, out_path=None, *, model_names=None, task_id_set=None):
+def save_result(result, out_path=None, *, model_names=None, task_id_set=None, import_only=False):
     """Вернуть путь и число сохранённых старых групп при дозаписи."""
     previous_count = None
     partial = model_names is not None or task_id_set is not None
@@ -107,8 +107,15 @@ def save_result(result, out_path=None, *, model_names=None, task_id_set=None):
         holdout.inside(holdout.storage(PRISM) / "results", out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    incoming = _groups(result["tasks"])
+    incoming = result_groups(result["tasks"])
     with _write_lock(out_path.parent):
+        if import_only:
+            # Приём чужого пакета не должен заменять локальные результаты, в том числе архивные.
+            for path in (out_path, previous_path):
+                if path.exists():
+                    if json.loads(path.read_text(encoding="utf-8")) == result:
+                        return path, None
+                    raise ValueError(f"Уже существует другая оценка: {path.name}")
         merged = result.copy()
         # При первой дозаписи читаем прежний плоский файл. Пишем только в новый.
         if not partial or out_path.exists():
@@ -118,7 +125,7 @@ def save_result(result, out_path=None, *, model_names=None, task_id_set=None):
                 holdout.inside(holdout.storage(PRISM) / "results", previous_path)
             previous = json.loads(previous_path.read_text(encoding="utf-8"))
             _check_compatible(previous, result, partial=partial)
-            groups = _groups(previous["tasks"])
+            groups = result_groups(previous["tasks"])
             _check_attempts(groups, incoming, partial=partial)
             if partial:
                 previous_count = len(groups.keys() - incoming.keys())

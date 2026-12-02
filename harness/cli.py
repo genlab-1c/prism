@@ -513,11 +513,23 @@ def cmd_models(args: argparse.Namespace) -> int:
 
 
 def cmd_submit(args: argparse.Namespace) -> int:
+    try:
+        return _submit(args)
+    except (ValueError, FileNotFoundError) as exc:
+        console.print(str(exc), markup=False)
+        return 2
+
+
+def _submit(args: argparse.Namespace) -> int:
     from datetime import datetime
 
-    from harness import submit
-    from harness.loaders import PRISM
+    from harness import PRISM
+    from harness.report import submit
 
+    if args.apply and not args.verify:
+        raise ValueError("--apply требует --verify")
+    if args.verify and args.experiment:
+        raise ValueError("Укажите либо --verify, либо --experiment")
     if args.verify:  # приём чужого пакета: сверка версии бенчмарка
         brand_title("проверка пакета")
         path = Path(args.verify)
@@ -533,7 +545,7 @@ def cmd_submit(args: argparse.Namespace) -> int:
                     console.print(f"    [dim]{s.name}[/dim]", highlight=False)
             console.print()
             return 1
-        info = submit.verify_submission(path)
+        info = submit.verify_submission(path, release=args.release)
         sub = info["submission"]
         if not info["compatible"]:
             console.print(
@@ -551,6 +563,10 @@ def cmd_submit(args: argparse.Namespace) -> int:
             highlight=False,
         )
         console.print(f"  [dim]моделей[/dim] {len(sub.get('models', []))}\n", highlight=False)
+        if not sub["result"].get("audit"):
+            console.print(
+                "  В оценке нет снимка условий прогона. Проверена только совместимость пакета."
+            )
         if args.apply:
             out = submit.apply_submission(sub)
             console.print(
@@ -563,7 +579,9 @@ def cmd_submit(args: argparse.Namespace) -> int:
         return 0
 
     brand_title("упаковка прогона")
-    out, sub = submit.build_submission(args.experiment, created=datetime.now().isoformat())
+    out, sub = submit.build_submission(
+        args.experiment, created=datetime.now().isoformat(), release=args.release
+    )
     console.print(f"  [green]→ {out.relative_to(PRISM)}[/green]", highlight=False)
     console.print(
         f"  [dim]compat_hash[/dim] {sub['compat_hash'][:12]}   "
@@ -929,6 +947,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  prism submit --verify file.json --apply   + влить в results/auto/"
         ),
     )
+    sb.add_argument("--release", default=None, help="выпуск банка для упаковки или проверки")
     sb.add_argument(
         "--experiment",
         type=Path,
