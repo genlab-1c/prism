@@ -52,8 +52,8 @@ def write_corpus(tmp_path, pairs, auto_runs=None):
     }
     auto = {
         "experiment_id": exp["experiment_name"],
-        "protocol_version": "1.3.0",
-        "constitution_version": "1.2.0",
+        "protocol_version": "1.4.0",
+        "constitution_version": "1.3.0",
         "tasks": [
             {
                 "task_id": t,
@@ -643,3 +643,102 @@ def test_audit_checks_code_even_if_stored_hashes_agree(tmp_path):
 def test_audit_rejects_category_absent_from_release():
     with pytest.raises(ValueError, match="нет категории"):
         audit.run_audit(category="A", release="prism-1.1-1226")
+
+
+def test_archive_uses_recorded_syntax_ceiling_and_gate(tmp_path, monkeypatch):
+    proto = audit.load_protocol_l1(version="1.4.0")
+    proto.axes["S"].compile_check["ceiling"] = 4
+    proto.axes["O"].correctness_gate = proto.axes["O"].correctness_gate.model_copy(
+        update={"m_below": 8}
+    )
+
+    def archived(*, version):
+        assert version == "1.5.0"
+        return proto
+
+    monkeypatch.setattr(audit, "load_protocol_l1", archived)
+    c = corpus(
+        tmp_path,
+        [
+            (
+                "A1",
+                "id",
+                "М",
+                {
+                    "scores": {"S": 6, "M": 7, "O": None, "Q": 6.5},
+                    "detail": {
+                        "S": {"engine_parsed": False},
+                        "O": {"note": "не исполнился на размере 200"},
+                    },
+                },
+            )
+        ],
+    )
+    c["meta"]["protocol_version"] = "1.5.0"
+    assert "движок исполнения модуль не разобрал — 1" in texts(audit._section_no_code([c]))
+    assert "при M ≥ 8 — 0" in texts(audit._section_optimization([c]))
+
+
+def test_archived_partial_syntax_score_is_allowed(tmp_path):
+    c = corpus(
+        tmp_path,
+        [
+            (
+                "A1",
+                "id",
+                "М",
+                {
+                    "response": "неполный текст",
+                    "scores": {"S": 6, "M": 0},
+                    "detail": {"S": {"engine_parsed": False}},
+                },
+            )
+        ],
+    )
+    section = audit._section_no_code([c])
+    assert "warn" in statuses(section)
+    assert "fail" not in statuses(section)
+
+
+@pytest.mark.parametrize(
+    ("message", "score", "unverified"),
+    [
+        ("Синтаксическая ошибка", None, 1),
+        ("Тип не может быть выбран в запросе", 10, 0),
+    ],
+)
+def test_query_failure_is_not_automatically_a_platform_penalty(
+    tmp_path, message, score, unverified
+):
+    row = _b_rec("B1", f"тест1 ИСКЛЮЧЕНИЕ: {audit.EXEC_MARKER}: {message}", {"P": score})
+    row[3]["detail"]["M"]["platform_errors"] = [audit.EXEC_MARKER]
+    row[3]["detail"]["P"]["unverified_tests"] = unverified
+    c = corpus(tmp_path, [row], category="B")
+    assert "fail" not in statuses(audit._section_platform([c]))
+
+
+def test_exempt_o_is_not_a_lost_measurement(tmp_path):
+    c = corpus(
+        tmp_path,
+        [
+            (
+                "B1",
+                "id",
+                "М",
+                {
+                    "scores": {"S": 10, "M": 10, "P": 10, "O": None, "Q": 10},
+                    "detail": {"O": {"unmeasured": "no_execution_profile"}},
+                },
+            )
+        ],
+        category="B",
+    )
+    assert "неприменима по условию задачи — 1" in texts(audit._section_optimization([c]))
+    assert "warn" not in statuses(audit._section_quality([c]))
+
+
+def test_missing_metric_versions_do_not_fall_back_to_current_rules(tmp_path):
+    c = corpus(tmp_path, [("A1", "id", "М", {})])
+    c["meta"].update(protocol_version="99.99.99", constitution_version=None)
+    assert "protocol_version=99.99.99" in texts(audit._section_optimization([c]))
+    assert "не указан constitution_version" in texts(audit._section_quality([c]))

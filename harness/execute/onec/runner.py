@@ -108,12 +108,18 @@ def platform_verdict(segment: str) -> str:
     low = segment.lower()
     if not any(p.lower() in low for p in platform_error_markers()):
         return "clean"
+    rule = platform_subclass(segment)
+    if rule is None or rule.get("axis") == "P":
+        return "fault"
+    return "clean" if rule.get("metadata_reached", True) else "unverified"
+
+
+def platform_subclass(segment: str) -> dict | None:
+    """Первое совпадение в таксономии, общее для скорера и аудита."""
     for rule in platform_subclasses():
         if any(m in segment for m in rule.get("match") or []):
-            if rule.get("axis") == "P":
-                return "fault"
-            return "clean" if rule.get("metadata_reached", True) else "unverified"
-    return "fault"  # маркер сработал, класс неизвестен — см. «не опознано» в prism audit
+            return rule
+    return None
 
 
 @lru_cache(maxsize=1)

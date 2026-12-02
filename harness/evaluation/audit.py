@@ -25,9 +25,12 @@ from harness.bank import holdout, releases
 from harness.evaluation.corpus import load_corpus as load_corpus
 from harness.evaluation.corpus import select_corpora
 from harness.evaluation.results import record_release
-from harness.execute.onec.runner import platform_verdict
+from harness.execute.onec.runner import platform_subclass, platform_verdict
 from harness.generate.hashing import compute_hash
-from harness.score.metrics import load_error_taxonomy
+from harness.score.metrics import load_constitution, load_protocol_l1
+from harness.score.optimization import o_correctness_gate
+from harness.score.quality import compute_q
+from harness.score.syntax import syntax_ceiling
 
 Item = tuple[str, str]
 Section = dict  # {"title": str, "items": list[Item], "details": dict[str, list[str]]}
@@ -67,11 +70,30 @@ def _o_note(rec: dict) -> str:
     return (o.get("note") or o.get("reason") or "").strip()
 
 
-def _subclass(text: str, rules: list[dict]) -> dict | None:
-    for rule in rules:
-        if any(m in text for m in rule["match"]):
-            return rule
+def _rules(corpus: dict, field: str, loader, items: list[Item]):
+    """Архив проверяем по сохранённой версии. Текущие правила её не заменяют."""
+    version = corpus["meta"].get(field)
+    if version:
+        try:
+            return loader(version=version)
+        except ValueError as exc:
+            items.append(("warn", f"{corpus['category']}: {field}={version} — {exc}"))
+    else:
+        items.append(("warn", f"{corpus['category']}: не указан {field}"))
     return None
+
+
+def _protocol_values(corpora, getter, items):
+    values = {}
+    for c in corpora:
+        protocol = _rules(c, "protocol_version", load_protocol_l1, items)
+        if protocol is not None:
+            values[c["category"]] = getter(protocol)
+    return values
+
+
+def _has_profile(record: dict) -> bool:
+    return (record["detail"].get("O") or {}).get("unmeasured") != "no_execution_profile"
 
 
 def _infra_failed(rec: dict) -> bool:
@@ -259,11 +281,12 @@ def _section_no_code(corpora: list[dict]) -> Section:
     details: dict[str, list[str]] = {}
     recs = [r for c in corpora for r in c["records"]]
 
+    ceilings = _protocol_values(corpora, syntax_ceiling, items)
     nodecl = [r for r in recs if not DECL_RE.search(r["code"])]
     positive = [r for r in nodecl if (r["scores"].get("S") or 0) > 0]
     items.append(
         (
-            _status(len(positive), warn_above=0),
+            "warn" if positive else "ok",
             f"в ответе нет ни функции, ни процедуры, а балл S положительный — "
             f"{len(positive)} из {len(nodecl)}",
         )
@@ -315,12 +338,13 @@ def _section_no_code(corpora: list[dict]) -> Section:
         r
         for r in recs
         if (r["detail"].get("S") or {}).get("engine_parsed") is False
-        and (r["scores"].get("S") or 0) >= 10
+        and r["cat"] in ceilings
+        and (r["scores"].get("S") or 0) > ceilings[r["cat"]]
     ]
     items.append(
         (
             _status(len(lying), warn_above=0),
-            f"S=10 при том, что движок исполнения модуль не разобрал — {len(lying)}",
+            f"S выше потолка протокола, хотя движок исполнения модуль не разобрал — {len(lying)}",
         )
     )
     if lying:
@@ -361,9 +385,11 @@ def _section_no_code(corpora: list[dict]) -> Section:
 def _section_optimization(corpora: list[dict]) -> Section:
     items: list[Item] = []
     details: dict[str, list[str]] = {}
-    recs = [r for c in corpora for r in c["records"]]
+    gates = _protocol_values(corpora, o_correctness_gate, items)
+    all_records = [r for c in corpora for r in c["records"]]
+    recs = [r for r in all_records if _has_profile(r)]
+    items.append(("ok", f"ось O неприменима по условию задачи — {len(all_records) - len(recs)}"))
 
-    # Строгий признак вины обвязки: код ИСПОЛНИЛСЯ в оси M, но ось O сообщает «не исполнился».
     broke = []
     for r in recs:
         note = _o_note(r)
@@ -382,17 +408,16 @@ def _section_optimization(corpora: list[dict]) -> Section:
         )
     )
     if broke:
-        hard = [r for r in broke if (r["scores"].get("M") or 0) >= 5]
         details["O не состоялась при рабочем коде"] = [
             f"{r['cat']} {_key(r)}: M={r['scores'].get('M')} · {_o_note(r)[:110]}"
             for r in sorted(broke, key=lambda x: -(x["scores"].get("M") or 0))
         ]
-        items.append(
-            (
-                _status(len(hard), warn_above=0),
-                f"  из них при M ≥ 5 (решение верное, а оптимальность потеряна) — {len(hard)}",
-            )
-        )
+        for category, gate in gates.items():
+            group = [r for r in broke if r["cat"] == category]
+            if not group or gate == float("-inf"):
+                continue
+            count = sum(r["scores"]["M"] >= gate for r in group)
+            items.append((_status(count), f"{category}: из них при M ≥ {gate:g} — {count}"))
 
     # Причины N/A: одна причина маскирует другую, поэтому считаем по приоритету записи.
     na = [r for r in recs if r["scores"].get("O") is None]
@@ -400,7 +425,14 @@ def _section_optimization(corpora: list[dict]) -> Section:
     for r in na:
         o = r["detail"].get("O") or {}
         if o.get("gated_by_m"):
-            reasons["гейт по M < 5"] += 1
+            gate = gates.get(r["cat"])
+            if gate is None:
+                reasons["порог M неизвестен"] += 1
+            elif gate == float("-inf"):
+                reasons["гейт по M отсутствует в протоколе"] += 1
+                items.append(("fail", f"{_key(r)}: O заблокирована без порога M в протоколе"))
+            else:
+                reasons[f"гейт по M < {gate:g}"] += 1
         elif o.get("gated"):
             reasons["легаси-гейт (старая схема)"] += 1
         else:
@@ -426,7 +458,6 @@ def _section_optimization(corpora: list[dict]) -> Section:
 def _section_platform(corpora: list[dict]) -> Section:
     items: list[Item] = []
     details: dict[str, list[str]] = {}
-    rules = load_error_taxonomy().get("platform_subclasses") or []
     recs = [r for c in corpora for r in c["records"] if r["cat"] == "B"]
     if not recs:
         return {
@@ -448,14 +479,22 @@ def _section_platform(corpora: list[dict]) -> Section:
             if EXEC_MARKER not in piece:
                 continue
             tail = piece.split("(Выполнить)", 1)[1]
-            rule = _subclass(tail, rules)
+            rule = platform_subclass(piece)
             if rule is None:
                 unknown_texts[re.sub(r'"[^"]*"', '"…"', tail.strip())[:60]] += 1
                 continue
             by_code[f"{rule['code']} · {rule['label']}"] += 1
             by_axis[rule["axis"]] += 1
             axes.add(rule["axis"])
-        if axes == {"M"} and (r["scores"].get("P") or 0) < 10:
+        p = r["scores"].get("P")
+        if (
+            axes == {"M"}
+            and p is not None
+            and p < 10
+            and not any(
+                platform_verdict(piece) == "fault" for piece in re.split(r"(?=тест\d+\s)", log)
+            )
+        ):
             mixed.append(r)
 
     items.append(
@@ -508,10 +547,19 @@ def _section_platform(corpora: list[dict]) -> Section:
             for r in swallowed
         ]
 
-    # Маркер сработал, а платформенных тестов ноль. С версии протокола 1.4.0 это штатно:
-    # маркер «(Выполнить)» стоит и над кривым текстом запроса, который по конституции идёт
-    # в ось M. Аномалия остаётся только там, где не сработало НИ одно объяснение: ни провал
-    # по метаданным, ни выброс теста как непроверенного.
+    def explained_by_query(record):
+        m = record["detail"]["M"]
+        pieces = [
+            piece
+            for piece in re.split(r"(?=тест\d+\s)", m.get("log") or "")
+            if EXEC_MARKER in piece
+        ]
+        return (
+            set(m["platform_errors"]) == {EXEC_MARKER}
+            and bool(pieces)
+            and all(platform_verdict(piece) == "clean" for piece in pieces)
+        )
+
     nomatch = [
         r
         for r in recs
@@ -519,6 +567,7 @@ def _section_platform(corpora: list[dict]) -> Section:
         and not (r["detail"].get("M") or {}).get("platform_error_tests")
         and not ((r["detail"].get("P") or {}).get("unverified_tests") or 0)
         and r["scores"].get("P") is not None
+        and not explained_by_query(r)
     ]
     items.append(
         (
@@ -684,13 +733,17 @@ def _section_quality(corpora: list[dict]) -> Section:
         recs = c["records"]
         if not recs:
             continue
+        constitution = _rules(c, "constitution_version", load_constitution, items)
+        if constitution is None:
+            continue
         lifted = []
         for r in recs:
             sc = r["scores"]
             if sc.get("O") is not None or sc.get("Q") is None:
                 continue
-            measured = [v for a, v in sc.items() if a != "Q" and v is not None]
-            with_zero = (sum(measured) + 0) / (len(measured) + 1) if measured else None
+            if not _has_profile(r):
+                continue
+            with_zero = compute_q({**sc, "O": 0}, c["category"], constitution)
             if with_zero is not None and sc["Q"] - with_zero > 0.01:
                 lifted.append((r, sc["Q"], with_zero))
         share = len(lifted) / len(recs)
