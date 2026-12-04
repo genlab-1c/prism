@@ -1,7 +1,7 @@
 /* ============================================================
    PRISM web — сборка данных лидерборда + генераций.
    Источник правды — results/ бенчмарка. Здесь только проекция:
-     · results/auto/*_auto_l1.json    → оценки S/M/O/P/Q
+     · results/auto/<release>/*_auto_l1.json    → оценки S/M/O/P/Q
      · results/experiment_*.json      → код, который писали модели
      · generation/{models,pricing}.yaml → имя, вендор, цена
    На выходе (всё статическое, бэкенда нет):
@@ -18,12 +18,14 @@ import { createHighlighter } from 'shiki';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)); // web/scripts
 const REPO = path.resolve(HERE, '..', '..'); // корень prism/
-const AUTO = path.join(REPO, 'results', 'auto');
+
 const RESULTS = path.join(REPO, 'results');
 const WEB = path.join(HERE, '..');
 
 const readJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const readYAML = (p) => yaml.load(fs.readFileSync(p, 'utf8'));
+const legacy = readYAML(path.join(REPO, 'releases', 'config', 'defaults.yaml')).legacy_release;
+const AUTO = path.join(RESULTS, 'auto', legacy);
 
 // --- каталог моделей (имя → id, вендор) и цены (id → тариф)
 const catalog = readYAML(path.join(REPO, 'generation', 'models.yaml')).models;
@@ -42,7 +44,7 @@ const vendorName = (v) => VENDOR[v] || (v ? v[0].toUpperCase() + v.slice(1) : ''
 const findFile = (dir, prefix, suffix) =>
   fs.readdirSync(dir).find((f) => f.startsWith(prefix) && f.endsWith(suffix));
 const autoFile = (cat) => findFile(AUTO, `experiment_${cat}_`, '_auto_l1.json');
-const expFile = (cat) => findFile(RESULTS, `experiment_${cat}_`, '.json');
+const expFile = (cat) => autoFile(cat).replace('_auto_l1.json', '.json');
 
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
@@ -302,7 +304,7 @@ if (fs.existsSync(sdPath)) {
     }
   }
 } else {
-  console.warn('  ! results/auto/site_data.json не найден — запусти `prism docs` для funnel/profile');
+  console.warn('  ! results/auto/<release>/site_data.json не найден — запусти `prism docs` для funnel/profile');
 }
 
 /* ---- 5. Per-model файлы генераций (ленивая подгрузка по клику) ---- */
