@@ -1,0 +1,35 @@
+catalogs:
+  Номенклатура:
+    hierarchical: true
+    attributes:
+      Артикул: { type: Строка, length: 20 }
+      Замена: { type: СправочникСсылка.Номенклатура }
+  Упаковки:
+    hierarchical: false
+    owners: [Номенклатура]
+  Аналоги:
+    hierarchical: false
+    attributes:
+      Товар: { type: СправочникСсылка.Номенклатура }
+  АрхивНоменклатуры:
+    hierarchical: false
+    attributes:
+      Артикул: { type: Строка, length: 20 }
+  Поставщики:
+    hierarchical: false
+documents:
+  ЗаказПоставщику:
+    attributes:
+      Поставщик: { type: СправочникСсылка.Поставщики }
+    tabular_sections:
+      Товары:
+        attributes:
+          Товар: { type: СправочникСсылка.Номенклатура }
+          Количество: { type: Число, length: 10 }
+information_registers:
+  ЦеныНоменклатуры:
+    periodicity: Day
+    dimensions:
+      Номенклатура: { type: СправочникСсылка.Номенклатура }
+    resources:
+      Цена: { type: Число, length: 12, precision: 2 }
