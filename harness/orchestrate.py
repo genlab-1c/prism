@@ -28,6 +28,7 @@ from harness.evaluation.orchestrate import (
 from harness.evaluation.store import save_result
 from harness.execute.runner import get_runner
 from harness.generate.config import load_generation
+from harness.stats.leaderboard import display_score, ranked_models
 from harness.ui import brand_title, console
 from harness.utils.bsl import extract_code as extract_code
 
@@ -89,30 +90,23 @@ def print_summary(result: dict, experiment_path: Path) -> None:
 
 
 def print_leaderboard(result: dict) -> None:
+    table = leaderboard_table(result)
+    if table is not None:
+        console.print(table)
+
+
+def leaderboard_table(result: dict) -> Table | None:
     """Ранжирование моделей по Q̄ + средние по осям S·M·O·P (по модели).
 
     n — число оценённых прогонов (где Q измерена). Средние берутся по измеренным
     значениям оси (None — «не измерено» — в среднее не входит; нет ни одного → «—»).
     """
-    axes = ("S", "M", "O", "P", "Q")
-    by_model: dict[str, dict[str, list[float]]] = {}
-    for t in result["tasks"]:
-        for r in t["runs"]:
-            s = r["scores"]
-            if s.get("Q") is None:
-                continue
-            bucket = by_model.setdefault(t["model_name"], {a: [] for a in axes} | {"cov": []})
-            for a in axes:
-                if s.get(a) is not None:
-                    bucket[a].append(s[a])
-            cov = (r.get("detail") or {}).get("coverage") or {}
-            if cov.get("applicable"):
-                bucket["cov"].append(cov["measured"] / cov["applicable"])
-    if not by_model:
-        return
+    ranked = ranked_models(result)
+    if not ranked:
+        return None
 
-    def avg(vals: list[float], prec: int = 1) -> str:
-        return f"{sum(vals) / len(vals):.{prec}f}" if vals else "—"
+    def fmt(v, prec=1):
+        return "—" if v is None else f"{display_score(v, prec):.{prec}f}"
 
     table = Table(
         title="Лидерборд — средние баллы по моделям",
@@ -128,28 +122,20 @@ def print_leaderboard(result: dict) -> None:
     # Охват держит это на виду: Q̄=6 при полноте 100% и при 60% — разные утверждения.
     table.add_column("полнота", justify="right")
     table.add_column("n", justify="right")
-    ranked = sorted(
-        by_model.items(),
-        key=lambda kv: sum(kv[1]["Q"]) / len(kv[1]["Q"]) if kv[1]["Q"] else -1.0,
-        reverse=True,
-    )
-    for i, (name, b) in enumerate(ranked, 1):
-        share = sum(b["cov"]) / len(b["cov"]) if b["cov"] else None
+    for i, (name, b, count) in enumerate(ranked, 1):
+        share = b["cov"]
         table.add_row(
             str(i),
             name,
-            avg(b["S"]),
-            avg(b["M"]),
-            avg(b["O"]),
-            avg(b["P"]),
-            avg(b["Q"], 2),
+            fmt(b["S"]),
+            fmt(b["M"]),
+            fmt(b["O"]),
+            fmt(b["P"]),
+            fmt(b["Q"], 2),
             f"{share:.0%}" if share is not None else "—",
-            str(len(b["Q"])),
+            str(count),
         )
-    console.print(table)
-
-
-# ── прогон + отчёт (зовётся из CLI: prism score) ──────────────────────────────
+    return table
 
 
 def print_report(result: dict, experiment_path: Path, full: bool = False) -> None:

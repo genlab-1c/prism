@@ -1,7 +1,7 @@
 """Генерация markdown лидерборда и счётных бейджей в документации.
 
 Таблицы лидерборда и числа в бейджах — ПРОИЗВОДНЫЕ данные: их источник правды —
-results/auto/*_auto_l1.json (оценки L1) + банк задач. Держать их руками = рассинхрон,
+results/auto/<release>/*_auto_l1.json (оценки L1) + банк задач. Держать их руками = рассинхрон,
 поэтому регенерируем командой `prism docs` (см. cli). Команда подменяет помеченные
 регионы между `<!-- prism:KEY -->` и `<!-- /prism:KEY -->` в README.md, docs/leaderboard.md
 (lb:*-регионы общие у README и страницы лидерборда сайта).
@@ -19,11 +19,20 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from statistics import mean
 
-import yaml
-
-from harness.loaders import PRISM, load_tasks
+from harness import PRISM
+from harness.bank import holdout, releases
+from harness.bank.tasks import load_tasks
+from harness.evaluation.results import latest_auto
+from harness.stats.leaderboard import (
+    combined_summaries,
+    display_score,
+    groups_by_model,
+    model_ranks,
+    model_summaries,
+    ranked_models,
+)
+from harness.utils.yaml import read_yaml
 
 AUTO = PRISM / "results" / "auto"
 
@@ -45,8 +54,9 @@ _MIN_TASKS_PER_TAG = 3  # тег на 1–2 задачах — шум, в сре
 
 def _newest_auto(category: str) -> Path | None:
     """Свежайший по mtime auto_l1 категории (experiment_<cat>_*_auto_l1.json)."""
-    runs = list(AUTO.glob(f"experiment_{category}_*_auto_l1.json"))
-    return max(runs, key=lambda p: p.stat().st_mtime) if runs else None
+
+    legacy = releases.defaults().legacy_release
+    return latest_auto(AUTO, category, legacy, legacy)
 
 
 def _load(category: str) -> dict | None:
@@ -54,40 +64,11 @@ def _load(category: str) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path else None
 
 
-def _ranked(result: dict) -> list[tuple[str, dict, int]]:
-    """[(model_name, {axis: среднее|None, "cov": доля}, n)] — ранжир по Q̄ убыв.
-
-    Охват ("cov") идёт вместе с Q по требованию конституции (quality_score.coverage_required):
-    Q усредняет только ИЗМЕРЕННЫЕ оси, поэтому у записей разный знаменатель и без охвата
-    сравнивать их нельзя.
-    """
-    axes = ("S", "M", "O", "P", "Q")
-    by: dict[str, dict[str, list[float]]] = {}
-    for t in result["tasks"]:
-        for r in t["runs"]:
-            s = r["scores"]
-            if s.get("Q") is None:
-                continue
-            bucket = by.setdefault(t["model_name"], {a: [] for a in axes} | {"cov": []})
-            for a in axes:
-                if s.get(a) is not None:
-                    bucket[a].append(s[a])
-            cov = (r.get("detail") or {}).get("coverage") or {}
-            if cov.get("applicable"):
-                bucket["cov"].append(cov["measured"] / cov["applicable"])
-    rows = [
-        (name, {a: (mean(v) if v else None) for a, v in b.items()}, len(b["Q"]))
-        for name, b in by.items()
-    ]
-    rows.sort(key=lambda r: r[1]["Q"] if r[1]["Q"] is not None else -1.0, reverse=True)
-    return rows
-
-
 # ── рендер таблиц ──────────────────────────────────────────────────────────────
 
 
 def _fmt(v: float | None, prec: int = 1) -> str:
-    return "—" if v is None else f"{v:.{prec}f}"
+    return "—" if v is None else f"{display_score(v, prec):.{prec}f}"
 
 
 def _cell(v: float | None, is_max: bool, prec: int) -> str:
@@ -100,7 +81,7 @@ def _heat(v: float | None) -> str:
     if v is None:
         return "—"
     emoji = "🟩" if v >= 7 else "🟨" if v >= 4 else "🟥"
-    return f"{emoji} {v:.1f}"
+    return f"{emoji} {_fmt(v)}"
 
 
 def _wrap(table: str) -> str:
@@ -112,10 +93,10 @@ def _wrap(table: str) -> str:
 def render_overall(result: dict, category: str) -> str:
     from harness.stats.summary import model_stats
 
-    rows = _ranked(result)
+    rows = ranked_models(result)
     # Погрешность Q (полуширина 95% ДИ по задачам) — в публичной таблице называем просто
     # «± погрешность»; точный интервал и термин «ДИ» — в `prism leaderboard --full`/методичке.
-    margins = {s.model_name: s.q.margin for s in model_stats(result)}
+    margins = {s.model_name: s.rating_margin for s in model_stats(result)}
     axes = ["S", "M", "O"] + (["P"] if category == "B" else []) + ["Q"]
     # Постфиксы O-исп/O-авто убраны — в таблице просто «O»; как именно меряется ось O
     # в каждой категории, объясняет проза страницы лидерборда.
@@ -131,11 +112,11 @@ def render_overall(result: dict, category: str) -> str:
         cells = []
         for a in axes:
             prec = 2 if a == "Q" else 1
-            is_max = a in bold_axes and m[a] is not None and abs(m[a] - (maxes[a] or -9)) < 1e-9
+            is_max = a in bold_axes and m[a] is not None and abs(m[a] - maxes[a]) < 1e-9
             cells.append(_cell(m[a], is_max, prec))
         nm = f"**{name}**" if i == 0 else name
         margin = margins.get(name)
-        margin_txt = f"±{margin:.1f}" if margin is not None else "—"
+        margin_txt = f"±{_fmt(margin)}" if margin is not None else "—"
         cov = m.get("cov")
         cov_txt = f"{cov:.0%}" if cov is not None else "—"
         out.append(f"| {i + 1} | {nm} | " + " | ".join(cells) + f" | {cov_txt} | {margin_txt} |")
@@ -144,7 +125,7 @@ def render_overall(result: dict, category: str) -> str:
 
 def _dimension_tags(dimension: str) -> list[str]:
     """Порядок тегов измерения из tasks/tags.yaml."""
-    doc = yaml.safe_load((PRISM / "tasks" / "tags.yaml").read_text(encoding="utf-8"))
+    doc = read_yaml(PRISM / "tasks" / "tags.yaml")
     return list(doc["dimensions"][dimension]["values"])
 
 
@@ -156,15 +137,13 @@ def render_by_tag(result: dict, dimension: str, axis: str) -> str:
     """
     from harness.stats.tags import tag_profile
 
-    tasks_by_id = {t.id: t for t in load_tasks()}
-    groups_by_model: dict[str, list] = {}
-    for t in result["tasks"]:
-        groups_by_model.setdefault(t["model_name"], []).append(t)
+    tasks_by_id = {t.id: t for t in load_tasks(release=releases.defaults().legacy_release)}
+    groups = groups_by_model(result)
     profiles = {
-        name: tag_profile(groups, tasks_by_id).get(dimension, {})
-        for name, groups in groups_by_model.items()
+        name: tag_profile(entries, tasks_by_id).get(dimension, {})
+        for name, entries in groups.items()
     }
-    order = [name for name, _, _ in _ranked(result)]
+    order = [name for name, _, _ in ranked_models(result)]
 
     cols = [
         tag
@@ -209,6 +188,9 @@ def _emoji_bar(buckets: dict, n: int) -> str:
     raw = {b: buckets[b] / n * _FUNNEL_BAR_CELLS for b in BUCKETS}
     cells = {b: int(raw[b]) for b in BUCKETS}
     cells = {b: (1 if cells[b] == 0 and buckets[b] else cells[b]) for b in BUCKETS}
+    while sum(cells.values()) > _FUNNEL_BAR_CELLS:
+        largest = max((b for b in BUCKETS if cells[b] > 1), key=lambda b: cells[b] - raw[b])
+        cells[largest] -= 1
     short = _FUNNEL_BAR_CELLS - sum(cells.values())
     for b in sorted(BUCKETS, key=lambda b: raw[b] - int(raw[b]), reverse=True):
         if short <= 0:
@@ -224,7 +206,7 @@ def render_funnel(result: dict) -> str:
     Полоса = 100% попыток четырьмя итогами; «решено %» впереди; самая частая поломка —
     отдельной колонкой. Ранжир по доле решённых (как печатает prism leaderboard --full).
     """
-    from harness.loaders import load_error_taxonomy
+    from harness.score.metrics import load_error_taxonomy
     from harness.stats.funnel import funnel
 
     rows = funnel(result, load_error_taxonomy())
@@ -250,33 +232,20 @@ def _summary_cell(solved: float | None) -> str:
 
 
 def render_summary() -> str:
-    """Сводная таблица «кто лучше в целом»: доля решённых заданий по A и B рядом.
-
-    «Решено» = задание, где код прошёл ВСЕ скрытые проверки (доля «решено» из funnel — те же
-    числа, что в детальных таблицах). Сортировка — по среднему доли решённых A и B (таблица
-    отвечает «кто лучше в целом», а не «кто силён в алгоритмике»); пустую категорию в среднем
-    пропускаем (модель, измеренная лишь по одной категории, ранжируется по ней). В ЯЧЕЙКАХ A и B
-    показываем раздельно — они меряют разное (алгоритмика vs платформа), усреднять их для показа
-    нельзя: разрыв (как у Gemini 3.1 Pro: топ по A, ноль по платформе 1С) должен быть виден."""
-    from harness.loaders import load_error_taxonomy
-    from harness.stats.funnel import funnel
-
-    tax = load_error_taxonomy()
-    a, b = _load("A"), _load("B")
-    sa = {name: f["solved"] for name, f in funnel(a, tax)} if a else {}
-    sb = {name: f["solved"] for name, f in funnel(b, tax)} if b else {}
-
-    def _overall(name: str) -> float:
-        vals = [v for v in (sa.get(name), sb.get(name)) if v is not None]
-        return sum(vals) / len(vals) if vals else -1.0
-
-    names = sorted(set(sa) | set(sb), key=_overall, reverse=True)
+    """Места по общему Q всех попыток. Доли успешных решений показываем по категориям."""
+    results = [_load(category) for category in ("A", "B")]
+    ranks = model_ranks(combined_summaries(results))
+    categories = [model_summaries(r) if r else {} for r in results]
     out = ["| № | Модель | Алгоритмика (A) | Платформа 1С (B) |", "|:---:|--------|:---|:---|"]
-    for i, name in enumerate(names):
-        nm = f"**{name}**" if i == 0 else name
-        out.append(
-            f"| {i + 1} | {nm} | {_summary_cell(sa.get(name))} | {_summary_cell(sb.get(name))} |"
-        )
+    for name, rank in ranks.items():
+        nm = f"**{name}**" if rank == 1 else name
+        a, b = [
+            _summary_cell(
+                rows[name]["rate"] if name in rows and rows[name]["measured"]["Q"] else None
+            )
+            for rows in categories
+        ]
+        out.append(f"| {rank} | {nm} | {a} | {b} |")
     return _wrap("\n".join(out))
 
 
@@ -289,13 +258,13 @@ def site_data() -> dict:
     Источник правды один (эти функции), сайт лишь рисует. Ключ — имя модели; web
     дополняет вендором/ценой/кодом. Виды: overall (S·M·O·P·Q + ±), funnel (исходы +
     причина), profile (срез по навыкам M / платформе P)."""
-    from harness.loaders import load_error_taxonomy
+    from harness.score.metrics import load_error_taxonomy
     from harness.stats.funnel import funnel
     from harness.stats.summary import model_stats
     from harness.stats.tags import tag_profile
 
     tax = load_error_taxonomy()
-    tasks_by_id = {t.id: t for t in load_tasks()}
+    tasks_by_id = {t.id: t for t in load_tasks(release=releases.defaults().legacy_release)}
 
     def per_category(result: dict | None, category: str) -> dict:
         if not result:
@@ -303,37 +272,32 @@ def site_data() -> dict:
         axes = ["S", "M", "O"] + (["P"] if category == "B" else []) + ["Q"]
         dim = "skill" if category == "A" else "platform"
         prof_axis = "M" if category == "A" else "P"
-        ranked = {name: m for name, m, _ in _ranked(result)}
-        margins = {s.model_name: s.q.margin for s in model_stats(result)}
+        totals = model_summaries(result)
+        margins = {s.model_name: s.rating_margin for s in model_stats(result)}
         funnels = dict(funnel(result, tax))
-        groups: dict[str, list] = {}
-        for t in result["tasks"]:
-            groups.setdefault(t["model_name"], []).append(t)
+        groups = groups_by_model(result)
 
         out = {}
-        for name, m in ranked.items():
+        for name, row in totals.items():
+            if not row["measured"]["Q"]:
+                continue
+            m = row["scores"]
             f = funnels.get(name, {})
             prof = tag_profile(groups[name], tasks_by_id).get(dim, {})
             # На скольких задачах реально измерена ось O. Она считается только там, где код
             # дошёл до замера (у слабых моделей это единичные задачи), и среднее по двум
             # задачам рядом со средним по восемнадцати выглядит сравнимым, не будучи им, —
             # витрина обязана показать покрытие.
-            o_n = sum(
-                1
-                for t in groups[name]
-                for r in t["runs"]
-                if (r.get("scores") or {}).get("O") is not None
-            )
             out[name] = {
                 **{a: m.get(a) for a in axes},
-                "oN": o_n,
+                "oN": row["measured"]["O"],
                 # Доля измеренных осей из применимых. Конституция (quality_score.
                 # coverage_required) требует показывать её рядом с Q везде, где Q публикуется:
                 # Q усредняет только измеренное, поэтому два одинаковых балла при разной
                 # полноте — разные утверждения.
-                "coverage": m.get("cov"),
+                "coverage": row["coverage"],
                 "margin": margins.get(name),
-                "solved": f.get("solved"),
+                "solved": row["rate"],
                 "funnel": {
                     "n": f.get("n"),
                     "buckets": f.get("buckets"),
@@ -352,9 +316,7 @@ def site_data() -> dict:
     def cols(result: dict | None, dim: str) -> list[str]:
         if not result:
             return []
-        groups: dict[str, list] = {}
-        for t in result["tasks"]:
-            groups.setdefault(t["model_name"], []).append(t)
+        groups = groups_by_model(result)
         profs = {name: tag_profile(g, tasks_by_id).get(dim, {}) for name, g in groups.items()}
         return [
             tag
@@ -379,7 +341,7 @@ def _badge(label: str, value: str, color: str, alt: str) -> str:
 
 def render_badges() -> str:
     """Счётные бейджи из реальных данных (задач / тест-кейсов / генераций / моделей)."""
-    tasks = load_tasks()
+    tasks = load_tasks(release=releases.defaults().legacy_release)
     a = [t for t in tasks if t.category == "A"]
     b = [t for t in tasks if t.category == "B"]
     a_cases = sum(len(t.tests.tests) for t in a if t.tests)
@@ -437,8 +399,11 @@ def _replace_region(text: str, key: str, content: str) -> str:
 def write() -> list[Path]:
     """Регенерировать таблицы и бейджи в README.md и docs/leaderboard.md. Вернуть изменённые."""
     a, b = _load("A"), _load("B")
-    if a is None and b is None:
+    if a is None or b is None:
         raise SystemExit("нет оценок в results/auto/ — сначала `prism score`")
+
+    holdout.check_record(a)
+    holdout.check_record(b)
 
     # В README держим только бейджи и краткую сводку: детальные таблицы (баллы по осям,
     # воронка, профиль) — на сайте (prism.genlab-1c.ru) и в docs/leaderboard.md, чтобы
@@ -469,6 +434,7 @@ def write() -> list[Path]:
 
     # JSON для витрины web/ — все виды лидерборда одним файлом (web читает его).
     site = AUTO / "site_data.json"
+    site.parent.mkdir(exist_ok=True, parents=True)
     site.write_text(json.dumps(site_data(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     changed.append(site)
     return changed
