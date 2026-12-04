@@ -1,0 +1,1031 @@
+{
+  "schema_version": 1,
+  "prism_version": "1.10.0",
+  "created": "2026-12-04T23:54:51.696582",
+  "experiment_id": "experiment_A_20261204_233752",
+  "compat_hash": "81a97669b66f7318e1fe0ea7a5f2423cc38a704401b1b7573868b1a9157e98e2",
+  "versions": {
+    "constitution": "1.3.0",
+    "protocol": "1.4.0",
+    "runner": "docker",
+    "syntax_analyzer": "bsl-ls 0.29.0"
+  },
+  "models": [
+    "1С:Напарник (public API)"
+  ],
+  "result": {
+    "experiment_id": "experiment_A_20261204_233752",
+    "evaluator_id": "auto_l1",
+    "edition": "core",
+    "leaderboard_view": "quality",
+    "runner": "docker",
+    "syntax_analyzer": "bsl-ls 0.29.0",
+    "protocol_version": "1.4.0",
+    "constitution_version": "1.3.0",
+    "tasks": [
+      {
+        "task_id": "A10",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c1ccf9c74b3d6c9aa9a35fcac06026445e09e1c9926207c7fcf3adb446a13b81",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 10,
+                "total": 10,
+                "entry_point": "ОбъединитьИОтсортировать",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.99,
+                "p_opt": 1.0,
+                "ops": [
+                  163237,
+                  668329,
+                  2593473,
+                  10331793
+                ],
+                "sizes": [
+                  400,
+                  800,
+                  1600,
+                  3200
+                ],
+                "entry_point": "ОбъединитьИОтсортировать",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A11",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "96da0a1658abdc65d4aa0175a016ed153a2f548786b04a31808cebf235d48458",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 12,
+                "total": 12,
+                "entry_point": "КоличествоРабочихДней",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 0.0,
+                "ops": [
+                  8057,
+                  16056,
+                  32054,
+                  64057
+                ],
+                "sizes": [
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "entry_point": "КоличествоРабочихДней",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A12",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "435e17f2dd98bd04da68761b1b9871fc788e82fb6485f74db63edc3a45171950",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 10,
+                "total": 10,
+                "entry_point": "УдалитьЭлементыМассива",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  2004,
+                  4004,
+                  8004,
+                  16004
+                ],
+                "sizes": [
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "entry_point": "УдалитьЭлементыМассива",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A13",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "0bdd6fe426df597f5c24162cb664df2ac2c6c859a301f9d248860d626f42177a",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 11,
+                "total": 11,
+                "entry_point": "МаксимальнаяСуммаПодмассива",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 0.99,
+                "p_opt": 1.0,
+                "ops": [
+                  1033,
+                  2033,
+                  4044,
+                  8062
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "МаксимальнаяСуммаПодмассива",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A14",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "be7915c42ddf67ad449f2352d9a01b0dc70df82d441d08dfc7fbe842680d38e7",
+            "scores": {
+              "S": 10,
+              "M": 3.3,
+              "O": null,
+              "P": null,
+              "Q": 6.65
+            },
+            "bands": {
+              "M": 2,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 3,
+                "total": 9,
+                "entry_point": "ПеревернутьСлова",
+                "errors": [
+                  "PRISM_FAIL 0",
+                  "PRISM_FAIL 1",
+                  "PRISM_FAIL 5",
+                  "PRISM_FAIL 6",
+                  "PRISM_FAIL 7",
+                  "PRISM_FAIL 8"
+                ],
+                "band": 2
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 1.0,
+                "ops": [
+                  7,
+                  7,
+                  7,
+                  7
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "ПеревернутьСлова",
+                "note": "оптимальность не оцениваем — задача не решена (M<5)",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп",
+                "gated_by_m": true
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A15",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "84f3ff1ff62fb05cada337071a6264180610114f4da0962930da1ed811e5f197",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 11,
+                "total": 11,
+                "entry_point": "СтепеньПоМодулю",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 0.1,
+                "p_opt": 0.0,
+                "ops": [
+                  74,
+                  80,
+                  86,
+                  92
+                ],
+                "sizes": [
+                  1000,
+                  2000,
+                  4000,
+                  8000
+                ],
+                "entry_point": "СтепеньПоМодулю",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A1",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "4091c97ce0f2ea1d107703e6785e4de475751525b5c3eaac95c0c56eedbf3591",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 3,
+                "total": 3,
+                "entry_point": "СгруппироватьТаблицуЗначений",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  2993,
+                  6023,
+                  11951,
+                  23730
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "СгруппироватьТаблицуЗначений",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A2",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "9e995530b5afc3d9253b9b9debe9314fca485b7328fcfd4561062b16df72563c",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 5,
+                "total": 5,
+                "entry_point": "УникальныеЭлементы",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  3008,
+                  6008,
+                  12008,
+                  23999
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "УникальныеЭлементы",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A3",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "45631a7f2e6d0556567f8fa67af2c3b5c61bab02447b96848df5600c513bb0cf",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "ОбъединитьИнтервалы",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 0.99,
+                "p_opt": 1.1,
+                "ops": [
+                  3196,
+                  6369,
+                  12701,
+                  25185
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "ОбъединитьИнтервалы",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A4",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "8cfbe8f55342c77727d0394e006cf000a57f7ade38164f3561d4330187474540",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "СкользящиеСредние",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  959,
+                  1909,
+                  3809,
+                  7609
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "СкользящиеСредние",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A5",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "14bc76d5835946e78b5964acb75127eec37811fef663d5f132ebd0899b5761c4",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 4,
+                "total": 4,
+                "entry_point": "ПодсчитатьСлова",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 0.94,
+                "p_opt": 1.0,
+                "ops": [
+                  664,
+                  1276,
+                  2472,
+                  4668
+                ],
+                "sizes": [
+                  300,
+                  600,
+                  1200,
+                  2400
+                ],
+                "entry_point": "ПодсчитатьСлова",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A6",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "737eb9e4815fe66a3a8b789a9441b741ddf9003d9387dcd9480bd92b90fa0386",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 7,
+                "total": 7,
+                "entry_point": "РасстояниеЛевенштейна",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.88,
+                "p_opt": 2.0,
+                "ops": [
+                  540,
+                  1007,
+                  1624,
+                  2387
+                ],
+                "sizes": [
+                  5,
+                  7,
+                  9,
+                  11
+                ],
+                "entry_point": "РасстояниеЛевенштейна",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A7",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "fc6ab1b0a410744f5c4c17f50c7871a46ec065c2fd845368114fb972a3fb3ea6",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "RLEСжать",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.96,
+                "p_opt": 1.0,
+                "ops": [
+                  158043,
+                  606323,
+                  2336962,
+                  9362618
+                ],
+                "sizes": [
+                  300,
+                  600,
+                  1200,
+                  2400
+                ],
+                "entry_point": "RLEСжать",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A8",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "f8d46e8734bf400a36c43349e668cbeb27427365dd5118b4e96c448e11a062a7",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 0,
+                "total": 7,
+                "entry_point": "ЯвляютсяАнаграммами",
+                "errors": [
+                  "PRISM_ERR 0 {Модуль /sandbox/cand.test.os / Error in line: 16 / Property 'Символы' is not writable}",
+                  "PRISM_ERR 1 {Модуль /sandbox/cand.test.os / Error in line: 16 / Property 'Символы' is not writable}",
+                  "PRISM_ERR 2 {Модуль /sandbox/cand.test.os / Error in line: 16 / Property 'Символы' is not writable}",
+                  "PRISM_ERR 3 {Модуль /sandbox/cand.test.os / Error in line: 16 / Property 'Символы' is not writable}",
+                  "PRISM_ERR 4 {Модуль /sandbox/cand.test.os / Error in line: 16 / Property 'Символы' is not writable}",
+                  "PRISM_ERR 5 {Модуль /sandbox/cand.test.os / Error in line: 16 / Property 'Символы' is not writable}",
+                  "PRISM_ERR 6 {Модуль /sandbox/cand.test.os / Error in line: 16 / Property 'Символы' is not writable}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ЯвляютсяАнаграммами",
+                "note": "не исполнился на размере 500: строка 16 кода модели · Property 'Символы' is not writable",
+                "fail_size": 500,
+                "fail_line": 16,
+                "fail_message": "Property 'Символы' is not writable",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A9",
+        "model_id": "1c-naparnik-public-api",
+        "model_name": "1С:Напарник (public API)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "f90fdf3ba15820bc746342c353b4b8e985609074afbdc34d7c7680cb0d9a579c",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 6,
+                "entry_point": "ПростыеЧислаДоГраницы",
+                "errors": [
+                  "compile_error: {Модуль /sandbox/cand.test.os / Error in line 18,15 / Symbol not found Корень}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ПростыеЧислаДоГраницы",
+                "note": "не исполнился на размере 2000: строка 18 кода модели · Symbol not found Корень",
+                "fail_size": 2000,
+                "fail_line": 18,
+                "fail_message": "Symbol not found Корень",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
