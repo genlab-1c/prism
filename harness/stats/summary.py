@@ -5,7 +5,7 @@
 доверительный интервал и честно помечать модели, **неразличимые в пределах шума**.
 
 ДИ — t-распределение для малых выборок (df = n−1), нормальное приближение (z=1.96) при df≥30.
-Единица анализа — ЗАДАЧА: внутри задачи прогоны усредняются (как и Q̄ лидерборда), статистика
+Единица анализа — ЗАДАЧА: внутри задачи прогоны усредняются для оценки межзадачного разброса, статистика
 считается по задачам. Чистый python (`math`) — без numpy/scipy, чтобы статистика жила в лёгком
 ядре харнесса (графики, которым нужен matplotlib, — отдельный extra).
 """
@@ -13,11 +13,9 @@
 from __future__ import annotations
 
 import math
-from collections import defaultdict
 from dataclasses import dataclass
 
-# Оси SMOP + сводный Q (порядок как в лидерборде).
-AXES: tuple[str, ...] = ("S", "M", "O", "P", "Q")
+from harness.stats.leaderboard import AXES, axis_means, groups_by_model, runs_by_task
 
 # Критические значения t для двустороннего 95% ДИ по степеням свободы df=n−1.
 # df≥30 — нормальное приближение z=1.96 (расхождение с t уже <5%).
@@ -121,6 +119,13 @@ class ModelStat:
     n_tasks: int
     axes: dict[str, AxisStat]
 
+    equal_repeats: bool = True
+
+    @property
+    def rating_margin(self) -> float | None:
+        """Интервал по задачам относится к рейтингу лишь при одинаковом весе задач."""
+        return self.q.margin if self.q.n >= 2 and self.equal_repeats else None
+
     @property
     def q(self) -> AxisStat:
         return self.axes["Q"]
@@ -142,36 +147,33 @@ def model_stats(auto: dict) -> list[ModelStat]:
     """Свести статистику по моделям из auto_l1.
 
     Для каждой (модель, задача, ось): усредняем прогоны (N/A исключаем); полученное
-    позадачное значение идёт в выборку оси. Статистика (среднее, σ, 95% ДИ) считается по
+    позадачное значение идёт в выборку оси. Эти значения описывают разброс задач. Рейтинг считает stats.leaderboard.
+    Статистика (среднее, σ, 95% ДИ) считается по
     задачам. Сортировка — по убыванию Q̄. Работает и при runs=1 (тогда выборка = по одному
     значению на задачу → ДИ показывает межзадачный разброс)."""
-    per_model: dict[str, dict[str, list[float]]] = defaultdict(lambda: {ax: [] for ax in AXES})
-    ids: dict[str, str] = {}
-    tasks_seen: dict[str, set] = defaultdict(set)
-
-    # Ключ агрегации — ИМЯ модели, а НЕ model_id: id одной модели может разойтись при смене
-    # канала доступа (миграция OpenRouter↔AITUNNEL, разные слаги одного веса). Группировка по id
-    # тогда бьёт статистику модели на осколки (например, A10 под новым id → n=1 → ДИ=0), а имя —
-    # стабильный ключ, по нему же собирает витрину build-data.
-    for t in auto.get("tasks", []):
-        name = t.get("model_name", "") or t.get("model_id", "")
-        ids.setdefault(name, t.get("model_id", name))
-        tasks_seen[name].add(t.get("task_id"))
-        runs = t.get("runs", [])
-        for ax in AXES:
-            vals = [r["scores"][ax] for r in runs if r.get("scores", {}).get(ax) is not None]
-            if vals:  # ось измерена хотя бы в одном прогоне этой задачи
-                per_model[name][ax].append(mean([float(v) for v in vals]))
-
-    out = [
-        ModelStat(
-            model_id=ids.get(name, name),
-            model_name=name,
-            n_tasks=len(tasks_seen[name]),
-            axes={ax: axis_stat(per_model[name][ax]) for ax in AXES},
-        )
-        for name in per_model
-    ]
+    out = []
+    for name, entries in groups_by_model(auto).items():
+        tasks = runs_by_task(entries)
+        values = {axis: [] for axis in AXES}
+        repeats = set()
+        for runs in tasks.values():
+            measured = [r for r in runs if r["scores"].get("Q") is not None]
+            if not measured:
+                continue
+            repeats.add(len(measured))
+            for axis, value in axis_means(measured).items():
+                if value is not None:
+                    values[axis].append(value)
+        if values["Q"]:
+            out.append(
+                ModelStat(
+                    model_id=entries[0].get("model_id", name),
+                    model_name=name,
+                    n_tasks=len(tasks),
+                    axes={axis: axis_stat(values[axis]) for axis in AXES},
+                    equal_repeats=len(repeats) == 1,
+                )
+            )
     out.sort(key=lambda m: -m.q.mean)
     return out
 

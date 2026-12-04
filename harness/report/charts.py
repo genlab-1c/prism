@@ -14,7 +14,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .leaderboard_md import PRISM, _load, _ranked
+from harness import PRISM
+from harness.stats.leaderboard import display_score, ranked_models
+
+from .leaderboard_md import _load
 
 # оси SMOP → фирменные цвета (как на сайте)
 AXIS_COLORS = {"S": "#7c7ef8", "M": "#22d3ee", "O": "#34d399", "P": "#fbbf24", "Q": "#eef2f8"}
@@ -60,18 +63,16 @@ def check_matplotlib_available() -> bool:
         return False
 
 
-def _axes_seen(cat: str, m: dict, n: int) -> tuple[int, int] | None:
+def _axes_seen(m: dict) -> tuple[int, int] | None:
     """Охват в штуках осей: (измерено, применимо). None — если охват не посчитан.
 
     Конституция (quality_score.coverage_required) требует показывать охват везде, где
     публикуется Q, включая выгрузку картинок: Q усредняет только измеренные оси, и два
     одинаковых балла с разным знаменателем — разные утверждения.
     """
-    cov = m.get("cov")
-    if cov is None or not n:
+    if not m.get("axes_total"):
         return None
-    total = n * len(CAT_AXES[cat])
-    return round(cov * total), total
+    return m["axes_done"], m["axes_total"]
 
 
 def _q_color(q: float | None) -> str:
@@ -96,7 +97,7 @@ def _plot_q_ranking(cat: str, rank: list, out_dir: Path) -> list[Path]:
     """Горизонтальные бары Q̄ по моделям (сверху — лучший)."""
     import matplotlib.pyplot as plt
 
-    rows = [(n, m["Q"], _axes_seen(cat, m, cnt)) for n, m, cnt in rank if m.get("Q") is not None]
+    rows = [(n, m["Q"], _axes_seen(m)) for n, m, _ in rank if m.get("Q") is not None]
     rows.reverse()  # matplotlib рисует barh снизу вверх
     names = [n for n, _, _ in rows]
     vals = [v for _, v, _ in rows]
@@ -104,7 +105,7 @@ def _plot_q_ranking(cat: str, rank: list, out_dir: Path) -> list[Path]:
     fig, ax = plt.subplots(figsize=(9, max(3.5, len(names) * 0.42)))
     bars = ax.barh(names, vals, color=[_q_color(v) for v in vals])
     for b, v, s in zip(bars, vals, seen, strict=True):
-        label = f"{v:.2f}"
+        label = f"{display_score(v, 2):.2f}"
         if s and s[0] < s[1]:
             label += f"  {s[0]}/{s[1]} осей"
         ax.text(
@@ -204,7 +205,7 @@ def generate(out_dir: Path | str = None, top: int = 8) -> list[Path]:
         res = _load(cat)
         if not res:
             continue
-        rank = _ranked(res)
+        rank = ranked_models(res)
         if not rank:
             continue
         made += _plot_q_ranking(cat, rank, out)

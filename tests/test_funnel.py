@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from harness.loaders import load_error_taxonomy
+from harness.score.metrics import load_error_taxonomy
 from harness.stats.funnel import bucket_of, funnel, run_outcome
 
 TAX = load_error_taxonomy()
@@ -66,6 +66,22 @@ def test_b_full_pass_survives():
         _run("B1", {"S": {"root_causes": 0}, "M": {"status": "ok", "passed": 3, "total": 3}}), TAX
     )
     assert o["reached"] == 3 and o["died"] is None
+
+
+def test_release_task_uses_onec_result_contract():
+    """Platform tasks need no category prefix in the ID."""
+    passed = _run(
+        "P1-1-017", {"S": {"root_causes": 0}, "M": {"status": "ok", "passed": 4, "total": 4}}
+    )
+    failed = _run(
+        "P1-1-019",
+        {
+            "S": {"root_causes": 0},
+            "M": {"status": "ok", "passed": 2, "total": 5, "platform_error_tests": 3},
+        },
+    )
+    assert bucket_of(run_outcome(passed, TAX)) == "решено"
+    assert run_outcome(failed, TAX)["code"] == "P.METADATA"
 
 
 # ── кат. A: BSL LS (разбор) отдельно от OneScript (запуск) ────────────────────
@@ -232,3 +248,20 @@ def test_model_failures_keep_their_blame():
     """Обычный провал кода остаётся на модели — метка вины не размывает ответственность."""
     broken = _run("A1", {"S": {"root_causes": 2, "errors": ["Пропущен символ"]}}, scores={"S": 6})
     assert run_outcome(broken, TAX)["blame"] == "model"
+
+
+def test_lock_check_affects_outcome_and_missing_evidence_is_infra():
+    meaning = dict(
+        status="ok",
+        passed=3,
+        total=3,
+        meaning_passed=3,
+        meaning_total=4,
+        lock_check_required=True,
+        lock_before_read=False,
+    )
+    run = _run("B1", {"M": meaning}, {"S": 10, "M": 7.5})
+    assert bucket_of(run_outcome(run, TAX)) == "неверный ответ"
+    meaning["lock_before_read"] = None
+    run["scores"]["M"] = None
+    assert bucket_of(run_outcome(run, TAX)) == "не измерено"
