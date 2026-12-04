@@ -254,10 +254,14 @@ def cmd_tasks(args: argparse.Namespace) -> int:
 def cmd_docs(args: argparse.Namespace) -> int:
     from harness.report import leaderboard_md
 
-    changed = leaderboard_md.write()
+    try:
+        changed = leaderboard_md.write(args.release, all_releases=args.all_releases)
+    except (ValueError, FileNotFoundError) as exc:
+        console.print(str(exc), markup=False)
+        return 2
     for p in changed:
         console.print(f"→ {p.name} обновлён", style="green", highlight=False)
-    console.print("  таблицы лидерборда и счётные бейджи пересобраны из results/auto/", style="dim")
+    console.print("  таблицы лидерборда пересобраны из results/auto/", style="dim")
     return 0
 
 
@@ -885,12 +889,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     dc = sub.add_parser(
         "docs",
-        help="регенерировать таблицы лидерборда и бейджи в README/leaderboard/status из оценок L1",
+        help="обновить лидерборд выпуска или все страницы результатов",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
-            "Подменяет регионы между <!-- prism:KEY --> в README.md и docs/leaderboard.md\n"
-            "данными из results/auto/*_auto_l1.json. Запускать после prism score."
+            "Без параметров обновляет выпуск по умолчанию. Для первого выпуска также обновляет README и данные витрины.\n"
+            "Для черновика сначала используется опубликованная сводка пилота, если она есть."
         ),
+    )
+    selection = dc.add_mutually_exclusive_group()
+    selection.add_argument("--release", help="ID выпуска банка задач")
+    selection.add_argument(
+        "--all", action="store_true", dest="all_releases", help="все выпуски с оценками"
     )
     dc.set_defaults(func=cmd_docs)
 

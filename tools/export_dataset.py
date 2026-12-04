@@ -6,7 +6,7 @@
   raw — все 1225 прогонов (35 моделей × 35 задач) со всеми полями и оценками SMOP;
   sft — пары prompt→completion (открытые модели, прошедшие все скрытые тесты; число — EXPECT_SFT).
 
-Джойн: auto-оценки (results/auto/*_auto_l1.json) ⋈ ответы моделей
+Джойн: auto-оценки (results/auto/<release>/*_auto_l1.json) ⋈ ответы моделей
 (results/experiment_*.parts/*.json) по ключу (task_id, model_id, response_hash), 1:1.
 Промпт реконструируется как в харнессе (system[категория] + условие; для B —
 плюс схема config_spec.yaml). Класс модели (open/proprietary) берётся из
@@ -27,7 +27,11 @@ from pathlib import Path
 PRISM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PRISM))
 
-from harness.loaders import load_generation, load_tasks  # noqa: E402
+from harness.bank import releases  # noqa: E402
+from harness.bank.tasks import load_tasks  # noqa: E402
+from harness.evaluation.results import auto_files, record_release  # noqa: E402
+from harness.generate.config import load_generation  # noqa: E402
+from harness.utils.bsl import extract_code  # noqa: E402
 
 # Класс весов модели (open/proprietary) — в данных: generation/models.yaml, поле weights
 # (полноту каталога гейтит prism check). Читается в build_rows; хардкода классов нет.
@@ -42,16 +46,6 @@ EXPECT_MODELS = 35
 EXPECT_TASKS = 35
 EXPECT_SFT = 222
 EXPECT_ROWS = EXPECT_MODELS * EXPECT_TASKS  # 1120 — полная матрица без пропусков
-
-# Копия FENCE_RE + extract_code из harness/orchestrate.py:94,127 — чтобы не тянуть
-# импортом весь orchestrate (execute/onec/runner). Логика идентична харнессу.
-FENCE_RE = re.compile(r"```(?:[\wа-яА-Я+]+)?\s*\n(.*?)```", re.DOTALL)
-
-
-def extract_code(response: str) -> str:
-    """Код из ответа модели: первый ```-блок, иначе весь текст как есть."""
-    m = FENCE_RE.search(response)
-    return (m.group(1) if m else response).strip()
 
 
 def gate(ok: bool, msg: str) -> None:
@@ -103,11 +97,13 @@ def compact_detail(detail: dict) -> dict:
 def load_auto(results: Path) -> dict:
     """Индекс auto-оценок: (task_id, norm_model, response_hash) → запись + шапка."""
     auto = {}
-    files = sorted(results.glob("auto/experiment_*_auto_l1.json"))
+    legacy = releases.defaults().legacy_release
+    files = sorted(auto_files(results / "auto", legacy, "experiment_*_auto_l1.json"))
     files = [f for f in files if "SNAPSHOT" not in f.name]
-    gate(bool(files), "не найдены results/auto/experiment_*_auto_l1.json")
     for f in files:
         doc = json.loads(f.read_text(encoding="utf-8"))
+        if record_release(doc, legacy) != legacy:
+            continue
         header = {
             "experiment_id": doc.get("experiment_id"),
             "protocol_version": doc.get("protocol_version"),
@@ -127,11 +123,12 @@ def load_auto(results: Path) -> dict:
                     "detail": r["detail"],
                     "header": header,
                 }
+    gate(bool(auto), f"не найдены оценки L1 выпуска {legacy}")
     return auto
 
 
 def build_rows(results: Path) -> tuple[list[dict], list[dict]]:
-    tasks = {t.id: t for t in load_tasks()}
+    tasks = {t.id: t for t in load_tasks(release=releases.defaults().legacy_release)}
     gen = load_generation()
     prompts = gen.prompts  # категория → system-промпт
     # Идентичность модели — по ИМЕНИ: id мог расколоться после переезда каналов, имя стабильно.

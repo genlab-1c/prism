@@ -3,7 +3,7 @@
 Таблицы лидерборда и числа в бейджах — ПРОИЗВОДНЫЕ данные: их источник правды —
 results/auto/<release>/*_auto_l1.json (оценки L1) + банк задач. Держать их руками = рассинхрон,
 поэтому регенерируем командой `prism docs` (см. cli). Команда подменяет помеченные
-регионы между `<!-- prism:KEY -->` и `<!-- /prism:KEY -->` в README.md, docs/leaderboard.md
+регионы между `<!-- prism:KEY -->` и `<!-- /prism:KEY -->` в README.md, docs/leaderboards/<release>.md
 (lb:*-регионы общие у README и страницы лидерборда сайта).
 
 Регионы:
@@ -31,6 +31,8 @@ from harness.stats.leaderboard import (
     model_ranks,
     model_summaries,
     ranked_models,
+    runs_by_task,
+    stability,
 )
 from harness.utils.yaml import read_yaml
 
@@ -231,9 +233,9 @@ def _summary_cell(solved: float | None) -> str:
     return "🟩" * n + "🟥" * (10 - n) + f" {round(solved * 100)}%"
 
 
-def render_summary() -> str:
+def render_summary(results=None) -> str:
     """Места по общему Q всех попыток. Доли успешных решений показываем по категориям."""
-    results = [_load(category) for category in ("A", "B")]
+    results = results or (_load("A"), _load("B"))
     ranks = model_ranks(combined_summaries(results))
     categories = [model_summaries(r) if r else {} for r in results]
     out = ["| № | Модель | Алгоритмика (A) | Платформа 1С (B) |", "|:---:|--------|:---|:---|"]
@@ -252,7 +254,7 @@ def render_summary() -> str:
 # ── JSON для сайта (web/) ──────────────────────────────────────────────────────
 
 
-def site_data() -> dict:
+def site_data(results=None) -> dict:
     """Все виды лидерборда одним JSON для витрины web/ — те же расчёты, что в md.
 
     Источник правды один (эти функции), сайт лишь рисует. Ключ — имя модели; web
@@ -309,7 +311,7 @@ def site_data() -> dict:
             }
         return out
 
-    a, b = _load("A"), _load("B")
+    a, b = results or (_load("A"), _load("B"))
     A, B = per_category(a, "A"), per_category(b, "B")
     names = sorted(set(A) | set(B))
 
@@ -339,7 +341,7 @@ def _badge(label: str, value: str, color: str, alt: str) -> str:
     return f'  <img src="https://img.shields.io/badge/{label}-{value}-{color}" alt="{alt}">'
 
 
-def render_badges() -> str:
+def render_badges(results=None) -> str:
     """Счётные бейджи из реальных данных (задач / тест-кейсов / генераций / моделей)."""
     tasks = load_tasks(release=releases.defaults().legacy_release)
     a = [t for t in tasks if t.category == "A"]
@@ -353,7 +355,7 @@ def render_badges() -> str:
             b_cases += int(m.group(1)) if m else 0
     cases = a_cases + b_cases
 
-    res_a, res_b = _load("A"), _load("B")
+    res_a, res_b = results or (_load("A"), _load("B"))
     models = len({t["model_name"] for r in (res_a, res_b) if r for t in r["tasks"]})
     gens = 0
     last_run = ""  # дата ПОСЛЕДНЕЙ генерации (поле timestamp рулона), не из имени файла
@@ -363,7 +365,7 @@ def render_badges() -> str:
         exp = PRISM / "results" / f"{r['experiment_id']}.json"
         if exp.exists():
             data = json.loads(exp.read_text(encoding="utf-8"))
-            gens += len(data["task_results"])
+            gens += sum(len(group["runs"]) for group in data["task_results"])
             ts = (data.get("timestamp") or "")[:10]
             if ts > last_run:
                 last_run = ts
@@ -396,8 +398,8 @@ def _replace_region(text: str, key: str, content: str) -> str:
     return pat.sub(lambda m: m.group(1) + content + m.group(2), text)
 
 
-def write() -> list[Path]:
-    """Регенерировать таблицы и бейджи в README.md и docs/leaderboard.md. Вернуть изменённые."""
+def _write_legacy(release: str) -> list[Path]:
+    """Регенерировать таблицы и бейджи в README.md и docs/leaderboards/<release>.md. Вернуть изменённые."""
     a, b = _load("A"), _load("B")
     if a is None or b is None:
         raise SystemExit("нет оценок в results/auto/ — сначала `prism score`")
@@ -406,35 +408,186 @@ def write() -> list[Path]:
     holdout.check_record(b)
 
     # В README держим только бейджи и краткую сводку: детальные таблицы (баллы по осям,
-    # воронка, профиль) — на сайте (prism.genlab-1c.ru) и в docs/leaderboard.md, чтобы
+    # воронка, профиль) — на сайте (prism.genlab-1c.ru) и в docs/leaderboards/<release>.md, чтобы
     # README не разрастался на сотни строк.
+    lb_page = PRISM / "docs" / "leaderboards" / f"{release}.md"
+    if not lb_page.is_file():
+        raise FileNotFoundError(f"Не найден шаблон лидерборда {lb_page}")
     readme = PRISM / "README.md"
     text = readme.read_text(encoding="utf-8")
-    text = _replace_region(text, "badges", render_badges())
-    text = _replace_region(text, "lb:summary", render_summary())
+    summary = render_summary((a, b))
+    text = _replace_region(text, "badges", render_badges((a, b)))
+    text = _replace_region(text, "lb:summary", summary)
+    p = lb_page.read_text(encoding="utf-8")
+    p = _replace_region(p, "lb:summary", summary)
+    p = _replace_region(p, "lb:a-overall", render_overall(a, "A"))
+    p = _replace_region(p, "lb:a-skill", render_by_tag(a, "skill", "M"))
+    p = _replace_region(p, "lb:a-funnel", render_funnel(a))
+    p = _replace_region(p, "lb:b-overall", render_overall(b, "B"))
+    p = _replace_region(p, "lb:b-platform", render_by_tag(b, "platform", "P"))
+    p = _replace_region(p, "lb:b-funnel", render_funnel(b))
+    site_json = json.dumps(site_data((a, b)), ensure_ascii=False, indent=2) + "\n"
     readme.write_text(text, encoding="utf-8")
-
-    changed = [readme]
-
-    # Страница лидерборда сайта (docs/leaderboard.md) — те же регионы, что в README.
-    lb_page = PRISM / "docs" / "leaderboard.md"
-    if lb_page.exists():
-        p = lb_page.read_text(encoding="utf-8")
-        p = _replace_region(p, "lb:summary", render_summary())
-        if a:
-            p = _replace_region(p, "lb:a-overall", render_overall(a, "A"))
-            p = _replace_region(p, "lb:a-skill", render_by_tag(a, "skill", "M"))
-            p = _replace_region(p, "lb:a-funnel", render_funnel(a))
-        if b:
-            p = _replace_region(p, "lb:b-overall", render_overall(b, "B"))
-            p = _replace_region(p, "lb:b-platform", render_by_tag(b, "platform", "P"))
-            p = _replace_region(p, "lb:b-funnel", render_funnel(b))
-        lb_page.write_text(p, encoding="utf-8")
-        changed.append(lb_page)
+    lb_page.write_text(p, encoding="utf-8")
+    changed = [readme, lb_page]
 
     # JSON для витрины web/ — все виды лидерборда одним файлом (web читает его).
-    site = AUTO / "site_data.json"
+    site = AUTO / release / "site_data.json"
     site.parent.mkdir(exist_ok=True, parents=True)
-    site.write_text(json.dumps(site_data(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    site.write_text(site_json, encoding="utf-8")
     changed.append(site)
+    return changed
+
+
+def render_platform(manifest: dict, result: dict) -> str:
+    """Сводка одного платформенного эксперимента по правилам общей статистики."""
+    groups = groups_by_model(result)
+    rows = model_summaries(result)
+    ranks = model_ranks(rows)
+    tasks = {g["task_id"] for g in result["tasks"] if g["runs"]}
+    attempts = sum(row["attempts"] for row in rows.values())
+    models = []
+    for name in [*ranks, *(n for n in rows if n not in ranks)]:
+        row = rows[name]
+        by_task = runs_by_task(groups[name])
+        stats = stability({"runs": runs} for runs in by_task.values())
+        models.append(
+            dict(
+                name=name,
+                rank=ranks.get(name),
+                axes_done=row["axes_done"],
+                axes_total=row["axes_total"],
+                passed=row["solved"],
+                attempts=row["attempts"],
+                task_count=sum(bool(r) for r in by_task.values()),
+                scores=[row["scores"][axis] for axis in "SMOPQ"],
+                **stats,
+            )
+        )
+    label = "Предварительные результаты" if manifest["status"] == "draft" else "Результаты"
+    return _platform_page(
+        manifest["title"],
+        models,
+        f"**{label} открытого прогона.** Задач в выборке — {len(tasks)}, "
+        f"моделей — {len(rows)}, попыток — {attempts}.",
+        f"Эксперимент `{result['experiment_id']}`",
+    )
+
+
+def render_pilot(manifest: dict, snapshot: dict) -> str:
+    """Закреплённая сводка содержит только публичные показатели моделей."""
+    if snapshot["release"] != manifest["id"] or manifest["status"] != "draft":
+        raise ValueError("Сводка пилота не соответствует выпуску")
+    models = snapshot["models"]
+    if not models or len({m["name"] for m in models}) != len(models):
+        raise ValueError("В сводке пилота нет моделей или повторяются имена")
+    for rank, row in enumerate(models, 1):
+        if not (
+            row["rank"] == rank
+            and row["task_count"] == snapshot["task_count"]
+            and 0 <= row["passed"] <= row["attempts"]
+            and row["task_count"] <= row["attempts"]
+            and len(row["paired"]) == 3
+            and sum(row["paired"]) == row["pairs"]
+            and row["pairs"] <= row["task_count"]
+            and row["pairs"] <= row["attempts"] - row["task_count"]
+            and len(row["scores"]) == 5
+            and all(v is None or 0 <= v <= 10 for v in row["scores"])
+            and 0 <= row["axes_done"] <= row["axes_total"] <= 4 * row["attempts"]
+        ):
+            raise ValueError(f"Несогласованные показатели пилота для {row['name']}")
+    attempts = sum(m["attempts"] for m in models)
+    tokens = sum(m["tokens"] for m in models)
+    intro = (
+        f"**Первые результаты · {snapshot['date']}**\n\n"
+        f"Задач — {snapshot['task_count']} · моделей — {len(models)} · генераций — {attempts} · "
+        f"токенов — {tokens:,}".replace(",", " ")
+    )
+    return _platform_page(
+        manifest["title"],
+        models,
+        intro,
+        "Пилотная выборка. Для сравнения использованы одни и те же задачи. "
+        "Число попыток у моделей различается.",
+    )
+
+
+def _platform_page(title, models, intro, source):
+    lines = [
+        f"# Лидерборд {title}",
+        "",
+        intro,
+        "",
+        "| № | Модель | Задачи | Успешные попытки | Успех во всех повторах | ΔQ | S | M | O | P | Q | Охват |",
+        "|---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for row in models:
+        repeated = f"{row['paired'][0]}/{row['pairs']}" if row["pairs"] else "—"
+        solved, count = row["passed"], row["attempts"]
+        percent = f"{display_score(100 * solved / count, 1):g}".replace(".", ",") if count else ""
+        success = f"{solved}/{count} ({percent}%)" if count else "—"
+        cells = [
+            str(row["rank"] or "—"),
+            row["name"].replace("|", r"\|").replace("\n", " "),
+            str(row["task_count"]),
+            success,
+            repeated,
+            _fmt(row["spread"], 2),
+            *[_fmt(score, 2) for score in row["scores"]],
+            f"{row['axes_done']}/{row['axes_total']}" if row["axes_total"] else "—",
+        ]
+        lines.append("| " + " | ".join(cells) + " |")
+    lines += [
+        "",
+        "- **Успешные попытки** — решения с M = 10 и измеренным Q среди всех попыток.",
+        "- **Успех во всех повторах** — задачи, решённые каждый раз, среди задач "
+        "с двумя или более измеренными Q.",
+        "- **ΔQ** — среднее абсолютное расхождение Q по всем парам повторов внутри задачи, "
+        "затем среднее по задачам с повторами.",
+        "- **Охват** — число измеренных осей SMOP из всех применимых во всех попытках.",
+        "- **Q** — среднее измеренных Q отдельных попыток. Места определены до округления. "
+        "Прочерк означает, что для показателя недостаточно данных.",
+        "",
+        f"{source} · [Все выпуски](../leaderboard.md)",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def write(release: str | None = None, *, all_releases: bool = False) -> list[Path]:
+    """Публичные таблицы строятся только по открытым результатам своего выпуска."""
+    if holdout.current() != "open":
+        raise ValueError("Для публичных таблиц нужен открытый раздел")
+    if all_releases and release:
+        raise ValueError("Выберите либо один выпуск, либо все выпуски")
+    config = releases.defaults()
+    selected = (
+        releases.registered()
+        if all_releases
+        else [releases.manifest(PRISM, release or config.default_release)]
+    )
+    changed = []
+    for manifest in selected:
+        key = manifest["id"]
+        if key == config.legacy_release:
+            changed.extend(_write_legacy(key))
+            continue
+        if manifest.get("category") != "B":
+            raise ValueError(f"Нет шаблона лидерборда для {key}")
+        pilot = AUTO / key / "pilot_summary.json"
+        if pilot.is_file() and manifest["status"] == "draft":
+            page = render_pilot(manifest, json.loads(pilot.read_text(encoding="utf-8")))
+        else:
+            source = latest_auto(AUTO, "B", key, config.legacy_release)
+            if source is None:
+                if all_releases:
+                    continue
+                raise SystemExit(f"Нет оценок для {key}")
+            result = json.loads(source.read_text(encoding="utf-8"))
+            holdout.check_record(result)
+            page = render_platform(manifest, result)
+        path = PRISM / "docs" / "leaderboards" / f"{key}.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(page, encoding="utf-8")
+        changed.append(path)
     return changed
