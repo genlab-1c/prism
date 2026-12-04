@@ -4,12 +4,14 @@
   gigachat      — Sber GigaChat (OAuth-токен + чат)
   yandexgpt     — Yandex Cloud Foundation Models (свой формат completion)
   yandex_responses — Yandex Cloud Responses API (открытые модели: gpt-oss, Qwen3.6)
+  naparnik      — публичный API «1С:Напарник разработчика»
 
 Выбор адаптера и кредов — registry.build_adapter() по access.adapter из models.yaml.
 """
 
 from .base import Adapter
 from .gigachat import GigaChatAdapter
+from .naparnik import NaparnikAdapter
 from .openai_compat import OpenAICompatAdapter
 from .registry import ADAPTERS, AdapterConfigError, build_adapter
 from .yandex_responses import YandexResponsesAdapter
@@ -21,6 +23,7 @@ __all__ = [
     "GigaChatAdapter",
     "YandexGPTAdapter",
     "YandexResponsesAdapter",
+    "NaparnikAdapter",
     "build_adapter",
     "ADAPTERS",
     "AdapterConfigError",

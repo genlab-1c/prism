@@ -929,6 +929,20 @@ models:
       supports_seed: false
       supports_tools: true
 
+  naparnik:
+    id: "1c-naparnik-public-api"         # снимок продукта/канала, не идентификатор базовой LLM
+    name: "1С:Напарник (public API)"
+    vendor: 1c
+    weights: proprietary
+    released: "2026-12-01"               # дата открытия публичного API, не релиз базовой модели
+    access:
+      adapter: naparnik
+      endpoint: "https://code.1c.ai"
+    capabilities:
+      context_window: 128000             # пример max_context_length из документации API
+      supports_seed: false
+      supports_tools: true               # ClientTool: агентный сбор метаданных в категории B
+
 # Примеры будущих записей (раскомментировать при подключении адаптера):
 #
 #  qwen-local:
