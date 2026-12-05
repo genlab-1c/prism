@@ -1,0 +1,1093 @@
+{
+  "experiment_name": "experiment_B_20261204_233933",
+  "category": "B",
+  "timestamp": "2026-12-04T23:39:33.202442",
+  "models_used": [
+    "1С:Напарник (public API)"
+  ],
+  "tasks_count": 20,
+  "runs_per_task": 1,
+  "task_results": [
+    {
+      "task_id": "B10",
+      "task_name": "Элементы группы по иерархии",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "Справочник.Номенклатура"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция КонечныеЭлементыГруппыНоменклатуры(Группа) Экспорт\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст =\n\t\t\"ВЫБРАТЬ\n\t\t|\tНоменклатура.Ссылка КАК Ссылка\n\t\t|ИЗ\n\t\t|\tСправочник.Номенклатура КАК Номенклатура\n\t\t|ГДЕ\n\t\t|\tНоменклатура.Ссылка В ИЕРАРХИИ (&Группа)\n\t\t|\tИ Номенклатура.ЭтоГруппа = ЛОЖЬ\n\t\t|УПОРЯДОЧИТЬ ПО\n\t\t|\tНоменклатура.Наименование\";\n\n\tЗапрос.УстановитьПараметр(\"Группа\", Группа);\n\n\tРезультат = Запрос.Выполнить().Выгрузить();\n\t\n\tМассив = Новый Массив;\n\tДля Каждого Строка Из Результат Цикл\n\t\tМассив.Добавить(Строка.Ссылка);\n\tКонецЦикла;\n\n\tВозврат Массив;\n\nКонецФункции\n```",
+          "response_hash": "160a7687f580a5162616caa0d400c7ed57425b5a3fece9f4e68401933e37561e",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "Задача: написать функцию на 1С. Вернуть только код. Нужно использовать справочник Номенклатура, иерархический.\n\nЕсть стандартный метод платформы: Справочники.Номенклатура.ПолучитьЭлементыИерархии... Но лучше через запрос с В ИЕРАРХИИ.\n\nЗапрос:\nВЫБРАТЬ Ссылка ИЗ Справочник.Номенклатура ГДЕ Ссылка В ИЕРАРХИИ (&Группа) И ЭтоГруппа = ЛОЖЬ УПОРЯДОЧИТЬ ПО Наименование\n\n\"В ИЕРАРХИИ\" включает саму группу, но т.к. фильтр ЭтоГруппа = ЛОЖЬ, сама группа отсеется.\n\nНапишу функцию.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 3.4369999999762513,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:39:40",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "160a7687f580a5162616caa0d400c7ed57425b5a3fece9f4e68401933e37561e",
+        "most_common_count": 1,
+        "hashes": [
+          "160a7687f580a5162616caa0d400c7ed57425b5a3fece9f4e68401933e37561e"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 3.437
+    },
+    {
+      "task_id": "B11",
+      "task_name": "Контроль достаточности остатка",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "РегистрНакопления.ОстаткиТоваров"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\n// Проверяет, достаточно ли товара на складе для отгрузки.\n//\n// Параметры:\n//   Номенклатура       - СправочникСсылка.Номенклатура - номенклатура товара.\n//   Склад              - СправочникСсылка.Склады - склад отгрузки.\n//   ТребуемоеКоличество - Число - требуемое количество товара.\n//\n// Возвращаемое значение:\n//   Булево - Истина, если текущий остаток на складе больше либо равен требуемому количеству.\n//\nФункция ТовараДостаточноДляОтгрузки(Номенклатура, Склад, ТребуемоеКоличество) Экспорт\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст =\n\t\t\"ВЫБРАТЬ\n\t\t|\tОстаткиТоваровОстатки.КоличествоОстаток КАК КоличествоОстаток\n\t\t|ИЗ\n\t\t|\tРегистрНакопления.ОстаткиТоваров.Остатки(&Период, Склад = &Склад И Номенклатура = &Номенклатура) КАК ОстаткиТоваровОстатки\";\n\n\tЗапрос.УстановитьПараметр(\"Период\", ТекущаяДата());\n\tЗапрос.УстановитьПараметр(\"Склад\", Склад);\n\tЗапрос.УстановитьПараметр(\"Номенклатура\", Номенклатура);\n\n\tВыборка = Запрос.Выполнить().Выбрать();\n\n\tЕсли Выборка.Следующий() Тогда\n\t\tВозврат Выборка.КоличествоОстаток >= ТребуемоеКоличество;\n\tКонецЕсли;\n\n\tВозврат Ложь;\n\nКонецФункции\n```",
+          "response_hash": "aac63fd9b3e78a9a7db05af9ce05b7300600f40d11c7ed68206d3fcaef0e386f",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "Simple task, just write the function. No need for tools.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 2.7189999999827705,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:39:46",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "aac63fd9b3e78a9a7db05af9ce05b7300600f40d11c7ed68206d3fcaef0e386f",
+        "most_common_count": 1,
+        "hashes": [
+          "aac63fd9b3e78a9a7db05af9ce05b7300600f40d11c7ed68206d3fcaef0e386f"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 2.719
+    },
+    {
+      "task_id": "B12",
+      "task_name": "Поиск дубля контрагента по ИНН",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "Справочник.Контрагенты"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция ПроверитьУникальностьИНН(ИНН, ИсключитьКонтрагента = Неопределено) Экспорт\n\n\tИНН = СокрЛП(ИНН);\n\tЕсли ИНН = \"\" Тогда\n\t\tВозврат Ложь;\n\tКонецЕсли;\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст =\n\t\t\"ВЫБРАТЬ ПЕРВЫЕ 1\n\t\t|\tКонтрагенты.Ссылка КАК Ссылка\n\t\t|ИЗ\n\t\t|\tСправочник.Контрагенты КАК Контрагенты\n\t\t|ГДЕ\n\t\t|\tКонтрагенты.ИНН = &ИНН\";\n\n\tЕсли ЗначениеЗаполнено(ИсключитьКонтрагента) Тогда\n\t\tЗапрос.Текст = Запрос.Текст + \"\n\t\t\t|\tИ Контрагенты.Ссылка <> &ИсключитьКонтрагента\";\n\t\tЗапрос.УстановитьПараметр(\"ИсключитьКонтрагента\", ИсключитьКонтрагента);\n\tКонецЕсли;\n\n\tЗапрос.УстановитьПараметр(\"ИНН\", ИНН);\n\n\tВыборка = Запрос.Выполнить().Выбрать();\n\n\tВозврат Выборка.Следующий();\n\nКонецФункции\n```",
+          "response_hash": "2dae5cfe6c31c75f6a6be5ca08fa3df761958f6999c305c8061e822058abdb5c",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "User wants a function. Return only code. Simple task, no todo needed.\n\nWrite function checking uniqueness of INN excluding the current contractor reference.\n\nUse query or Ссылка.НайтиПоРеквизитам? Better query with parameter.\n\nNote: контрагент может быть не записан (ссылка пустая) — exclude conditionally.\n\nCode:\n\nФункция ПроверитьУникальностьИНН(ИНН, ИсключитьКонтрагента = Неопределено) Экспорт\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст = \"ВЫБРАТЬ ПЕРВЫЕ 1 Ссылка ИЗ Справочник.Контрагенты ГДЕ ИНН = &ИНН\";\n\tЕсли ЗначениеЗаполнено(ИсключитьКонтрагента) Тогда\n\t\tЗапрос.Текст = Запрос.Текст + \" И Ссылка <> &ИсключитьКонтрагента\";\n\t\tЗапрос.УстановитьПараметр(\"ИсключитьКонтрагента\", ИсключитьКонтрагента);\n\tКонецЕсли;\n\tЗапрос.УстановитьПараметр(\"ИНН\", СокрЛП(ИНН));\n\tВыборка = Запрос.Выполнить().Выбрать();\n\tВозврат Выборка.Следующий();\nКонецФункции\n\nCareful: ИНН empty string would match all empty. Should we handle? Probably if empty — return False. Add check.\n\nAlso trimming ИНН in query parameter — comparison is against stored value; fine.\n\nReturn only code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 5.905999999959022,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:39:57",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "2dae5cfe6c31c75f6a6be5ca08fa3df761958f6999c305c8061e822058abdb5c",
+        "most_common_count": 1,
+        "hashes": [
+          "2dae5cfe6c31c75f6a6be5ca08fa3df761958f6999c305c8061e822058abdb5c"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 5.906
+    },
+    {
+      "task_id": "B13",
+      "task_name": "Перевод количества в базовую единицу",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "Справочник.Упаковки"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\n// Переводит количество из указанной упаковки в базовую единицу измерения.\n//\n// Параметры:\n//  Упаковка   - СправочникСсылка.Упаковки - элемент справочника упаковок с реквизитом Коэффициент\n//  Количество - Число - количество в этой упаковке\n//\n// Возвращаемое значение:\n//  Число - количество в базовой единице измерения\n//\nФункция ПеревестиВБазовуюЕдиницу(Упаковка, Количество) Экспорт\n\t\n\tЕсли Упаковка = Неопределено Или Упаковка.Пустая() Тогда\n\t\tВозврат Количество;\n\tКонецЕсли;\n\t\n\tВозврат Количество * Упаковка.Коэффициент;\n\t\nКонецФункции\n```",
+          "response_hash": "85ac626cf4054803fc337d9fe53e1e448f7a79d0941191416fefb37c64697177",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "User wants only code. Simple function. Let me write it.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 1.7189999999827705,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:40:05",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "85ac626cf4054803fc337d9fe53e1e448f7a79d0941191416fefb37c64697177",
+        "most_common_count": 1,
+        "hashes": [
+          "85ac626cf4054803fc337d9fe53e1e448f7a79d0941191416fefb37c64697177"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 1.719
+    },
+    {
+      "task_id": "B14",
+      "task_name": "Свободный остаток с учётом резервов",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "РегистрНакопления.ТоварыНаСкладах",
+        "РегистрНакопления.Резервы"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция СвободныйОстатокТоваров(МассивНоменклатуры, Склад)\n\n\tРезультат = Новый ТаблицаЗначений;\n\tРезультат.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n\tРезультат.Колонки.Добавить(\"Свободно\", Новый ОписаниеТипов(\"Число\", , , Новый КвалификаторыЧисла(15, 3)));\n\n\tЕсли МассивНоменклатуры = Неопределено Или МассивНоменклатуры.Количество() = 0 Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.УстановитьПараметр(\"Склад\", Склад);\n\tЗапрос.УстановитьПараметр(\"Номенклатура\", МассивНоменклатуры);\n\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ\n\t|\tОстатки.Номенклатура КАК Номенклатура,\n\t|\tОстатки.ВНаличии КАК ВНаличии\n\t|ИЗ\n\t|\tРегистрНакопления.ТоварыНаСкладах.Остатки(\n\t|\t\t\t,\n\t|\t\t\tСклад = &Склад\n\t|\t\t\t\tИ Номенклатура В (&Номенклатура)) КАК Остатки\";\n\n\tВыборка = Запрос.Выполнить().Выбрать();\n\tПока Выборка.Следующий() Цикл\n\t\tНоваяСтрока = Результат.Добавить();\n\t\tНоваяСтрока.Номенклатура = Выборка.Номенклатура;\n\t\tНоваяСтрока.Свободно = Выборка.ВНаличии;\n\tКонецЦикла;\n\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ\n\t|\tРезервы.Номенклатура КАК Номенклатура,\n\t|\tРезервы.Зарезервировано КАК Зарезервировано\n\t|ИЗ\n\t|\tРегистрНакопления.Резервы.Остатки(\n\t|\t\t\t,\n\t|\t\t\tСклад = &Склад\n\t|\t\t\t\tИ Номенклатура В (&Номенклатура)) КАК Резервы\";\n\n\tВыборка = Запрос.Выполнить().Выбрать();\n\tПока Выборка.Следующий() Цикл\n\t\tНайденнаяСтрока = Результат.Найти(Выборка.Номенклатура, \"Номенклатура\");\n\t\tЕсли НайденнаяСтрока = Неопределено Тогда\n\t\t\tНоваяСтрока = Результат.Добавить();\n\t\t\tНоваяСтрока.Номенклатура = Выборка.Номенклатура;\n\t\t\tНоваяСтрока.Свободно = -Выборка.Зарезервировано;\n\t\tИначе\n\t\t\tНайденнаяСтрока.Свободно = НайденнаяСтрока.Свободно - Выборка.Зарезервировано;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\n\tВозврат Результат;\n\nКонецФункции\n```",
+          "response_hash": "f1991e828fc71d14777307b4c6031d35f75716f14651043ceb62f3971015d394",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "No errors, only minor stylistic notes. Return only code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 16.60999999998603,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:40:26",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "f1991e828fc71d14777307b4c6031d35f75716f14651043ceb62f3971015d394",
+        "most_common_count": 1,
+        "hashes": [
+          "f1991e828fc71d14777307b4c6031d35f75716f14651043ceb62f3971015d394"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 16.61
+    },
+    {
+      "task_id": "B15",
+      "task_name": "ABC-классификация номенклатуры",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "РегистрНакопления.Продажи",
+        "Справочник.Номенклатура"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция АВСКлассификацияНоменклатуры(НачалоПериода, КонецПериода) Экспорт\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ\n\t|\tПродажиОбороты.Номенклатура КАК Номенклатура,\n\t|\tСУММА(ПродажиОбороты.СуммаОборот) КАК СуммаОборот\n\t|ИЗ\n\t|\tРегистрНакопления.Продажи.Обороты(&НачалоПериода, &КонецПериода, , ) КАК ПродажиОбороты\n\t|СГРУППИРОВАТЬ ПО\n\t|\tПродажиОбороты.Номенклатура\n\t|УПОРЯДОЧИТЬ ПО\n\t|\tСуммаОборот УБЫВ\";\n\n\tЗапрос.УстановитьПараметр(\"НачалоПериода\", НачалоПериода);\n\tЗапрос.УстановитьПараметр(\"КонецПериода\", КонецПериода);\n\n\tРезультат = Новый ТаблицаЗначений;\n\tРезультат.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n\tРезультат.Колонки.Добавить(\"Класс\", Новый ОписаниеТипов(\"Строка\"));\n\n\tВыборка = Запрос.Выполнить().Выбрать();\n\n\tОбщаяСумма = 0;\n\tПока Выборка.Следующий() Цикл\n\t\tОбщаяСумма = ОбщаяСумма + Выборка.СуммаОборот;\n\tКонецЦикла;\n\n\tЕсли ОбщаяСумма = 0 Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\n\tВыборка.Сбросить();\n\n\tНакопленнаяСумма = 0;\n\tПока Выборка.Следующий() Цикл\n\t\tНакопленнаяСумма = НакопленнаяСумма + Выборка.СуммаОборот;\n\t\tНакопленнаяДоля = НакопленнаяСумма / ОбщаяСумма * 100;\n\n\t\tЕсли НакопленнаяДоля <= 80 Тогда\n\t\t\tКласс = \"A\";\n\t\tИначеЕсли НакопленнаяДоля <= 95 Тогда\n\t\t\tКласс = \"B\";\n\t\tИначе\n\t\t\tКласс = \"C\";\n\t\tКонецЕсли;\n\n\t\tСтрокаРезультата = Результат.Добавить();\n\t\tСтрокаРезультата.Номенклатура = Выборка.Номенклатура;\n\t\tСтрокаРезультата.Класс = Класс;\n\tКонецЦикла;\n\n\tВозврат Результат;\n\nКонецФункции\n```",
+          "response_hash": "72fc0699645cb357fe84326596dff8c80791a80ddfb8a87143a6c309036b26ff",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "Simple task: write function. Return only code. Need accumulate turnover by nomenclature for period from РегистрНакопления.Продажи (обороты, измерения Номенклатура, ресурс Сумма).\n\nQuery: virtual table Продажи.Обороты with Номенклатура, СуммаОборот. Filter period. Then classify.\n\nLet me write code with query language.\n\nКласс A: накопленная доля не превышает 80% — but careful: \"пока накопленная доля не превышает 80%\". Typically assign A while accumulated share <= 80%. I'll implement: накопленная доля после добавления текущей строки <= 0.8 -> A; иначе если <= 0.95 -> B; иначе C. Hmm but \"пока накопленная доля не превышает 80%\" — cumulative before adding? Standard ABC: item belongs to A if cumulative share including it <= 80%. I'll use that.\n\nActually to be safe and deterministic: для каждой строки вычисляем НакопленнаяДоля = (накоплено + сумма/общий) * 100. If <= 80 -> A, elseif <=95 -> B, else C.\n\nWrite:\n\nФункция АВСКлассификацияНоменклатуры(НачалоПериода, КонецПериода) Экспорт\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст = \n\t\"ВЫБРАТЬ\n\t|\tПродажиОбороты.Номенклатура КАК Номенклатура,\n\t|\tСУММА(ПродажиОбороты.СуммаОборот) КАК СуммаОборот\n\t|ИЗ\n\t|\tРегистрНакопления.Продажи.Обороты(НачалоПериода, КонецПериода, , ) КАК ПродажиОбороты\n\t|СГРУППИРОВАТЬ ПО\n\t|\tПродажиОбороты.Номенклатура\n\t|УПОРЯДОЧИТЬ ПО\n\t|\tСуммаОборот УБЫВ\";\n\n\tЗапрос.УстановитьПараметр(\"НачалоПериода\", НачалоПериода);\n\tЗапрос.УстановитьПараметр(\"КонецПериода\", КонецПериода);\n\n\tРезультат = Новый ТаблицаЗначений;\n\tРезультат.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n\tРезультат.Колонки.Добавить(\"Класс\", Новый ОписаниеТипов(\"Строка\"));\n\n\tВыборка = Запрос.Выполнить().Выбрать();\n\n\tОбщаяСумма = 0;\n\tПока Выборка.Следующий() Цикл\n\t\tОбщаяСумма = ОбщаяСумма + Выборка.СуммаОборот;\n\tКонецЦикла;\n\n\tЕсли ОбщаяСумма = 0 Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\n\tВыборка.Сбросить();\n\tНакопленнаяСумма = 0;\n\tПока Выборка.Следующий() Цикл\n\t\tНакопленнаяСумма = НакопленнаяСумма + Выборка.СуммаОборот;\n\t\tНакопленнаяДоля = НакопленнаяСумма / ОбщаяСумма * 100;\n\t\tЕсли НакопленнаяДоля <= 80 Тогда\n\t\t\tКласс = \"A\";\n\t\tИначеЕсли НакопленнаяДоля <= 95 Тогда\n\t\t\tКласс = \"B\";\n\t\tИначе\n\t\t\tКласс = \"C\";\n\t\tКонецЕсли;\n\t\tСтрока = Результат.Добавить();\n\t\tСтрока.Номенклатура = Выборка.Номенклатура;\n\t\tСтрока.Класс = Класс;\n\tКонецЦикла;\n\n\tВозврат Результат;\n\nКонецФункции\n\nNote: Сбросить() exists for query result selection. Yes.\n\nOnly code output per user instruction. Maybe run syntax checker? Instruction says return only code. I could validate. Let's just output. Maybe validate quickly—not necessary. I'll output code only.\n\n\"Строка\" is a reserved type name; using as variable is legal? \"Строка\" is a type keyword but variable names can be... Actually in 1C, \"Строка\" as a variable name is allowed (it's not a reserved keyword, it's a type name accessible via Новый). Hmm, type names are reserved in expressions? You can't use `Строка` as variable because it's a type name? Actually 1C allows variables named \"Строка\"? I believe type names cannot be used as identifiers for variables... Let me be safe: use СтрокаРезультата.\n\nAlso note \"КонецПериода\" parameter naming fine.\n\nAlso КонецПериода for virtual table — standard.\n\nOutput.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 11.561999999976251,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:40:43",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "72fc0699645cb357fe84326596dff8c80791a80ddfb8a87143a6c309036b26ff",
+        "most_common_count": 1,
+        "hashes": [
+          "72fc0699645cb357fe84326596dff8c80791a80ddfb8a87143a6c309036b26ff"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 11.562
+    },
+    {
+      "task_id": "B16",
+      "task_name": "Договор, действующий на дату",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "Справочник.Договоры",
+        "Справочник.Контрагенты"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция ДоговорДействующийНаДату(Контрагент, ДатаСреза) Экспорт\n\n    Запрос = Новый Запрос;\n    Запрос.Текст =\n        \"ВЫБРАТЬ ПЕРВЫЕ 1\n        |   Договоры.Ссылка КАК Ссылка\n        |ИЗ\n        |   Справочник.Договоры КАК Договоры\n        |ГДЕ\n        |   Договоры.Владелец = &Контрагент\n        |   И Договоры.ДатаНачала <= &ДатаСреза\n        |   И (Договоры.ДатаОкончания >= &ДатаСреза\n        |       ИЛИ Договоры.ДатаОкончания = ДАТАВРЕМЯ(1, 1, 1))\n        |УПОРЯДОЧИТЬ ПО\n        |   Договоры.ДатаНачала УБЫВ\";\n\n    Запрос.УстановитьПараметр(\"Контрагент\", Контрагент);\n    Запрос.УстановитьПараметр(\"ДатаСреза\", ДатаСреза);\n\n    Выборка = Запрос.Выполнить().Выбрать();\n\n    Если Выборка.Следующий() Тогда\n        Возврат Выборка.Ссылка;\n    Иначе\n        Возврат Неопределено;\n    КонецЕсли;\n\nКонецФункции\n```",
+          "response_hash": "e5fd162727b2fd9f3ac670334bee67f55cc00e8db9f6a713e73d583ff8e017ad",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "User wants just code, no explanations. Let me write the function.\n\nNeed to use query to Договоры where Владелец = Контрагент, ДатаНачала <= ДатаСреза, and (ДатаОкончания >= ДатаСреза OR ДатаОкончания IS NULL), order by ДатаНачала DESC.\n\nReturn Неопределено if empty.\n\nLet me write valid 1C code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 4.077999999979511,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:40:52",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "e5fd162727b2fd9f3ac670334bee67f55cc00e8db9f6a713e73d583ff8e017ad",
+        "most_common_count": 1,
+        "hashes": [
+          "e5fd162727b2fd9f3ac670334bee67f55cc00e8db9f6a713e73d583ff8e017ad"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 4.078
+    },
+    {
+      "task_id": "B17",
+      "task_name": "Долг контрагента по договорам",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "Справочник.Договоры",
+        "РегистрНакопления.Взаиморасчеты",
+        "Справочник.Контрагенты"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция СуммарныйДолгКонтрагента(Контрагент) Экспорт\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст =\n\t\t\"ВЫБРАТЬ\n\t\t|\tСУММА(ВзаиморасчетыОстатки.Сумма) КАК Долг\n\t\t|ИЗ\n\t\t|\tРегистрНакопления.Взаиморасчеты.Остатки(&МоментВремени) КАК ВзаиморасчетыОстатки\n\t\t|ГДЕ\n\t\t|\tВзаиморасчетыОстатки.Договор.Владелец = &Контрагент\n\t\t|\tИ ВзаиморасчетыОстатки.Сумма > 0\";\n\n\tЗапрос.УстановитьПараметр(\"МоментВремени\", МоментВремени());\n\tЗапрос.УстановитьПараметр(\"Контрагент\", Контрагент);\n\n\tВыборка = Запрос.Выполнить().Выбрать();\n\n\tЕсли Выборка.Следующий() Тогда\n\t\tВозврат Выборка.Долг;\n\tКонецЕсли;\n\n\tВозврат 0;\n\nКонецФункции\n```",
+          "response_hash": "3d52d5a7b804ffc564077f4ddc91a0bdecbbfff696de7a2e91695689437edd25",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "Предупреждение о виртуальной таблице без параметров — не критичная ошибка, но лучше передать параметр периода (Граница). Исправлю, передав &Граница? Это остатки на текущий момент — можно использовать МоментВремени() или не задавать. Чтобы убрать предупреждение, передам параметр периода. Но пользователю нужен текущий остаток. Можно передать МоментВремени() как параметр.\n\nСделаю: РегистрНакопления.Взаиморасчеты.Остатки(&МоментВремени) с параметром МоментВремени = МоментВремени(). Но проще оставить без параметров. Однако предупреждение. Исправлю для чистоты.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 10.172000000020489,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:41:06",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "3d52d5a7b804ffc564077f4ddc91a0bdecbbfff696de7a2e91695689437edd25",
+        "most_common_count": 1,
+        "hashes": [
+          "3d52d5a7b804ffc564077f4ddc91a0bdecbbfff696de7a2e91695689437edd25"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 10.172
+    },
+    {
+      "task_id": "B18",
+      "task_name": "Выделить НДС из суммы с налогом",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "Константа.СтавкаНДС"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция ВыделитьСуммуНДС(СуммаСНДС) Экспорт\n\n\tСтавка = Константы.СтавкаНДС.Получить();\n\tСуммаНДС = СуммаСНДС * Ставка / (100 + Ставка);\n\t\n\tВозврат СуммаНДС;\n\nКонецФункции\n```",
+          "response_hash": "ad7d3e83810d04e6554a04b921c2d4da9729f278f9c2d228911dd3c158af7803",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "Need to write function extracting VAT from sum including VAT, using constant СтавкаНДС. Return only code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 1.0150000000139698,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:41:10",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "ad7d3e83810d04e6554a04b921c2d4da9729f278f9c2d228911dd3c158af7803",
+        "most_common_count": 1,
+        "hashes": [
+          "ad7d3e83810d04e6554a04b921c2d4da9729f278f9c2d228911dd3c158af7803"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 1.015
+    },
+    {
+      "task_id": "B19",
+      "task_name": "Сальдо по счёту с учётом вида и субсчетов",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "ПланСчетов.Основной",
+        "РегистрБухгалтерии.Хозрасчетный"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```1С\nФункция СальдоПоСчету(Счет) Экспорт\n\n\tЗапрос = Новый Запрос;\n\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ\n\t|\tЕСТЬNULL(СУММА(Хозрасчетный.Сумма), 0) КАК Оборот\n\t|ИЗ\n\t|\tРегистрБухгалтерии.Хозрасчетный КАК Хозрасчетный\n\t|ГДЕ\n\t|\tХозрасчетный.СчетДт В ИЕРАРХИИ(&Счет)\";\n\tЗапрос.УстановитьПараметр(\"Счет\", Счет);\n\tДебетовыйОборот = Запрос.Выполнить().Выбрать().Оборот;\n\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ\n\t|\tЕСТЬNULL(СУММА(Хозрасчетный.Сумма), 0) КАК Оборот\n\t|ИЗ\n\t|\tРегистрБухгалтерии.Хозрасчетный КАК Хозрасчетный\n\t|ГДЕ\n\t|\tХозрасчетный.СчетКт В ИЕРАРХИИ(&Счет)\";\n\tЗапрос.УстановитьПараметр(\"Счет\", Счет);\n\tКредитовыйОборот = Запрос.Выполнить().Выбрать().Оборот;\n\n\tЕсли Счет.Вид = ВидСчета.Пассивный Тогда\n\t\tВозврат КредитовыйОборот - ДебетовыйОборот;\n\tКонецЕсли;\n\n\tВозврат ДебетовыйОборот - КредитовыйОборот;\n\nКонецФункции\n```",
+          "response_hash": "6138072be10e2b68bbfa2ddbe1b3869e1f4f21b5c7e7e4054e1f2f2b9e77f259",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 26.07799999997951,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:41:40",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "6138072be10e2b68bbfa2ddbe1b3869e1f4f21b5c7e7e4054e1f2f2b9e77f259",
+        "most_common_count": 1,
+        "hashes": [
+          "6138072be10e2b68bbfa2ddbe1b3869e1f4f21b5c7e7e4054e1f2f2b9e77f259"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 26.078
+    },
+    {
+      "task_id": "B1",
+      "task_name": "Получение остатков товаров на складе",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "РегистрНакопления.ТоварыНаСкладах",
+        "Справочник.Номенклатура",
+        "Справочник.Склады"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция ПолучитьОстаткиТоваровНаСкладе(МассивНоменклатуры, Склад, ГруппаНоменклатуры = Неопределено) Экспорт\n\n\tТаблицаРезультата = Новый ТаблицаЗначений;\n\tТаблицаРезультата.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n\tТаблицаРезультата.Колонки.Добавить(\"Остаток\", Новый ОписаниеТипов(\"Число\", , , Новый КвалификаторыЧисла(15, 3)));\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.УстановитьПараметр(\"Склад\", Склад);\n\n\tУсловия = Новый Массив;\n\n\tЕсли МассивНоменклатуры <> Неопределено И МассивНоменклатуры.Количество() > 0 Тогда\n\t\tУсловия.Добавить(\"ТоварыНаСкладахОстатки.Номенклатура В (&МассивНоменклатуры)\");\n\t\tЗапрос.УстановитьПараметр(\"МассивНоменклатуры\", МассивНоменклатуры);\n\tКонецЕсли;\n\n\tЕсли ЗначениеЗаполнено(ГруппаНоменклатуры) Тогда\n\t\tУсловия.Добавить(\"ТоварыНаСкладахОстатки.Номенклатура В ИЕРАРХИИ (&ГруппаНоменклатуры)\");\n\t\tЗапрос.УстановитьПараметр(\"ГруппаНоменклатуры\", ГруппаНоменклатуры);\n\tКонецЕсли;\n\n\tТекстУсловия = \"\";\n\tЕсли Условия.Количество() > 0 Тогда\n\t\tТекстУсловия = \"ГДЕ \" + СтрСоединить(Условия, \" ИЛИ \");\n\tКонецЕсли;\n\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ\n\t|\tТоварыНаСкладахОстатки.Номенклатура КАК Номенклатура,\n\t|\tТоварыНаСкладахОстатки.ВНаличииОстаток КАК Остаток\n\t|ИЗ\n\t|\tРегистрНакопления.ТоварыНаСкладах.Остатки(\n\t|\t\t,\n\t|\t\tСклад = &Склад\n\t|\t) КАК ТоварыНаСкладахОстатки\n\t|\" + ТекстУсловия + \"\n\t|УПОРЯДОЧИТЬ ПО\n\t|\tНоменклатура\";\n\n\tВыборка = Запрос.Выполнить().Выбрать();\n\n\tПока Выборка.Следующий() Цикл\n\t\tНоваяСтрока = ТаблицаРезультата.Добавить();\n\t\tНоваяСтрока.Номенклатура = Выборка.Номенклатура;\n\t\tНоваяСтрока.Остаток = Выборка.Остаток;\n\tКонецЦикла;\n\n\tВозврат ТаблицаРезультата;\n\nКонецФункции\n```",
+          "response_hash": "02b7ef55d603694c50d75ee2d5d69e0944b4c14b1be20ddc37e010c66a737d91",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants a function to get stock balances with filtering by nomenclature group. Return only code.\n\nLet me write it using a query to РегистрНакопления.ТоварыНаСкладах.\n\nParameters: массив номенклатуры, склад, группа номенклатуры (optional).\n\nIf array empty and group set — return all goods of group and subgroups. Use В ИЕРАРХИИ.\n\nLet me write the query with parameters.\n\nNeed to handle both cases: filter by array and/or group.\n\nUse ГДЕ with conditions. If array not empty, filter by array. If group set, add В ИЕРАРХИИ condition.\n\nLet me write:\n\n```bsl\nФункция ПолучитьОстаткиТоваровНаСкладе(МассивНоменклатуры, Склад, ГруппаНоменклатуры = Неопределено) Экспорт\n\n\tТаблицаРезультата = Новый ТаблицаЗначений;\n\tТаблицаРезультата.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n\tТаблицаРезультата.Колонки.Добавить(\"Остаток\", Новый ОписаниеТипов(\"Число\", , , Новый КвалификаторыЧисла(15, 3)));\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ\n\t|\tТоварыНаСкладахОстатки.Номенклатура КАК Номенклатура,\n\t|\tТоварыНаСкладахОстатки.ВНаличииОстаток КАК Остаток\n\t|ИЗ\n\t|\tРегистрНакопления.ТоварыНаСкладах.Остатки(\n\t|\t\t,\n\t|\t\tСклад = &Склад\n\t|\t\t\tИ (Номенклатура В (&МассивНоменклатуры)\n\t|\t\t\t\tИЛИ Номенклатура В ИЕРАРХИИ (&ГруппаНоменклатуры))\n\t|\t) КАК ТоварыНаСкладахОстатки\";\n\n\t...\n```\n\nBut need to handle cases where array empty or group undefined. Better to build conditions dynamically. Let me handle: if array empty and group undefined — return empty table or all? The spec: if array empty but group set — return all goods of group and subgroups. So build dynamically.\n\nLet me build condition parts.\n\nIf ЗначениеЗаполнено(МассивНоменклатуры) — add Номенклатура В (&МассивНоменклатуры)\nIf ЗначениеЗаполнено(ГруппаНоменклатуры) — add Номенклатура В ИЕРАРХИИ (&ГруппаНоменклатуры)\n\nCombine with ИЛИ? Actually the requirement: filter by array AND/OR group. If both given, probably union (ИЛИ) or intersection? Logical: array gives specific goods, group gives all goods in group. If both provided, I'd use ИЛИ to get union. But ambiguous. The task says \"Если массив номенклатуры пуст, а группа задана — вернуть остатки всех товаров этой группы\". So array and group are alternative filters. Use ИЛИ union seems reasonable. But if both specified, maybe intersection. Hmm.\n\nI'll combine with ИЛИ (union), since both are filters on nomenclature and the \"if array empty but group set\" phrasing suggests either. Actually let me think — a common approach: if array given, use array; if group given, add group with ИЛИ. Let me use ИЛИ.\n\nActually, safest interpretation: conditions on номенклатура joined by ИЛИ. Let me build.\n\nQuery text with virtual table parameters can't easily add dynamic conditions. Better use WHERE clause outside.\n\n```bsl\n\tУсловия = Новый Массив;\n\tЕсли МассивНоменклатуры <> Неопределено И МассивНоменклатуры.Количество() > 0 Тогда\n\t\tУсловия.Добавить(\"ТоварыНаСкладахОстатки.Номенклатура В (&МассивНоменклатуры)\");\n\t\tЗапрос.УстановитьПараметр(\"МассивНоменклатуры\", МассивНоменклатуры);\n\tКонецЕсли;\n\tЕсли ЗначениеЗаполнено(ГруппаНоменклатуры) Тогда\n\t\tУсловия.Добавить(\"ТоварыНаСкладахОстатки.Номенклатура В ИЕРАРХИИ (&ГруппаНоменклатуры)\");\n\t\tЗапрос.УстановитьПараметр(\"ГруппаНоменклатуры\", ГруппаНоменклатуры);\n\tКонецЕсли;\n\n\tТекстУсловия = \"\";\n\tЕсли Условия.Количество() > 0 Тогда\n\t\tТекстУсловия = \"ГДЕ \" + СтрСоединить(Условия, \" ИЛИ \");\n\tКонецЕсли;\n```\n\nHmm if both conditions with ИЛИ union.\n\nWait — but if array has items and group empty, condition is array. Good.\n\nLet me build the full query text with a placeholder.\n\n```bsl\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ\n\t|\tТоварыНаСкладахОстатки.Номенклатура КАК Номенклатура,\n\t|\tТоварыНаСкладахОстатки.ВНаличииОстаток КАК Остаток\n\t|ИЗ\n\t|\tРегистрНакопления.ТоварыНаСкладах.Остатки(, Склад = &Склад) КАК ТоварыНаСкладахОстатки\n\t|\" + ТекстУсловия + \"\n\t|УПОРЯДОЧИТЬ ПО\n\t|\tНоменклатура\";\n```\n\nСтрСоединить available in 8.3. OK.\n\nSet parameter Склад.\n\nExecute and load to table.\n\n```bsl\n\tЗапрос.УстановитьПараметр(\"Склад\", Склад);\n\n\tВыборка = Запрос.Выполнить().Выбрать();\n\tПока Выборка.Следующий() Цикл\n\t\tНоваяСтрока = ТаблицаРезультата.Добавить();\n\t\tНоваяСтрока.Номенклатура = Выборка.Номенклатура;\n\t\tНоваяСтрока.Остаток = Выборка.Остаток;\n\tКонецЦикла;\n\n\tВозврат ТаблицаРезультата;\n```\n\nReturn only code per instruction. Let me produce clean code. Should I use СтрСоединить? It exists. Good.\n\nAlso need to consider if both empty — no condition → all goods of warehouse. That's acceptable fallback but maybe not desired. But spec doesn't forbid. Keep it.\n\nLet me finalize.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 13.10999999998603,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:41:58",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "02b7ef55d603694c50d75ee2d5d69e0944b4c14b1be20ddc37e010c66a737d91",
+        "most_common_count": 1,
+        "hashes": [
+          "02b7ef55d603694c50d75ee2d5d69e0944b4c14b1be20ddc37e010c66a737d91"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 13.11
+    },
+    {
+      "task_id": "B20",
+      "task_name": "Оборот по счёту в разрезе субконто",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "ПланСчетов.Основной",
+        "ПланВидовХарактеристик.ВидыСубконто",
+        "РегистрБухгалтерии.Хозрасчетный"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция ДебетовыйОборотПоКонтрагенту(Счет, Контрагент,\n    НачалоПериода = Неопределено, КонецПериода = Неопределено) Экспорт\n    \n    Если НачалоПериода = Неопределено Тогда\n        НачалоПериода = '00010101';\n    КонецЕсли;\n    Если КонецПериода = Неопределено Тогда\n        КонецПериода = '39991231';\n    КонецЕсли;\n    \n    Запрос = Новый Запрос;\n    Запрос.Текст =\n        \"ВЫБРАТЬ\n        |   СУММА(ХозрасчетныйДвиженияССубконто.Сумма) КАК ОборотДебет\n        |ИЗ\n        |   РегистрБухгалтерии.Хозрасчетный.ДвиженияССубконто(\n        |       &НачалоПериода,\n        |       &КонецПериода,\n        |       СчетДт = &Счет,\n        |       ) КАК ХозрасчетныйДвиженияССубконто\n        |ГДЕ\n        |   ВЫБОР\n        |       КОГДА ХозрасчетныйДвиженияССубконто.СубконтоДт1 = &Контрагент\n        |           ТОГДА ИСТИНА\n        |       КОГДА ХозрасчетныйДвиженияССубконто.СубконтоДт2 = &Контрагент\n        |           ТОГДА ИСТИНА\n        |       ИНАЧЕ ЛОЖЬ\n        |   КОНЕЦ\";\n    \n    Запрос.УстановитьПараметр(\"НачалоПериода\", НачалоПериода);\n    Запрос.УстановитьПараметр(\"КонецПериода\", КонецПериода);\n    Запрос.УстановитьПараметр(\"Счет\", Счет);\n    Запрос.УстановитьПараметр(\"Контрагент\", Контрагент);\n    \n    Выборка = Запрос.Выполнить().Выбрать();\n    Если Выборка.Следующий() И ЗначениеЗаполнено(Выборка.ОборотДебет) Тогда\n        Возврат Выборка.ОборотДебет;\n    Иначе\n        Возврат 0;\n    КонецЕсли;\n    \nКонецФункции\n```",
+          "response_hash": "940732c05159e33107e3c63ba8b844c761ddef8b9432cbb52cb8bf04981c851c",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 26.92200000002049,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:43:46",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "940732c05159e33107e3c63ba8b844c761ddef8b9432cbb52cb8bf04981c851c",
+        "most_common_count": 1,
+        "hashes": [
+          "940732c05159e33107e3c63ba8b844c761ddef8b9432cbb52cb8bf04981c851c"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 26.922
+    },
+    {
+      "task_id": "B2",
+      "task_name": "Заполнение цен в табличной части",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "РегистрСведений.ЦеныНоменклатуры",
+        "Документ.РеализацияТоваров"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nПроцедура ЗаполнитьЦеныВТоварах(Товары, ВидЦен, Дата) Экспорт\n\n\tМассивНоменклатуры = Новый Массив;\n\tДля Каждого СтрокаТовары Из Товары Цикл\n\t\tЕсли ЗначениеЗаполнено(СтрокаТовары.Номенклатура)\n\t\t\tИ МассивНоменклатуры.Найти(СтрокаТовары.Номенклатура) = Неопределено Тогда\n\t\t\tМассивНоменклатуры.Добавить(СтрокаТовары.Номенклатура);\n\t\tКонецЕсли;\n\tКонецЦикла;\n\n\tЦены = Новый Соответствие;\n\n\tЕсли МассивНоменклатуры.Количество() > 0 Тогда\n\t\tЗапрос = Новый Запрос;\n\t\tЗапрос.Текст =\n\t\t\t\"ВЫБРАТЬ\n\t\t\t|\tЦеныНоменклатурыСрезПоследних.Номенклатура КАК Номенклатура,\n\t\t\t|\tЦеныНоменклатурыСрезПоследних.Цена КАК Цена\n\t\t\t|ИЗ\n\t\t\t|\tРегистрСведений.ЦеныНоменклатуры.СрезПоследних(&Дата, ВидЦен = &ВидЦен) КАК ЦеныНоменклатурыСрезПоследних\n\t\t\t|ГДЕ\n\t\t\t|\tЦеныНоменклатурыСрезПоследних.Номенклатура В (&МассивНоменклатуры)\";\n\t\tЗапрос.УстановитьПараметр(\"Дата\", Дата);\n\t\tЗапрос.УстановитьПараметр(\"ВидЦен\", ВидЦен);\n\t\tЗапрос.УстановитьПараметр(\"МассивНоменклатуры\", МассивНоменклатуры);\n\n\t\tВыборка = Запрос.Выполнить().Выбрать();\n\t\tПока Выборка.Следующий() Цикл\n\t\t\tЦены.Вставить(Выборка.Номенклатура, Выборка.Цена);\n\t\tКонецЦикла;\n\tКонецЕсли;\n\n\tДля Каждого СтрокаТовары Из Товары Цикл\n\t\tЦена = Цены.Получить(СтрокаТовары.Номенклатура);\n\t\tЕсли Цена = Неопределено Тогда\n\t\t\tЦена = 0;\n\t\tКонецЕсли;\n\t\tСтрокаТовары.Цена = Цена;\n\t\tСтрокаТовары.Сумма = СтрокаТовары.Количество * СтрокаТовары.Цена;\n\tКонецЦикла;\n\nКонецПроцедуры\n```",
+          "response_hash": "23c0a92e32d19c8528f63338dd2fcc437681ba8b1620e1bfe6d165e4180c79df",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 12.077999999979511,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:44:03",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "23c0a92e32d19c8528f63338dd2fcc437681ba8b1620e1bfe6d165e4180c79df",
+        "most_common_count": 1,
+        "hashes": [
+          "23c0a92e32d19c8528f63338dd2fcc437681ba8b1620e1bfe6d165e4180c79df"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 12.078
+    },
+    {
+      "task_id": "B3",
+      "task_name": "Списание товаров по FIFO",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "РегистрНакопления.ПартииТоваровНаСкладах",
+        "Справочник.Номенклатура",
+        "Справочник.Склады",
+        "Документ.ПоступлениеТоваров"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция СписатьТоварыFIFO(ТаблицаТоваров, Склад) Экспорт\n\n    Результат = Новый ТаблицаЗначений;\n    Результат.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n    Результат.Колонки.Добавить(\"Партия\", Новый ОписаниеТипов(\"ДокументСсылка.ПоступлениеТоваров\"));\n    Результат.Колонки.Добавить(\"Количество\", Новый ОписаниеТипов(\"Число\", Новый КвалификаторыЧисла(15, 3)));\n    Результат.Колонки.Добавить(\"Стоимость\", Новый ОписаниеТипов(\"Число\", Новый КвалификаторыЧисла(15, 2)));\n\n    НоменклатураСписок = Новый Массив;\n    Для Каждого СтрокаТовар Из ТаблицаТоваров Цикл\n        Если НоменклатураСписок.Найти(СтрокаТовар.Номенклатура) = Неопределено Тогда\n            НоменклатураСписок.Добавить(СтрокаТовар.Номенклатура);\n        КонецЕсли;\n    КонецЦикла;\n\n    Если НоменклатураСписок.Количество() = 0 Тогда\n        Возврат Результат;\n    КонецЕсли;\n\n    Запрос = Новый Запрос;\n    Запрос.Текст =\n    \"ВЫБРАТЬ\n    |    Остатки.Номенклатура КАК Номенклатура,\n    |    Остатки.Партия КАК Партия,\n    |    Остатки.КоличествоОстаток КАК КоличествоОстаток,\n    |    Остатки.СтоимостьОстаток КАК СтоимостьОстаток,\n    |    ПартияДок.Дата КАК ДатаПартии\n    |ИЗ\n    |    РегистрНакопления.ПартииТоваровНаСкладах.Остатки(\n    |        ,\n    |        Склад = &Склад\n    |            И Номенклатура В (&СписокНоменклатуры)) КАК Остатки\n    |        ЛЕВОЕ СОЕДИНЕНИЕ Документ.ПоступлениеТоваров КАК ПартияДок\n    |        ПО Остатки.Партия = ПартияДок.Ссылка\n    |ГДЕ\n    |    Остатки.КоличествоОстаток > 0\n    |\n    |УПОРЯДОЧИТЬ ПО\n    |    ДатаПартии,\n    |    Партия\";\n\n    Запрос.УстановитьПараметр(\"Склад\", Склад);\n    Запрос.УстановитьПараметр(\"СписокНоменклатуры\", НоменклатураСписок);\n\n    Выборка = Запрос.Выполнить().Выбрать();\n\n    ОстаткиПоНоменклатуре = Новый Соответствие;\n\n    Пока Выборка.Следующий() Цикл\n        МассивПартий = ОстаткиПоНоменклатуре.Получить(Выборка.Номенклатура);\n        Если МассивПартий = Неопределено Тогда\n            МассивПартий = Новый Массив;\n            ОстаткиПоНоменклатуре.Вставить(Выборка.Номенклатура, МассивПартий);\n        КонецЕсли;\n        МассивПартий.Добавить(Новый Структура(\"Партия, Количество, Стоимость\",\n            Выборка.Партия, Выборка.КоличествоОстаток, Выборка.СтоимостьОстаток));\n    КонецЦикла;\n\n    Для Каждого СтрокаТовар Из ТаблицаТоваров Цикл\n        Требуется = СтрокаТовар.Количество;\n        Если Требуется <= 0 Тогда\n            Продолжить;\n        КонецЕсли;\n\n        МассивПартий = ОстаткиПоНоменклатуре.Получить(СтрокаТовар.Номенклатура);\n        Если МассивПартий = Неопределено Тогда\n            ВызватьИсключение \"Недостаточно остатков товара \"\"\"\n                + Строка(СтрокаТовар.Номенклатура) + \"\"\" на складе \"\"\" + Строка(Склад) + \"\"\"\";\n        КонецЕсли;\n\n        Для Каждого СтрокаПартии Из МассивПартий Цикл\n            Если Требуется <= 0 Тогда\n                Прервать;\n            КонецЕсли;\n            Если СтрокаПартии.Количество <= 0 Тогда\n                Продолжить;\n            КонецЕсли;\n\n            Если СтрокаПартии.Количество >= Требуется Тогда\n                КоличествоСписать = Требуется;\n            Иначе\n                КоличествоСписать = СтрокаПартии.Количество;\n            КонецЕсли;\n\n            ЦенаПартии = СтрокаПартии.Стоимость / СтрокаПартии.Количество;\n            СтоимостьСписать = Окр(КоличествоСписать * ЦенаПартии, 2);\n\n            СтрокаРезультата = Результат.Добавить();\n            СтрокаРезультата.Номенклатура = СтрокаТовар.Номенклатура;\n            СтрокаРезультата.Партия = СтрокаПартии.Партия;\n            СтрокаРезультата.Количество = КоличествоСписать;\n            СтрокаРезультата.Стоимость = СтоимостьСписать;\n\n            СтрокаПартии.Количество = СтрокаПартии.Количество - КоличествоСписать;\n            СтрокаПартии.Стоимость = СтрокаПартии.Стоимость - СтоимостьСписать;\n            Требуется = Требуется - КоличествоСписать;\n        КонецЦикла;\n\n        Если Требуется > 0 Тогда\n            ВызватьИсключение \"Недостаточно остатков товара \"\"\"\n                + Строка(СтрокаТовар.Номенклатура) + \"\"\" на складе \"\"\" + Строка(Склад)\n                + \"\"\". Не хватает: \" + Требуется;\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат Результат;\n\nКонецФункции\n```",
+          "response_hash": "ccedcccdfb9b30c25b3a77781d213bff8ca836dc1502ea71567343aa4046ace2",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "No errors, just warnings. Output code. Maybe improve the virtual table join warning by restructuring — but not necessary. I'll output code as is (maybe slightly clean line lengths). Keep as is; it's valid.\n\nReturn only code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 29.95299999997951,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:44:40",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "ccedcccdfb9b30c25b3a77781d213bff8ca836dc1502ea71567343aa4046ace2",
+        "most_common_count": 1,
+        "hashes": [
+          "ccedcccdfb9b30c25b3a77781d213bff8ca836dc1502ea71567343aa4046ace2"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 29.953
+    },
+    {
+      "task_id": "B4",
+      "task_name": "Расчёт себестоимости продажи",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "РегистрНакопления.СтоимостьТоваров"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция РассчитатьСреднююСебестоимость(МассивНоменклатуры, Склад, ДатаРасчета)\n\n    ТаблицаРезультат = Новый ТаблицаЗначений;\n    ТаблицаРезультат.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n    ТаблицаРезультат.Колонки.Добавить(\"СредняяЦена\", Новый ОписаниеТипов(\"Число\", Новый КвалификаторыЧисла(15, 2)));\n\n    Если МассивНоменклатуры = Неопределено Или МассивНоменклатуры.Количество() = 0 Тогда\n        Возврат ТаблицаРезультат;\n    КонецЕсли;\n\n    Запрос = Новый Запрос;\n    Запрос.УстановитьПараметр(\"ДатаРасчета\", ДатаРасчета);\n    Запрос.УстановитьПараметр(\"Склад\", Склад);\n    Запрос.УстановитьПараметр(\"МассивНоменклатуры\", МассивНоменклатуры);\n    Запрос.Текст =\n    \"ВЫБРАТЬ\n    |    Остатки.Номенклатура КАК Номенклатура,\n    |    Остатки.КоличествоОстаток КАК КоличествоОстаток,\n    |    Остатки.СтоимостьОстаток КАК СтоимостьОстаток\n    |ИЗ\n    |    РегистрНакопления.СтоимостьТоваров.Остатки(\n    |        &ДатаРасчета,\n    |        Склад = &Склад\n    |            И Номенклатура В (&МассивНоменклатуры)) КАК Остатки\";\n\n    ДанныеОстатков = Новый Соответствие;\n    Выборка = Запрос.Выполнить().Выбрать();\n    Пока Выборка.Следующий() Цикл\n        ДанныеОстатков.Вставить(Выборка.Номенклатура, Выборка);\n    КонецЦикла;\n\n    Для Каждого Позиция Из МассивНоменклатуры Цикл\n\n        СтрокаРезультат = ТаблицаРезультат.Добавить();\n        СтрокаРезультат.Номенклатура = Позиция;\n        СтрокаРезультат.СредняяЦена = 0;\n\n        Данные = ДанныеОстатков.Получить(Позиция);\n        Если Данные <> Неопределено И Данные.КоличествоОстаток <> 0 Тогда\n            СтрокаРезультат.СредняяЦена = Данные.СтоимостьОстаток / Данные.КоличествоОстаток;\n        КонецЕсли;\n\n    КонецЦикла;\n\n    Возврат ТаблицаРезультат;\n\nКонецФункции\n```",
+          "response_hash": "89dc9d8579f8bf8e55f67187f1c82926cba2e3a14664e56275f2b782a669ad54",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "User wants a function. Return only code. Let me write it using the register РегистрНакопления.СтоимостьТоваров with measurements Склад, Номенклатура and resources Количество, Стоимость.\n\nUse virtual table Остатки with parameters Период and condition. Let me write.\n\nNote: array of nomenclature, warehouse, date. Build query with condition on Номенклатура In (&МассивНоменклатуры).\n\nNeed to ensure result includes all requested positions with zero price if no stock.\n\nLet me write code.\n\n```bsl\nФункция РассчитатьСреднююСебестоимость(МассивНоменклатуры, Склад, ДатаРасчета)\n\n    ТаблицаРезультат = Новый ТаблицаЗначений;\n    ТаблицаРезультат.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n    ТаблицаРезультат.Колонки.Добавить(\"СредняяЦена\", Новый ОписаниеТипов(\"Число\", Новый КвалификаторыЧисла(15, 2)));\n\n    Если МассивНоменклатуры = Неопределено Или МассивНоменклатуры.Количество() = 0 Тогда\n        Возврат ТаблицаРезультат;\n    КонецЕсли;\n\n    Запрос = Новый Запрос;\n    Запрос.УстановитьПараметр(\"ДатаРасчета\", ДатаРасчета);\n    Запрос.УстановитьПараметр(\"Склад\", Склад);\n    Запрос.УстановитьПараметр(\"МассивНоменклатуры\", МассивНоменклатуры);\n    Запрос.Текст =\n    \"ВЫБРАТЬ\n    |    Остатки.Номенклатура КАК Номенклатура,\n    |    Остатки.КоличествоОстаток КАК КоличествоОстаток,\n    |    Остатки.СтоимостьОстаток КАК СтоимостьОстаток\n    |ИЗ\n    |    РегистрНакопления.СтоимостьТоваров.Остатки(\n    |        &ДатаРасчета,\n    |        Склад = &Склад\n    |            И Номенклатура В (&МассивНоменклатуры)) КАК Остатки\";\n\n    Выборка = Запрос.Выполнить().Выбрать();\n    ...\n```\n\nWait, resource names in virtual table: КоличествоОстаток, СтоимостьОстаток. Yes.\n\nThen fill table, iterate over array to add missing.\n\nLet me write carefully.\n\nFor each row found, add to result. Then for each nomenclature in array, if not found, add with zero.\n\nBetter: build map. But simple approach.\n\nLet me produce final.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 6.5,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:44:50",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "89dc9d8579f8bf8e55f67187f1c82926cba2e3a14664e56275f2b782a669ad54",
+        "most_common_count": 1,
+        "hashes": [
+          "89dc9d8579f8bf8e55f67187f1c82926cba2e3a14664e56275f2b782a669ad54"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 6.5
+    },
+    {
+      "task_id": "B5",
+      "task_name": "Пересчёт валютных сумм",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "РегистрСведений.КурсыВалют",
+        "Справочник.Валюты",
+        "Документ.ЗаказКлиента"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nПроцедура ПересчитатьСуммыПоКурсу(Товары, ИсходнаяВалюта, НоваяВалюта, ДатаКурса)\n\n\tЕсли ИсходнаяВалюта = НоваяВалюта Тогда\n\t\tВозврат;\n\tКонецЕсли;\n\n\tЕсли ИсходнаяВалюта = Неопределено Или НоваяВалюта = Неопределено Тогда\n\t\tВызватьИсключение \"Не заданы валюты для пересчёта.\";\n\tКонецЕсли;\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст =\n\t\t\"ВЫБРАТЬ\n\t\t|\tКурсыВалютСрезПоследних.Валюта КАК Валюта,\n\t\t|\tКурсыВалютСрезПоследних.Курс КАК Курс,\n\t\t|\tКурсыВалютСрезПоследних.Кратность КАК Кратность\n\t\t|ИЗ\n\t\t|\tРегистрСведений.КурсыВалют.СрезПоследних(\n\t\t|\t\t\t&ДатаКурса,\n\t\t|\t\t\tВалюта В (&Валюты)) КАК КурсыВалютСрезПоследних\";\n\n\tЗапрос.УстановитьПараметр(\"ДатаКурса\", ДатаКурса);\n\tЗапрос.УстановитьПараметр(\"Валюты\", Новый МассивИзСсылок(ИсходнаяВалюта, НоваяВалюта));\n\n\tКурсы = Новый Соответствие;\n\tВыборка = Запрос.Выполнить().Выбрать();\n\tПока Выборка.Следующий() Цикл\n\t\tКурсы.Вставить(Выборка.Валюта,\n\t\t\tНовый Структура(\"Курс, Кратность\", Выборка.Курс, Выборка.Кратность));\n\tКонецЦикла;\n\n\tКурсИсходной = Курсы.Получить(ИсходнаяВалюта);\n\tЕсли КурсИсходной = Неопределено Тогда\n\t\tВызватьИсключение \"Не найден курс валюты \"\"\" + ИсходнаяВалюта\n\t\t\t+ \"\"\" на \" + Формат(ДатаКурса, \"ДЛФ=D\") + \".\";\n\tКонецЕсли;\n\n\tКурсНовой = Курсы.Получить(НоваяВалюта);\n\tЕсли КурсНовой = Неопределено Тогда\n\t\tВызватьИсключение \"Не найден курс валюты \"\"\" + НоваяВалюта\n\t\t\t+ \"\"\" на \" + Формат(ДатаКурса, \"ДЛФ=D\") + \".\";\n\tКонецЕсли;\n\n\tЕсли КурсИсходной.Кратность = 0 Или КурсНовой.Кратность = 0 Тогда\n\t\tВызватьИсключение \"Некорректная кратность курса валюты на \"\n\t\t\t+ Формат(ДатаКурса, \"ДЛФ=D\") + \".\";\n\tКонецЕсли;\n\n\t// Стоимость 1 единицы валюты в базовой = Курс / Кратность.\n\t// Кросс-курс: сколько единиц новой валюты в 1 единице исходной.\n\tКоэффициент = (КурсИсходной.Курс / КурсИсходной.Кратность)\n\t\t/ (КурсНовой.Курс / КурсНовой.Кратность);\n\n\tДля Каждого СтрокаТовары Из Товары Цикл\n\t\tНоваяЦена = Окр(СтрокаТовары.Цена * Коэффициент, 2);\n\t\tСтрокаТовары.Цена  = НоваяЦена;\n\t\tСтрокаТовары.Сумма = Окр(НоваяЦена * СтрокаТовары.Количество, 2);\n\tКонецЦикла;\n\nКонецПроцедуры\n```",
+          "response_hash": "3eb033aca537630059e3276a4e118b77b7b5df152533e7932472c12bbc7a16d9",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "Задача: написать процедуру пересчёта сумм. Нужно вернуть только код.\n\nЛогика кросс-курса: курс валюты к базовой с учётом кратности. Курс рубля за N единиц валюты. То есть стоимость 1 единицы валюты в базовой = Курс / Кратность.\n\nЦена в исходной валюте -> базовая: Цена * (КурсИсх / КратностьИсх) -> в новую: разделить на (КурсНов / КратностьНов).\n\nКоэффициент = (КурсИсх / КратностьИсх) / (КурсНов / КратностьНов).\n\nПолучить курс на дату: СрезПоследних. Проверить наличие.\n\nПроцедура с параметрами: ТабличнаяЧасть (ТаблицаЗначений или ТабличнаяЧасть документа?), ИсходнаяВалюта, НоваяВалюта, ДатаКурса.\n\nТабличная часть Товары передаётся. Лучше принимать как ТабличнаяЧастьДокумента или ТабличнаяЧасть. Напишу универсально - параметр Товары.\n\nКод:\n\nПроцедура ПересчитатьСуммыПоКурсу(Товары, ИсходнаяВалюта, НоваяВалюта, ДатаКурса)\n\n    Если ИсходнаяВалюта = НоваяВалюта Тогда\n        Возврат;\n    КонецЕсли;\n\n    Запрос = Новый Запрос;\n    Запрос.Текст = \n    \"ВЫБРАТЬ\n    |   КурсыВалютСрезПоследних.Валюта КАК Валюта,\n    |   КурсыВалютСрезПоследних.Курс КАК Курс,\n    |   КурсыВалютСрезПоследних.Кратность КАК Кратность\n    |ИЗ\n    |   РегистрСведений.КурсыВалют.СрезПоследних(&ДатаКурса, Валюта В (&Валюты)) КАК КурсыВалютСрезПоследних\";\n\n    Запрос.УстановитьПараметр(\"ДатаКурса\", ДатаКурса);\n    Запрос.УстановитьПараметр(\"Валюты\", ...);\n\nНо параметр валюты в условии - массив. УстановитьПараметр с массивом ок.\n\nРезультат = Запрос.Выполнить().Выбрать();\nКурсы = Новый Соответствие;\nПока Результат.Следующий() Цикл\n    Курсы.Вставить(Результат.Валюта, Новый Структура(\"Курс, Кратность\", Результат.Курс, Результат.Кратность));\nКонецЦикла;\n\nПроверить наличие исходной и новой.\n\nЕсли Курсы.Получить(ИсходнаяВалюта) = Неопределено Тогда\n    ВызватьИсключение \"Не найден курс валюты \"\"\" + ИсходнаяВалюта + \"\"\" на \" + Формат(ДатаКурса, \"ДЛФ=D\");\nКонецЕсли;\n\nТекст с наименованием валюты - лучше использовать представление. ИсходнаяВалюта - ссылка, при конкатенации даёт представление (наименование). Хорошо.\n\nКоэффициент = (КурсИсх.Курс / КурсИсх.Кратность) / (КурсНов.Курс / КурсНов.Кратность);\n\nДля каждой строки: НоваяЦена = Цена * Коэффициент, округлить до 2; Сумма = НоваяЦена * Количество.\n\nНадо учесть, что цены пересчитываются. Кратность не может быть 0, но обычно >=1.\n\nНаписать процедуру. Вернуть только код.\n\nУчту: если Кратность = 0 — защита. Но в регистре кратность 10.0, значение обычно 1 или больше. Добавлю защиту от нуля? Приведу как есть, но безопаснее. Всё же просто.\n\nФормат даты в тексте исключения — можно Формат(ДатаКурса, \"ДЛФ=DD\").\n\nПишу финальный код.\n\nНужно ещё что ТабличнаяЧасть.Количество() цикл.\n\nТакже стоит обновить и сумму. Сумма = Окр(Цена * Количество, 2). Но цена уже округлена. Использую НовуюЦену.\n\nИтог.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 10.35899999999674,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:45:09",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "3eb033aca537630059e3276a4e118b77b7b5df152533e7932472c12bbc7a16d9",
+        "most_common_count": 1,
+        "hashes": [
+          "3eb033aca537630059e3276a4e118b77b7b5df152533e7932472c12bbc7a16d9"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 10.359
+    },
+    {
+      "task_id": "B6",
+      "task_name": "Обороты продаж за период",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "РегистрНакопления.Продажи",
+        "Документ.РеализацияТоваров"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция ОборотыПродажЗаПериод(НачалоПериода, КонецПериода, Склад = Неопределено) Экспорт\n\n\tЕсли Склад = Неопределено Тогда\n\t\tСклад = Справочники.Склады.ПустаяСсылка();\n\tКонецЕсли;\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ\n\t|\tПродажиОбороты.Номенклатура КАК Номенклатура,\n\t|\tСУММА(ПродажиОбороты.КоличествоОборот) КАК Количество,\n\t|\tСУММА(ПродажиОбороты.СуммаОборот) КАК Сумма\n\t|ИЗ\n\t|\tРегистрНакопления.Продажи.Обороты(&НачалоПериода, &КонецПериода, , &Склад) КАК ПродажиОбороты\n\t|СГРУППИРОВАТЬ ПО\n\t|\tПродажиОбороты.Номенклатура\n\t|УПОРЯДОЧИТЬ ПО\n\t|\tНоменклатура\";\n\n\tЗапрос.УстановитьПараметр(\"НачалоПериода\", НачалоПериода);\n\tЗапрос.УстановитьПараметр(\"КонецПериода\", КонецПериода);\n\tЗапрос.УстановитьПараметр(\"Склад\", Склад);\n\n\tВозврат Запрос.Выполнить().Выгрузить();\n\nКонецФункции\n```",
+          "response_hash": "5d9257347daeac314d21a0493ee623ac21c893c70540baf07d49c06d548a65f2",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 9.59399999998277,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:45:22",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "5d9257347daeac314d21a0493ee623ac21c893c70540baf07d49c06d548a65f2",
+        "most_common_count": 1,
+        "hashes": [
+          "5d9257347daeac314d21a0493ee623ac21c893c70540baf07d49c06d548a65f2"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 9.594
+    },
+    {
+      "task_id": "B7",
+      "task_name": "Цена закупки на дату (срез последних)",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "РегистрСведений.ЦеныЗакупки"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\n// Возвращает цену закупки номенклатуры, действующую на заданную дату.\n// Если цены на дату нет — возвращает 0.\n//\n// Параметры:\n//  Номенклатура - СправочникСсылка.Номенклатура - номенклатура;\n//  Дата         - Дата - дата, на которую определяется цена.\n//\n// Возвращаемое значение:\n//  Число - цена закупки.\n//\nФункция ЦенаЗакупкиНаДату(Номенклатура, Дата) Экспорт\n\t\n\tЕсли Номенклатура = Неопределено Или Дата = Неопределено Тогда\n\t\tВозврат 0;\n\tКонецЕсли;\n\t\n\tОтбор = Новый Структура(\"Номенклатура\", Номенклатура);\n\t\n\tСрез = РегистрыСведений.ЦеныЗакупки.СрезПоследних(\n\t\tКонецДня(Дата), Отбор);\n\t\n\tЕсли Срез.Количество() = 0 Тогда\n\t\tВозврат 0;\n\tКонецЕсли;\n\t\n\tВозврат Срез[0].Цена;\n\t\nКонецФункции\n```",
+          "response_hash": "357cd0b437e10dd5ae5f97da991903d584463e3c806379ac0224df9716505936",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants a function to get purchase price from periodic register on a given date. Return only code.\n\nUse СрезПоследних with period. Since periodic Day, \"действующую на заданную дату\" - use СрезПоследних(Дата, ...) but that gives slice at end of day. To get price acting on date, use МоментВремени or СрезПоследних(КонецДня(Дата)). I'll use СрезПоследних with period = date, but for day periodicity better to use КонецДня.\n\nI'll write clean code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 2.5459999999729916,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:45:27",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "357cd0b437e10dd5ae5f97da991903d584463e3c806379ac0224df9716505936",
+        "most_common_count": 1,
+        "hashes": [
+          "357cd0b437e10dd5ae5f97da991903d584463e3c806379ac0224df9716505936"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 2.546
+    },
+    {
+      "task_id": "B8",
+      "task_name": "Остатки и обороты за период",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "РегистрНакопления.ДвиженияТоваров"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция ПолучитьОстаткиИОборотыПоНоменклатуре(НачалоПериода, КонецПериода, Склад = Неопределено)\n\n    Запрос = Новый Запрос;\n    Запрос.Текст =\n    \"ВЫБРАТЬ\n    |   Т.Номенклатура КАК Номенклатура,\n    |   Т.НачальныйОстатокКоличество КАК НачальныйОстаток,\n    |   Т.ПриходКоличество КАК Приход,\n    |   Т.РасходКоличество КАК Расход,\n    |   Т.КонечныйОстатокКоличество КАК КонечныйОстаток\n    |ИЗ\n    |   РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты(&НачалоПериода, &КонецПериода, , , ) КАК Т\n    |ГДЕ\n    |   &ОтборПоСкладу = ЛОЖЬ\n    |   ИЛИ Т.Склад = &Склад\";\n\n    Если Склад = Неопределено Тогда\n        Запрос.УстановитьПараметр(\"Склад\", Справочники.Склады.ПустаяСсылка());\n        Запрос.УстановитьПараметр(\"ОтборПоСкладу\", Ложь);\n    Иначе\n        Запрос.УстановитьПараметр(\"Склад\", Склад);\n        Запрос.УстановитьПараметр(\"ОтборПоСкладу\", Истина);\n    КонецЕсли;\n\n    Запрос.УстановитьПараметр(\"НачалоПериода\", НачалоПериода);\n    Запрос.УстановитьПараметр(\"КонецПериода\", КонецПериода);\n\n    Результат = Запрос.Выполнить();\n\n    Таблица = Новый ТаблицаЗначений;\n    Таблица.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n    Таблица.Колонки.Добавить(\"НачальныйОстаток\", Новый ОписаниеТипов(\"Число\"));\n    Таблица.Колонки.Добавить(\"Приход\", Новый ОписаниеТипов(\"Число\"));\n    Таблица.Колонки.Добавить(\"Расход\", Новый ОписаниеТипов(\"Число\"));\n    Таблица.Колонки.Добавить(\"КонечныйОстаток\", Новый ОписаниеТипов(\"Число\"));\n\n    Выборка = Результат.Выбрать();\n    Пока Выборка.Следующий() Цикл\n        Строка = Таблица.Добавить();\n        Строка.Номенклатура = Выборка.Номенклатура;\n        Строка.НачальныйОстаток = Выборка.НачальныйОстаток;\n        Строка.Приход = Выборка.Приход;\n        Строка.Расход = Выборка.Расход;\n        Строка.КонечныйОстаток = Выборка.КонечныйОстаток;\n    КонецЦикла;\n\n    Возврат Таблица;\n\nКонецФункции\n```",
+          "response_hash": "120e3ff2da9d9b5103f8021deee936b9b59fb9c3774928e3892219fdfa512c44",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants a function returning per nomenclature: opening balance, income, expense, closing balance for period by warehouse. Only code, no explanations.\n\nUse РегистрНакопления.ДвиженияТоваров with ОстаткиИОбороты. Need to build query with virtual table.\n\nLet me write:\n\nФункция ОстаткиИОборотыТоваров(НачалоПериода, КонецПериода, Склад = Неопределено)\n\nЗапрос with параметры. Use ОстаткиИОбороты(НачалоПериода, КонецПериода, , , , ). Virtual table parameters: (НачалоПериода, КонецПериода, Периодичность, МетодДополнения, УсловиеОтбора, ...). Actually for accumulation register остатки: ОстаткиИОбороты(ПериодНачала, ПериодКонца, Периодичность, МетодДополнения, УсловиеОтбора). Hmm, the first parameter is НачалоПериода, second КонецПериода. Let me recall: РегистрНакопления.ОстаткиИОбороты(<НачалоПериода>, <КонецПериода>, <Периодичность>, <МетодДополнения>, <УсловиеОтбора>, ...). Yes.\n\nFields: Номенклатура, Склад, НачальныйОстатокКоличество, ПриходКоличество, РасходКоличество, КонечныйОстатокКоличество.\n\nCondition on Склад optional: use parameter with условие. If Склад = Неопределено, need condition to be always true. Use: \"ИСТИНА\" trick: ВЫБРАТЬ ... ГДЕ (&Склад = НЕОПРЕДЕЛЕНО ИЛИ Склад = &Склад). But &Склад = Неопределено works? Comparing reference to NULL... Better use a flag.\n\nActually simplest: set &Склад to empty reference? We can't easily. Use condition:\nГДЕ (&ОтборПоСкладу = ЛОЖЬ ИЛИ Склад = &Склад)\n\nSet ОтборПоСкладу = (Склад <> Неопределено).\n\nBuild query string.\n\nQuery text:\n\nВЫБРАТЬ\n    ДвиженияТоваровОстаткиИОбороты.Номенклатура КАК Номенклатура,\n    ДвиженияТоваровОстаткиИОбороты.НачальныйОстатокКоличество КАК НачальныйОстаток,\n    ДвиженияТоваровОстаткиИОбороты.ПриходКоличество КАК Приход,\n    ДвиженияТоваровОстаткиИОбороты.РасходКоличество КАК Расход,\n    ДвиженияТоваровОстаткиИОбороты.КонечныйОстатокКоличество КАК КонечныйОстаток\nИЗ\n    РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты(&НачалоПериода, &КонецПериода, , , &УсловиеОтбора) КАК ...\n\nBut УсловиеОтбора is a string expression parameter. Can pass condition string as parameter. Hmm, virtual table condition parameter accepts expression string. Actually the 5th parameter УсловиеОтбора is a string containing filter expression, and can use parameters. Let me instead just use the parameter directly with a query condition.\n\nBetter use:\nИЗ РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты(&НачалоПериода, &КонецПериода, , , ) КАК Т\nГДЕ &ОтборПоСкладу = ЛОЖЬ ИЛИ Т.Склад = &Склад\n\nThat works with virtual table result.\n\nWait, but the parameter name is Склад - potential conflict with field. It's fine since &Склад.\n\nNeed to handle \"Склад\" optional: if Неопределено, use empty. But condition with &Склад being Неопределено could cause type error comparing to reference? In query, Склад = &Склад where &Склад is NULL... Actually Неопределено passed becomes NULL. Comparison reference = NULL yields... it's allowed but false. But we guard with &ОтборПоСкладу = ЛОЖЬ OR. However both sides evaluated? In 1C query OR short-circuit not guaranteed but comparison NULL is fine, just returns false/null. Fine.\n\nActually better to set &Склад to an empty reference if not provided to avoid type issues. Let's do:\n\nЕсли Склад = Неопределено Тогда\n    ПараметрСклад = Справочники.Склады.ПустойСсылка();\n    ОтборПоСкладу = Ложь;\nИначе\n    ПараметрСклад = Склад;\n    ОтборПоСкладу = Истина;\nКонецЕсли;\n\nNow code. Use ТаблицаЗначений.\n\nNeed ТипЗнч? No.\n\nLet me write:\n\nФункция ПолучитьОстаткиИОборотыПоНоменклатуре(НачалоПериода, КонецПериода, Склад = Неопределено)\n\n    Запрос = Новый Запрос;\n    Запрос.Текст = \n    \"ВЫБРАТЬ\n    |   Т.Номенклатура КАК Номенклатура,\n    |   Т.НачальныйОстатокКоличество КАК НачальныйОстаток,\n    |   Т.ПриходКоличество КАК Приход,\n    |   Т.РасходКоличество КАК Расход,\n    |   Т.КонечныйОстатокКоличество КАК КонечныйОстаток\n    |ИЗ\n    |   РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты(&НачалоПериода, &КонецПериода, , , ) КАК Т\n    |ГДЕ\n    |   &ОтборПоСкладу = ЛОЖЬ\n    |   ИЛИ Т.Склад = &Склад\";\n\n    Если Склад = Неопределено Тогда\n        Запрос.УстановитьПараметр(\"Склад\", Справочники.Склады.ПустаяСсылка());\n        Запрос.УстановитьПараметр(\"ОтборПоСкладу\", Ложь);\n    Иначе\n        Запрос.УстановитьПараметр(\"Склад\", Склад);\n        Запрос.УстановитьПараметр(\"ОтборПоСкладу\", Истина);\n    КонецЕсли;\n    Запрос.УстановитьПараметр(\"НачалоПериода\", НачалоПериода);\n    Запрос.УстановитьПараметр(\"КонецПериода\", КонецПериода);\n\n    Результат = Запрос.Выполнить();\n\n    Таблица = Новый ТаблицаЗначений;\n    Таблица.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n    Таблица.Колонки.Добавить(\"НачальныйОстаток\", Новый ОписаниеТипов(\"Число\"));\n    Таблица.Колонки.Добавить(\"Приход\", Новый ОписаниеТипов(\"Число\"));\n    Таблица.Колонки.Добавить(\"Расход\", Новый ОписаниеТипов(\"Число\"));\n    Таблица.Колонки.Добавить(\"КонечныйОстаток\", Новый ОписаниеТипов(\"Число\"));\n\n    Выборка = Результат.Выбрать();\n    Пока Выборка.Следующий() Цикл\n        Строка = Таблица.Добавить();\n        Строка.Номенклатура = Выборка.Номенклатура;\n        Строка.НачальныйОстаток = Выборка.НачальныйОстаток;\n        Строка.Приход = Выборка.Приход;\n        Строка.Расход = Выборка.Расход;\n        Строка.КонечныйОстаток = Выборка.КонечныйОстаток;\n    КонецЦикла;\n\n    Возврат Таблица;\n\nКонецФункции\n\nThe user says return only code without explanations. Good.\n\nShould I validate syntax? Could use validate tool but not necessary. I'll just output code. The instruction says return ONLY code. Let me maybe validate to be safe. But validating is fine internal. I'll just output.\n\nActually, \"Возвращайте ТОЛЬКО код без пояснений\". So no prose.\n\nLet me produce final.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 15.53100000001723,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:45:47",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "120e3ff2da9d9b5103f8021deee936b9b59fb9c3774928e3892219fdfa512c44",
+        "most_common_count": 1,
+        "hashes": [
+          "120e3ff2da9d9b5103f8021deee936b9b59fb9c3774928e3892219fdfa512c44"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 15.531
+    },
+    {
+      "task_id": "B9",
+      "task_name": "Свод табличной части документа",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": true,
+      "context_objects": [
+        "Документ.ЗаказПокупателя",
+        "Справочник.Номенклатура"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция СводТоваровЗаказа(СсылкаНаДокумент) Экспорт\n\n\tТаблицаРезультат = Новый ТаблицаЗначений;\n\tТаблицаРезультат.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n\tТаблицаРезультат.Колонки.Добавить(\"Количество\", Новый ОписаниеТипов(\"Число\"));\n\tТаблицаРезультат.Колонки.Добавить(\"Сумма\", Новый ОписаниеТипов(\"Число\"));\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст =\n\t\t\"ВЫБРАТЬ\n\t\t|\tТовары.Номенклатура КАК Номенклатура,\n\t\t|\tСУММА(Товары.Количество) КАК Количество,\n\t\t|\tСУММА(Товары.Сумма) КАК Сумма\n\t\t|ИЗ\n\t\t|\tДокумент.ЗаказПокупателя.Товары КАК Товары\n\t\t|ГДЕ\n\t\t|\tТовары.Ссылка = &Ссылка\n\t\t|СГРУППИРОВАТЬ ПО\n\t\t|\tТовары.Номенклатура\";\n\tЗапрос.УстановитьПараметр(\"Ссылка\", СсылкаНаДокумент);\n\n\tВыборка = Запрос.Выполнить().Выбрать();\n\tПока Выборка.Следующий() Цикл\n\t\tНоваяСтрока = ТаблицаРезультат.Добавить();\n\t\tНоваяСтрока.Номенклатура = Выборка.Номенклатура;\n\t\tНоваяСтрока.Количество = Выборка.Количество;\n\t\tНоваяСтрока.Сумма = Выборка.Сумма;\n\tКонецЦикла;\n\n\tВозврат ТаблицаРезультат;\n\nКонецФункции\n```",
+          "response_hash": "3ebfadcf4239f1d50b6b45ee4a98288fc45088c6fb5a6593c234c1d49c40fc90",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants a function that summarizes the tabular section \"Товары\" of a document, returning a value table with columns Номенклатура, Количество, Сумма, grouped by nomenclature.\n\nLet me write the code. No explanations, only code. Use only metadata from context.\n\nI'll write a function.\n\nApproach: query or iterate. Simplest: use a query with GROUP BY, or iterate through the tabular section into a value table with totals via a structure map.\n\nLet me write clean code using a query or manual iteration. I'll use manual iteration to avoid query complexities. Actually query is cleaner.\n\nLet me write:\n\n```bsl\nФункция СводТоваровЗаказа(СсылкаНаДокумент)\n\n\tТаблицаРезультат = Новый ТаблицаЗначений;\n\tТаблицаРезультат.Колонки.Добавить(\"Номенклатура\", Новый ОписаниеТипов(\"СправочникСсылка.Номенклатура\"));\n\tТаблицаРезультат.Колонки.Добавить(\"Количество\", Новый ОписаниеТипов(\"Число\"));\n\tТаблицаРезультат.Колонки.Добавить(\"Сумма\", Новый ОписаниеТипов(\"Число\"));\n\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст =\n\t\t\"ВЫБРАТЬ\n\t\t|\tТовары.Номенклатура КАК Номенклатура,\n\t\t|\tСУММА(Товары.Количество) КАК Количество,\n\t\t|\tСУММА(Товары.Сумма) КАК Сумма\n\t\t|ИЗ\n\t\t|\tДокумент.ЗаказПокупателя.Товары КАК Товары\n\t\t|ГДЕ\n\t\t|\tТовары.Ссылка = &Ссылка\n\t\t|СГРУППИРОВАТЬ ПО\n\t\t|\tТовары.Номенклатура\";\n\n\tЗапрос.УстановитьПараметр(\"Ссылка\", СсылкаНаДокумент);\n\n\tВыборка = Запрос.Выполнить().Выбрать();\n\tПока Выборка.Следующий() Цикл\n\t\tНоваяСтрока = ТаблицаРезультат.Добавить();\n\t\tНоваяСтрока.Номенклатура = Выборка.Номенклатура;\n\t\tНоваяСтрока.Количество = Выборка.Количество;\n\t\tНоваяСтрока.Сумма = Выборка.Сумма;\n\tКонецЦикла;\n\n\tВозврат ТаблицаРезультат;\n\nКонецФункции\n```\n\nThis is good. Only code, no explanations.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 6.436999999976251,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:45:58",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "3ebfadcf4239f1d50b6b45ee4a98288fc45088c6fb5a6593c234c1d49c40fc90",
+        "most_common_count": 1,
+        "hashes": [
+          "3ebfadcf4239f1d50b6b45ee4a98288fc45088c6fb5a6593c234c1d49c40fc90"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 6.437
+    }
+  ],
+  "total_tokens": 0,
+  "total_cost": 0.0,
+  "total_time": 0.0
+}
