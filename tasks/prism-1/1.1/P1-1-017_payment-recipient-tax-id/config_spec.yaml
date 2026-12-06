@@ -1,0 +1,29 @@
+catalogs:
+  Контрагенты:
+    hierarchical: false
+    attributes:
+      ИНН: { type: Строка, length: 12 }
+  ФизическиеЛица:
+    hierarchical: false
+    attributes:
+      ИНН: { type: Строка, length: 12 }
+  Сотрудники:
+    hierarchical: false
+    attributes:
+      ФизЛицо: { type: СправочникСсылка.ФизическиеЛица }
+      ИНН: { type: Строка, length: 12 }
+  Поставщики:
+    hierarchical: false
+    attributes:
+      ИНН: { type: Строка, length: 12 }
+documents:
+  СписаниеСредств:
+    attributes:
+      Получатель:
+        type: [СправочникСсылка.Контрагенты, СправочникСсылка.ФизическиеЛица, СправочникСсылка.Сотрудники]
+      Сумма: { type: Число, length: 15, precision: 2 }
+  ПоступлениеСредств:
+    attributes:
+      Получатель:
+        type: [СправочникСсылка.Контрагенты, СправочникСсылка.ФизическиеЛица, СправочникСсылка.Сотрудники]
+      Сумма: { type: Число, length: 15, precision: 2 }
