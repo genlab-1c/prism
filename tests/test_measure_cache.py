@@ -7,8 +7,6 @@
 
 from __future__ import annotations
 
-import subprocess
-
 import pytest
 
 from harness.execute import measure_cache as mc
@@ -59,12 +57,12 @@ def test_disabled_by_env(monkeypatch):
 # ── врезка в раннер ──────────────────────────────────────────────────────────
 
 
-def _fake_run(calls, stdout="вывод", rc=0):
-    def run(cmd, **kw):
-        calls.append(cmd)
-        return subprocess.CompletedProcess(cmd, rc, stdout=stdout, stderr="")
+def _fake_spawn(calls, stdout="вывод", rc=0):
+    def spawn(argv, wall_timeout, cpu_seconds):
+        calls.append(argv)
+        return ExecResult(stdout=stdout, stderr="", rc=rc)
 
-    return run
+    return spawn
 
 
 def test_second_identical_run_skips_the_engine(tmp_path, monkeypatch):
@@ -72,7 +70,7 @@ def test_second_identical_run_skips_the_engine(tmp_path, monkeypatch):
     script = tmp_path / "cand.os"
     script.write_text("Функция Ф() КонецФункции", encoding="utf-8")
     calls: list = []
-    monkeypatch.setattr(subprocess, "run", _fake_run(calls))
+    monkeypatch.setattr("harness.execute.runner._spawn_oscript", _fake_spawn(calls))
     r = LocalRunner()
     first = r.run_os(script)
     second = r.run_os(script)
@@ -85,7 +83,7 @@ def test_changed_script_is_measured_again(tmp_path, monkeypatch):
     script = tmp_path / "cand.os"
     script.write_text("Функция Ф() КонецФункции", encoding="utf-8")
     calls: list = []
-    monkeypatch.setattr(subprocess, "run", _fake_run(calls))
+    monkeypatch.setattr("harness.execute.runner._spawn_oscript", _fake_spawn(calls))
     r = LocalRunner()
     r.run_os(script)
     script.write_text("Функция Другая() КонецФункции", encoding="utf-8")
@@ -99,11 +97,11 @@ def test_timeout_is_not_cached(tmp_path, monkeypatch):
     script.write_text("Функция Ф() КонецФункции", encoding="utf-8")
     calls: list = []
 
-    def boom(cmd, **kw):
-        calls.append(cmd)
-        raise subprocess.TimeoutExpired(cmd, 1)
+    def boom(argv, wall_timeout, cpu_seconds):
+        calls.append(argv)
+        return ExecResult(timed_out=True)
 
-    monkeypatch.setattr(subprocess, "run", boom)
+    monkeypatch.setattr("harness.execute.runner._spawn_oscript", boom)
     r = LocalRunner()
     assert r.run_os(script).timed_out is True
     assert r.run_os(script).timed_out is True
@@ -115,7 +113,7 @@ def test_check_and_run_do_not_share_a_key(tmp_path, monkeypatch):
     script = tmp_path / "cand.os"
     script.write_text("Функция Ф() КонецФункции", encoding="utf-8")
     calls: list = []
-    monkeypatch.setattr(subprocess, "run", _fake_run(calls))
+    monkeypatch.setattr("harness.execute.runner._spawn_oscript", _fake_spawn(calls))
     r = LocalRunner()
     r.run_os(script)
     r.check_os(script)
@@ -129,13 +127,13 @@ def test_codestat_restores_counter_file(tmp_path, monkeypatch):
     stat = tmp_path / "out" / "cand.operf.json"
     calls: list = []
 
-    def run(cmd, **kw):
-        calls.append(cmd)
+    def run(argv, wall_timeout, cpu_seconds):
+        calls.append(argv)
         stat.parent.mkdir(parents=True, exist_ok=True)
         stat.write_text('{"счётчики": 1}', encoding="utf-8")
-        return subprocess.CompletedProcess(cmd, 0, stdout="PRISM_O_OK", stderr="")
+        return ExecResult(stdout="PRISM_O_OK")
 
-    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr("harness.execute.runner._spawn_oscript", run)
     r = LocalRunner()
     r.run_os_codestat(script, stat)
     stat.unlink()
@@ -149,7 +147,7 @@ def test_result_is_identical_to_a_live_run(tmp_path, monkeypatch):
     """Кэш невидим для результата: поля ExecResult совпадают с живым прогоном."""
     script = tmp_path / "cand.os"
     script.write_text("Функция Ф() КонецФункции", encoding="utf-8")
-    monkeypatch.setattr(subprocess, "run", _fake_run([], stdout="ответ движка", rc=3))
+    monkeypatch.setattr("harness.execute.runner._spawn_oscript", _fake_spawn([], stdout="ответ движка", rc=3))
     r = LocalRunner()
     live = r.run_os(script)
     from_cache = r.run_os(script)
@@ -221,7 +219,7 @@ def test_cpu_budget_is_part_of_the_key(tmp_path, monkeypatch):
     script = tmp_path / "cand.os"
     script.write_text("Функция Ф() КонецФункции", encoding="utf-8")
     calls: list = []
-    monkeypatch.setattr(subprocess, "run", _fake_run(calls))
+    monkeypatch.setattr("harness.execute.runner._spawn_oscript", _fake_spawn(calls))
     r = LocalRunner()
     r.run_os(script, timeout=3)
     r.run_os(script, timeout=60)
