@@ -1,0 +1,68 @@
+{
+  "experiment_name": "experiment_B_20261122_184110",
+  "category": "B",
+  "timestamp": "2026-11-22T18:41:10.821044",
+  "models_used": [
+    "Qwen3.8 Flash Next IQ3_XXS (локально)"
+  ],
+  "tasks_count": 1,
+  "runs_per_task": 1,
+  "task_results": [
+    {
+      "task_id": "B12",
+      "task_name": "Поиск дубля контрагента по ИНН",
+      "model_id": "qwen3.8-flash-next-iq3_xxs",
+      "model_name": "Qwen3.8 Flash Next IQ3_XXS (локально)",
+      "context_loaded": true,
+      "context_objects": [
+        "Справочник.Контрагенты"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ПроверкаУникальностиИНН(ИНН, СсылкаИсключаемогоКонтрагента)\nЕсли НЕ ЗначениеЗаполнено(ИНН) Тогда\n Возврат Ложь;\nКонецЕсли;\n\nВыборка = Справочники.Контрагенты.НайтиПоРеквизиту(\"ИНН\", ИНН);\nДля Каждого Ссылка Из Выборка Цикл\n Если ЗначениеЗаполнено(СсылкаИсключаемогоКонтрагента) И Ссылка = СсылкаИсключаемогоКонтрагента Тогда\n Продолжить;\n КонецЕсли;\n Возврат Истина;\nКонецЦикла;\n\nВозврат Ложь;\nКонецФункции",
+          "response_hash": "fdc0bca1b9cbd2c8db6db1da6d19571ad17cce39ecee5883d7073b92e3d0f6cd",
+          "tokens_input": 275,
+          "tokens_output": 3052,
+          "tokens_total": 3327,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 656.3736934661865,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-22T19:13:37",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "fdc0bca1b9cbd2c8db6db1da6d19571ad17cce39ecee5883d7073b92e3d0f6cd",
+        "most_common_count": 1,
+        "hashes": [
+          "fdc0bca1b9cbd2c8db6db1da6d19571ad17cce39ecee5883d7073b92e3d0f6cd"
+        ]
+      },
+      "total_tokens": 3327,
+      "total_cost": 0.0,
+      "avg_time": 656.374
+    }
+  ],
+  "total_tokens": 3327,
+  "total_cost": 0.0,
+  "total_time": 0.0
+}

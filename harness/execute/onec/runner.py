@@ -573,3 +573,33 @@ def _count_verdicts(log: str) -> tuple[int, int]:
         fault += verdict == "fault"
         unverified += verdict == "unverified"
     return fault, unverified
+
+
+# ─────────────────────────────────────────────────────────────────────────────────
+# Форк-патч под Windows: тот же прогон категории B, но на нативной 1С хоста вместо
+# Docker (образа prism-onec на этой машине нет). Включается переменной окружения
+# PRISM_ONEC_RUNNER=win; по умолчанию режим docker — апстримовое поведение не меняется.
+# Имя именно PRISM_ONEC_RUNNER (в семействе PRISM_ONEC_*): PRISM_RUNNER уже занят
+# фабрикой harness/execute/runner.py (local | docker) для оси M категории A.
+#
+# Подменяем ТОЛЬКО обвязку исполнения (доступность, запуск шагов, кэш пустой конфы) и
+# метку измерительной среды в ключе кэша. Всё остальное — детекция точки входа, вердикты,
+# разбор result.txt, ось S, ось P — остаётся здесь, чтобы нативный прогон измерял то же
+# самое, а не другую операцию. Разные метки среды (native-win:<версия> / prism-onec) не
+# дают нативному прогону попасть в кэш docker-прогона и наоборот.
+#
+# Переприсваивание имён уровня модуля, а не модульный __getattr__: последние два имени
+# в этом модуле существуют, и PEP 562 для них не вызывается. Присваивание видно и
+# внутренним вызовам этого файла, и тем, кто импортирует имена напрямую (perf_run.py).
+NATIVE_MODE = os.environ.get("PRISM_ONEC_RUNNER", "").strip().lower() in ("win", "native")
+# Флаг для тех, кто пишет метку измерительной среды (orchestrate.py): нативный ли исполнитель.
+IS_WINDOWS_NATIVE = NATIVE_MODE
+
+if NATIVE_MODE:  # импорт в конце модуля: runner_win читает этот модуль лениво, цикла нет
+    from harness.execute.onec import runner_win as _native_runner
+
+    available = _native_runner.available
+    unavailable_reason = _native_runner.unavailable_reason
+    run_candidate = _native_runner.run_candidate
+    _empty_cfg_cache = _native_runner._empty_cfg_cache
+    DOCKER_IMAGE = _native_runner.platform_tag()  # метка среды вместо имени образа
