@@ -1,0 +1,23 @@
+catalogs:
+  Контрагенты:
+    hierarchical: true
+    attributes:
+      НаименованиеПолное: { type: Строка, length: 100 }
+      ИНН: { type: Строка, length: 12 }
+  Партнеры:
+    hierarchical: false
+    attributes:
+      Контрагент: { type: СправочникСсылка.Контрагенты }
+  КонтактныеЛица:
+    hierarchical: false
+    attributes:
+      Партнер: { type: СправочникСсылка.Партнеры }
+  Организации:
+    hierarchical: false
+information_registers:
+  ИсторияНаименований:
+    periodicity: Nonperiodical
+    dimensions:
+      Контрагент: { type: СправочникСсылка.Контрагенты }
+    resources:
+      СтароеНаименование: { type: Строка, length: 100 }
