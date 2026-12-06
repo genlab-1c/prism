@@ -122,7 +122,7 @@ def _kernel32():
     return _KERNEL32
 
 
-def _win_open_witness(proc) -> "ctypes.c_void_p | None":
+def _win_open_witness(proc) -> ctypes.c_void_p | None:
     """Дублируем дескриптор процесса до того, как Popen его закроет.
 
     Popen закрывает свой _handle, едва узнав код возврата, а процессорное время процесса
@@ -140,7 +140,7 @@ def _win_open_witness(proc) -> "ctypes.c_void_p | None":
     return dup
 
 
-def _win_cpu_used(dup: "ctypes.c_void_p | None") -> float | None:
+def _win_cpu_used(dup: ctypes.c_void_p | None) -> float | None:
     """Суммарное процессорное время процесса (ядро + пользователь), секунды; None — не удалось."""
     if dup is None:
         return None

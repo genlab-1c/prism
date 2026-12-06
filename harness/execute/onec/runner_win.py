@@ -33,8 +33,12 @@ import threading
 import time
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from harness.execute import measure_cache
+
+if TYPE_CHECKING:  # только для статической проверки: рантайм-импорт runner держит _onec()
+    from harness.execute.onec import runner as _runner_types
 
 
 def _onec():
@@ -143,7 +147,7 @@ def _run_onec(
         print("[onec-win] " + " ".join(cmd), file=sys.stderr, flush=True)
     try:
         proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except OSError as exc:  # бинарь недоступен/закрыт другим прогоном
+    except OSError:  # бинарь недоступен/закрыт другим прогоном
         return None, False
     try:
         code = proc.wait(timeout=timeout)
@@ -405,7 +409,7 @@ def _startup_cleanup() -> str | None:
 
 def run_candidate(
     candidate_code: str, task_dir: Path, work_dir: Path, entry_patterns: list[str]
-) -> onec.OneCRunResult:
+) -> _runner_types.OneCRunResult:
     """Полный прогон одного кандидата B нативной 1С: сборка → база → исполнение → вердикт."""
     onec = _onec()
     from harness.execute.onec.assemble import assemble_run_config

@@ -345,7 +345,8 @@ def measure_db_ops(
 # конфига берётся из work_dir/logcfg.xml и в нём подменяется ровно один атрибут — location.
 # ─────────────────────────────────────────────────────────────────────────────────
 
-from harness.execute.onec import runner as _runner  # noqa: E402 — модуль уже в sys.modules (импорт имен выше)
+# Модуль runner уже в sys.modules к этому моменту (импорт имён выше), цикла нет.
+from harness.execute.onec import runner as _runner  # noqa: E402
 
 if _runner.NATIVE_MODE:
     from harness.execute.onec import runner_win as _runner_win
