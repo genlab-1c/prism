@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from harness.execute.onec.runner import OneCRunResult
-from harness.loaders import load_protocol_l1
+from harness.execute.onec.runner import OneCRunResult, parse_result
+from harness.score.metrics import load_protocol_l1
 from harness.score.platform import score_p
 
 
@@ -160,3 +160,30 @@ def test_crashed_before_tests_no_marker_not_measured(proto):
     """total=0 и платформенных маркеров нет → не измерено (None), а не 0."""
     band, detail = score_p(OneCRunResult(status="ok", total=0), proto)
     assert band is None and "обращений к метаданным не видно" in detail["reason"]
+
+
+def test_unavailable_subconto_fails_every_posting(proto):
+    error = (
+        "{ОбщийМодуль.КодКандидата.Модуль(72)}: Ошибка при вызове метода контекста (Записать): "
+        'Запись не верна! Вид субконто "" не доступен для данной записи! '
+        "(Регистр бухгалтерии: Хозрасчетный; Номер строки: 1)"
+    )
+    log = ";".join(f"тест{i} {error}" for i in range(1, 6))
+    run = parse_result(f"PASSED=0;TOTAL=5;{log}")
+    run.db_touched = True
+    band, detail = score_p(run, proto)
+    assert run.platform_error_tests == 5
+    assert band == 0
+    assert detail["clean"] == 0 and detail["judged"] == 5
+
+
+def test_generic_write_failure_is_not_a_subconto_error(proto):
+    write = "Ошибка при вызове метода контекста (Записать): "
+    run = parse_result(
+        f'PASSED=0;TOTAL=2;тест1 {write}Запись не верна! Вид субконто "Склады" '
+        f"не доступен для данной записи!;тест2 {write}Недостаточно товара"
+    )
+    run.db_touched = True
+    _, detail = score_p(run, proto)
+    assert run.platform_error_tests == 1
+    assert detail["clean_share"] == 0.5
