@@ -94,16 +94,92 @@ def build_submission(auto_path: Path | None = None, created: str = "") -> tuple[
     return out, submission
 
 
-def verify_submission(path: Path) -> dict:
-    """Сверить отпечаток пакета с текущим репозиторием.
+def _index_runs(tasks: object, source: str) -> dict[tuple[str, str, int], dict]:
+    if not isinstance(tasks, list) or not tasks:
+        raise ValueError(f"{source}: ожидается непустой список задач")
 
-    {compatible, current_hash, submission}. compatible — можно ли вливать без оговорок."""
+    pairs: set[tuple[str, str]] = set()
+    indexed: dict[tuple[str, str, int], dict] = {}
+    for task in tasks:
+        if not isinstance(task, dict):
+            raise ValueError(f"{source}: некорректная запись задачи")
+        task_id, model_id = task.get("task_id"), task.get("model_id")
+        if not all(isinstance(value, str) and value for value in (task_id, model_id)):
+            raise ValueError(f"{source}: у задачи должны быть task_id и model_id")
+        pair = (task_id, model_id)
+        if pair in pairs:
+            raise ValueError(f"{source}: повтор пары {task_id} / {model_id}")
+        pairs.add(pair)
+        runs = task.get("runs")
+        if not isinstance(runs, list) or not runs:
+            raise ValueError(f"{source}: нет прогонов для {task_id} / {model_id}")
+        for run in runs:
+            index = run.get("run_index") if isinstance(run, dict) else None
+            if type(index) is not int or index < 0:
+                raise ValueError(f"{source}: неверный run_index для {task_id} / {model_id}")
+            key = (task_id, model_id, index)
+            if key in indexed:
+                raise ValueError(f"{source}: повтор прогона {task_id} / {model_id} / #{index}")
+            indexed[key] = run
+    return indexed
+
+
+def _verify_generations(submission: dict, generations: object) -> int:
+    result = submission.get("result")
+    if not isinstance(result, dict) or not isinstance(generations, dict):
+        raise ValueError("ожидаются оценка result в submission и объект генераций")
+    exp_id = result.get("experiment_id")
+    if (
+        not isinstance(exp_id, str)
+        or not exp_id
+        or exp_id != submission.get("experiment_id")
+        or exp_id != generations.get("experiment_name")
+    ):
+        raise ValueError("идентификаторы эксперимента в submission и файле генераций не совпадают")
+
+    scored = _index_runs(result.get("tasks"), "submission")
+    generated = _index_runs(generations.get("task_results"), "файл генераций")
+    for source, missing in (
+        ("файле генераций", scored.keys() - generated.keys()),
+        ("submission", generated.keys() - scored.keys()),
+    ):
+        if missing:
+            task_id, model_id, index = min(missing)
+            raise ValueError(
+                f"состав задач и прогонов различается: в {source} отсутствует "
+                f"{task_id} / {model_id} / #{index} (всего отсутствует: {len(missing)})"
+            )
+
+    for (task_id, model_id, index), raw in generated.items():
+        label = f"{task_id} / {model_id} / #{index}"
+        response = raw.get("response")
+        if not isinstance(response, str):
+            raise ValueError(f"файл генераций: отсутствует текст ответа для {label}")
+        # Генератор записывает хеш только для успешного непустого ответа.
+        expected = compute_hash(response) if response and raw.get("success") is not False else None
+        allowed = (expected,) if expected is not None else (None, "")
+        if "response_hash" in raw and raw["response_hash"] not in allowed:
+            raise ValueError(f"файл генераций: response_hash не совпадает с ответом для {label}")
+        if scored[(task_id, model_id, index)].get("response_hash") not in allowed:
+            raise ValueError(f"submission: response_hash не совпадает с ответом для {label}")
+    return len(generated)
+
+
+def verify_submission(path: Path, generations_path: Path | None = None) -> dict:
+    """Сверить версию бенчмарка и, при наличии файла генераций, исходные ответы."""
     submission = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(submission, dict):
+        raise ValueError("submission должен содержать объект JSON")
+    verified_runs = None
+    if generations_path is not None:
+        generations = json.loads(generations_path.read_text(encoding="utf-8"))
+        verified_runs = _verify_generations(submission, generations)
     current = benchmark_fingerprint()
     return {
         "compatible": submission.get("compat_hash") == current,
         "current_hash": current,
         "submission": submission,
+        "verified_runs": verified_runs,
     }
 
 

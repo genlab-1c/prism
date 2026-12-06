@@ -518,7 +518,11 @@ def cmd_submit(args: argparse.Namespace) -> int:
     from harness import submit
     from harness.loaders import PRISM
 
-    if args.verify:  # приём чужого пакета: сверка версии бенчмарка
+    if args.generations is not None and not args.verify:
+        console.print("  --generations используется вместе с --verify", markup=False)
+        return 2
+
+    if args.verify:  # приём чужого пакета
         brand_title("проверка пакета")
         path = Path(args.verify)
         if not path.exists():  # допускаем короткое имя — ищем в results/submissions/
@@ -533,7 +537,17 @@ def cmd_submit(args: argparse.Namespace) -> int:
                     console.print(f"    [dim]{s.name}[/dim]", highlight=False)
             console.print()
             return 1
-        info = submit.verify_submission(path)
+        try:
+            info = submit.verify_submission(path, args.generations)
+        except (OSError, ValueError) as exc:
+            console.print(f"  Ошибка проверки: {exc}", markup=False, highlight=False)
+            return 1
+        if info["verified_runs"] is not None:
+            console.print(
+                f"  [green]●[/green] состав задач и хеши ответов совпали "
+                f"(прогонов: {info['verified_runs']})",
+                highlight=False,
+            )
         sub = info["submission"]
         if not info["compatible"]:
             console.print(
@@ -922,6 +936,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Примеры:\n"
             "  prism submit                         собрать пакет из свежей оценки L1\n"
             "  prism submit --verify file.json      сверить чужой пакет с этим репо\n"
+            "  prism submit --verify file.json --generations experiment.json   + сверить ответы\n"
             "  prism submit --verify file.json --apply   + влить в results/auto/"
         ),
     )
@@ -940,9 +955,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="режим автора: сверить отпечаток пакета с текущим репозиторием",
     )
     sb.add_argument(
+        "--generations",
+        type=Path,
+        metavar="EXPERIMENT",
+        help="с --verify: сверить задачи, прогоны и хеши с results/experiment_*.json",
+    )
+    sb.add_argument(
         "--apply",
         action="store_true",
-        help="с --verify: при совместимости влить оценку в results/auto/",
+        help="с --verify: после успешной проверки влить оценку в results/auto/",
     )
     sb.set_defaults(func=cmd_submit)
 
