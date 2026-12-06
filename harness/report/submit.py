@@ -14,9 +14,9 @@ from harness.evaluation.protocol import snapshot
 from harness.evaluation.results import auto_path as result_path
 from harness.evaluation.results import record_release
 from harness.evaluation.store import result_groups, save_result
+from harness.evaluation.validation import check_scores, check_versions
 from harness.generate.hashing import compute_hash
 from harness.score.metrics import evaluation_for
-from harness.score.quality import compute_q
 from harness.utils.json_io import write_json_atomic
 
 SCHEMA_VERSION = 1
@@ -88,19 +88,7 @@ def _check_groups(result, tasks, const):
         for run in group["runs"]:
             if type(run["run_index"]) is not int or run["run_index"] < 0:
                 raise ValueError("Некорректный номер попытки")
-            scores = run["scores"]
-            for axis in "SMOPQ":
-                value = scores.get(axis)
-                if value is not None and (type(value) not in (int, float) or not 0 <= value <= 10):
-                    raise ValueError(f"Некорректный балл {axis}")
-            q = compute_q(
-                scores,
-                task.category,
-                const,
-                optimization_applicable=task.optimization_applicable,
-            )
-            if "Q" not in scores or scores["Q"] != q:
-                raise ValueError(f"{task_id}: Q не соответствует баллам осей")
+            check_scores(run, task, const)
 
 
 def _check_snapshot(result, tasks, release, proto):
@@ -128,11 +116,7 @@ def _validate_result(result, expected_release=None):
     if expected_release and expected_release != release:
         raise ValueError("Выпуск оценки не совпадает с --release")
     const, proto = evaluation_for(release)
-    if (
-        result.get("protocol_version") != proto.version
-        or result.get("constitution_version") != const.version
-    ):
-        raise ValueError("Версии протокола или конституции не совпадают с выпуском")
+    check_versions(result, const, proto)
     if not isinstance(result.get("tasks"), list) or not result["tasks"]:
         raise ValueError("Нет оценок задач")
     tasks = {t.id: t for t in load_tasks(release=release)}

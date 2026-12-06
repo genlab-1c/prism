@@ -25,6 +25,7 @@ from harness.bank import holdout, releases
 from harness.evaluation.corpus import load_corpus as load_corpus
 from harness.evaluation.corpus import select_corpora
 from harness.evaluation.results import record_release
+from harness.evaluation.validation import infra_failed
 from harness.execute.onec.runner import platform_subclass, platform_verdict
 from harness.generate.hashing import compute_hash
 from harness.score.metrics import load_constitution, load_protocol_l1
@@ -44,8 +45,6 @@ DECL_RE = re.compile(
     re.MULTILINE | re.IGNORECASE,
 )
 EXEC_MARKER = "Ошибка при вызове метода контекста (Выполнить)"
-# Инфраструктурный отказ кат. B: статуса в detail нет, остаётся только текст причины.
-INFRA_REASON = "исполнение не состоялось"
 FUNC_ONLY_RE = re.compile(
     r"^\s*(?:Функция|Function)\s+[\wа-яА-ЯёЁ]+\s*\(", re.MULTILINE | re.IGNORECASE
 )
@@ -94,14 +93,6 @@ def _protocol_values(corpora, getter, items):
 
 def _has_profile(record: dict) -> bool:
     return (record["detail"].get("O") or {}).get("unmeasured") != "no_execution_profile"
-
-
-def _infra_failed(rec: dict) -> bool:
-    """Прогон не состоялся по инфраструктуре: статус или текст причины говорят об этом."""
-    m = rec["detail"].get("M") or {}
-    return m.get("status") in ("no_result", "infra_error") or INFRA_REASON in (
-        m.get("reason") or ""
-    )
 
 
 def _status(n: int, warn_above: int = 0) -> str:
@@ -311,7 +302,7 @@ def _section_no_code(corpora: list[dict]) -> Section:
         for r in recs
         if DECL_RE.search(r["code"])
         and not (r["detail"].get("M") or {}).get("entry_point")
-        and not _infra_failed(r)  # прогон не состоялся → точки входа нет по другой причине
+        and not infra_failed(r)  # прогон не состоялся → точки входа нет по другой причине
     ]
     items.append(
         (
@@ -640,7 +631,7 @@ def _section_infra(corpora: list[dict]) -> Section:
     recs = [r for c in corpora for r in c["records"]]
 
     # Статус в detail сохраняется не всегда, поэтому смотрим и текст причины.
-    infra = [r for r in recs if _infra_failed(r)]
+    infra = [r for r in recs if infra_failed(r)]
     items.append(
         (
             "warn" if infra else "ok",

@@ -5,6 +5,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from shutil import copytree
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -13,6 +14,9 @@ from harness import PRISM
 from harness.bank import holdout, releases
 from harness.bank.tasks import load_tasks
 from harness.execute import measure_cache
+from harness.generate.hashing import compute_hash
+from harness.report.publish import aggregate
+from harness.score.metrics import evaluation_for
 
 RELEASE = "prism-1.1-1226"
 
@@ -121,6 +125,163 @@ def test_storage_and_cache_isolation(banks):
         assert measure_cache.CACHE_DIR == cache
         with pytest.raises(ValueError):
             holdout.check_record({"audit": {"split": split}})
+
+
+def test_public_projection_and_equal_task_weights():
+    sections = {"open": {"a", "b"}, "holdout": {"private-id"}, "all": {"a", "b", "private-id"}}
+    experiment, result = {"task_results": []}, {"tasks": []}
+    answer = "confidential-code"
+    for tid, score in (("a", 9), ("b", 6), ("private-id", 0)):
+        raw = dict(model_id="provider/id", task_id=tid, total_cost=0.1, runs=[])
+        scored = dict(model_id="provider/id", task_id=tid, runs=[])
+        for i in range(2):
+            stamp = dict(run_index=i, response_hash=compute_hash(answer))
+            raw["runs"].append(
+                dict(**stamp, response=answer, success=True, context_trace=["secret-trace"])
+            )
+            scored["runs"].append(
+                dict(**stamp, scores=dict.fromkeys("SMOPQ", score), detail={"M": {"status": "ok"}})
+            )
+        experiment["task_results"].append(raw)
+        result["tasks"].append(scored)
+    models = {"provider/id": ("public_key", 2)}
+    const, _ = evaluation_for(RELEASE)
+    tasks = {
+        tid: SimpleNamespace(id=tid, category="B", optimization_applicable=True)
+        for tid in sections["all"]
+    }
+    (row,) = aggregate(experiment, result, models, sections, tasks, const)
+    assert row["all"]["scores"]["Q"] == 5
+    assert row["open"]["scores"]["Q"] == 7.5
+    assert row["all"]["cost_usd"] == 0.3
+    assert not any(
+        token in json.dumps(row) for token in ("private-id", "secret-trace", answer, "provider/id")
+    )
+    scored["runs"][0]["scores"]["M"] = "leak"
+    with pytest.raises(ValueError):
+        aggregate(experiment, result, models, sections, tasks, const)
+    result["tasks"].pop()
+    with pytest.raises(ValueError, match="пары"):
+        aggregate(experiment, result, models, sections, tasks, const)
+
+
+def test_publish_ranks_before_rounding():
+    # Первая модель теряет 0,01 за 210 попыток. Оба средних отображаются как 8,0000.
+    const, _ = evaluation_for(RELEASE)
+    task = SimpleNamespace(id="t", category="B", optimization_applicable=False)
+    models = {key: (key, 210) for key in ("lower", "higher")}
+    raw, scored = [], []
+    for key, (_, n) in models.items():
+        answers, runs = [], []
+        for i in range(n):
+            stamp = dict(run_index=i, response_hash=compute_hash("code"))
+            answers.append(dict(**stamp, response="code", success=True))
+            m, q = 8, 8
+            if key == "lower" and i < 3:
+                m, q = (9, 8.33) if i < 2 else (6, 7.33)
+            runs.append(dict(**stamp, scores=dict(S=8, M=m, P=8, O=None, Q=q), detail={}))
+        raw.append(dict(model_id=key, task_id="t", total_cost=0, runs=answers))
+        scored.append(dict(model_id=key, task_id="t", runs=runs))
+    rows = aggregate(
+        {"task_results": raw}, {"tasks": scored}, models, {"all": {"t"}}, {"t": task}, const
+    )
+    assert [row["all"]["scores"]["Q"] for row in rows] == [8, 8]
+    assert [row["model"] for row in rows] == ["higher", "lower"]
+
+
+def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
+    from harness.report import publish
+
+    public, _ = banks
+    monkeypatch.setattr(publish, "PRISM", public)
+    monkeypatch.setattr(publish, "load_tasks", lambda **kw: load_tasks(public, **kw))
+    with holdout.session("all"):
+        base = holdout.storage() / "results"
+        source = base / "demo.json"
+        path = base / "auto/demo_auto_l1.json"
+        tasks = load_tasks(public, release=RELEASE)
+        const, proto = evaluation_for(RELEASE, public)
+        audit = publish.snapshot(tasks, RELEASE, protocol=proto)
+        audit["planned_runs"] = {"mock": 1}
+        record = {"release": RELEASE, "audit": audit}
+        raw, scores = [], []
+        for t in tasks:
+            pair = dict(task_id=t.id, model_id="mock/echo", total_cost=0)
+            stamp = dict(run_index=0, response_hash=compute_hash(t.prompt))
+            raw.append(dict(**pair, runs=[dict(**stamp, success=True, response=t.prompt)]))
+            scores.append(
+                dict(**pair, runs=[dict(**stamp, scores=dict.fromkeys("SMOPQ", 10), detail={})])
+            )
+        source.write_text(json.dumps(dict(**record, experiment_name="demo", task_results=raw)))
+        result = dict(
+            **record,
+            experiment_id="demo",
+            edition="core",
+            evaluator_id="auto_l1",
+            tasks=scores,
+            constitution_version=const.version,
+            protocol_version=proto.version,
+        )
+        path.write_text(json.dumps(result))
+    payload = publish.publish(path, dry_run=True)
+    assert payload["models"][0]["all"]["attempts"] == 2
+    assert "hidden" not in json.dumps(payload)
+    with pytest.raises(ValueError, match="freeze"):
+        publish.publish(path, dry_run=False)
+    assert not (public / "results").exists()
+    scores[0]["runs"][0]["response_hash"] = "mismatch"
+    path.write_text(json.dumps(result))
+    with pytest.raises(ValueError, match="подтверждённого"):
+        publish.publish(path, dry_run=True)
+
+    # Имитируем завершённый выпуск на двух синтетических задачах в tmp_path.
+    from harness.evaluation import protocol
+
+    digest = holdout.freeze(RELEASE, public)
+    monkeypatch.setattr(protocol, "PRISM", public)
+    with holdout.session("all"):
+        audit.update(publish.snapshot(tasks, RELEASE))
+    assert audit["holdout_sha256"] == digest
+    monkeypatch.setattr(
+        publish,
+        "load_generation",
+        lambda: SimpleNamespace(models={"example": SimpleNamespace(id="fake/provider")}),
+    )
+    audit["planned_runs"] = {"example": 1}
+    scores[0]["runs"][0]["response_hash"] = raw[0]["runs"][0]["response_hash"]
+    for row in raw + scores:
+        row["model_id"] = "fake/provider"
+    source.write_text(json.dumps(dict(**record, experiment_name="demo", task_results=raw)))
+    path.write_text(json.dumps(result))
+    run = scores[-1]["runs"][0]
+    for field in ("constitution_version", "protocol_version"):
+        path.write_text(json.dumps(result | {field: "0.0.0"}))
+        with pytest.raises(ValueError, match="Версии"):
+            publish.publish(path, dry_run=False)
+    run["scores"].update(M=0, O=None)
+    path.write_text(json.dumps(result))
+    with pytest.raises(ValueError, match="Q не соответствует"):
+        publish.publish(path, dry_run=False)
+    run["scores"]["Q"] = 6.67
+    for detail in ({"status": "infra_error"}, {"reason": "исполнение не состоялось"}):
+        run["detail"] = {"M": detail}
+        path.write_text(json.dumps(result))
+        with pytest.raises(ValueError, match="Не все попытки"):
+            publish.publish(path, dry_run=False)
+    assert not (public / "results").exists()
+    run["detail"] = {}
+    path.write_text(json.dumps(result))
+    payload = publish.publish(path, dry_run=False)
+    assert payload["models"][0]["holdout"]["scores"]["Q"] == 6.67
+    out = public / "results/public" / f"{RELEASE}.json"
+    assert json.loads(out.read_text()) == payload
+    assert payload["sha256"] == digest
+    assert payload["integrity"] == audit["integrity"]
+    assert not any(
+        token in out.read_text() for token in ("hidden", "fake/provider", "prompt", "response_hash")
+    )
+    with pytest.raises(FileExistsError):
+        publish.publish(path, dry_run=False)
 
 
 def test_explicit_release_and_split_required(banks):
