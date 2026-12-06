@@ -6,12 +6,12 @@ import yaml
 from harness.execute.onec import assemble, perf_run, runner
 
 
-def package(root, document="Заказ"):
+def package(root, document="Заказ", *, number=1):
     interface = {"entry_point_patterns": ["ОбработкаПроведения"]}
     if document:
         interface["candidate_object_document"] = document
     meta = {
-        "id": "P1-9-001",
+        "id": f"P1-9-{number:03d}",
         "name": "Проверка",
         "authors": [{"name": "Автор"}],
         "difficulty": "medium",

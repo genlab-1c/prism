@@ -5,9 +5,11 @@ from shutil import copytree
 import pytest
 import yaml
 
+from harness import PRISM
 from harness.bank import releases
-from harness.loaders import PRISM, Task, load_tasks
-from harness.orchestrate import o_correctness_gate
+from harness.bank.tasks import Task, load_tasks
+from harness.evaluation import protocol
+from harness.evaluation.orchestrate import o_correctness_gate
 from harness.score.metrics import evaluation_for
 
 OLD = "prism-1.0-0626"
@@ -154,8 +156,9 @@ def test_reuse_and_duplicate_ids(bank):
             load_tasks(bank, release=NEW)
 
 
-def test_parallel_protocols(bank):
+def test_parallel_protocols(bank, monkeypatch):
     copytree(PRISM / "metrics", bank / "metrics")
+    monkeypatch.setattr(protocol, "PRISM", bank)
     data = releases.manifest(bank, NEW)
     data["evaluation"]["protocol_version"] = "1.5.0"
     save(bank, data)
@@ -173,7 +176,13 @@ def test_parallel_protocols(bank):
     new = evaluation_for(NEW, bank)[1]
     assert (old.version, new.version) == ("1.4.0", "1.5.0")
     assert (o_correctness_gate(old), o_correctness_gate(new)) == (5, 8)
-    assert (old.acceptance.min_o, new.acceptance.min_o) == (6, 7)
+    run = {"scores": dict(M=10, P=10, O=6), "detail": {}}
+    assert protocol.stages(run, min_o=old.acceptance.min_o)["accepted"]
+    assert not protocol.stages(run, min_o=new.acceptance.min_o)["accepted"]
+    audit = protocol.snapshot([], NEW)
+    assert audit["accepted_min_o"] == 7
+    assert "metrics/l1/1.5.0.yaml" in audit["scoring"]
+    assert "metrics/smop_l1_auto.yaml" not in audit["scoring"]
     assert evaluation_for(OLD, bank)[1].version == "1.4.0"
 
 
