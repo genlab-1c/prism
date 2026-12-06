@@ -12,6 +12,8 @@
 
 from __future__ import annotations
 
+from harness.synthconfig.build_config import accounting_resources
+
 from .base import MetadataProvider
 
 # секция спека → русский тип объекта (как его называет 1С и ожидает модель)
@@ -30,6 +32,8 @@ _KINDS = {
 
 def _fmt_type(spec: dict) -> str:
     t = spec.get("type", "Число")
+    if isinstance(t, list):
+        return "составной: " + ", ".join(_fmt_type({**spec, "type": item}) for item in t)
     if t == "Число":
         return f"Число {spec.get('length', 15)}.{spec.get('precision', 0)}"
     if t == "Строка":
@@ -46,11 +50,11 @@ def _fields(title: str, items: dict) -> list[str]:
 class SpecMetadataProvider(MetadataProvider):
     def __init__(self, spec: dict):
         self.spec = spec or {}
-        # индекс: имя объекта → (секция, тип); и (тип, имя) для разрешения «Тип.Имя»
-        self._index: dict[str, tuple[str, str]] = {}
-        for section, type_name in _KINDS.items():
-            for name in self.spec.get(section) or {}:
-                self._index[name] = (section, type_name)
+        self._index = {
+            f"{kind}.{obj}": (section, obj)
+            for section, kind in _KINDS.items()
+            for obj in self.spec.get(section) or {}
+        }
 
     # ── инструменты ──────────────────────────────────────────────────────────
     def tools(self) -> list[dict]:
@@ -127,18 +131,14 @@ class SpecMetadataProvider(MetadataProvider):
         q = (query or "").strip().lower()
         if not q:
             return "(пустой запрос)"
-        hits = [f"{tn}.{n}" for n, (_s, tn) in self._index.items() if q in n.lower()]
+        hits = [full for full, (_, obj) in self._index.items() if q in obj.lower()]
         return "\n".join(sorted(hits)) if hits else f"(ничего не найдено по «{query}»)"
 
     def _resolve(self, name: str) -> tuple[str, str] | None:
-        """«Тип.Имя» или «Имя» → (секция, имя_объекта) либо None."""
-        bare = (
-            name.split(".", 1)[1]
-            if "." in name and name.split(".", 1)[0] in _KINDS.values()
-            else name
-        )
-        hit = self._index.get(bare)
-        return (hit[0], bare) if hit else None
+        if "." in name:
+            return self._index.get(name)
+        matches = [item for item in self._index.values() if item[1] == name]
+        return matches[0] if len(matches) == 1 else None
 
     def _structure(self, name: str) -> str:
         resolved = self._resolve(name)
@@ -154,18 +154,25 @@ class SpecMetadataProvider(MetadataProvider):
                 "иерархический (группы и элементы)" if s.get("hierarchical") else "не иерархический"
             )
             out.append(f"  {hier}")
+            if s.get("predefined"):
+                names = [v if isinstance(v, str) else v["name"] for v in s["predefined"]]
+                out.append(f"  предопределённые в метаданных: {', '.join(names)}")
             if s.get("owners"):
                 out.append(f"  подчинён: {', '.join(s['owners'])} (поле Владелец)")
-            out += _fields("реквизиты", s.get("attributes") or {})
-        elif section == "documents":
+
+        if section in ("catalogs", "documents"):
             out += _fields("реквизиты", s.get("attributes") or {})
             for ts, ts_spec in (s.get("tabular_sections") or {}).items():
                 cols = ", ".join(
                     f"{n} ({_fmt_type(t)})" for n, t in (ts_spec.get("attributes") or {}).items()
                 )
                 out.append(f"  табличная часть {ts}: {cols}")
+
+        if section == "documents":
             if s.get("registers"):
                 out.append(f"  движения по регистрам: {', '.join(s['registers'])}")
+            if s.get("info_registers"):
+                out.append(f"  движения по регистрам сведений: {', '.join(s['info_registers'])}")
             if s.get("accounting_registers"):
                 out.append(
                     f"  проводки по регистрам бухгалтерии: {', '.join(s['accounting_registers'])}"
@@ -176,7 +183,16 @@ class SpecMetadataProvider(MetadataProvider):
             out += _fields("измерения", s.get("dimensions") or {})
             out += _fields("ресурсы", s.get("resources") or {})
         elif section == "information_registers":
-            out.append(f"  периодический: {s.get('periodicity', 'Day')}, независимый")
+            period = s.get("periodicity", "Day")
+            mode = (
+                "подчинён регистратору"
+                if s.get("write_mode") == "RecorderSubordinate"
+                else "независимый"
+            )
+            frequency = (
+                "непериодический" if period == "Nonperiodical" else f"периодический: {period}"
+            )
+            out.append(f"  {frequency}, {mode}")
             out += _fields("измерения", s.get("dimensions") or {})
             out += _fields("ресурсы", s.get("resources") or {})
         elif section == "charts_of_accounts":
@@ -199,18 +215,11 @@ class SpecMetadataProvider(MetadataProvider):
             )
             out.append(f"  план счетов: {s['chart_of_accounts']}; {corr}")
             out += _fields("измерения", s.get("dimensions") or {})
-            out += _fields("ресурсы", s.get("resources") or {"Сумма": {"type": "Число"}})
-            # Подсказка про субконто — ТОЛЬКО если план счетов их вообще имеет.
-            # Раньше она выдавалась безусловно, и на B19 (план счетов без субконто)
-            # контекст одной строкой выше писал «без субконто», а этой звал в
-            # .ДвиженияССубконто. Двое кандидатов туда и полезли. Модель не виновата,
-            # когда наш же контекст противоречит сам себе.
+            out += _fields("ресурсы", accounting_resources(s.get("resources")))
             coa = (self.spec.get("charts_of_accounts") or {}).get(s["chart_of_accounts"]) or {}
             if coa.get("ext_dimension_types"):
-                out.append(
-                    "  субконто проводок — в виртуальной таблице .ДвиженияССубконто "
-                    "(СубконтоДт1, СубконтоКт1, …)"
-                )
+                fields = "СубконтоДт, СубконтоКт" if s.get("correspondence", True) else "Субконто"
+                out.append(f"  аналитика записи: {fields}")
         elif section == "chart_of_characteristic_types":
             out.append("  тип значения характеристики: " + ", ".join(s.get("value_types") or []))
         elif section == "constants":
