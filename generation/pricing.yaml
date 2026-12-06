@@ -92,7 +92,10 @@ prices:
                                                                   # OpenRouter даёт 0.15/0.60, это непиковая цена, её не берём (см. строку выше)
   "deepseek-flash":                { input: 0.3,  output: 1.2 }   # TaoToken Coding (id канала — тот же SKU deepseek-flash, V4.1 Flash 1017);
                                                                   # тариф базовый, как у deepseek-v4.1-flash (снимок на 25.10)
+  "GLM-5.3-Flash":                 { input: 0.08, output: 0.25 }  # TaoToken Coding (официальное написание SKU из карточки канала; id канала — тот же glm-5.3-flash)
+                                                                  # нет прямого прайса провайдера — розница AITUNNEL 15/50 ₽ ÷200
   "mistral-large-4-0":             { input: 1.36, output: 4.18 }  # Mistral, прайс-лист docs.mistral.ai (по обзорам на 17.10); OpenRouter совпадает.
                                                                   # 0.68/2.09 у агрегаторов — двухнедельная скидка запуска, закончилась ~19.10
   "1c-naparnik-public-api":        { input: 0.0, output: 0.0 }    # НЕ бесплатно: платная подписка и непрозрачные units;
                                                                   # токенной цены нет, поэтому стоимость прогона этой таблицей не измеряется.
+

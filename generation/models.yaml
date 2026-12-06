@@ -928,6 +928,22 @@ models:
       supports_seed: false               # reasoning-модель: seed канал принимает, но воспроизводимость не даёт
       supports_tools: true               # function calling принят каналом (agentic B)
 
+  glm53_flash_coding:
+    id: "GLM-5.3-Flash"                  # канал — TaoToken Coding (taotoken_coding); официальное написание SKU
+                                          # с карточки GET /v1/models (id канала glm-5.3-flash принимается без учёта
+                                          # регистра — проверено); написание разводит с записью glm53_flash (AITUNNEL)
+    name: "GLM 5.3 Flash (Coding)"
+    vendor: zhipu
+    weights: open
+    released: "2026-08-26"
+    access:
+      adapter: taotoken_coding
+      endpoint: "https://api.taotoken.net/coding/v1"
+    capabilities:
+      context_window: 1000000            # по карточке канала TaoToken Coding (GET /v1/models, context_length)
+      supports_seed: false               # reasoning-модель: seed канал принимает, но воспроизводимость не даёт
+      supports_tools: true               # function calling принят каналом (agentic B)
+
   mistral_large4:
     id: "mistral-large-4-0"              # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
     name: "Mistral Large 4"
