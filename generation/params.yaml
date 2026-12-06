@@ -85,10 +85,8 @@ defaults:
     haiku55:                { temperature: 0.1, runs: 1 } # Claude Haiku 5.5 через AITUNNEL
     deepseek_flash_41_1017: { temperature: 0.1, runs: 1 } # DeepSeek V4.1 Flash 1017 (снимок 17.10) через AITUNNEL
     mistral_large4:         { temperature: 0.1, runs: 1 } # Mistral Large 4 через AITUNNEL
-naparnik:               { temperature: 0.0, runs: 1 } # Публичный API НЕ принимает temperature/max_tokens:
+    naparnik:               { temperature: 0.0, runs: 1 } # Публичный API НЕ принимает temperature/max_tokens:
       # адаптер эти значения не отправляет; фактические настройки генерации управляются сервисом 1С.
-  provider_concurrency:
-    naparnik: 1                         # бережём квоту и не запускаем параллельные агентные диалоги
     qwen38_flash_next_iq3xxs: { temperature: 0.1, runs: 1, max_tokens: 16384 }  # локальная модель (Strata).
       # Потолок урезан с общих 65536 не из-за денег, а из-за скорости локального инференса: 65536 токенов
       # генерации на локальной eGPU — это десятки минут на один вызов. 16384 — запас к факту тира
@@ -100,3 +98,5 @@ naparnik:               { temperature: 0.0, runs: 1 } # Публичный API �
       # Потолок тот же, что у локальных qwen3.8: ограничение по скорости локального инференса на eGPU.
       # 16384 — запас к факту тира лучших моделей на кат. B (~1–4 тыс. ток/задачу) с учётом рассуждения
       # (thinking on) в выходном бюджете. Рантайм требует API-ключ (см. OPENAI_COMPAT_API_KEY).
+  provider_concurrency:
+    naparnik: 1                         # бережём квоту и не запускаем параллельные агентные диалоги
