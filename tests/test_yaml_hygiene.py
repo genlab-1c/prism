@@ -11,7 +11,7 @@ import pytest
 import yaml
 from yaml.constructor import ConstructorError
 
-from harness.loaders import PRISM
+from harness import PRISM
 
 # каталоги, чьи YAML читают харнесс и сборка витрины
 _DIRS = ("generation", "metrics", "editions", "tasks")

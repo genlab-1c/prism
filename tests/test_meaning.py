@@ -13,8 +13,10 @@ from __future__ import annotations
 
 import pytest
 
-from harness.loaders import TaskTests, load_protocol_l1, load_tasks
+from harness.bank.tasks import load_tasks
+from harness.schemas.profiles import TaskTests
 from harness.score import meaning
+from harness.score.metrics import load_protocol_l1
 
 
 @pytest.fixture(scope="module")
