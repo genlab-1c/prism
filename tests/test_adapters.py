@@ -305,12 +305,15 @@ def test_registry_builds_each_adapter_from_env():
         "YANDEX_API_KEY": "yk",
         "YANDEX_FOLDER_ID": "fld",
         "ONEC_NAPARNIK_API_KEY": "1c-key",
+        "TAOTOKEN_CODING_API_KEY": "tt-key",
     }
     assert isinstance(build_adapter("openrouter", env=env), OpenAICompatAdapter)
     assert isinstance(build_adapter("gigachat", env=env), GigaChatAdapter)
     assert isinstance(build_adapter("yandexgpt", env=env), YandexGPTAdapter)
     assert isinstance(build_adapter("yandex_responses", env=env), YandexResponsesAdapter)
     assert isinstance(build_adapter("naparnik", env=env), NaparnikAdapter)
+    tt = build_adapter("taotoken_coding", env=env)
+    assert isinstance(tt, OpenAICompatAdapter) and tt.base_url.endswith("coding/v1")
     local = build_adapter("openai_compat", endpoint="http://localhost:11434/v1", env={})
     assert isinstance(local, OpenAICompatAdapter) and local.base_url.endswith("11434/v1")
 
@@ -329,6 +332,7 @@ def test_registry_missing_creds_and_unknown_adapter():
         "yandexgpt",
         "yandex_responses",
         "naparnik",
+        "taotoken_coding",
     }
 
 

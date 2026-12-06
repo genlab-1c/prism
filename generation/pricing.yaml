@@ -90,6 +90,8 @@ prices:
   "kimi-k3.1-pro":                 { input: 2.0,  output: 10.0 }  # = OpenRouter moonshotai/kimi-k3.1-pro; прайс Moonshot на K3.1 Pro не найден
   "deepseek-v4.1-flash-1017":      { input: 0.3,  output: 1.2 }   # снимок того же SKU deepseek-flash → базовый тариф как у deepseek-v4.1-flash;
                                                                   # OpenRouter даёт 0.15/0.60, это непиковая цена, её не берём (см. строку выше)
+  "deepseek-flash":                { input: 0.3,  output: 1.2 }   # TaoToken Coding (id канала — тот же SKU deepseek-flash, V4.1 Flash 1017);
+                                                                  # тариф базовый, как у deepseek-v4.1-flash (снимок на 25.10)
   "mistral-large-4-0":             { input: 1.36, output: 4.18 }  # Mistral, прайс-лист docs.mistral.ai (по обзорам на 17.10); OpenRouter совпадает.
                                                                   # 0.68/2.09 у агрегаторов — двухнедельная скидка запуска, закончилась ~19.10
   "1c-naparnik-public-api":        { input: 0.0, output: 0.0 }    # НЕ бесплатно: платная подписка и непрозрачные units;

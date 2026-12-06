@@ -914,6 +914,20 @@ models:
       supports_seed: false
       supports_tools: true
 
+  deepseek_coding:
+    id: "deepseek-flash"                 # канал — TaoToken Coding (taotoken_coding); id сверен по GET /v1/models
+    name: "DeepSeek Flash (Coding)"
+    vendor: deepseek
+    weights: open
+    released: "2026-10-17"               # закреплённый снимок от 17.10 (V4.1 Flash 1017), сквозная coding-модель
+    access:
+      adapter: taotoken_coding
+      endpoint: "https://api.taotoken.net/coding/v1"
+    capabilities:
+      context_window: 131072             # по карточке канала TaoToken Coding
+      supports_seed: false               # reasoning-модель: seed канал принимает, но воспроизводимость не даёт
+      supports_tools: true               # function calling принят каналом (agentic B)
+
   mistral_large4:
     id: "mistral-large-4-0"              # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
     name: "Mistral Large 4"
