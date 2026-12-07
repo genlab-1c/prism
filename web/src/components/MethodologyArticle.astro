@@ -1,0 +1,10 @@
+---
+import { GenWalkthrough } from './prism/MethodDemos.jsx';
+const article = await Astro.slots.render('default');
+const [before, after] = article.split('<div data-method-demo="walkthrough"></div>');
+---
+<Fragment set:html={before} />
+{after !== undefined && <>
+  <GenWalkthrough client:visible />
+  <Fragment set:html={after} />
+</>}

@@ -51,6 +51,11 @@ function transform(src) {
       continue;
     }
 
+    if (line === '<!-- method-demo: walkthrough -->') {
+      out.push('<div data-method-demo="walkthrough"></div>');
+      continue;
+    }
+
     // снять <div ...>/</div> обёртки (MkDocs-центрирование таблиц)
     if (/^\s*<\/?div\b[^>]*>\s*$/.test(line)) continue;
     // однострочный HTML-комментарий

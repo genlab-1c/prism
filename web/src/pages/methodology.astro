@@ -1,13 +1,14 @@
 ---
 // Методология = how-it-works.md (источник — MkDocs docs/, синхронизируется).
 import Base from '../layouts/Base.astro';
+import MethodologyArticle from '../components/MethodologyArticle.astro';
 const mods = import.meta.glob('../content/md/*.md', { eager: true });
 const mod = Object.values(mods).find((m) => m.frontmatter.slug === 'how-it-works');
 const { Content, frontmatter } = mod;
 ---
 
 <Base title={`Методология · ${frontmatter.title}`} description={frontmatter.description} active="methodology">
-  <main class="doc-main">
-    <article class="prose"><Content /></article>
+  <main class="doc-main doc-main--wide">
+    <article class="prose methodology-prose"><MethodologyArticle><Content /></MethodologyArticle></article>
   </main>
 </Base>
