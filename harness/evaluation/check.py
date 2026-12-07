@@ -32,7 +32,7 @@ from harness.execute.onec import runner as onec
 from harness.execute.runner import get_runner
 from harness.generate.adapters.registry import REASONING_EFFORTS
 from harness.generate.config import load_edition, load_generation
-from harness.generate.pricing import load_pricing
+from harness.generate.usage.pricing import load_pricing
 from harness.report import catalog
 from harness.score.meaning import score_m, score_m_onec
 from harness.score.metrics import Constitution, ProtocolL1, evaluation_for

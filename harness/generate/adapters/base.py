@@ -10,8 +10,8 @@ from __future__ import annotations
 import time
 from abc import ABC, abstractmethod
 
-from ..transport import HttpResponse, Transport, default_transport
 from ..types import ChatMessage, LLMResult
+from .transport import HttpResponse, Transport, default_transport
 
 
 def http_error(resp: HttpResponse) -> str:

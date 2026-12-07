@@ -20,7 +20,7 @@ from harness.generate.adapters import (
     build_adapter,
 )
 from harness.generate.adapters.registry import ADAPTERS
-from harness.generate.transport import HttpResponse
+from harness.generate.adapters.transport import HttpResponse
 from harness.generate.types import ChatMessage, ToolCall
 
 

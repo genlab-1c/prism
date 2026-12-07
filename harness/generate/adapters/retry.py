@@ -14,7 +14,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 
-from .types import LLMResult
+from ..types import LLMResult
 
 # подстроки в тексте ошибки (lower-case). Перманентные проверяются первыми.
 _PERMANENT = (

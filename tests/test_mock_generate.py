@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from harness.generate.adapters.mock import MockAdapter
-from harness.generate.mock import MOCK_ID, build_mock_runner
+from harness.generate.runner.mock import MOCK_ID, build_mock_runner
 from harness.generate.types import ChatMessage
 
 

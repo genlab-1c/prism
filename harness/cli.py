@@ -108,7 +108,7 @@ def _apply_runtime_flags(args: argparse.Namespace) -> None:
 
 def cmd_generate(args: argparse.Namespace) -> int:
     if args.mock:  # сухой прогон конвейера: без сети и ключей (имитация модели mock/echo)
-        from harness.generate.mock import build_mock_runner
+        from harness.generate.runner.mock import build_mock_runner
 
         brand_title(f"генерация · имитация ({args.mock})")
         console.print("  [dim]без сети и ключей · модель mock/echo[/dim]\n", highlight=False)
@@ -126,7 +126,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
         )
         return 0
 
-    from harness.generate.run import GenerationRunner
+    from harness.generate.runner.engine import GenerationRunner
 
     runner = GenerationRunner(
         concurrency=args.concurrency, max_cost=args.max_cost, retries=args.retries, verbose=True
@@ -168,7 +168,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
 
 
 def cmd_rebuild(args: argparse.Namespace) -> int:
-    from harness.generate.run import GenerationRunner
+    from harness.generate.runner.engine import GenerationRunner
 
     name = args.experiment  # принимаем имя, путь к json или к .parts
     if name.endswith(".parts"):
