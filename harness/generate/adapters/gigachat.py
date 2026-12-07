@@ -16,14 +16,14 @@ import time
 import uuid
 
 from ..types import LLMResult
-from .base import Adapter, http_error
-from .openai_compat import parse_openai_chat
+from .base import http_error
+from .openai_compat import ChatCompletionsAdapter
 
 _OAUTH_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
 _BASE_URL = "https://gigachat.devices.sberbank.ru/api/v1"
 
 
-class GigaChatAdapter(Adapter):
+class GigaChatAdapter(ChatCompletionsAdapter):
     name = "gigachat"
     supports_seed = False
     supports_tools = True  # GigaChat поддерживает функции
@@ -62,9 +62,12 @@ class GigaChatAdapter(Adapter):
             return None, f"{self.name} oauth: {err}"
         if resp.status_code != 200:
             return None, f"{self.name} oauth: {http_error(resp)}"
-        body = resp.body or {}
+        body = resp.body if isinstance(resp.body, dict) else {}
         self._token = body.get("access_token")
-        self._token_exp_ms = float(body.get("expires_at", 0) or 0)
+        try:
+            self._token_exp_ms = float(body.get("expires_at", 0) or 0)
+        except (TypeError, ValueError, OverflowError):
+            self._token_exp_ms = 0
         if not self._token:
             return None, f"{self.name} oauth: нет access_token в ответе"
         return self._token, None
@@ -84,21 +87,9 @@ class GigaChatAdapter(Adapter):
         if err:
             return LLMResult.failure(err)
         headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-        body: dict = {
-            "model": model_id,
-            "messages": [m.to_openai() for m in messages],
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-        }
+        body = self._chat_body(model_id, messages, temperature, max_tokens)
         # seed не поддерживается — сознательно не отправляем (см. supports_seed)
         if tools:
             body["functions"] = tools
 
-        resp, elapsed, err = self._send(
-            "POST", f"{self.base_url}/chat/completions", headers=headers, json=body
-        )
-        if err:
-            return LLMResult.failure(f"{self.name}: {err}", elapsed)
-        if resp.status_code != 200:
-            return LLMResult.failure(http_error(resp), elapsed)
-        return parse_openai_chat(resp.body, model_id, elapsed)
+        return self._send_chat(headers, body)

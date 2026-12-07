@@ -7,6 +7,7 @@ Ollama, vLLM, GigaChat); YandexGPT переводит из ChatMessage в сво
 
 from __future__ import annotations
 
+import json
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -25,7 +26,17 @@ class ToolCall(BaseModel):
 
     @property
     def arguments_raw(self) -> str:
-        return self.function.get("arguments", "{}")
+        raw = self.function.get("arguments", "{}")
+        return raw if isinstance(raw, str) else json.dumps(raw, ensure_ascii=False)
+
+    @property
+    def arguments(self) -> dict:
+        """Для провайдеров и инструментов, принимающих объект вместо JSON-строки."""
+        try:
+            value = json.loads(self.arguments_raw)
+        except (json.JSONDecodeError, TypeError):
+            return {}
+        return value if isinstance(value, dict) else {}
 
 
 class ChatMessage(BaseModel):

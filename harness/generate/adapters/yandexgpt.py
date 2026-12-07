@@ -14,18 +14,10 @@ from __future__ import annotations
 import json
 
 from ..types import ChatMessage, LLMResult, ToolCall
-from .base import Adapter, http_error
+from ..usage.tokens import parse_tokens
+from .yandex import YandexAdapter
 
 _BASE_URL = "https://llm.api.cloud.yandex.net"
-
-
-def _loads(raw: str) -> dict:
-    """JSON-строка аргументов → объект (Yandex ждёт объект, ToolCall хранит строку)."""
-    try:
-        v = json.loads(raw)
-        return v if isinstance(v, dict) else {}
-    except (json.JSONDecodeError, TypeError):
-        return {}
 
 
 def _to_yandex_message(m: ChatMessage) -> dict:
@@ -36,7 +28,7 @@ def _to_yandex_message(m: ChatMessage) -> dict:
             "role": "assistant",
             "toolCallList": {
                 "toolCalls": [
-                    {"functionCall": {"name": tc.name, "arguments": _loads(tc.arguments_raw)}}
+                    {"functionCall": {"name": tc.name, "arguments": tc.arguments}}
                     for tc in m.tool_calls
                 ]
             },
@@ -62,7 +54,7 @@ def _to_toolcall(tc: dict) -> ToolCall:
     )
 
 
-class YandexGPTAdapter(Adapter):
+class YandexGPTAdapter(YandexAdapter):
     name = "yandexgpt"
     supports_seed = False
     supports_tools = True  # function calling (нативный формат Yandex)
@@ -76,15 +68,7 @@ class YandexGPTAdapter(Adapter):
         transport=None,
         timeout: int = 120,
     ):
-        super().__init__(transport, timeout)
-        self.api_key = api_key
-        self.folder_id = folder_id
-        self.base_url = base_url.rstrip("/")
-        self.iam = iam  # True → Bearer (IAM-токен), иначе Api-Key
-
-    def _model_uri(self, model_id: str) -> str:
-        # уже полный URI — отдаём как есть, иначе собираем из folder_id
-        return model_id if model_id.startswith("gpt://") else f"gpt://{self.folder_id}/{model_id}"
+        super().__init__(api_key, folder_id, base_url, iam, transport, timeout)
 
     def chat(
         self,
@@ -97,12 +81,7 @@ class YandexGPTAdapter(Adapter):
         tools=None,
         tool_choice="auto",
     ) -> LLMResult:
-        auth = f"Bearer {self.api_key}" if self.iam else f"Api-Key {self.api_key}"
-        headers = {
-            "Authorization": auth,
-            "Content-Type": "application/json",
-            "x-folder-id": self.folder_id,
-        }
+        headers = self._headers("x-folder-id")
         body: dict = {
             "modelUri": self._model_uri(model_id),
             "completionOptions": {"temperature": temperature, "maxTokens": str(max_tokens)},
@@ -111,14 +90,9 @@ class YandexGPTAdapter(Adapter):
         if tools:  # OpenAI-формат tools → формат Yandex
             body["tools"] = [{"function": t["function"]} for t in tools]
             # tool_choice не шлём: Yandex по умолчанию auto, а строкой он ломает запрос
-        resp, elapsed, err = self._send(
-            "POST", f"{self.base_url}/foundationModels/v1/completion", headers=headers, json=body
+        return self._post_chat(
+            f"{self.base_url}/foundationModels/v1/completion", headers, body, model_id, self._parse
         )
-        if err:
-            return LLMResult.failure(f"{self.name}: {err}", elapsed)
-        if resp.status_code != 200:
-            return LLMResult.failure(http_error(resp), elapsed)
-        return self._parse(resp.body, model_id, elapsed)
 
     @staticmethod
     def _parse(body: dict | None, model_id: str, elapsed: float) -> LLMResult:
@@ -131,17 +105,11 @@ class YandexGPTAdapter(Adapter):
             raw_tc = (msg.get("toolCallList", {}) or {}).get("toolCalls") or []
             if raw_tc:
                 tool_calls = [_to_toolcall(tc) for tc in raw_tc]
-        usage = result.get("usage", {}) or {}
-        ti = int(usage.get("inputTextTokens", 0) or 0)
-        to = int(usage.get("completionTokens", 0) or 0)
-        tt = int(usage.get("totalTokens", 0) or 0) or (ti + to)
         return LLMResult(
             success=True,
             content=content,
             tool_calls=tool_calls,
-            tokens_input=ti,
-            tokens_output=to,
-            tokens_total=tt,
+            **parse_tokens(result.get("usage")).result_fields(),
             elapsed=elapsed,
             model_used=result.get("modelVersion", model_id),
             raw=body,
