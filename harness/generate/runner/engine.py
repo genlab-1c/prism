@@ -44,6 +44,7 @@ from ..hashing import compare_hashes, compute_hash
 from ..types import ChatMessage
 from ..usage.budget import CostMeter, estimate_cost
 from ..usage.pricing import PriceTable, load_pricing
+from .checkpoints import Checkpoints
 from .results import DeterminismResult, ExperimentResult, RunResult, TaskResult
 
 AdapterFactory = Callable[[str, ModelEntry], Adapter]
@@ -125,6 +126,7 @@ class GenerationRunner:
         runs_per = max((self._runs_for(k) for k in keys), default=0)
 
         exp_name = resume or f"experiment_{category}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        files = Checkpoints(self.results_dir, exp_name)
         exp = ExperimentResult(
             experiment_name=exp_name,
             category=category,
@@ -134,7 +136,7 @@ class GenerationRunner:
             runs_per_task=runs_per,
         )
 
-        parts_dir = self.results_dir / f"{exp_name}.parts"
+        parts_dir = files.parts
         pairs = [(task, key) for task in tasks for key in keys]  # детерминированный порядок
 
         # resume: уже завершённые пары пропускаем, их стоимость учитываем в счётчике
@@ -142,7 +144,7 @@ class GenerationRunner:
         meter = CostMeter(self.max_cost)
         if resume:
             for task, key in pairs:
-                tr = self._load_part(parts_dir, task.id, key)
+                tr = files.load_part(task.id, key, model_id=self.models[key].id)
                 if tr is not None and tr.runs and all(r.success for r in tr.runs):
                     done[(task.id, key)] = tr
                     meter.add(tr.total_cost)
@@ -192,7 +194,7 @@ class GenerationRunner:
                 )
                 return (task.id, key), None  # resume повторит; в эксперимент не попадёт
             if write:
-                self._write_part(parts_dir, task.id, key, tr)
+                files.save_part(key, tr)
             self._progress(f"  ● {task.name} · {self.models[key].name}", style="green")
             return (task.id, key), tr
 
@@ -235,7 +237,7 @@ class GenerationRunner:
         exp.task_results = [results[(t.id, k)] for (t, k) in pairs if (t.id, k) in results]
         exp.calculate_totals()
         if write:
-            self._save(exp)
+            files.save(exp)
         return exp
 
     def rebuild_from_parts(
@@ -244,13 +246,14 @@ class GenerationRunner:
         """Пересобрать experiment_*.json из ВСЕХ чекпойнтов <exp>.parts/, без сети.
 
         Зачем: resume и обычный прогон кладут в рулон-json только пары своих --models
-        ([run.py] сборка из pairs), тогда как .parts хранят все накопленные пары. После
+        (сборка из pairs), тогда как .parts хранят все накопленные пары. После
         дозапуска новых моделей рулон перестаёт отражать полный состав — эта команда
         приводит его к полному набору с диска. Источник правды — .parts.
 
         Порядок пар — как в боевой сборке: задачи в порядке банка, модели в порядке
         каталога; пары вне каталога/банка уходят в хвост по имени файла."""
-        parts_dir = self.results_dir / f"{exp_name}.parts"
+        files = Checkpoints(self.results_dir, exp_name)
+        parts_dir = files.parts
         if not parts_dir.is_dir():
             raise FileNotFoundError(f"нет каталога чекпойнтов: {parts_dir}")
 
@@ -267,7 +270,7 @@ class GenerationRunner:
             task_id, sep, key = path.stem.partition("__")
             if not sep:  # не наш формат имени <task>__<key>.json
                 continue
-            tr = self._load_part(parts_dir, task_id, key)
+            tr = files.load_part(task_id, key)
             if tr is not None:
                 loaded.append(
                     (task_order.get(task_id, big), key_order.get(key, big), task_id, key, tr)
@@ -281,7 +284,7 @@ class GenerationRunner:
                 models_used.append(r[4].model_name)
 
         timestamp = datetime.now().isoformat()  # прежний timestamp рулона сохраняем
-        existing = self.results_dir / f"{exp_name}.json"
+        existing = files.summary
         if existing.exists():
             try:
                 timestamp = json.loads(existing.read_text(encoding="utf-8")).get(
@@ -301,7 +304,7 @@ class GenerationRunner:
         exp.task_results = [r[4] for r in loaded]
         exp.calculate_totals()
         if write:
-            self._save(exp)
+            files.save(exp)
         return exp
 
     def estimate(
@@ -463,34 +466,6 @@ class GenerationRunner:
     def _runs_for(self, key: str) -> int:
         mp = self.params.get("model_params", {}).get(key, {})
         return len(mp["seeds"]) if mp.get("seeds") else (mp.get("runs") or 1)
-
-    # ── чекпойнт/сборка ────────────────────────────────────────────────────────
-    @staticmethod
-    def _part_path(parts_dir: Path, task_id: str, key: str) -> Path:
-        return parts_dir / f"{task_id}__{key}.json"
-
-    def _write_part(self, parts_dir: Path, task_id: str, key: str, tr: TaskResult) -> None:
-        path = self._part_path(parts_dir, task_id, key)
-        tmp = path.with_suffix(".json.tmp")  # атомарная запись: tmp → rename
-        tmp.write_text(json.dumps(tr.model_dump(), ensure_ascii=False, indent=2), encoding="utf-8")
-        tmp.replace(path)
-
-    def _load_part(self, parts_dir: Path, task_id: str, key: str) -> TaskResult | None:
-        path = self._part_path(parts_dir, task_id, key)
-        if not path.exists():
-            return None
-        try:
-            return TaskResult(**json.loads(path.read_text(encoding="utf-8")))
-        except Exception:  # noqa: BLE001 — битый чекпойнт → перезапустим пару
-            return None
-
-    def _save(self, exp: ExperimentResult) -> Path:
-        self.results_dir.mkdir(parents=True, exist_ok=True)
-        path = self.results_dir / f"{exp.experiment_name}.json"
-        path.write_text(
-            json.dumps(exp.model_dump(), ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        return path
 
     def _progress(self, msg: str, style: str | None = None) -> None:
         if not self.verbose:
