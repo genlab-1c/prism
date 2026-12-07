@@ -171,7 +171,7 @@ export default function TaskHeatmap({ data, onOpenTask }) {
     } else onOpenTask?.(at.task.id, d.modelId);
   };
 
-  const gridStyle = { gridTemplateColumns: `var(--label) repeat(${cols.length}, minmax(var(--cell-min), 1fr))` };
+  const gridStyle = { '--columns': cols.length };
   const solvedRange = tasks.length ? `${Math.min(...tasks.map(pct))}% до ${Math.max(...tasks.map(pct))}%` : '—';
 
   return (
@@ -180,7 +180,7 @@ export default function TaskHeatmap({ data, onOpenTask }) {
         <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--ink-100)' }}>Карта прогона</h2>
         <p style={{ margin: '4px 0 0', fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>
           {gens} {plural(gens, 'генерация', 'генерации', 'генераций')} · {tasks.length} {plural(tasks.length, 'задача', 'задачи', 'задач')} × {models.length} {plural(models.length, 'модель', 'модели', 'моделей')}
-          {narrow ? ` · сгруппированы в ${famCount} ${plural(famCount, 'семейство', 'семейства', 'семейств')}` : ''} · одна клетка — одна генерация
+          {narrow ? ` · ${famCount} ${plural(famCount, 'семейство', 'семейства', 'семейств')}` : ' · одна клетка — одна генерация'}
         </p>
         <div className="hm-toolbar">
           <Segmented label="цвет:" value={mode} onChange={(v) => { setMode(v); setHi(null); }}
@@ -197,24 +197,24 @@ export default function TaskHeatmap({ data, onOpenTask }) {
       </div>
 
       {open && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 18px 0', fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-300)' }}>
+        <div className="hm-family-nav">
           <button type="button" onClick={() => setOpen(null)}
             style={{ background: 'var(--chip-bg)', border: '1px solid var(--line)', borderRadius: 'var(--radius-sm)', cursor: 'pointer', padding: '4px 10px', fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-200)' }}>
-            ← ко всем семействам
+            ← Все семейства
           </button>
-          <span>{open} · {cols.length} моделей поимённо</span>
+          <span>{open} · {cols.length} {plural(cols.length, 'модель', 'модели', 'моделей')}</span>
         </div>
       )}
 
       <div className="hm-scroll">
-        <div className={`hm${cols.length <= 13 ? ' is-narrow' : ''}`} style={gridStyle} role="img"
+        <div className={`hm${narrow ? (open ? ' hm-models' : ' hm-families') : ''}`} style={gridStyle} role="img"
           aria-label={`Карта прогона: ${tasks.length} задач на ${models.length} моделях, решаемость от ${solvedRange}`}
           onMouseMove={onMove} onMouseLeave={() => setTip(null)} onClick={onClick}>
           <div className="hm-corner" />
           {cols.map((c) => (
             <div key={c.key} className={`hm-colhead${c.fam ? ' is-group' : ''}`} data-fam={c.fam || undefined}
               title={c.fam ? `${c.fam} · ${c.idx.length} моделей — раскрыть` : c.label}>
-              {c.label.length > 17 ? `${c.label.slice(0, 16)}…` : c.label}
+              {!narrow && c.label.length > 17 ? `${c.label.slice(0, 16)}…` : c.label}
             </div>
           ))}
           {rows.map((t, ri) => (
