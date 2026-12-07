@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { ResearchLibrary } from '../../components/ResearchLibrary.jsx';
 
 const base = import.meta.env.BASE_URL;
 const mods = import.meta.glob('../../content/md/*.md', { eager: true });
@@ -17,7 +18,7 @@ const docs = Object.values(mods)
   <main class="doc-main doc-main--wide">
     <article class="prose">
       <h1>Документация проекта</h1>
-      <p>Как устроен PRISM, как запустить бенчмарк и читать его результаты.</p>
+      <p>Как устроен PRISM, как запустить бенчмарк и читать его результаты. Здесь же собраны независимые исследования по оценке ИИ в 1С и отчёты проекта.</p>
 
       <nav aria-label="Содержание документации">
         <ul class="doc-links">
@@ -26,6 +27,12 @@ const docs = Object.values(mods)
         </ul>
       </nav>
 
+      <section id="research" aria-labelledby="docs-research-title">
+        <h2 id="docs-research-title">Исследования ИИ для 1С</h2>
+        <p>Курируемая коллекция научных публикаций, независимых экспериментов и практических исследований в области искусственного интеллекта для разработки на 1С, включая работы с использованием PRISM и методологии SMOP.</p>
+        <p class="research-permalink"><a href={`${base}research/`}>Открыть библиотеку исследований ИИ для 1С</a></p>
+        <ResearchLibrary client:only="react" embedded />
+      </section>
     </article>
   </main>
 </Base>
@@ -37,4 +44,6 @@ const docs = Object.values(mods)
     gap: 0 24px;
   }
 
+  #research { scroll-margin-top: 110px; }
+  .research-permalink { font-size: var(--text-sm); }
 </style>

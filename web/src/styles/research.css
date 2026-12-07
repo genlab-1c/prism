@@ -1,0 +1,163 @@
+.research-filters {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink-200);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.research-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.research-search:focus-within { border-color: var(--brand); }
+.research-search svg { flex: none; }
+
+.research-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink-100);
+  font: inherit;
+}
+
+.research-search input::placeholder { color: var(--ink-200); }
+
+.research-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.research-results {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.research-results button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  cursor: pointer;
+}
+
+.research-filters button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.prose .research-work-list { list-style: none; padding: 0; margin: 16px 0 0; }
+.prose .research-empty { margin-top: 16px; }
+.prose .research-work-list > li { margin: 0; }
+
+.research-work {
+  padding-block: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.prose .research-work-title {
+  margin: 4px 0 6px;
+  border: 0;
+  padding: 0;
+  font-size: var(--text-h4);
+  text-wrap: pretty;
+}
+
+.prose .research-work-title a { color: var(--ink-100); }
+.prose .research-work-title a:hover,
+.prose .research-work-title a:focus-visible { color: var(--brand); }
+
+.research-work-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 12px;
+  color: var(--ink-200);
+  font: var(--text-xs)/var(--lh-normal) var(--font-mono);
+}
+
+.prose .research-work p { margin: 0 0 6px; }
+.research-work-byline, .research-relation { color: var(--ink-200); }
+.research-work-byline { font-size: var(--text-sm); }
+
+.prose .research-topics,
+.prose .research-related {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+}
+
+.research-topics { gap: 4px 6px; }
+.prose .research-topics { margin-bottom: 10px; }
+.research-related { gap: 4px 14px; }
+
+.prose .research-topics li,
+.prose .research-related li { margin: 0; }
+
+.research-topics button {
+  font: inherit;
+  cursor: pointer;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink-200);
+}
+
+.research-external { margin-inline-start: .3em; font-size: var(--text-xs); color: var(--brand); }
+.research-topics button:hover, .research-topics button[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
+.research-work button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  .research-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .research-work {
+    padding-block: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .prose .research-work-title { margin: 6px 0; }
+
+  .prose .research-work p { margin-bottom: 10px; }
+  .prose .research-work > :last-child { margin-bottom: 0; }
+  .research-work-meta time { white-space: nowrap; }
+  .research-work > p:not([class]),
+  .research-relation {
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  .prose .research-topics,
+  .prose .research-related {
+    padding-left: 0;
+  }
+
+  .prose .research-related { margin-bottom: 10px; }
+  .research-topics button { padding: 5px 8px; }
+}
+
+@media (max-width: 580px) {
+  .research-filter-grid { grid-template-columns: 1fr; }
+}

@@ -951,6 +951,7 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
         <p style={{ margin: isMobile ? '7px 0 0' : '9px 0 0', fontSize: isMobile ? 13.5 : 14.5, color: 'var(--ink-300)', maxWidth: 720, lineHeight: isMobile ? 1.5 : 1.6, textAlign: isMobile ? 'justify' : 'left', hyphens: isMobile ? 'auto' : 'manual' }}>
           Каждое решение проходит скрытые функциональные и нагрузочные тесты и получает <span style={{ color: 'var(--ink-100)' }}>оценку по четырём осям SMOP</span>: синтаксис, семантика, оптимальность, платформа. Баллы по осям сводятся в итоговый рейтинг моделей.
         </p>
+        <a className="lb-research-link" href={`${BASE}research/`}>Исследования и внешние работы</a>
         </div>
         {/* Справа от текста пусто по всей высоте блока — место для кнопки. Выбор места
             через CSS, а не через isMobile: хук до монтирования отдаёт false, поэтому первый
