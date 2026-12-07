@@ -1,6 +1,7 @@
 ---
 // Подвал — статический, без интерактива (потому Astro-компонент, не остров).
 import { DONATE_URL } from '../lib/links.js';
+const base = import.meta.env.BASE_URL;
 ---
 <footer style="border-top:1px solid var(--line); margin-top:72px;">
   <div style="max-width:var(--container); margin:0 auto; padding:24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; font-family:var(--font-mono); font-size:12px;">
@@ -9,7 +10,8 @@ import { DONATE_URL } from '../lib/links.js';
       <span style="color:var(--line);">·</span>
       <a href="https://github.com/genlab-1c/prism?tab=MIT-1-ov-file" style="color:var(--ink-400);">MIT License</a>
     </div>
-    <div style="display:flex; gap:18px;">
+    <div style="display:flex; flex-wrap:wrap; gap:10px 18px;">
+      <a href={`${base}about`} style="color:var(--ink-300);">о проекте</a>
       <a href="https://huggingface.co/datasets/genlab-1c/prism-smop" target="_blank" rel="noopener noreferrer" style="color:var(--ink-300);">датасет</a>
       <a href="https://github.com/genlab-1c/prism#readme" style="color:var(--ink-300);">README</a>
       <a href="https://github.com/genlab-1c/prism/blob/main/CHANGELOG.md" style="color:var(--ink-300);">CHANGELOG</a>

@@ -10,6 +10,7 @@
   padding: 40px 24px 8px;
 }
 .doc-main .prose { max-width: 760px; margin: 0 auto; }
+.doc-main--wide > .prose { max-width: none; }
 
 .doc-shell {
   max-width: var(--container);
@@ -44,7 +45,7 @@
   .doc-shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .doc-sidebar { position: static; }
   .doc-sidebar nav { flex-direction: row; flex-wrap: wrap; }
-  .doc-shell > .prose { min-width: 0; }
+  .doc-content { min-width: 0; }
 }
 
 /* --- типографика --- */
@@ -153,6 +154,50 @@
 /* --- адаптив: мобильные --- */
 @media (max-width: 720px) {
   .doc-main { padding: 28px 16px 8px; }
+  .doc-shell { padding: 24px 16px 8px; }
+
+  .doc-sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 12px;
+    margin-top: 8px;
+  }
+
+  .doc-sidebar a {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 0;
+    border: 0;
+    color: var(--brand);
+    font: var(--text-body)/var(--lh-normal) var(--font-sans);
+    overflow-wrap: anywhere;
+  }
+
+  .doc-sidebar a::before {
+    content: '';
+    flex: none;
+    width: .3em;
+    height: .3em;
+    border-radius: 50%;
+    background: var(--ink-400);
+    transform: translateY(-.15em);
+  }
+
+  .doc-sidebar a:hover,
+  .doc-sidebar a[aria-current='page'] {
+    color: var(--brand);
+    background: transparent;
+  }
+
+  .doc-sidebar a[aria-current='page'] { font-weight: var(--fw-semibold); }
+  .doc-sidebar a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  .doc-content .prose p,
+  .methodology-prose > p {
+    text-align: justify;
+    hyphens: auto;
+  }
 
   /* Заголовки: десктопная шкала (h1 38 / h2 28) на телефоне слишком крупная —
      сажаем, как в шапке лидерборда (22 → 18). */

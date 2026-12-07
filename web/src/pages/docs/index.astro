@@ -1,21 +1,40 @@
 ---
-// Документация — хаб: список разделов.
 import Base from '../../layouts/Base.astro';
+
 const base = import.meta.env.BASE_URL;
 const mods = import.meta.glob('../../content/md/*.md', { eager: true });
 const docs = Object.values(mods)
   .filter((m) => m.frontmatter.section === 'docs')
   .map((m) => ({ slug: m.frontmatter.slug, title: m.frontmatter.title }));
+
 ---
 
-<Base title="Документация" active="docs">
-  <main class="doc-main">
+<Base
+  title="Документация PRISM — запуск бенчмарка 1С и методика SMOP"
+  description="Установка и команды PRISM, оценка генерации кода 1С по SMOP, архитектура стенда, глоссарий и ограничения бенчмарка."
+  active="docs"
+>
+  <main class="doc-main doc-main--wide">
     <article class="prose">
-      <h1>Документация</h1>
-      <p>Как устроен PRISM — методика оценки, запуск, текущий статус и честные границы.</p>
-      <ul>
-        {docs.map((d) => <li><a href={`${base}docs/${d.slug}`}>{d.title}</a></li>)}
-      </ul>
+      <h1>Документация проекта</h1>
+      <p>Как устроен PRISM, как запустить бенчмарк и читать его результаты.</p>
+
+      <nav aria-label="Содержание документации">
+        <ul class="doc-links">
+          {docs.map((d) => <li><a href={`${base}docs/${d.slug}/`}>{d.title}</a></li>)}
+          <li><a href={`${base}about/`}>О проекте</a></li>
+        </ul>
+      </nav>
+
     </article>
   </main>
 </Base>
+
+<style>
+  .doc-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+  }
+
+</style>

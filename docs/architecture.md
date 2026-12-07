@@ -20,55 +20,28 @@ description: "Архитектура бенчмарка PRISM: устройст�
 
 ```mermaid
 flowchart TB
-    subgraph DEF["Определение бенчмарка · данные"]
-        direction LR
-        METRICS["metrics/<br/>конституция · протоколы"]
-        TASKS["tasks/<br/>условие · тесты · эталон"]
-        GENCAT["generation/<br/>модели · промпты · прайс"]
-        EDIT["editions/<br/>профили прогона"]
-    end
+    accTitle: Как PRISM получает оценки SMOP
+    accDescr: Генерация читает задания и настройки и сохраняет ответы моделей. Оценка читает ответы, правила и проверки, запускает решения и сохраняет оценки L1.
 
-    subgraph HARNESS["Харнесс · harness/"]
-        direction LR
-        GEN["generate<br/>адаптеры моделей"]
-        EXEC["execute<br/>песочницы"]
-        SCORE["score<br/>S · M · O · P → Q"]
-        GEN --> EXEC --> SCORE
-    end
+    IN("Задания и настройки<br/>tasks/ · generation/<br/>editions/")
+    GEN("prism generate<br/>запрос к модели")
+    RAW("Сырые ответы<br/>experiment_*.json")
+    RULES("Метрика и проверки<br/>metrics/ · tasks/<br/>editions/")
+    SCORE("prism score<br/>исполнение и оценка")
+    AUTO("Оценки L1<br/>SMOP и итоговый Q")
 
-    subgraph RES["Результаты · results/"]
-        direction LR
-        RAW["experiment_*.json<br/>ответы моделей"]
-        AUTO["auto/*.json<br/>оценки L1"]
-        CACHE[".measure_cache/<br/>сырьё прогонов"]
-    end
+    IN --> GEN --> RAW --> SCORE --> AUTO
+    RULES --> SCORE
 
-    subgraph PUB["Публикация"]
-        direction LR
-        SITE["сайт и docs/"]
-        SUBM["submissions/<br/>compat_hash"]
-        DATA["датасет"]
-    end
-
-    GATES["prism check · prism audit<br/>гейт определения · гейт результатов"]
-    L2["Уровень L2<br/>экспертная разметка"]
-
-    DEF --> HARNESS --> RES --> PUB
-    DEF -.-> GATES
-    RES -.-> GATES
-    RES -.-> L2
-
-    classDef planned stroke-dasharray:5 5,color:#888;
-    class L2 planned;
+    classDef command stroke-width:2px
+    classDef artifact stroke-width:1.5px
+    class GEN,SCORE command
+    class RAW,AUTO artifact
 ```
 
-Гейтов на схеме два, и они проверяют разное. `prism check` отвечает за определение бенчмарка:
-задачи, эталоны, контракты, наличие инструментов. `prism audit` отвечает за полученные
-результаты: инварианты поверх готовых оценок. Пунктиром — Уровень 2, экспертная разметка: она
-опирается на ту же конституцию и те же ответы моделей, но пока в планах.
-
-Дальше эта карта разобрана по слоям: данные и код, метрика, устройство задачи, каталог
-моделей, издания, поток данных и состав `results/`.
+Команда `prism check` проверяет контракты, эталоны и наличие инструментов. Для задач
+категории B генерация может запрашивать метаданные, а оценка исполняет код против
+синтетической базы. Экспертная разметка L2 остаётся в планах.
 
 ## Данные и код
 
@@ -163,38 +136,32 @@ L2** (каппа Коэна).
 Издание отвечает на вопрос «*в каких условиях* испытывали», а не «*кто проверил* результат».
 «Проверено экспертом» (Verified) — это отдельное измерение, не издание.
 
-## Поток данных: от задачи до оценки
+## Как используются результаты
 
 ```mermaid
-flowchart TD
-    IN["Задания · модели · издание"]
-    GEN["generate<br/>модель пишет код"]
-    EXP["Код-кандидаты<br/>experiment_*.json"]
-    SCORE["score<br/>запуск в песочнице"]
-    AUTO["Оценка S·M·O·P + Q<br/>auto_l1.json"]
-    LB["leaderboard / docs<br/>рейтинг — L1, машина"]
-    SUB["submit<br/>пакет с compat_hash"]
-    AUD["audit<br/>инварианты поверх оценок"]
-    L2["Уровень 2 — эксперт<br/>(в планах)"]
-    VER["Verified<br/>согласие L1 и L2"]
+flowchart TB
+    accTitle: Откуда аудит, витрина и submission берут данные
+    accDescr: Аудит и публикация используют сырые ответы и оценки L1. Submit упаковывает оценки, а при проверке может сверить их с отдельно приложенными ответами.
 
-    IN --> GEN --> EXP --> SCORE --> AUTO
-    AUTO --> AUD
-    AUTO --> LB --> SUB
-    AUTO -.-> L2 -.-> VER
+    RESULTS("Результаты прогона<br/>Сырые ответы и оценки L1")
+    AUDIT("prism audit")
+    WEB("Витрина<br/>prism docs")
+    SUBMIT("prism submit")
 
-    classDef planned stroke-dasharray:5 5,fill:#f6f6f6,color:#777;
-    class L2,VER planned;
+    RESULTS --> AUDIT
+    RESULTS --> WEB
+    RESULTS -->|Оценки L1| SUBMIT
+
+    classDef command stroke-width:2px
+    classDef artifact stroke-width:1.5px
+    class AUDIT,WEB,SUBMIT command
+    class RESULTS artifact
 ```
 
-Пунктиром — Уровень 2 (эксперт): он пока в планах. Категория B перед генерацией сама
-собирает метаданные базы; подробности по шагам — в разделах выше.
-
-Ветка на `audit` стоит в стороне не случайно: эта команда ничего не считает и ничего не
-меняет, она проверяет уже готовые оценки инвариантами (сироты и дубли, ось с баллом там, где
-замера не было, инфраструктурный сбой под видом дефекта модели, задачи-выбросы, дрейф к
-снимку). Разделение простое: `prism check` проверяет определение бенчмарка, `prism audit` его
-результаты.
+`prism audit` сопоставляет оценки с исходными генерациями и ищет дубли и баллы без
+замеров. Витрина и `prism docs` используют результаты для публикации. `prism submit`
+упаковывает оценки с отпечатком версии бенчмарка. При проверке пакета через `--verify`
+флаг `--generations` позволяет сверить состав прогонов и хеши исходных ответов.
 
 ## Где исполняется код: docker и local
 

@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import DocsSidebar from '../components/DocsSidebar.astro';
+
+const base = import.meta.env.BASE_URL;
+const repo = 'https://github.com/genlab-1c/prism';
+const title = 'О проекте PRISM — бенчмарк генерации кода для 1С';
+const description = 'Как появился PRISM и как методика SMOP помогает оценивать код для 1С, написанный языковыми моделями. Автор проекта — Данила Андреев.';
+const authorProfile = 'https://github.com/4dand';
+const canonical = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href;
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  url: canonical,
+  name: title,
+  description,
+  inLanguage: 'ru',
+  mainEntity: {
+    '@type': 'SoftwareSourceCode',
+    '@id': repo,
+    name: 'PRISM',
+    codeRepository: repo,
+    author: { '@type': 'Person', '@id': authorProfile, name: 'Данила Андреев' },
+  },
+}];
+const breadcrumbs = [
+  { name: 'Документация', href: `${base}docs/` },
+  { name: 'О проекте' },
+];
+---
+
+<Base title={title} description={description} jsonLd={jsonLd} active="docs">
+  <main class="doc-shell">
+    <DocsSidebar current="about" />
+    <article class="doc-content">
+      <Breadcrumbs items={breadcrumbs} />
+      <div class="prose">
+        <h1>О проекте</h1>
+        <p>PRISM — открытый бенчмарк для оценки кода, который языковые модели пишут для платформы «1С:Предприятие 8». Модель получает задачу и предлагает решение на встроенном языке 1С (BSL). Система компилирует код и запускает скрытые тесты. Для задач, в которых нужно работать с данными, тесты выполняются на синтетической базе 1С.</p>
+
+        <section aria-labelledby="origin-title">
+          <h2 id="origin-title">Происхождение</h2>
+          <p>В основу проекта легло исследование «<a href="https://github.com/4dand/1c-ai-codegen-research-paper">Экспериментальная оценка эффективности искусственного интеллекта в генерации кода для доменно-специфичных платформ (на примере 1С:Предприятие 8)</a>» (Андреев Д.С., Гальцкова Ю.М., март 2026).</p>
+          <p>В эксперименте три языковые модели решали по десять задач на встроенном языке 1С. Пять задач проверяли умение писать алгоритмы. Ещё пять требовали знания конфигурации «Управление торговлей 11». Для этих задач модели получали сведения об объектах конфигурации через протокол MCP.</p>
+          <p>Решения оценивали вручную по четырём критериям: синтаксис, соответствие условию задачи, оптимальность кода и точность работы с метаданными. На алгоритмических задачах модели в среднем набрали 8,8 балла из 10, на задачах для «Управления торговлей» — 6,8. Разработанная для этого сравнения <a href={`${base}methodology/`}>методика SMOP</a> легла в основу бенчмарка.</p>
+        </section>
+
+        <section aria-labelledby="goals-title">
+          <h2 id="goals-title">Что исследуется</h2>
+          <p>Проверки показывают, компилируется ли код, даёт ли он ожидаемый результат, насколько эффективно работает и правильно ли использует возможности платформы. По результатам можно сравнить модели на одних и тех же задачах и увидеть, какие ошибки у них повторяются.</p>
+          <p><a href="https://huggingface.co/datasets/genlab-1c/prism-smop">Ответы моделей и результаты проверок</a> доступны для разбора. <a href={repo}>Исходный код</a> позволяет повторить эксперимент.</p>
+        </section>
+
+        <section aria-labelledby="author-title">
+          <h2 id="author-title">Авторство и участники</h2>
+          <p><a href={authorProfile}>Данила Андреев</a> создал PRISM, разработал методику SMOP и ведёт разработку бенчмарка.</p>
+          <p><a href={`${repo}/graphs/contributors`}>Контрибьюторы проекта</a> поддерживают инфраструктуру, подключают новые модели и улучшают инструменты проверки кода.</p>
+        </section>
+      </div>
+    </article>
+  </main>
+</Base>

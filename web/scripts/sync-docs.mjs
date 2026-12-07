@@ -16,11 +16,11 @@ const OUT = path.join(HERE, '..', 'src', 'content', 'md');
 // Какие документы берём в сайт (slug → файл, заголовок, в каком разделе nav).
 // index.md и leaderboard.md не берём: их роль на сайте играет живая главная.
 const PAGES = [
-  { src: path.join(REPO, 'docs', 'how-it-works.md'), slug: 'how-it-works', title: 'Как это работает', section: 'docs' },
-  { src: path.join(REPO, 'docs', 'architecture.md'), slug: 'architecture', title: 'Архитектура', section: 'docs' },
-  { src: path.join(REPO, 'docs', 'cli.md'), slug: 'cli', title: 'Как запустить', section: 'docs' },
-  { src: path.join(REPO, 'docs', 'validity.md'), slug: 'validity', title: 'Честные границы', section: 'docs' },
-  { src: path.join(REPO, 'docs', 'glossary.md'), slug: 'glossary', title: 'Глоссарий', section: 'docs' },
+  { src: path.join(REPO, 'docs', 'how-it-works.md'), slug: 'how-it-works', title: 'Как это работает', seoTitle: 'Методика SMOP — как PRISM оценивает код 1С', section: 'docs' },
+  { src: path.join(REPO, 'docs', 'architecture.md'), slug: 'architecture', title: 'Архитектура', seoTitle: 'Архитектура PRISM — как устроен бенчмарк кода 1С', section: 'docs' },
+  { src: path.join(REPO, 'docs', 'cli.md'), slug: 'cli', title: 'Как запустить', seoTitle: 'Как запустить PRISM — установка и команды CLI', section: 'docs' },
+  { src: path.join(REPO, 'docs', 'validity.md'), slug: 'validity', title: 'Честные границы', seoTitle: 'Возможности и ограничения бенчмарка PRISM', section: 'docs' },
+  { src: path.join(REPO, 'docs', 'glossary.md'), slug: 'glossary', title: 'Глоссарий', seoTitle: 'Глоссарий PRISM — термины бенчмарка и оценки SMOP', section: 'docs' },
   { src: path.join(REPO, 'tasks', 'README.md'), slug: 'tasks', title: 'Банк задач', section: 'tasks' },
 ];
 
@@ -112,6 +112,7 @@ for (const p of PAGES) {
   }
   const md = transform(raw);
   const fm = `---\ntitle: ${JSON.stringify(p.title)}\nslug: ${JSON.stringify(p.slug)}\nsection: ${JSON.stringify(p.section)}\n`
+    + (p.seoTitle ? `seoTitle: ${JSON.stringify(p.seoTitle)}\n` : '')
     + (description ? `description: ${JSON.stringify(description)}\n` : '')
     + '---\n\n';
   fs.writeFileSync(path.join(OUT, `${p.slug}.md`), fm + md);

@@ -1,0 +1,43 @@
+---
+interface Props {
+  items: { name: string; href?: string }[];
+}
+
+const { items } = Astro.props;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(({ name, href }, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name,
+    ...(href ? { item: new URL(href, Astro.site ?? Astro.url).href } : {}),
+  })),
+};
+---
+
+<nav class="breadcrumbs" aria-label="Путь к странице">
+  <ol role="list">
+    {items.map(({ name, href }, index) => (
+      <li>
+        {index > 0 && <span class="separator" aria-hidden="true">/</span>}
+        {href ? <a href={href}>{name}</a> : <span aria-current="page">{name}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+<style>
+  .breadcrumbs {
+    margin-bottom: 16px;
+    color: var(--ink-300);
+    font-size: .8125rem;
+  }
+
+  .breadcrumbs ol, .breadcrumbs li { display: flex; flex-wrap: wrap; gap: .5em; }
+  .breadcrumbs ol { padding: 0; margin: 0; list-style: none; }
+  .breadcrumbs a { color: var(--ink-200); }
+  .breadcrumbs a:hover { color: var(--brand); }
+  .separator { color: var(--ink-400); }
+</style>

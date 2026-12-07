@@ -1,0 +1,29 @@
+---
+interface Props {
+  current?: string;
+}
+
+const { current } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const modules = import.meta.glob('../content/md/*.md', { eager: true });
+const pages = Object.values(modules)
+  .filter((module) => module.frontmatter.section === 'docs')
+  .map(({ frontmatter }) => ({
+    id: frontmatter.slug,
+    label: frontmatter.title,
+    href: `${base}docs/${frontmatter.slug}/`,
+  }));
+
+pages.push(
+  { id: 'about', label: 'О проекте', href: `${base}about/` },
+);
+---
+
+<aside class="doc-sidebar">
+  <div class="prism-eyebrow">Документация</div>
+  <nav aria-label="Разделы документации">
+    {pages.map(({ id, label, href }) => (
+      <a href={href} aria-current={id === current ? 'page' : undefined}>{label}</a>
+    ))}
+  </nav>
+</aside>
