@@ -1,8 +1,8 @@
 # ИЗДАНИЕ CORE (базовое): одна кодогенерация на прогон, агентный сбор метаданных
 # для категории B, все четыре оси SMOP, ранжирование по Q.
 # Каждое поле потребляется кодом (правило «нет мёртвых строк в конфигах»):
-#   mode             → harness/generate/run.py (поддержан single-shot)
-#   context          → harness/generate/run.py (доставка метаданных B: agentic)
+#   mode             → harness/generate/runner/engine.py (поддержан single-shot)
+#   context          → harness/generate/runner/engine.py (доставка метаданных B: agentic)
 #   scorers          → harness/orchestrate.py (какие оси считать)
 #   leaderboard_view → harness/orchestrate.py (ранжирование сводки prism score)
 

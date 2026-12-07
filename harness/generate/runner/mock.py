@@ -8,8 +8,8 @@ MockAdapter. Остальной конвейер (контекст B, чекпо
 from __future__ import annotations
 
 from harness.generate.adapters.mock import MockAdapter
-from harness.generate.pricing import PriceTable
-from harness.generate.run import GenerationRunner
+from harness.generate.runner.engine import GenerationRunner
+from harness.generate.usage.pricing import PriceTable
 from harness.loaders import ModelAccess, ModelEntry, load_generation, load_tasks
 
 MOCK_KEY = "mock"

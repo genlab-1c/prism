@@ -3,7 +3,7 @@
 import hashlib
 import platform
 
-from harness.generate.results import RunResult
+from harness.generate.runner.results import RunResult
 from harness.utils.runtime import runtime_snapshot
 
 

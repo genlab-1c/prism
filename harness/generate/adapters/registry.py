@@ -17,11 +17,11 @@ import os
 
 from harness.settings import credentials_env
 
-from ..transport import RequestsTransport, Transport
 from .base import Adapter
 from .gigachat import GigaChatAdapter
 from .naparnik import NaparnikAdapter
 from .openai_compat import OpenAICompatAdapter
+from .transport import RequestsTransport, Transport
 from .yandex_responses import YandexResponsesAdapter
 from .yandexgpt import YandexGPTAdapter
 

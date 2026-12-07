@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from harness.generate.hashing import compare_hashes, compute_hash, normalize_code
-from harness.generate.run import GenerationRunner
+from harness.generate.runner.engine import GenerationRunner
 from harness.generate.types import LLMResult, ToolCall
 from harness.loaders import ModelAccess, ModelEntry
 

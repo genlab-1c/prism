@@ -108,4 +108,4 @@ ignore = ["E501"]
 # Песочницы осей легитимно шелятся во внешние инструменты (docker/oscript/java/1cv8) —
 # аргументы формируются из доверенных констант/конфигов, не из пользовательского ввода.
 "harness/execute/**" = ["S603", "S607"]
-"harness/generate/transport.py" = ["S113"]
+"harness/generate/adapters/transport.py" = ["S113"]
