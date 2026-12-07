@@ -7,11 +7,17 @@
 
 from __future__ import annotations
 
+import math
+import os
+import threading
 import time
 from abc import ABC, abstractmethod
 
 from ..types import ChatMessage, LLMResult
 from .transport import HttpResponse, Transport, default_transport
+
+_SEND_PACE_LOCK = threading.Lock()
+_NEXT_SEND_AT = 0.0
 
 
 def http_error(resp: HttpResponse) -> str:
@@ -66,11 +72,42 @@ class Adapter(ABC):
         data: dict | None = None,
     ) -> tuple[HttpResponse | None, float, str | None]:
         """(ответ|None, прошло_сек, ошибка|None). Исключение транспорта → ошибка, не падение."""
-        start = time.time()
+        # Опциональная частота запросов на процесс: один лимит на все потоки и этапы
+        # (поиск метаданных и генерация). Нужна для аккаунтов с низким RPM.
+        global _NEXT_SEND_AT
+        try:
+            interval = max(0.0, float(os.environ.get("PRISM_API_MIN_INTERVAL", "0")))
+        except ValueError:
+            interval = 0.0
+        if interval and math.isfinite(interval):
+            with _SEND_PACE_LOCK:
+                now = time.monotonic()
+                wait = max(0.0, _NEXT_SEND_AT - now)
+                _NEXT_SEND_AT = max(now, _NEXT_SEND_AT) + interval
+            if wait:
+                time.sleep(wait)
+        start = time.monotonic()
         try:
             resp = self.transport.request(
                 method, url, headers=headers, json=json, data=data, timeout=self.timeout
             )
-            return resp, time.time() - start, None
+            return resp, time.monotonic() - start, None
         except Exception as e:  # noqa: BLE001 — сеть: возвращаем как failure
-            return None, time.time() - start, str(e)
+            return None, time.monotonic() - start, str(e) or type(e).__name__
+
+    def _post_chat(self, url, headers, body, model_id, parse) -> LLMResult:
+        """Транспорт и ошибки общие, преобразование ответа задаёт провайдер."""
+        resp, elapsed, err = self._send("POST", url, headers=headers, json=body)
+        if err:
+            return LLMResult.failure(f"{self.name}: {err}", elapsed)
+        if resp.status_code != 200:
+            return LLMResult.failure(http_error(resp), elapsed)
+        if not isinstance(resp.body, dict):
+            return LLMResult.failure(f"{self.name}: ожидался JSON-объект", elapsed)
+        try:
+            return parse(resp.body, model_id, elapsed)
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
+            # Ответ может содержать промпт и код. В диагностику попадает только тип ошибки.
+            return LLMResult.failure(
+                f"{self.name}: неверный формат ответа ({type(exc).__name__})", elapsed
+            )

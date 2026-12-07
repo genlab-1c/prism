@@ -8,44 +8,33 @@
 from __future__ import annotations
 
 from ..types import LLMResult, ToolCall
-from .base import Adapter, http_error
+from ..usage.tokens import parse_tokens
+from .base import Adapter
 
 
 def parse_openai_chat(body: dict | None, model_id: str, elapsed: float) -> LLMResult:
     """Ответ OpenAI-формата → LLMResult (используется и GigaChat — формат тот же)."""
     body = body or {}
     choices = body.get("choices", []) or []
-    content, tool_calls = "", None
-    if choices:
-        msg = choices[0].get("message", {}) or {}
-        content = msg.get("content") or ""
-        raw_tc = msg.get("tool_calls")
-        if raw_tc:
-            tool_calls = [
-                ToolCall(
-                    id=tc.get("id", ""),
-                    type=tc.get("type", "function"),
-                    function=tc.get("function", {}),
-                )
-                for tc in raw_tc
-            ]
-    usage = body.get("usage", {}) or {}
-    # Детализация usage: reasoning сидит внутри completion_tokens, кеш — внутри prompt_tokens.
-    # Отдают не все провайдеры, поэтому всё через .get с нулём.
-    pd = usage.get("prompt_tokens_details") or {}
-    cd = usage.get("completion_tokens_details") or {}
     choice = choices[0] if choices else {}
     msg = choice.get("message", {}) or {}
+    content = msg.get("content") or ""
+    raw_calls = msg.get("tool_calls") or []
+    tool_calls = [
+        ToolCall(
+            id=tc.get("id", ""),
+            type=tc.get("type", "function"),
+            function=tc.get("function", {}),
+        )
+        for tc in raw_calls
+    ] or None
+    usage = body.get("usage")
+    usage = usage if isinstance(usage, dict) else {}
     return LLMResult(
         success=True,
         content=content,
         tool_calls=tool_calls,
-        tokens_input=usage.get("prompt_tokens", 0),
-        tokens_output=usage.get("completion_tokens", 0),
-        tokens_total=usage.get("total_tokens", 0),
-        tokens_reasoning=cd.get("reasoning_tokens", 0) or 0,
-        tokens_cached=pd.get("cached_tokens", 0) or 0,
-        tokens_cache_write=pd.get("cache_write_tokens", 0) or 0,
+        **parse_tokens(usage).result_fields(),
         reasoning=msg.get("reasoning") or "",
         finish_reason=choice.get("finish_reason") or "",
         system_fingerprint=body.get("system_fingerprint") or "",
@@ -56,7 +45,25 @@ def parse_openai_chat(body: dict | None, model_id: str, elapsed: float) -> LLMRe
     )
 
 
-class OpenAICompatAdapter(Adapter):
+class ChatCompletionsAdapter(Adapter):
+    """Общая часть протокола chat/completions. Авторизацию и tools задаёт провайдер."""
+
+    @staticmethod
+    def _chat_body(model_id, messages, temperature, max_tokens):
+        return {
+            "model": model_id,
+            "messages": [m.to_openai() for m in messages],
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+
+    def _send_chat(self, headers, body) -> LLMResult:
+        return self._post_chat(
+            f"{self.base_url}/chat/completions", headers, body, body["model"], parse_openai_chat
+        )
+
+
+class OpenAICompatAdapter(ChatCompletionsAdapter):
     name = "openai_compat"
     supports_seed = True
     supports_tools = True
@@ -93,12 +100,7 @@ class OpenAICompatAdapter(Adapter):
         headers = {"Content-Type": "application/json", **self.extra_headers}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-        body: dict = {
-            "model": model_id,
-            "messages": [m.to_openai() for m in messages],
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-        }
+        body = self._chat_body(model_id, messages, temperature, max_tokens)
         if self.reasoning_effort:  # набор значений гейтит prism check
             body["reasoning_effort"] = self.reasoning_effort
         if seed is not None:
@@ -107,11 +109,4 @@ class OpenAICompatAdapter(Adapter):
             body["tools"] = tools
             body["tool_choice"] = tool_choice
 
-        resp, elapsed, err = self._send(
-            "POST", f"{self.base_url}/chat/completions", headers=headers, json=body
-        )
-        if err:
-            return LLMResult.failure(f"{self.name}: {err}", elapsed)
-        if resp.status_code != 200:
-            return LLMResult.failure(http_error(resp), elapsed)
-        return parse_openai_chat(resp.body, model_id, elapsed)
+        return self._send_chat(headers, body)
