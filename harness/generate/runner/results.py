@@ -6,7 +6,12 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field, computed_field, model_validator
+
+from ..context.discovery import discovery_stats
+from ..usage.pricing import RUB_PER_USD
+from ..usage.requests import summarize_channels
+from ..usage.tokens import combined_tokens
 
 
 class RunResult(BaseModel):
@@ -14,6 +19,18 @@ class RunResult(BaseModel):
 
     run_index: int
     runtime: dict[str, str | None] | None = None
+    api_requests: list[dict] = Field(
+        default_factory=list, validation_alias=AliasChoices("api_requests", "openrouter_requests")
+    )
+    generation_messages: list[dict] = Field(default_factory=list)
+    context_stop: str = ""
+    context_trace: list[dict] = Field(default_factory=list)
+    context_objects: list[str] = Field(default_factory=list)
+    context_tokens_input: int = 0
+    context_tokens_output: int = 0
+    context_tokens_total: int = 0
+    context_elapsed_time: float = 0.0
+    context_cost: float = 0.0
     seed: int | None = None
     temperature: float = 0.0
     response: str = ""
@@ -46,6 +63,23 @@ class RunResult(BaseModel):
     reasoning_effort: str = ""  # ручка КАНАЛА, не факт о модели
     generated_at: str = ""  # ISO-время ответа модели
     provenance: str = ""  # "" измерено при генерации | "восстановлено" дозаполнено постфактум
+
+    @property
+    def session_id(self) -> str | None:
+        return self.api_requests[-1].get("session_id") if self.api_requests else None
+
+    @property
+    def completed(self) -> bool:
+        return self.success and bool(self.response.strip())
+
+    @property
+    def context_total(self) -> int:
+        return self.context_tokens_total or self.context_tokens_input + self.context_tokens_output
+
+    @computed_field
+    @property
+    def discovery(self) -> dict:
+        return discovery_stats(self.context_trace, self.context_stop)
 
 
 class DeterminismResult(BaseModel):
@@ -83,9 +117,38 @@ class TaskResult(BaseModel):
     total_cost: float = 0.0
     avg_time: float = 0.0
 
+    def record_run(self, run: RunResult) -> None:
+        """При resume заменяем ответ, сохраняя затраты с прошлой контрольной точки."""
+        index = run.run_index
+        if not 0 <= index <= len(self.runs):
+            raise ValueError("Нарушена последовательность попыток")
+        if index < len(self.runs) and self.runs[index].completed:
+            raise ValueError("Попытка уже завершена")
+        self.context_analysis_cost += run.context_cost
+        if index == len(self.runs):
+            self.runs.append(run)
+        else:
+            old = self.runs[index]
+            extra = {
+                **combined_tokens(run, old),
+                "api_requests": old.api_requests + run.api_requests,
+            }
+            for name in (
+                "cost_input",
+                "cost_output",
+                "cost_total",
+                "context_cost",
+                "context_tokens_input",
+                "context_tokens_output",
+            ):
+                extra[name] = getattr(run, name) + getattr(old, name)
+            extra["context_tokens_total"] = run.context_total + old.context_total
+            self.runs[index] = run.model_copy(update=extra)
+        self.calculate_aggregates()
+
     def calculate_aggregates(self) -> None:
         ok = [r for r in self.runs if r.success]
-        self.total_tokens = sum(r.tokens_total for r in self.runs)
+        self.total_tokens = sum(r.tokens_total + r.context_total for r in self.runs)
         # стоимость = кодогенерация + агентный сбор контекста (кат. B)
         self.total_cost = sum(r.cost_total for r in self.runs) + self.context_analysis_cost
         self.avg_time = round(sum(r.elapsed_time for r in ok) / len(ok), 3) if ok else 0.0
@@ -96,6 +159,9 @@ class ExperimentResult(BaseModel):
 
     experiment_name: str
     category: str
+    release: str = ""
+    audit: dict = Field(default_factory=dict)
+    task_hashes: dict[str, str] = Field(default_factory=dict)
     timestamp: str
     models_used: list[str] = Field(default_factory=list)
     tasks_count: int = 0
@@ -105,6 +171,22 @@ class ExperimentResult(BaseModel):
     total_cost: float = 0.0
     total_time: float = 0.0
 
+    api_usage: dict = Field(default_factory=dict)
+    rub_per_usd: float = RUB_PER_USD
+
+    @model_validator(mode="before")
+    @classmethod
+    def migrate_usage(cls, data):
+        if isinstance(data, dict) and "api_usage" not in data and data.get("openrouter_usage"):
+            return {**data, "api_usage": {"openrouter": data["openrouter_usage"]}}
+        return data
+
     def calculate_totals(self) -> None:
+        # Старые эксперименты могут содержать только готовую сводку без журнала.
+        summary = summarize_channels(
+            call for t in self.task_results for run in t.runs for call in run.api_requests
+        )
+        if summary:
+            self.api_usage = summary
         self.total_tokens = sum(t.total_tokens for t in self.task_results)
         self.total_cost = sum(t.total_cost for t in self.task_results)
