@@ -33,7 +33,7 @@ def test_real_pricing_table_loads():
     """Файл generation/pricing.yaml валиден и покрывает модели каталога."""
     t = load_pricing()
     assert t.as_of, "у снимка цен нет даты"
-    from harness.loaders import load_generation
+    from harness.generate.config import load_generation
 
     for key, m in load_generation().models.items():
         assert t.known(m.id), f"нет цены для {key} ({m.id}) в pricing.yaml"
@@ -137,8 +137,7 @@ def test_with_retry_retries_empty_success():
     assert len(calls) == 3 and slept == [1.0, 2.0]  # два пустых → два повтора
 
 
-def test_with_retry_keeps_empty_after_exhaust():
-    # если пусто до конца — отдаём последний (не зацикливаемся)
+def test_with_retry_rejects_empty_after_exhaust():
     calls = []
 
     def call():
@@ -146,4 +145,34 @@ def test_with_retry_keeps_empty_after_exhaust():
         return LLMResult(success=True, content="")
 
     res = with_retry(call, retries=2, base_delay=1.0, sleep=lambda _: None)
-    assert res.success and not res.content and len(calls) == 3
+    assert not res.success and res.error == "пустой ответ модели" and len(calls) == 3
+
+
+def test_retry_sums_usage_but_keeps_final_answer():
+    from harness.generate.adapters.openai_compat import OpenAICompatAdapter
+    from harness.generate.adapters.transport import HttpResponse
+
+    class Wire:
+        replies = iter([(503, ""), (200, ""), (200, "BSL")])
+
+        def request(self, *args, **kwargs):
+            status, text = next(self.replies)
+            return HttpResponse(
+                status,
+                {
+                    "choices": [{"message": {"content": text}}],
+                    "usage": {
+                        "prompt_tokens": 10,
+                        "completion_tokens": 4,
+                        "prompt_tokens_details": {"cached_tokens": 6},
+                        "completion_tokens_details": {"reasoning_tokens": 3},
+                    },
+                },
+            )
+
+    adapter = OpenAICompatAdapter("https://example.test", transport=Wire())
+    result = with_retry(lambda: adapter.chat("model", []), retries=2, sleep=lambda _: None)
+    assert result.success and result.content == "BSL"
+    assert (result.tokens_input, result.tokens_output, result.tokens_total) == (30, 12, 42)
+    assert (result.tokens_cached, result.tokens_reasoning) == (18, 9)
+    assert result.raw["usage"]["prompt_tokens"] == 10

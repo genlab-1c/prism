@@ -65,3 +65,11 @@ def parse_tokens(usage: object) -> TokenUsage:
         writes = _count(data, "cache_write_tokens")
     reasoning = _count(outputs, "reasoning_tokens", "reasoningTokens")
     return TokenUsage(prompt, output, total, cached, writes, reasoning)
+
+
+def combined_tokens(current, previous) -> dict[str, int]:
+    """Счётчики попытки включают повторы. Текст и статус остаются от последнего ответа."""
+    return {
+        name: getattr(current, name) + getattr(previous, name)
+        for name in TokenUsage.__annotations__
+    }

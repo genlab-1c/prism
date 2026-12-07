@@ -14,6 +14,7 @@ import time
 from abc import ABC, abstractmethod
 
 from ..types import ChatMessage, LLMResult
+from ..usage.tokens import parse_tokens
 from .transport import HttpResponse, Transport, default_transport
 
 _SEND_PACE_LOCK = threading.Lock()
@@ -100,14 +101,22 @@ class Adapter(ABC):
         resp, elapsed, err = self._send("POST", url, headers=headers, json=body)
         if err:
             return LLMResult.failure(f"{self.name}: {err}", elapsed)
+
+        def failed(message):
+            # Даже HTTP-ошибка может содержать оплаченный расход.
+            data = resp.body if isinstance(resp.body, dict) else {}
+            nested = data.get("result")
+            if self.name == "yandexgpt" and isinstance(nested, dict):
+                data = nested
+            usage = parse_tokens(data.get("usage"))
+            return LLMResult.failure(message, elapsed).model_copy(update=usage.result_fields())
+
         if resp.status_code != 200:
-            return LLMResult.failure(http_error(resp), elapsed)
+            return failed(http_error(resp))
         if not isinstance(resp.body, dict):
             return LLMResult.failure(f"{self.name}: ожидался JSON-объект", elapsed)
         try:
             return parse(resp.body, model_id, elapsed)
         except (AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
             # Ответ может содержать промпт и код. В диагностику попадает только тип ошибки.
-            return LLMResult.failure(
-                f"{self.name}: неверный формат ответа ({type(exc).__name__})", elapsed
-            )
+            return failed(f"{self.name}: неверный формат ответа ({type(exc).__name__})")

@@ -15,6 +15,7 @@ import time
 from collections.abc import Callable
 
 from ..types import LLMResult
+from ..usage.tokens import combined_tokens
 
 # подстроки в тексте ошибки (lower-case). Перманентные проверяются первыми.
 _PERMANENT = (
@@ -77,7 +78,8 @@ def with_retry(
     """
     last = LLMResult.failure("вызов не выполнен")
     for attempt in range(retries + 1):
-        last = call()
+        answer = call()
+        last = answer.model_copy(update=combined_tokens(answer, last))
         if last.success and not is_empty_response(last):
             return last
         # повторяем: сетевой транзиент ИЛИ успех-но-пусто (флаки reasoning, см. is_empty_response)
@@ -89,4 +91,6 @@ def with_retry(
         if on_retry:
             on_retry(attempt + 1, last.error or "пустой ответ модели", delay)
         sleep(delay)
+    if is_empty_response(last):
+        return last.model_copy(update={"success": False, "error": "пустой ответ модели"})
     return last
