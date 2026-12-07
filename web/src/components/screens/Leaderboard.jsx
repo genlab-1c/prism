@@ -3,6 +3,7 @@
    Виды собраны из примитивов DS (RankBadge, QScore, Badge, Tag) — не транскрипция таблиц. */
 import React from 'react';
 import { Icon } from '../chrome/Chrome.jsx';
+import { FilterDropdown } from '../chrome/FilterDropdown.jsx';
 import { Avatar } from '../core/Avatar.jsx';
 import { Badge } from '../core/Badge.jsx';
 import { Tag } from '../core/Tag.jsx';
@@ -503,39 +504,6 @@ const inAgeBand = (band, released) => {
   if (a == null) return false; // дата неизвестна → в конкретный диапазон не попадает
   return band.months != null ? a <= band.months : a > 6;
 };
-
-// выпадашка фильтра в идиоме проекта (как MobileTaskPicker/MobileComparePicker в ModelDetail):
-// триггер выглядит как select, открытый список стилизован в палитре — нативный оверлей не в теме.
-// grow — мобильный вариант: контрол на всю строку, подписи фиксированной ширины (одна вертикаль)
-function FilterDropdown({ label, value, onChange, options, grow }) {
-  const [open, setOpen] = React.useState(false);
-  const cur = options.find((o) => o.key === value) || options[0];
-  const isDefault = value === options[0].key;
-  const rowStyle = (active) => ({ width: '100%', display: 'flex', alignItems: 'center', padding: '8px 11px', cursor: 'pointer', border: 'none', textAlign: 'left', whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)', fontSize: 12, color: active ? 'var(--ink-100)' : 'var(--ink-300)', background: active ? 'var(--surface-raised)' : 'transparent', borderLeft: `2px solid ${active ? 'var(--brand)' : 'transparent'}` });
-  return (
-    <div style={{ position: 'relative', width: grow ? '100%' : undefined }}>
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        style={{ width: grow ? '100%' : undefined, display: 'flex', alignItems: 'center', gap: 8, height: grow ? 32 : 30, padding: '0 10px', cursor: 'pointer', textAlign: 'left',
-          background: 'var(--surface-sunken)', border: `1px solid ${open ? 'var(--brand)' : 'var(--line)'}`, borderRadius: 'var(--radius-sm)',
-          fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>
-        <span style={{ flex: 'none', width: grow ? 48 : undefined }}>{label}</span>
-        <span style={{ flex: grow ? 1 : 'none', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: 12, color: isDefault ? 'var(--ink-200)' : 'var(--ink-100)', fontWeight: isDefault ? 400 : 600 }}>{cur.label}</span>
-        <span style={{ flex: 'none', fontSize: 10, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform var(--dur-fast) var(--ease)' }}>▾</span>
-      </button>
-      {open && (
-        <>
-          <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 19 }} />
-          <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 20, minWidth: '100%', width: grow ? '100%' : 'max-content', maxHeight: 300, overflowY: 'auto',
-            background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', boxShadow: '0 12px 32px rgba(0,0,0,0.4)' }}>
-            {options.map((o) => (
-              <button key={o.key} onClick={() => { onChange(o.key); setOpen(false); }} style={rowStyle(o.key === value)}>{o.label}</button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
 
 // пустой результат фильтрации — один вид на все таблицы
 const EmptyNote = () => (
