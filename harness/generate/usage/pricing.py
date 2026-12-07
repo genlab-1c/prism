@@ -10,10 +10,18 @@
 
 from __future__ import annotations
 
-import yaml
 from pydantic import BaseModel
 
-from harness.loaders import PRISM
+from harness import PRISM
+from harness.utils.yaml import read_yaml
+
+# Фиксированный курс представления, как на витрине. Внутренние бюджеты остаются в USD.
+RUB_PER_USD = 85.0
+
+
+def rubles(usd: float, rate: float = RUB_PER_USD) -> str:
+    return f"{usd * rate:.4f} ₽"
+
 
 _PER = 1_000_000  # цены публикуют за 1М токенов
 
@@ -44,5 +52,5 @@ def load_pricing(root: object = PRISM) -> PriceTable:
     path = root / "generation" / "pricing.yaml"  # type: ignore[operator]
     if not path.exists():
         return PriceTable()
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    data = read_yaml(path) or {}
     return PriceTable(**{k: data[k] for k in ("as_of", "source", "prices") if k in data})
