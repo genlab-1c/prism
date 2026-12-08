@@ -14,7 +14,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from harness.loaders import PRISM, Task, load_tasks
+from harness import PRISM
+from harness.bank.tasks import Task, load_tasks
 
 # Файл рендерится в корень банка — GitHub показывает его при заходе в tasks/.
 REL_PATH = Path("tasks") / "README.md"

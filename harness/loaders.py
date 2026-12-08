@@ -1,35 +1,61 @@
-"""Загрузка конфигурации генерации и совместимость со старыми импортами."""
+"""Совместимость со скриптами, импортирующими загрузчики PRISM-1.0.
 
-from __future__ import annotations
+Внутри харнесса используем harness.bank, harness.generate.config и harness.score.metrics.
+"""
 
-from harness import PRISM as PRISM
-from harness.bank.tags import TagDimension as TagDimension
-from harness.bank.tags import TagsVocab as TagsVocab
-from harness.bank.tags import load_tags_vocab as load_tags_vocab
-from harness.bank.tasks import Task as Task
-from harness.bank.tasks import TaskEvaluation as TaskEvaluation
-from harness.bank.tasks import load_tasks as load_tasks
-from harness.generate.config import load_edition as load_edition
-from harness.generate.config import load_generation as load_generation
-from harness.schemas.generation import Edition as Edition
-from harness.schemas.generation import Generation as Generation
-from harness.schemas.generation import ModelAccess as ModelAccess
-from harness.schemas.generation import ModelEntry as ModelEntry
-from harness.schemas.profiles import COUNT_MODES as COUNT_MODES
-from harness.schemas.profiles import ROWS_COUNT_MODES as ROWS_COUNT_MODES
-from harness.schemas.profiles import TaskPerf as TaskPerf
-from harness.schemas.profiles import TaskTests as TaskTests
-from harness.schemas.releases import MetadataSearch as MetadataSearch
-from harness.schemas.tasks import TaskAuthor as TaskAuthor
-from harness.score.metrics import Acceptance as Acceptance
-from harness.score.metrics import AxisSpec as AxisSpec
-from harness.score.metrics import Constitution as Constitution
-from harness.score.metrics import L1Axis as L1Axis
-from harness.score.metrics import ProtocolL1 as ProtocolL1
-from harness.score.metrics import Scoring as Scoring
-from harness.score.metrics import ScoringRule as ScoringRule
-from harness.score.metrics import load_constitution as load_constitution
-from harness.score.metrics import load_error_taxonomy as load_error_taxonomy
-from harness.score.metrics import load_protocol_l1 as load_protocol_l1
-from harness.score.metrics import metric_path as metric_path
-from harness.utils.yaml import read_yaml as read_yaml
+from harness import PRISM
+from harness.bank.tags import TagDimension, TagsVocab, load_tags_vocab
+from harness.bank.tasks import Task, TaskEvaluation, load_tasks
+from harness.generate.config import load_edition, load_generation
+from harness.schemas.generation import Edition, Generation, ModelAccess, ModelEntry
+from harness.schemas.profiles import COUNT_MODES, ROWS_COUNT_MODES, TaskPerf, TaskTests
+from harness.schemas.releases import MetadataSearch
+from harness.schemas.tasks import TaskAuthor
+from harness.score.metrics import (
+    Acceptance,
+    AxisSpec,
+    Constitution,
+    L1Axis,
+    ProtocolL1,
+    Scoring,
+    ScoringRule,
+    load_constitution,
+    load_error_taxonomy,
+    load_protocol_l1,
+    metric_path,
+)
+from harness.utils.yaml import read_yaml
+
+__all__ = [
+    "Acceptance",
+    "AxisSpec",
+    "COUNT_MODES",
+    "Constitution",
+    "Edition",
+    "Generation",
+    "L1Axis",
+    "MetadataSearch",
+    "ModelAccess",
+    "ModelEntry",
+    "PRISM",
+    "ProtocolL1",
+    "ROWS_COUNT_MODES",
+    "Scoring",
+    "ScoringRule",
+    "TagDimension",
+    "TagsVocab",
+    "Task",
+    "TaskAuthor",
+    "TaskEvaluation",
+    "TaskPerf",
+    "TaskTests",
+    "load_constitution",
+    "load_edition",
+    "load_error_taxonomy",
+    "load_generation",
+    "load_protocol_l1",
+    "load_tags_vocab",
+    "load_tasks",
+    "metric_path",
+    "read_yaml",
+]
