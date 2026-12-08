@@ -45,6 +45,19 @@ models:
       supports_seed: false
       supports_tools: true
 
+  gemini_or:
+    id: "google/gemini-2.5-flash-lite"
+    name: "Gemini 2.5 Flash Lite (OpenRouter)"
+    vendor: google
+    weights: proprietary
+    released: "2025-07-22"
+    access:
+      adapter: openrouter
+    capabilities:
+      context_window: 1048576
+      supports_seed: false
+      supports_tools: true
+
   deepseek:
     id: "deepseek-v4-flash"   # через AITUNNEL (openai_compat); id по GET /v1/models
     name: "DeepSeek V4-Flash"
@@ -56,6 +69,19 @@ models:
       endpoint: "https://api.aitunnel.ru/v1"
     capabilities:
       context_window: 163840
+      supports_seed: false
+      supports_tools: true
+
+  deepseek_or:
+    id: "deepseek/deepseek-v4-flash"
+    name: "DeepSeek V4-Flash (OpenRouter)"
+    vendor: deepseek
+    weights: open
+    released: "2026-04-24"
+    access:
+      adapter: openrouter
+    capabilities:
+      context_window: 1048576
       supports_seed: false
       supports_tools: true
 
@@ -72,6 +98,19 @@ models:
       context_window: 1048576
       supports_seed: false
       supports_tools: true               # function calling → агентная B
+
+  ergo_10_or:
+    id: "amazon/ergo-1.0"
+    name: "Amazon Ergo 1.0 (OpenRouter)"
+    vendor: amazon
+    weights: open
+    released: "2026-12-01"
+    access:
+      adapter: openrouter
+    capabilities:
+      context_window: 1048576
+      supports_seed: true
+      supports_tools: true
 
   qwen:
     id: "qwen3-235b-a22b-2507"   # через AITUNNEL (openai_compat); id по GET /v1/models
@@ -277,6 +316,19 @@ models:
       supports_seed: false
       supports_tools: true
 
+  gpt_oss120b_or:
+    id: "openai/gpt-oss-120b"
+    name: "GPT-OSS 120B (OpenRouter)"
+    vendor: openai
+    weights: open
+    released: "2025-08-05"
+    access:
+      adapter: openrouter
+    capabilities:
+      context_window: 131072
+      supports_seed: false
+      supports_tools: true
+
   gemini31_pro:
     id: "gemini-3.1-pro-preview"         # канал — AITUNNEL (openai_compat), флагман Google
     name: "Gemini 3.1 Pro"
@@ -318,6 +370,19 @@ models:
       context_window: 1000000
       supports_seed: false
       supports_tools: true               # function calling заявлен; проверить на кат. B (риск как у reasoning-моделей)
+
+  minimax_m4_or:
+    id: "minimax/minimax-m4"
+    name: "MiniMax M4 (OpenRouter)"
+    vendor: minimax
+    weights: open
+    released: "2026-12-03"
+    access:
+      adapter: openrouter
+    capabilities:
+      context_window: 1000000
+      supports_seed: false
+      supports_tools: true
 
   minimax_m3:
     id: "minimax-m3"                     # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
@@ -645,6 +710,19 @@ models:
       supports_seed: false
       supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
 
+  glm53_flash_or:
+    id: "z-ai/glm-5.3-flash"
+    name: "GLM 5.3 Flash (OpenRouter)"
+    vendor: zhipu
+    weights: open
+    released: "2026-08-26"
+    access:
+      adapter: openrouter
+    capabilities:
+      context_window: 1048576
+      supports_seed: false
+      supports_tools: true
+
   glm53:
     id: "glm-5.3"                        # канал — AITUNNEL (openai_compat); id сверен по странице модели
     name: "GLM 5.3"
@@ -698,6 +776,19 @@ models:
       endpoint: "https://api.aitunnel.ru/v1"
     capabilities:
       context_window: 1000000
+      supports_seed: false
+      supports_tools: true
+
+  gemini38_or:
+    id: "google/gemini-3.8-flash"
+    name: "Gemini 3.8 Flash (OpenRouter)"
+    vendor: google
+    weights: proprietary
+    released: "2026-09-02"
+    access:
+      adapter: openrouter
+    capabilities:
+      context_window: 1048576
       supports_seed: false
       supports_tools: true
 

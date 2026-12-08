@@ -20,6 +20,7 @@ def prepare_plan(
     repeat_reason: str | None,
     distractors: dict | None,
     resume: Checkpoints | None,
+    route: dict | None,
 ) -> tuple[dict[str, str], dict]:
     if not prompt.strip():
         raise ValueError(f"Пустой системный промпт категории {category}")
@@ -41,6 +42,8 @@ def prepare_plan(
             inclusion="all_planned_attempts",
             distractors=distractors,
         )
+        if route is not None:
+            audit["route"] = dict(route)
         audit["limits"] = tasks[0].metadata_search.model_dump()
         audit["system_prompt_sha256"] = hashlib.sha256(prompt.encode()).hexdigest()
 
@@ -66,6 +69,8 @@ def _check_resume(
     holdout.check_record(saved)
     prior_audit = saved.get("audit") or {}
     if audit:
+        if prior_audit.get("route") != audit.get("route"):
+            raise ValueError("resume: изменился маршрут или лимит поиска метаданных")
         if any(
             prior_audit.get(k) != audit[k]
             for k in (

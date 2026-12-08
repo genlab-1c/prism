@@ -20,7 +20,9 @@ source: "Снимок 2026-10-25 — добавлены строки gemini-4-ar
 prices:
   "aliceai-llm/latest":            { input: 5.88, output: 14.12 }  # Yandex AI Studio, счёт 500/1200 ₽/1M ÷85 (sync)
   "gemini-2.5-flash-lite":  { input: 0.1,  output: 0.4 }    # OpenRouter/Google, прайс-лист
+  "google/gemini-2.5-flash-lite": { input: 0.1, output: 0.4 }  # OpenRouter, сверено 2026-12-11
   "deepseek-v4-flash":    { input: 0.09, output: 0.18 }   # OpenRouter, прайс-лист (сверено с API)
+  "deepseek/deepseek-v4-flash": { input: 0.09, output: 0.18 }  # OpenRouter /api/v1/models, 2026-12-12
   "deepseek-v4-pro":      { input: 0.44, output: 0.87 }   # AITUNNEL розница 87/174 ₽ ÷199.75 (нет прямого прайса провайдера)
   "qwen3-235b-a22b-2507":     { input: 0.09, output: 0.1 }    # OpenRouter, прайс-лист
   "glm-4.7-flash":            { input: 0.06, output: 0.4 }    # OpenRouter, прайс-лист
@@ -39,10 +41,13 @@ prices:
   "gpt-5.5":                       { input: 5.0,  output: 30.0 }   # OpenRouter openai/gpt-5.5
   "gpt-5-mini":                    { input: 0.25, output: 2.0 }    # OpenAI, прайс-лист (gpt-5-mini)
   "gpt-oss-120b":                  { input: 0.03, output: 0.15 }   # OpenRouter openai/gpt-oss-120b
+  "openai/gpt-oss-120b":           { input: 0.09, output: 0.36 }   # OpenRouter /api/v1/models, 2026-12-12
   "gemini-3.1-pro-preview":        { input: 2.0,  output: 12.0 }   # OpenRouter google/gemini-3.1-pro-preview (<200K ctx)
   "gemini-3.5-flash":              { input: 1.5,  output: 9.0 }    # OpenRouter google/gemini-3.5-flash
   "mimo-v2.5":                     { input: 0.75, output: 5.0 }    # OpenRouter xiaomi/mimo-v2.5
+  "minimax/minimax-m4":            { input: 0.8,  output: 3.1 }    # OpenRouter /api/v1/models, 2026-12-13
   "minimax-m3":                    { input: 0.3,  output: 1.2 }    # OpenRouter minimax/minimax-m3
+  "amazon/ergo-1.0":              { input: 1.0, output: 3.0 }  # OpenRouter /api/v1/models, 2026-12-13
   "qwen3.7-plus":                  { input: 0.32, output: 1.28 }   # OpenRouter qwen/qwen3.7-plus
   "grok-build-0.1":                { input: 1.0,  output: 2.0 }    # OpenRouter x-ai/grok-build-0.1
   "grok-4.3":                      { input: 1.25, output: 2.5 }    # OpenRouter x-ai/grok-4.3
@@ -69,9 +74,11 @@ prices:
   "gemini-3.7-flash":              { input: 0.75, output: 3.75 }   # Google (ai.google.dev), ВВОДНАЯ цена до 2027-01-01 (вдвое дешевле 3.6 Flash); с 01.01.2027 → 1.50/7.50
   "qwen3.8-flash":                 { input: 0.15, output: 0.47 }   # нет прямого прайса провайдера — розница AITUNNEL 30/94 ₽ ÷200
   "glm-5.3-flash":                 { input: 0.08, output: 0.25 }   # нет прямого прайса провайдера — розница AITUNNEL 15/50 ₽ ÷200
+  "z-ai/glm-5.3-flash":            { input: 0.105, output: 0.34 } # OpenRouter /api/v1/models, 2026-12-12
   "glm-5.3":                       { input: 1.4,  output: 4.4 }    # нет прямого прайса провайдера — розница AITUNNEL 280/880 ₽ ÷200
   "qwen3.8-27b":                   { input: 0.4,  output: 3.0 }    # нет прямого прайса провайдера — розница AITUNNEL 80/600 ₽ ÷200
   "gemini-3.8-flash":              { input: 0.75, output: 3.75 }  # Google (ai.google.dev), ВВОДНАЯ цена до 2027-01-01 (та же, что у 3.7 Flash); с 01.01.2027 → 1.50/7.50
+  "google/gemini-3.8-flash":       { input: 0.75, output: 3.75 }  # OpenRouter, сверено 2026-12-11
   "qwen3.8-max-0902":              { input: 2.0,  output: 6.0 }   # Alibaba, прайс-лист — тариф базового Qwen3.8 Max не изменился для снимка 0902
   "gpt-6-astra":                   { input: 10.0, output: 50.0 }  # OpenAI, прайс-лист; кеш входа 1.0, свыше 272K входа тариф 20/75
   "gpt-5.6-luna":                  { input: 0.2,  output: 1.2 }   # OpenAI, прайс-лист; тот же SKU, что «Luna Pro» — уровень рассуждений на тариф не влияет
