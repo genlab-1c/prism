@@ -9,6 +9,9 @@ tool_calls = досрочный конец, сбой адаптера, и что
 from __future__ import annotations
 
 import json
+from pathlib import Path
+
+import yaml
 
 from harness.generate.context import AgenticContextLoader, SpecMetadataProvider
 from harness.generate.types import LLMResult, ToolCall
@@ -106,3 +109,43 @@ def test_adapter_failure_propagates():
     adapter = ScriptedAdapter([_result(ok=True, tool_calls=None) if False else _result(ok=False)])
     r = AgenticContextLoader(adapter, SpecMetadataProvider(SPEC), "model").load("задача")
     assert not r.success and r.error == "boom"
+
+
+def test_rate_limit_during_metadata_search_is_retried(monkeypatch):
+    from harness.generate.adapters.retry import with_retry as original
+    from harness.generate.context import loader as module
+
+    monkeypatch.setattr(
+        module, "with_retry", lambda call, **kw: original(call, retries=1, sleep=lambda _: None)
+    )
+    adapter = ScriptedAdapter(
+        [
+            LLMResult.failure("HTTP 429: rate limit"),
+            _result([_tc("x", "get_object_structure", name="Склады")]),
+            _result([_tc("y", "finish_research", summary="готово")]),
+        ]
+    )
+    result = AgenticContextLoader(adapter, SpecMetadataProvider(SPEC), "model").load("задача")
+    assert result.success and result.objects_loaded == ["Склады"]
+    assert adapter.calls == 3
+    assert any(item["kind"] == "api_error" for item in result.trace)
+
+
+def test_bom_catalog_materials_reach_generation_context():
+    task = Path(__file__).resolve().parents[1] / "tasks/prism-1/1.1/P1-1-003_bom-explosion"
+    spec = yaml.safe_load((task / "config_spec.yaml").read_text(encoding="utf-8"))
+    adapter = ScriptedAdapter(
+        [
+            _result([_tc("1", "get_object_structure", name="Справочник.Спецификации")]),
+            _result([_tc("2", "finish_research", summary="готово")]),
+        ]
+    )
+    result = AgenticContextLoader(adapter, SpecMetadataProvider(spec), "model").load(
+        yaml.safe_load((task / "task.yaml").read_text(encoding="utf-8"))["prompt"]
+    )
+    assert result.success
+    assert "КоличествоВыхода (Число 15.3)" in result.context_text
+    assert "табличная часть Материалы" in result.context_text
+    assert "Материал (СправочникСсылка.Номенклатура)" in result.context_text
+    assert "Количество (Число 15.3)" in result.context_text
+    assert "СпецификацииПоставщиков" not in result.context_text
