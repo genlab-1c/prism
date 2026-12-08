@@ -121,6 +121,7 @@ class GenerationRunner:
         self._lock = threading.Lock()
         self._observer = None
         self.show_details = False
+        self.route_settings: dict | None = None
 
     # ── публичный API ────────────────────────────────────────────────────────
     def run_experiment(
@@ -176,6 +177,7 @@ class GenerationRunner:
             repeat_reason=repeat_reason,
             distractors=self.distractors,
             resume=files if resume else None,
+            route=self.route_settings,
         )
         exp = ExperimentResult(
             experiment_name=exp_name,

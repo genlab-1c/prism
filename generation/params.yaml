@@ -10,9 +10,13 @@ defaults:
                                                    # Для дорогих моделей на aitunnel помнить: предоценка ключа растёт пропорционально (см. memory)
   concurrency: 4                                 # параллельных пар (задача×модель); I/O-bound
   model_params:
+    ergo_10_or:    { temperature: 0.0, runs: 1 }  # Amazon Ergo 1.0 через OpenRouter
+    minimax_m4_or: { temperature: 0.0, runs: 1 }  # MiniMax M4 через OpenRouter
     alice:    { temperature: 0.1, runs: 1 }      # Alice AI LLM (Yandex)
-    gemini:   { temperature: 0.1, runs: 1 }      # Gemini 2.5 Flash Lite (OpenRouter)
-    deepseek: { temperature: 0.1, runs: 1 }      # DeepSeek V4-Flash (OpenRouter)
+    gemini:   { temperature: 0.1, runs: 1 }      # Gemini 2.5 Flash Lite через AITUNNEL
+    gemini_or: { temperature: 0.1, runs: 1 }     # Gemini 2.5 Flash Lite через OpenRouter
+    deepseek: { temperature: 0.1, runs: 1 }      # DeepSeek V4-Flash через AITUNNEL
+    deepseek_or: { temperature: 0.1, runs: 1 }   # DeepSeek V4-Flash через OpenRouter
     deepseek_pro: { temperature: 0.1, runs: 1 }  # DeepSeek V4 Pro через AITUNNEL
     qwen:     { temperature: 0.1, runs: 1 }      # Qwen3-235B-A22B (OpenRouter)
     glm:      { temperature: 0.1, runs: 1 }      # GLM-4.7 Flash (OpenRouter)
@@ -29,6 +33,7 @@ defaults:
     gpt55:    { temperature: 0.1, runs: 1 }        # GPT-5.5 через AITUNNEL (reasoning — следить за обрезкой)
     gpt5_mini:   { temperature: 0.1, runs: 1 }     # GPT-5 Mini через AITUNNEL
     gpt_oss120b: { temperature: 0.1, runs: 1 }     # GPT-OSS 120B через AITUNNEL
+    gpt_oss120b_or: { temperature: 0.1, runs: 1 }  # GPT-OSS 120B через OpenRouter
     gemini31_pro: { temperature: 0.1, runs: 1 }    # Gemini 3.1 Pro через AITUNNEL
     gemini35_flash: { temperature: 0.1, runs: 1 }  # Gemini 3.5 Flash через AITUNNEL
     mimo25:      { temperature: 0.1, runs: 1 }      # MiMo-V2.5 (Xiaomi) через AITUNNEL
@@ -52,12 +57,14 @@ defaults:
     gemini37_flash: { temperature: 0.1, runs: 1 }   # Gemini 3.7 Flash через AITUNNEL (reasoning)
     qwen38_flash: { temperature: 0.1, runs: 1 }     # Qwen3.8 Flash через AITUNNEL (reasoning)
     glm53_flash:  { temperature: 0.1, runs: 1 }     # GLM 5.3 Flash через AITUNNEL (reasoning)
+    glm53_flash_or: { temperature: 0.1, runs: 1 }  # GLM 5.3 Flash через OpenRouter
     glm53:        { temperature: 0.1, runs: 1 }     # GLM 5.3 через AITUNNEL (reasoning, флагман Zhipu)
     qwen38_27b:   { temperature: 0.1, runs: 1 }     # Qwen3.8 27b через AITUNNEL (reasoning)
     grok46:       { temperature: 0.1, runs: 1 }     # Grok 4.6 через AITUNNEL (reasoning)
     gpt56_luna_pro: { temperature: 0.1, runs: 1 }    # GPT-5.6 Luna Pro через AITUNNEL (Luna с reasoning.mode=pro)
     deepseek_flash_0731: { temperature: 0.1, runs: 1 } # DeepSeek V4 Flash 0731 через AITUNNEL
     gemini38_flash: { temperature: 0.1, runs: 1 }  # Gemini 3.8 Flash через AITUNNEL
+    gemini38_or: { temperature: 0.1, runs: 1 }     # Gemini 3.8 Flash через OpenRouter
     qwen38_max_0902: { temperature: 0.1, runs: 1 } # Qwen3.8 Max 0902 (снимок 02.09) через AITUNNEL
     gpt56_luna_max: { temperature: 0.1, runs: 1 }  # GPT-5.6 Luna Max = Luna при reasoning_effort=max
     gpt6_astra: { temperature: 0.1, runs: 1, max_tokens: 16384 }  # GPT-6 Astra через AITUNNEL.
