@@ -7,10 +7,12 @@ MockAdapter. Остальной конвейер (контекст B, чекпо
 
 from __future__ import annotations
 
+from harness.bank.tasks import load_tasks
 from harness.generate.adapters.mock import MockAdapter
+from harness.generate.config import load_generation
 from harness.generate.runner.engine import GenerationRunner
 from harness.generate.usage.pricing import PriceTable
-from harness.loaders import ModelAccess, ModelEntry, load_generation, load_tasks
+from harness.schemas.generation import ModelAccess, ModelEntry
 
 MOCK_KEY = "mock"
 MOCK_ID = "mock/echo"
@@ -20,19 +22,26 @@ MOCK_ID = "mock/echo"
 _STUB = "```bsl\n// заглушка mock — решение не реализовано\nФункция Решение()\n    Возврат Неопределено;\nКонецФункции\n```"
 
 
-def _responses(mode: str) -> dict[str, str]:
+def _responses(mode: str, release: str | None = None) -> dict[str, str]:
     """{промпт задачи: ответ}. mode=canonical → эталон задачи; иначе пусто (всё в stub)."""
     if mode != "canonical":
         return {}
     out: dict[str, str] = {}
-    for t in load_tasks():
+    for t in load_tasks(release=release):
         if t.canonical is not None:
             code = t.canonical.read_text(encoding="utf-8-sig").strip()
             out[t.prompt] = f"```bsl\n{code}\n```"
     return out
 
 
-def build_mock_runner(mode: str = "canonical", *, verbose: bool = True) -> GenerationRunner:
+def build_mock_runner(
+    mode: str = "canonical",
+    *,
+    verbose: bool = True,
+    release: str | None = None,
+    progress_factory=None,
+    log=None,
+) -> GenerationRunner:
     """GenerationRunner поверх синтетической модели mock/echo (offline)."""
     gen = load_generation()
     entry = ModelEntry(
@@ -42,7 +51,7 @@ def build_mock_runner(mode: str = "canonical", *, verbose: bool = True) -> Gener
         access=ModelAccess(adapter="mock"),
         capabilities={"supports_tools": False, "supports_seed": False, "context_window": 32000},
     )
-    responses = _responses(mode)
+    responses = _responses(mode, release)
     factory = lambda key, e: MockAdapter(responses, stub=_STUB)  # noqa: E731 — короткая фабрика
     params = {**gen.params, "model_params": {MOCK_KEY: {"runs": 1, "temperature": 0.0}}}
     pricing = PriceTable(prices={MOCK_ID: {"input": 0.0, "output": 0.0}})  # стоимость = 0, без warn
@@ -52,4 +61,6 @@ def build_mock_runner(mode: str = "canonical", *, verbose: bool = True) -> Gener
         params=params,
         pricing=pricing,
         verbose=verbose,
+        progress_factory=progress_factory,
+        log=log,
     )

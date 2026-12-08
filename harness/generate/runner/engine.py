@@ -27,15 +27,17 @@ import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-import yaml
-from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
-
-from harness.loaders import PRISM, ModelEntry, Task, load_edition, load_generation, load_tasks
-from harness.ui import console
+from harness import PRISM
+from harness.bank import holdout, releases
+from harness.bank.tasks import Task, load_tasks
+from harness.generate.config import load_edition, load_generation
+from harness.schemas.generation import ModelEntry
 from harness.utils.runtime import runtime_snapshot
+from harness.utils.yaml import read_yaml
 
 from ..adapters.base import Adapter
 from ..adapters.retry import with_retry
@@ -43,8 +45,11 @@ from ..context import AgenticContextLoader, ContextResult, SpecMetadataProvider
 from ..hashing import compare_hashes, compute_hash
 from ..types import ChatMessage
 from ..usage.budget import CostMeter, estimate_cost
-from ..usage.pricing import PriceTable, load_pricing
+from ..usage.pricing import PriceTable, load_pricing, rubles
+from ..usage.requests import trial_adapter
 from .checkpoints import Checkpoints
+from .events import GenerationEvents
+from .plan import prepare_plan
 from .results import DeterminismResult, ExperimentResult, RunResult, TaskResult
 
 AdapterFactory = Callable[[str, ModelEntry], Adapter]
@@ -58,6 +63,15 @@ def _default_factory(model_key: str, entry: ModelEntry) -> Adapter:
         endpoint=entry.access.endpoint,
         reasoning_effort=entry.access.reasoning_effort,
     )
+
+
+@dataclass
+class RequestContext:
+    """Одна пара модель × задача. Номер попытки совпадает с журналом запросов."""
+
+    task_id: str
+    journal: Path | None
+    run: int = 0
 
 
 class GenerationRunner:
@@ -74,12 +88,14 @@ class GenerationRunner:
         retry_base_delay: float = 2.0,
         sleep: Callable[[float], None] = time.sleep,
         verbose: bool = False,
+        progress_factory=None,
+        log=None,
         pricing: PriceTable | None = None,
         models: dict | None = None,
         params: dict | None = None,
     ):
         self.adapter_factory = adapter_factory
-        self.results_dir = results_dir or (PRISM / "results")
+        self.results_dir = results_dir or (holdout.storage(PRISM) / "results")
         self.distractors = (
             distractors  # {n_registers,...} | None — добавить шумовые объекты в схему
         )
@@ -88,6 +104,8 @@ class GenerationRunner:
         self.retry_base_delay = retry_base_delay
         self._sleep = sleep
         self.verbose = verbose
+        self.progress_factory = progress_factory
+        self.log = log
         self.pricing = pricing or load_pricing()
         gen = load_generation()  # каталог/параметры можно переопределить (тесты)
         self.models = models if models is not None else gen.models
@@ -101,9 +119,8 @@ class GenerationRunner:
         }
         self._warned_prices: set[str] = set()
         self._lock = threading.Lock()
-        self._progress_sink: Progress | None = (
-            None  # живой прогресс-бар (терминал) — сток _progress
-        )
+        self._observer = None
+        self.show_details = False
 
     # ── публичный API ────────────────────────────────────────────────────────
     def run_experiment(
@@ -114,22 +131,58 @@ class GenerationRunner:
         edition_name: str = "core",
         write: bool = True,
         resume: str | None = None,
+        release: str | None = None,
+        runs: int | None = None,
+        repeat_reason: str | None = None,
     ) -> ExperimentResult:
+        if release is None and holdout.current() == "open":
+            defaults = releases.defaults()
+            if defaults.default_release != defaults.legacy_release:
+                release = defaults.default_release
         edition = load_edition(edition_name)
         if edition.mode != "single-shot":  # издание.mode — одна кодогенерация на прогон
             raise NotImplementedError(
                 f"издание {edition_name}: mode={edition.mode!r} не реализован "
                 f"(поддержан single-shot)"
             )
-        tasks = [t for t in load_tasks(category=category) if task_ids is None or t.id in task_ids]
+        tasks = [
+            t
+            for t in load_tasks(category=category, release=release)
+            if task_ids is None or t.id in task_ids
+        ]
         keys = [k for k in (model_keys or list(self.models)) if k in self.models]
-        runs_per = max((self._runs_for(k) for k in keys), default=0)
+        if runs is not None and runs < 1:
+            raise ValueError("runs должен быть положительным")
 
-        exp_name = resume or f"experiment_{category}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        if holdout.current() != "open":
+            holdout.inside(holdout.storage(PRISM), self.results_dir)
+        if resume and Path(resume).name != resume:
+            raise ValueError("resume принимает только имя эксперимента")
+        if release and (not tasks or (task_ids and set(task_ids) - {t.id for t in tasks})):
+            raise ValueError("В выбранном разделе нет запрошенных задач")
+        exp_name = (
+            resume
+            or f"experiment_{category}_{(release or 'legacy')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        )
         files = Checkpoints(self.results_dir, exp_name)
+        planned_runs = {k: runs or self._runs_for(k) for k in keys}
+        runs_per = max(planned_runs.values(), default=0)
+        task_hashes, audit = prepare_plan(
+            tasks,
+            category=category,
+            release=release,
+            prompt=self.prompts.get(category, ""),
+            planned_runs=planned_runs,
+            repeat_reason=repeat_reason,
+            distractors=self.distractors,
+            resume=files if resume else None,
+        )
         exp = ExperimentResult(
             experiment_name=exp_name,
+            audit=audit,
             category=category,
+            release=release or "",
+            task_hashes=task_hashes,
             timestamp=datetime.now().isoformat(),
             models_used=[self.models[k].name for k in keys],
             tasks_count=len(tasks),
@@ -141,13 +194,19 @@ class GenerationRunner:
 
         # resume: уже завершённые пары пропускаем, их стоимость учитываем в счётчике
         done: dict[tuple[str, str], TaskResult] = {}
+        partial: dict[tuple[str, str], TaskResult] = {}
         meter = CostMeter(self.max_cost)
         if resume:
             for task, key in pairs:
                 tr = files.load_part(task.id, key, model_id=self.models[key].id)
-                if tr is not None and tr.runs and all(r.success for r in tr.runs):
-                    done[(task.id, key)] = tr
+                if tr is not None:
                     meter.add(tr.total_cost)
+                    if len(tr.runs) >= planned_runs[key] and all(
+                        r.completed for r in tr.runs[: planned_runs[key]]
+                    ):
+                        done[(task.id, key)] = tr
+                    else:
+                        partial[(task.id, key)] = tr
             if done:
                 self._progress(
                     f"  resume {exp_name}: готово {len(done)}/{len(pairs)} пар, "
@@ -158,6 +217,41 @@ class GenerationRunner:
         pending = [(t, k) for (t, k) in pairs if (t.id, k) not in done]
         if write:
             parts_dir.mkdir(parents=True, exist_ok=True)
+            if audit and not files.summary.exists():
+                files.save(exp)
+
+        prior = list(done.values()) + list(partial.values())
+        done_runs = sum(sum(r.completed for r in tr.runs) for tr in prior)
+        observer = (
+            self.progress_factory(
+                total_pairs=len(pairs),
+                release=release or releases.defaults().default_release,
+                details=self.show_details,
+                subtitle=f"Задач {len(tasks)} · моделей {len(keys)} · повторов до {runs_per} · потоков {self.concurrency}",
+                total_runs=sum(planned_runs[key] for _, key in pairs),
+                done_pairs=len(done),
+                done_runs=done_runs,
+                tokens_input=sum(
+                    r.tokens_input + r.context_tokens_input for tr in prior for r in tr.runs
+                ),
+                tokens_output=sum(
+                    r.tokens_output + r.context_tokens_output for tr in prior for r in tr.runs
+                ),
+                cost=sum(tr.total_cost for tr in prior),
+            )
+            if self.progress_factory
+            else None
+        )
+        events = (
+            GenerationEvents(
+                self.results_dir / f"{exp_name}.events.jsonl" if write else None,
+                observer,
+                len(done),
+                done_runs,
+            )
+            if self.verbose or observer
+            else None
+        )
 
         runtime = runtime_snapshot()
 
@@ -165,18 +259,46 @@ class GenerationRunner:
             if meter.exceeded():  # кап исчерпан → новые пары не запускаем
                 self._progress(
                     f"  ○ пропуск {task.name} · {self.models[key].name}: "
-                    f"бюджет ${self.max_cost} исчерпан",
+                    f"бюджет ≈ {rubles(self.max_cost)} исчерпан",
                     style="dim",
                 )
                 return (task.id, key), None
+            existing = partial.get((task.id, key))
+            if events is not None:
+                events.pair_start(task.id, task.name, key, self.models[key].name, planned_runs[key])
             sem = self._sems.get(self.models[key].access.adapter)
             if sem:
                 sem.acquire()
             try:
+                if sem and meter.exceeded():
+                    if events is not None:
+                        events.pair_done(task.id, key, False)
+                    return (task.id, key), None
                 tr = self._run_pair(
-                    task, key, self.models[key], category, edition.context, runtime=runtime
+                    task,
+                    key,
+                    self.models[key],
+                    category,
+                    edition.context,
+                    runtime=runtime,
+                    runs=runs,
+                    existing=existing,
+                    meter=meter,
+                    checkpoint=(lambda result: files.save_part(key, result)) if write else None,
+                    progress=events,
+                    context=RequestContext(
+                        task.id,
+                        self.results_dir / f"{exp_name}.openrouter.jsonl" if write else None,
+                    ),
                 )
+                if not tr.runs:
+                    if events is not None:
+                        events.pair_done(task.id, key, False)
+                    return (task.id, key), None
             except Exception as e:  # noqa: BLE001 — пара упала жёстко: не роняем прогон
+                if events is not None:
+                    events.stage(task.id, key, 0, f"ошибка: {str(e)[:55]}")
+                    events.pair_done(task.id, key, False)
                 self._progress(
                     f"  ● {task.name} · {self.models[key].name}: {e} — resume повторит",
                     style="red",
@@ -185,56 +307,47 @@ class GenerationRunner:
             finally:
                 if sem:
                     sem.release()
-            meter.add(tr.total_cost)
-            if not any(r.success for r in tr.runs):  # ни один прогон не удался (сеть/доступ) →
-                err = tr.runs[0].error if tr.runs else "нет прогонов"  # как исключение: не пишем,
+            if not audit and not any(r.completed for r in tr.runs):
+                err = tr.runs[0].error if tr.runs else "нет прогонов"
+                if events is not None:
+                    events.pair_done(task.id, key, False)
                 self._progress(
                     f"  ● {task.name} · {self.models[key].name}: генерация не удалась ({err})",
                     style="yellow",
                 )
-                return (task.id, key), None  # resume повторит; в эксперимент не попадёт
+                # Сохраняем расходы даже при отсутствии успешного ответа.
+                recorded = tr.total_tokens or tr.total_cost or any(r.api_requests for r in tr.runs)
+                return (task.id, key), tr if recorded else None
             if write:
                 files.save_part(key, tr)
+            if events is not None:
+                events.pair_done(task.id, key, all(r.completed for r in tr.runs))
             self._progress(f"  ● {task.name} · {self.models[key].name}", style="green")
             return (task.id, key), tr
 
-        results: dict[tuple[str, str], TaskResult] = dict(done)
+        results: dict[tuple[str, str], TaskResult] = {**done, **partial}
         if pending:
-            # Живой прогресс-бар по парам — только в интерактивном терминале при verbose;
-            # на не-tty (пайп/CI/перехват pytest) бар не поднимается, сообщения идут print.
-            bar = self.verbose and console.is_terminal
-            progress = (
-                Progress(
-                    TextColumn("  [progress.description]{task.description}"),
-                    BarColumn(),
-                    MofNCompleteColumn(),
-                    TextColumn("[dim]·[/dim] [green]${task.fields[cost]:.4f}[/green]"),
-                    TimeElapsedColumn(),
-                    console=console,
-                )
-                if bar
-                else nullcontext()
-            )
-            with progress:
-                bar_task = (
-                    progress.add_task("генерация", total=len(pending), cost=0.0) if bar else None
-                )
-                self._progress_sink = progress if bar else None
-                try:
+            self._observer = observer
+            try:
+                with events if events is not None else nullcontext():
                     with ThreadPoolExecutor(max_workers=max(1, self.concurrency)) as pool:
                         for pkey, tr in pool.map(lambda p: work(*p), pending):
                             if tr is not None:
                                 results[pkey] = tr
-                            if bar:
-                                progress.advance(bar_task)
-                                progress.update(
-                                    bar_task, cost=meter.spent
-                                )  # потрачено в реальном времени
-                finally:
-                    self._progress_sink = None
+            finally:
+                self._observer = None
 
         # сборка в исходном (детерминированном) порядке пар
         exp.task_results = [results[(t.id, k)] for (t, k) in pairs if (t.id, k) in results]
+        if audit:
+            exp.audit["missing"] = [
+                {"task": t.id, "model": key, "run_index": i, "reason": "no_successful_response"}
+                for t, key in pairs
+                for i in range(audit["planned_runs"][key])
+                if (t.id, key) not in results
+                or i >= len(results[t.id, key].runs)
+                or not results[t.id, key].runs[i].completed
+            ]
         exp.calculate_totals()
         if write:
             files.save(exp)
@@ -261,7 +374,27 @@ class GenerationRunner:
             bits = exp_name.split("_")
             category = bits[1] if len(bits) > 1 else ""
 
-        task_order = {t.id: i for i, t in enumerate(load_tasks(category=category))}
+        existing = files.summary
+        timestamp = datetime.now().isoformat()
+        audit = {}
+        release = ""
+        task_hashes = {}
+        if existing.exists():
+            try:
+                metadata = json.loads(existing.read_text(encoding="utf-8"))
+                timestamp = metadata.get("timestamp", timestamp)
+                audit = metadata.get("audit", {})
+                release = metadata.get("release", "")
+                task_hashes = metadata.get("task_hashes", {})
+            except (ValueError, OSError) as exc:
+                raise ValueError("Не удалось прочитать манифест эксперимента") from exc
+        holdout.check_record({"audit": audit})
+        task_order = {
+            t.id: i
+            for i, t in enumerate(
+                load_tasks(category=category, release=release or releases.defaults().legacy_release)
+            )
+        }
         key_order = {k: i for i, k in enumerate(self.models)}
         big = len(task_order) + len(key_order) + 1  # незнакомые — в хвост
 
@@ -283,19 +416,12 @@ class GenerationRunner:
             if r[3] not in self.models and r[4].model_name not in models_used:
                 models_used.append(r[4].model_name)
 
-        timestamp = datetime.now().isoformat()  # прежний timestamp рулона сохраняем
-        existing = files.summary
-        if existing.exists():
-            try:
-                timestamp = json.loads(existing.read_text(encoding="utf-8")).get(
-                    "timestamp", timestamp
-                )
-            except (ValueError, OSError):
-                pass
-
         exp = ExperimentResult(
             experiment_name=exp_name,
+            audit=audit,
             category=category,
+            release=release,
+            task_hashes=task_hashes,
             timestamp=timestamp,
             models_used=models_used,
             tasks_count=len({r[2] for r in loaded}),
@@ -308,18 +434,30 @@ class GenerationRunner:
         return exp
 
     def estimate(
-        self, category: str, model_keys: list[str] | None = None, task_ids: list[str] | None = None
+        self,
+        category: str,
+        model_keys: list[str] | None = None,
+        task_ids: list[str] | None = None,
+        release: str | None = None,
+        runs: int | None = None,
     ) -> dict:
         """Предполётная (грубая верхняя) оценка стоимости без вызовов сети."""
-        tasks = [t for t in load_tasks(category=category) if task_ids is None or t.id in task_ids]
+        tasks = [
+            t
+            for t in load_tasks(category=category, release=release)
+            if task_ids is None or t.id in task_ids
+        ]
         keys = [k for k in (model_keys or list(self.models)) if k in self.models]
         max_tokens = int(self.params.get("max_tokens", 4096))
-        pairs = [(self.models[k].id, self._runs_for(k)) for _ in tasks for k in keys]
+        pairs = [(self.models[k].id, runs or self._runs_for(k)) for _ in tasks for k in keys]
         est = estimate_cost(self.pricing, pairs, max_tokens)
         est["pairs"] = len(pairs)
         return est
 
     # ── одна пара (задача, модель) ─────────────────────────────────────────────
+    def _pair_adapter(self, key: str, entry: ModelEntry, context: RequestContext) -> Adapter:
+        return self.adapter_factory(key, entry)
+
     def _run_pair(
         self,
         task: Task,
@@ -327,27 +465,24 @@ class GenerationRunner:
         entry: ModelEntry,
         category: str,
         context_mode: str,
+        runs: int | None = None,
+        existing: TaskResult | None = None,
+        checkpoint: Callable[[TaskResult], None] | None = None,
         *,
+        context: RequestContext,
+        meter: CostMeter,
         runtime: dict[str, str | None],
+        progress: GenerationEvents | None = None,
     ) -> TaskResult:
-        adapter = self.adapter_factory(key, entry)
-        tr = TaskResult(
+        adapter = self._pair_adapter(key, entry, context)
+        tr = existing or TaskResult(
             task_id=task.id, task_name=task.name, model_id=entry.id, model_name=entry.name
         )
 
         # доставка метаданных для B задаётся изданием (edition.context)
-        context_text = ""
-        if category == "B":
-            ctx = self._gather_context(task, entry, adapter, context_mode)
-            context_text = ctx.context_text
-            tr.context_loaded = bool(ctx.objects_loaded)
-            tr.context_objects = ctx.objects_loaded
-            _, _, ctx_cost = self._cost(entry.id, ctx.tokens_input, ctx.tokens_output)
-            tr.context_analysis_cost = ctx_cost
-
-        messages = self._build_messages(category, task.prompt, context_text)
-
         seeds = self._seeds_for(key, entry)
+        if runs is not None:
+            seeds = (seeds + [None] * runs)[:runs]
         mp = self.params.get("model_params", {}).get(key, {})
         temperature = mp.get("temperature", 0.0)
         # потолок выхода: на модель (model_params.max_tokens) поверх общего. Нужен дорогим
@@ -355,26 +490,154 @@ class GenerationRunner:
         # 65536 у модели за $50/1M — это 655 ₽ заморозки на КАЖДЫЙ запрос.
         max_tokens = mp.get("max_tokens") or self.params.get("max_tokens", 4096)
 
+        def record(run: RunResult) -> None:
+            # Стоимость старых попыток уже включена в счётчик при resume.
+            tr.record_run(run)
+            meter.add(run.cost_total + run.context_cost)
+            if checkpoint:
+                checkpoint(tr)
+
         hashes: list[str] = []
         for i, seed in enumerate(seeds):
+            if i < len(tr.runs) and tr.runs[i].completed:
+                if tr.runs[i].response_hash:
+                    hashes.append(tr.runs[i].response_hash)
+                continue
+            if meter.exceeded():
+                break
+            context.run = i + 1
+            if progress is not None:
+                progress.stage(
+                    task.id, key, i + 1, "исследует метаданные" if category == "B" else "пишет код"
+                )
+            # Сеанс продолжаем, а расходы объединяем один раз при записи результата.
+            session_id = tr.runs[i].session_id if i < len(tr.runs) else None
+            calls = []
+            adapter = trial_adapter(
+                adapter, entry.access.adapter, calls, entry.access.endpoint, session_id=session_id
+            )
+            ctx = None
+            context_text = ""
+            context_elapsed = 0.0
+            if category == "B":
+                context_started = time.monotonic()
+
+                def context_event(kind: str, data: dict, run_number: int = i + 1) -> None:
+                    if progress is None:
+                        return
+                    if kind == "model_start":
+                        progress.stage(
+                            task.id,
+                            key,
+                            run_number,
+                            f"Метаданные · раунд {data['iteration']}/{data['max_iterations']}",
+                        )
+                    elif kind == "model_done":
+                        _, _, usage_cost = self._cost(
+                            entry.id, data["tokens_input"], data["tokens_output"]
+                        )
+                        progress.usage(
+                            task.id, key, data["tokens_input"], data["tokens_output"], usage_cost
+                        )
+                    elif kind == "tool_result":
+                        progress.tool(task.id, key, data["summary"])
+                    elif kind == "tool":
+                        label = {
+                            "list_objects": "список объектов",
+                            "search_objects": "поиск объектов",
+                            "get_object_structure": "структура",
+                            "finish_research": "исследование завершено",
+                        }.get(data["name"], data["name"])
+                        obj = data.get("object", "")
+                        progress.stage(
+                            task.id, key, run_number, f"{label}: {obj}" if obj else label
+                        )
+
+                ctx = self._gather_context(
+                    task,
+                    entry,
+                    adapter,
+                    context_mode,
+                    on_event=context_event if progress is not None else None,
+                )
+                context_elapsed = time.monotonic() - context_started
+                context_text = ctx.context_text
+                tr.context_loaded = tr.context_loaded or bool(ctx.objects_loaded)
+                tr.context_objects = list(dict.fromkeys(tr.context_objects + ctx.objects_loaded))
+                _, _, ctx_cost = self._cost(entry.id, ctx.tokens_input, ctx.tokens_output)
+                if not ctx.success:
+                    failed = RunResult(
+                        run_index=i,
+                        runtime=runtime,
+                        api_requests=calls,
+                        context_stop="api_error",
+                        context_trace=ctx.trace,
+                        context_objects=ctx.objects_loaded,
+                        context_tokens_total=ctx.tokens,
+                        context_tokens_input=ctx.tokens_input,
+                        context_tokens_output=ctx.tokens_output,
+                        context_elapsed_time=context_elapsed,
+                        context_cost=ctx_cost,
+                        seed=seed,
+                        temperature=temperature,
+                        success=False,
+                        error=f"поиск метаданных: {ctx.error}",
+                        generated_at=datetime.now().isoformat(timespec="seconds"),
+                    )
+                    record(failed)
+                    if progress is not None:
+                        progress.run_done(task.id, key, i + 1, False)
+                    continue
+            if progress is not None:
+                progress.stage(task.id, key, i + 1, "пишет решение")
+            messages = self._build_messages(category, task.prompt, context_text)
+
+            def report_retry(n: int, err: str, delay: float, run_number: int = i + 1) -> None:
+                if progress is not None:
+                    progress.stage(
+                        task.id, key, run_number, f"повтор запроса {n} через {delay:.0f}с"
+                    )
+                self._progress(
+                    f"  ↻ {task.id}×{key} попытка {n}: {err} — пауза {delay:.0f}с", style="dim"
+                )
+
+            def request_code(
+                seed=seed, current_messages=messages, run_number=i + 1, client=adapter
+            ):
+                if progress:
+                    progress.stage(task.id, key, run_number, "Генерация BSL · ожидание API")
+                return client.chat(
+                    entry.id,
+                    current_messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    seed=seed,
+                )
+
             out = with_retry(
-                lambda seed=seed: adapter.chat(
-                    entry.id, messages, temperature=temperature, max_tokens=max_tokens, seed=seed
-                ),
+                request_code,
                 retries=self.retries,
                 base_delay=self.retry_base_delay,
                 sleep=self._sleep,
-                on_retry=lambda n, err, d: self._progress(
-                    f"  ↻ {task.id}×{key} попытка {n}: {err} — пауза {d:.0f}с", style="dim"
-                ),
+                on_retry=report_retry,
             )
             ci, co, ct = self._cost(entry.id, out.tokens_input, out.tokens_output)
             run = RunResult(
                 run_index=i,
                 runtime=runtime,
+                api_requests=calls,
+                generation_messages=[m.to_openai() for m in messages],
+                context_stop=ctx.stop_reason if ctx else "",
+                context_trace=ctx.trace if ctx else [],
+                context_objects=ctx.objects_loaded if ctx else [],
+                context_tokens_total=ctx.tokens if ctx else 0,
+                context_tokens_input=ctx.tokens_input if ctx else 0,
+                context_tokens_output=ctx.tokens_output if ctx else 0,
+                context_elapsed_time=context_elapsed,
+                context_cost=ctx_cost if ctx else 0.0,
                 seed=seed,
                 temperature=temperature,
-                success=out.success,
+                success=out.success and bool(out.content.strip()),
                 response=out.content,
                 tokens_input=out.tokens_input,
                 tokens_output=out.tokens_output,
@@ -390,15 +653,18 @@ class GenerationRunner:
                 cost_input=ci,
                 cost_output=co,
                 cost_total=ct,
-                error=out.error,
+                error=out.error if out.content.strip() else out.error or "пустой ответ модели",
                 max_tokens=max_tokens,
                 reasoning_effort=entry.access.reasoning_effort or "",
                 generated_at=datetime.now().isoformat(timespec="seconds"),
             )
-            if out.success and out.content:
+            if run.completed:
                 run.response_hash = compute_hash(out.content)
                 hashes.append(run.response_hash)
-            tr.runs.append(run)
+            record(run)
+            if progress is not None:
+                progress.usage(task.id, key, out.tokens_input, out.tokens_output, ct)
+                progress.run_done(task.id, key, i + 1, run.completed)
 
         if hashes:
             stats = compare_hashes(hashes)
@@ -410,7 +676,6 @@ class GenerationRunner:
                     for k in ("total_runs", "match_rate", "most_common_hash", "most_common_count")
                 },
             )
-        tr.calculate_aggregates()
         return tr
 
     # ── вспомогательное ────────────────────────────────────────────────────────
@@ -426,13 +691,20 @@ class GenerationRunner:
                     )
         return self.pricing.cost(model_id, tokens_in, tokens_out)
 
-    def _gather_context(self, task: Task, entry: ModelEntry, adapter: Adapter, context_mode: str):
+    def _gather_context(
+        self,
+        task: Task,
+        entry: ModelEntry,
+        adapter: Adapter,
+        context_mode: str,
+        on_event: Callable[[str, dict], None] | None = None,
+    ):
         if context_mode != "agentic":  # издание core — agentic; прочие режимы — план
             raise NotImplementedError(f"context={context_mode!r} не реализован (поддержан agentic)")
         # без поддержки инструментов навигация по метаданным невозможна → без контекста
         if not entry.capabilities.get("supports_tools"):
-            return ContextResult(success=True)
-        spec = yaml.safe_load((task.dir / "config_spec.yaml").read_text(encoding="utf-8"))
+            return ContextResult(success=True, stop_reason="no_tools")
+        spec = read_yaml(task.dir / "config_spec.yaml")
         if self.distractors:
             from harness.synthconfig import add_distractors
 
@@ -441,14 +713,23 @@ class GenerationRunner:
             entry.capabilities.get("context_window", 15000)
         )  # бюджет контекста — из окна модели
         loader = AgenticContextLoader(
-            adapter, SpecMetadataProvider(spec), entry.id, max_context_chars=budget
+            adapter,
+            SpecMetadataProvider(spec),
+            entry.id,
+            max_context_chars=budget,
+            max_iterations=task.metadata_search.rounds,
+            max_objects=task.metadata_search.structures,
+            unique_structures=task.metadata_search.unique_structures,
+            on_event=on_event,
         )
         return loader.load(task.prompt)
 
     def _build_messages(
         self, category: str, task_prompt: str, context_text: str
     ) -> list[ChatMessage]:
-        system = self.prompts.get(category, "")
+        system = self.prompts[category]
+        if not system.strip():
+            raise ValueError(f"Пустой системный промпт категории {category}")
         if context_text:
             system = f"{system}\n\n# Метаданные конфигурации:\n{context_text}"
         return [ChatMessage.system(system), ChatMessage.user(task_prompt)]
@@ -470,6 +751,5 @@ class GenerationRunner:
     def _progress(self, msg: str, style: str | None = None) -> None:
         if not self.verbose:
             return
-        # печатаем НАД живым баром, не ломая его; на не-tty rich сам снимет цвет.
-        target = self._progress_sink.console if self._progress_sink is not None else console
-        target.print(msg, style=style, markup=False, highlight=False)
+        if self.log:
+            self.log(msg, style, self._observer)

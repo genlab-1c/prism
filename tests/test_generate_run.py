@@ -14,7 +14,7 @@ import pytest
 from harness.generate.hashing import compare_hashes, compute_hash, normalize_code
 from harness.generate.runner.engine import GenerationRunner
 from harness.generate.types import LLMResult, ToolCall
-from harness.loaders import ModelAccess, ModelEntry
+from harness.schemas.generation import ModelAccess, ModelEntry
 
 
 def _tc(call_id: str, tool: str, **args) -> ToolCall:
@@ -130,7 +130,7 @@ def test_seeds_used_for_seed_capable_model():
 
 
 def _entry(**caps):
-    from harness.loaders import ModelAccess, ModelEntry
+    from harness.schemas.generation import ModelAccess, ModelEntry
 
     return ModelEntry(
         id="m", name="M", vendor="v", access=ModelAccess(adapter="openrouter"), capabilities=caps
@@ -138,7 +138,7 @@ def _entry(**caps):
 
 
 def test_context_mode_must_be_agentic():
-    from harness.loaders import load_tasks
+    from harness.bank.tasks import load_tasks
 
     runner = _runner(adapter_factory=lambda k, e: ScriptedAdapter([]))
     task = next(t for t in load_tasks(category="B"))
@@ -147,7 +147,7 @@ def test_context_mode_must_be_agentic():
 
 
 def test_supports_tools_gates_agentic_context():
-    from harness.loaders import load_tasks
+    from harness.bank.tasks import load_tasks
 
     runner = _runner(adapter_factory=lambda k, e: ScriptedAdapter([]))
     task = next(t for t in load_tasks(category="B"))
@@ -192,6 +192,31 @@ def test_checkpoint_writes_parts_and_final(tmp_path):
     for part in parts:
         assert json.loads(part.read_text())["runs"][0]["runtime"]["python_version"]
     assert {p.stem for p in parts} == {"A1__claude", "A2__claude"}  # чекпойнт на пару
+
+
+def test_generate_progress_records_stages_and_saved_response(tmp_path):
+    script = [
+        _res(
+            tool_calls=[_tc("1", "get_object_structure", name="РегистрНакопления.ТоварыНаСкладах")]
+        ),
+        _res(tool_calls=[_tc("2", "finish_research", summary="готово")]),
+        _res(content=CODE),
+    ]
+    runner = _runner(
+        adapter_factory=lambda k, e: ScriptedAdapter(script), results_dir=tmp_path, verbose=True
+    )
+    exp = runner.run_experiment(
+        "B", model_keys=["claude"], task_ids=["B1"], release="prism-1.0-0626"
+    )
+    events = [
+        json.loads(line)
+        for line in (tmp_path / f"{exp.experiment_name}.events.jsonl").read_text().splitlines()
+    ]
+    assert {e["event"] for e in events} >= {"pair_start", "stage", "usage", "run_done", "pair_done"}
+    assert any(e.get("stage", "").startswith("структура") for e in events)
+    assert any(e["event"] == "run_done" and e["success"] for e in events)
+    assert exp.task_results[0].runs[0].response == CODE
+    assert all("response" not in e for e in events)  # полный ответ хранится только в чекпойнте
 
 
 def test_resume_skips_completed_pairs(tmp_path):
@@ -273,3 +298,95 @@ def test_leaderboard_view_ranks_models(capsys):
     out = capsys.readouterr().out
     assert "Лидерборд" in out
     assert out.index("Alpha") < out.index("Beta")  # Alpha (Q̄=10) выше Beta (Q̄=4)
+
+
+def test_runs_override_resumes_missing_attempts(tmp_path):
+    calls: list[str] = []
+    runner = _runner(adapter_factory=lambda k, e: CountingAdapter(calls), results_dir=tmp_path)
+    first = runner.run_experiment("A", model_keys=["claude"], task_ids=["A1"], runs=1)
+    assert len(calls) == 1
+    second = runner.run_experiment(
+        "A", model_keys=["claude"], task_ids=["A1"], runs=3, resume=first.experiment_name
+    )
+    assert len(calls) == 3
+    assert [r.run_index for r in second.task_results[0].runs] == [0, 1, 2]
+    runner.run_experiment(
+        "A", model_keys=["claude"], task_ids=["A1"], runs=3, resume=first.experiment_name
+    )
+    assert len(calls) == 3
+
+
+def test_metadata_trace_is_per_run():
+    script = []
+    for _ in range(2):
+        script.extend(
+            [
+                _res(
+                    tool_calls=[
+                        _tc("1", "get_object_structure", name="РегистрНакопления.ТоварыНаСкладах")
+                    ]
+                ),
+                _res(tool_calls=[_tc("2", "finish_research", summary="готово")]),
+                _res(content=CODE),
+            ]
+        )
+    runner = _runner(adapter_factory=lambda k, e: ScriptedAdapter(script))
+    exp = runner.run_experiment(
+        "B", model_keys=["claude"], task_ids=["B1"], runs=2, write=False, release="prism-1.0-0626"
+    )
+    runs = exp.task_results[0].runs
+    assert len(runs) == 2
+    assert all(r.context_trace and r.context_objects and r.context_elapsed_time >= 0 for r in runs)
+    assert all(any(e["kind"] == "tool" for e in r.context_trace) for r in runs)
+
+
+def test_failed_metadata_search_does_not_generate_code(tmp_path):
+    calls = []
+
+    class FailingAdapter:
+        def chat(self, *args, **kwargs):
+            calls.append(1)
+            return LLMResult.failure("HTTP 403: unavailable")
+
+    runner = _runner(adapter_factory=lambda key, entry: FailingAdapter(), results_dir=tmp_path)
+    exp = runner.run_experiment("B", model_keys=["claude"], task_ids=["B1"])
+    assert not exp.task_results and calls == [1]
+    part = next((tmp_path / f"{exp.experiment_name}.parts").glob("*.json"))
+    run = json.loads(part.read_text())["runs"][0]
+    assert not run["success"] and not run["response"]
+    assert run["error"].startswith("поиск метаданных:")
+
+
+def test_budget_stops_between_runs_and_resume_charges_only_new_runs(tmp_path, monkeypatch):
+    calls = []
+    runner = _runner(
+        adapter_factory=lambda *_: CountingAdapter(calls), results_dir=tmp_path, max_cost=1
+    )
+    monkeypatch.setattr(runner, "_cost", lambda *_: (0.25, 0.75, 1.0))
+    args = dict(category="A", model_keys=["claude"], task_ids=["A1"], runs=3)
+    exp = runner.run_experiment(**args)
+    assert len(calls) == exp.total_cost == 1
+    args["resume"] = exp.experiment_name
+    for limit in (1, 2, 3, 3):
+        runner.max_cost = limit
+        exp = runner.run_experiment(**args)
+        assert exp.total_cost == len(calls) == len(exp.task_results[0].runs) == limit
+
+
+def test_resume_unknown_experiment_never_starts_requests(tmp_path):
+    runner = _runner(
+        adapter_factory=lambda *_: pytest.fail("Запрос к модели"), results_dir=tmp_path
+    )
+    with pytest.raises(ValueError, match="манифеста"):
+        runner.run_experiment("A", ["claude"], ["A1"], resume="typo")
+
+
+def test_resume_rejects_changed_system_prompt(tmp_path):
+    runner = _runner(adapter_factory=lambda *_: CountingAdapter([]), results_dir=tmp_path)
+    args = dict(
+        category="B", model_keys=["claude"], task_ids=["P1-1-001"], release="prism-1.1-1226", runs=1
+    )
+    exp = runner.run_experiment(**args)
+    runner.prompts = {**runner.prompts, "B": "Другой промпт"}
+    with pytest.raises(ValueError, match="протокол"):
+        runner.run_experiment(**args, resume=exp.experiment_name)
