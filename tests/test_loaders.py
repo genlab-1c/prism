@@ -1,4 +1,4 @@
-"""Тесты слоя загрузчиков (harness/loaders.py).
+"""Тесты загрузки банка, метрик и конфигурации генерации.
 
 Два среза:
 1. Контракты реального репозитория — YAML в metrics/editions/generation/tasks
@@ -13,14 +13,10 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from harness.loaders import (
-    Edition,
-    load_constitution,
-    load_edition,
-    load_generation,
-    load_protocol_l1,
-    load_tasks,
-)
+from harness.bank.tasks import load_tasks
+from harness.generate.config import load_edition, load_generation
+from harness.schemas.generation import Edition
+from harness.score.metrics import load_constitution, load_protocol_l1
 from harness.score.quality import SCORER_TO_AXIS
 
 # ── фикстуры: грузим реальные контракты один раз ─────────────────────────────
@@ -131,8 +127,8 @@ def test_tasks_loaded(tasks):
 
 
 def test_fixed_prism_10_packages():
+    from harness import PRISM
     from harness.bank import releases
-    from harness.loaders import PRISM
 
     release = "prism-1.0-0626"
     assert releases.defaults(PRISM).legacy_release == release
@@ -212,3 +208,43 @@ def test_edition_missing_field_rejected():
     """Битый контракт издания падает на загрузке, а не глубоко в раннере."""
     with pytest.raises(ValidationError):
         Edition(name="x", mode="single-shot")  # нет context/scorers/leaderboard_view
+
+
+def test_task_authors():
+    from harness.bank.tasks import load_tasks
+    from harness.schemas.tasks import TaskAuthor
+
+    task = next(t for t in load_tasks(release="prism-1.1-1226") if t.id == "P1-1-001")
+    assert task.authors == [TaskAuthor(name="Данила Андреев", github="https://github.com/4dand")]
+    assert TaskAuthor(name="Автор").github is None
+    with pytest.raises(ValidationError):
+        TaskAuthor(name=" ")
+    with pytest.raises(ValidationError):
+        TaskAuthor(name="Автор", github="https://github.com/example/repo")
+
+
+def test_legacy_imports_reference_the_same_loaders():
+    from harness import PRISM, loaders
+    from harness.bank.tags import load_tags_vocab
+    from harness.bank.tasks import Task
+    from harness.score.metrics import load_error_taxonomy
+
+    assert loaders.PRISM == PRISM
+    assert loaders.Task is Task
+    assert loaders.load_tasks is load_tasks
+    assert loaders.load_tags_vocab is load_tags_vocab
+    assert loaders.load_generation is load_generation
+    assert loaders.load_edition is load_edition
+    assert loaders.load_protocol_l1 is load_protocol_l1
+    assert loaders.load_constitution is load_constitution
+    assert loaders.load_error_taxonomy is load_error_taxonomy
+
+
+def test_legacy_schema_and_yaml_imports():
+    from harness import loaders
+    from harness.schemas.releases import MetadataSearch
+    from harness.utils.yaml import read_yaml
+
+    assert loaders.MetadataSearch is MetadataSearch
+    assert loaders.read_yaml is read_yaml
+    assert set(loaders.__all__) == {name for name in vars(loaders) if not name.startswith("_")}
