@@ -8,6 +8,7 @@ harness/settings.py):
   yandexgpt     YANDEX_API_KEY + YANDEX_FOLDER_ID
   yandex_responses  YANDEX_API_KEY + YANDEX_FOLDER_ID (Responses API: gpt-oss и др.)
   naparnik      ONEC_NAPARNIK_API_KEY (публичный API code.1c.ai)
+  taotoken_coding  TAOTOKEN_CODING_API_KEY (TaoToken Coding, api.taotoken.net/coding/v1)
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ ADAPTERS = (
     "yandexgpt",
     "yandex_responses",
     "naparnik",
+    "taotoken_coding",
 )
 
 # Какие переменные окружения требует каждый адаптер, чтобы вообще построиться.
@@ -43,6 +45,7 @@ ADAPTER_REQUIRED_KEYS: dict[str, list[str]] = {
     "yandexgpt": ["YANDEX_API_KEY", "YANDEX_FOLDER_ID"],
     "yandex_responses": ["YANDEX_API_KEY", "YANDEX_FOLDER_ID"],
     "naparnik": ["ONEC_NAPARNIK_API_KEY"],
+    "taotoken_coding": ["TAOTOKEN_CODING_API_KEY"],
 }
 
 _OPENROUTER_BASE = "https://openrouter.ai/api/v1"
@@ -162,6 +165,19 @@ def build_adapter(
             base_url=endpoint or "https://code.1c.ai",
             transport=transport,
             timeout=max(timeout, 300),  # агент может выполнять серверные инструменты
+        )
+
+    if adapter_name == "taotoken_coding":
+        # TaoToken Coding — OpenAI-совместимый канал (api.taotoken.net/coding/v1),
+        # ключ из TAOTOKEN_CODING_API_KEY. Отдельный адаптер, а не openai_compat,
+        # потому что у канала своя переменная кред (AITUNNEL/Strata используют
+        # OPENAI_COMPAT_API_KEY).
+        return OpenAICompatAdapter(
+            base_url=endpoint or "https://api.taotoken.net/coding/v1",
+            api_key=_require(env, "TAOTOKEN_CODING_API_KEY", adapter_name),
+            transport=transport,
+            timeout=timeout,
+            reasoning_effort=reasoning_effort,
         )
 
     raise AdapterConfigError(f"неизвестный адаптер {adapter_name!r}; есть: {ADAPTERS}")
