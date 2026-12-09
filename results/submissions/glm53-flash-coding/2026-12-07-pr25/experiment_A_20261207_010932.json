@@ -1,0 +1,780 @@
+{
+  "experiment_name": "experiment_A_20261207_010932",
+  "category": "A",
+  "timestamp": "2026-12-07T01:09:32.881302",
+  "models_used": [
+    "GLM 5.3 Flash (Coding)"
+  ],
+  "tasks_count": 15,
+  "runs_per_task": 1,
+  "task_results": [
+    {
+      "task_id": "A10",
+      "task_name": "Вставка в отсортированный массив",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция ОбъединитьОтсортированныеМассивы(ИсходныйМассив, НовыеЗначения) Экспорт\n\t\n\tРезультат = Новый Массив;\n\t\n\tДля Каждого Элемент Из ИсходныйМассив Цикл\n\t\tРезультат.Добавить(Элемент);\n\tКонецЦикла;\n\t\n\tДля Каждого Элемент Из НовыеЗначения Цикл\n\t\tРезультат.Добавить(Элемент);\n\tКонецЦикла;\n\t\n\t// Сортировка вставками по возрастанию\n\tДля Индекс1 = 1 По Результат.Количество() - 1 Цикл\n\t\tТекущееЗначение = Результат[Индекс1];\n\t\tИндекс2 = Индекс1 - 1;\n\t\tПока Индекс2 >= 0 И Результат[Индекс2] > ТекущееЗначение Цикл\n\t\t\tРезультат[Индекс2 + 1] = Результат[Индекс2];\n\t\t\tИндекс2 = Индекс2 - 1;\n\t\tКонецЦикла;\n\t\tРезультат[Индекс2 + 1] = ТекущееЗначение;\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "592d08692d6ca5df3821786389f8562ed59dbf91bf5b60daebd32e2d0c7db875",
+          "tokens_input": 199,
+          "tokens_output": 300,
+          "tokens_total": 499,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 4.679831266403198,
+          "cost_input": 1.592e-05,
+          "cost_output": 7.5e-05,
+          "cost_total": 9.091999999999999e-05,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:37",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "592d08692d6ca5df3821786389f8562ed59dbf91bf5b60daebd32e2d0c7db875",
+        "most_common_count": 1,
+        "hashes": [
+          "592d08692d6ca5df3821786389f8562ed59dbf91bf5b60daebd32e2d0c7db875"
+        ]
+      },
+      "total_tokens": 499,
+      "total_cost": 9.091999999999999e-05,
+      "avg_time": 4.68
+    },
+    {
+      "task_id": "A11",
+      "task_name": "Рабочие дни между датами",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция ЧислоРабочихДней(НачалоПериода, КонецПериода, Праздники) Экспорт\n\n\tЕсли КонецПериода < НачалоПериода Тогда\n\t\tВозврат 0;\n\tКонецЕсли;\n\n\tНачалоПериода = НачалоДня(НачалоПериода);\n\tКонецПериода  = НачалоДня(КонецПериода);\n\n\tПраздникиБудни = Новый Массив;\n\tДля Каждого Праздник Из Праздники Цикл\n\t\tПраздник = НачалоДня(Праздник);\n\t\tЕсли Праздник >= НачалоПериода И Праздник <= КонецПериода\n\t\t\tИ ДеньНедели(Праздник) <= 5 Тогда\n\t\t\tПраздникиБудни.Добавить(Праздник);\n\t\tКонецЕсли;\n\tКонецЦикла;\n\n\tКоличествоРабочихДней = 0;\n\tТекущаяДата = НачалоПериода;\n\tПока ТекущаяДата <= КонецПериода Цикл\n\t\tЕсли ДеньНедели(ТекущаяДата) <= 5\n\t\t\tИ ПраздникиБудни.Найти(ТекущаяДата) = Неопределено Тогда\n\t\t\tКоличествоРабочихДней = КоличествоРабочихДней + 1;\n\t\tКонецЕсли;\n\t\tТекущаяДата = ТекущаяДата + 86400; // 1 день в секундах\n\tКонецЦикла;\n\n\tВозврат КоличествоРабочихДней;\n\nКонецФункции\n```",
+          "response_hash": "07e70a33d68cba664ae9de09a9f5737e29138378aa0475a7135d42d36149d148",
+          "tokens_input": 187,
+          "tokens_output": 394,
+          "tokens_total": 581,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 5.629634857177734,
+          "cost_input": 1.4959999999999999e-05,
+          "cost_output": 9.85e-05,
+          "cost_total": 0.00011345999999999999,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:38",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "07e70a33d68cba664ae9de09a9f5737e29138378aa0475a7135d42d36149d148",
+        "most_common_count": 1,
+        "hashes": [
+          "07e70a33d68cba664ae9de09a9f5737e29138378aa0475a7135d42d36149d148"
+        ]
+      },
+      "total_tokens": 581,
+      "total_cost": 0.00011345999999999999,
+      "avg_time": 5.63
+    },
+    {
+      "task_id": "A12",
+      "task_name": "Убрать все вхождения значения",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция УдалитьЭлементыПоЗначению(ИсходныйМассив, Значение) Экспорт\n\t\n\tРезультат = Новый Массив;\n\t\n\tДля Каждого Элемент Из ИсходныйМассив Цикл\n\t\tЕсли Элемент <> Значение Тогда\n\t\t\tРезультат.Добавить(Элемент);\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "514886c3b92dab7c547fe8bb24c0ef62f7b7ced1b6e5744b2ed8535933250be8",
+          "tokens_input": 155,
+          "tokens_output": 109,
+          "tokens_total": 264,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 2.655107259750366,
+          "cost_input": 1.24e-05,
+          "cost_output": 2.725e-05,
+          "cost_total": 3.965e-05,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:35",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "514886c3b92dab7c547fe8bb24c0ef62f7b7ced1b6e5744b2ed8535933250be8",
+        "most_common_count": 1,
+        "hashes": [
+          "514886c3b92dab7c547fe8bb24c0ef62f7b7ced1b6e5744b2ed8535933250be8"
+        ]
+      },
+      "total_tokens": 264,
+      "total_cost": 3.965e-05,
+      "avg_time": 2.655
+    },
+    {
+      "task_id": "A13",
+      "task_name": "Максимальная сумма подмассива",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция МаксимальнаяСуммаПодмассива(Массив)\n\t\n\tЕсли Массив.Количество() = 0 Тогда\n\t\tВозврат 0;\n\tКонецЕсли;\n\t\n\tМаксТекущий = Массив[0];\n\tМаксГлобальный = Массив[0];\n\t\n\tДля Индекс = 1 По Массив.Количество() - 1 Цикл\n\t\t\n\t\tЭлемент = Массив[Индекс];\n\t\tМаксТекущий = Макс(Элемент, МаксТекущий + Элемент);\n\t\tМаксГлобальный = Макс(МаксГлобальный, МаксТекущий);\n\t\t\n\tКонецЦикла;\n\t\n\tВозврат МаксГлобальный;\n\t\nКонецФункции\n```",
+          "response_hash": "c4eae1ceef1098477fe7e9c986ac8047f486ee842dec6fb71746a4b4308cece9",
+          "tokens_input": 196,
+          "tokens_output": 184,
+          "tokens_total": 380,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 3.228863000869751,
+          "cost_input": 1.568e-05,
+          "cost_output": 4.6e-05,
+          "cost_total": 6.167999999999999e-05,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:36",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "c4eae1ceef1098477fe7e9c986ac8047f486ee842dec6fb71746a4b4308cece9",
+        "most_common_count": 1,
+        "hashes": [
+          "c4eae1ceef1098477fe7e9c986ac8047f486ee842dec6fb71746a4b4308cece9"
+        ]
+      },
+      "total_tokens": 380,
+      "total_cost": 6.167999999999999e-05,
+      "avg_time": 3.229
+    },
+    {
+      "task_id": "A14",
+      "task_name": "Развернуть порядок слов",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция СловаВОбратномПорядке(ИсходнаяСтрока)\n\t\n\tСлова = СтрРазделить(ИсходнаяСтрока, \" \", Ложь);\n\tСлова = СтрРазделить(СтрСоединить(Слова, \" \"), \" \", Ложь);\n\t\n\tРезультат = \"\";\n\tДля Индекс = 1 По Слова.Количество() Цикл\n\t\tЕсли Результат <> \"\" Тогда\n\t\t\tРезультат = Результат + \" \";\n\t\tКонецЕсли;\n\t\tРезультат = Результат + Слова[Слова.Количество() - Индекс];\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "4d0d5983b395b07cc9b661aa3bae6a93e0cfe59f46eb286c370db25984a67b4a",
+          "tokens_input": 197,
+          "tokens_output": 171,
+          "tokens_total": 368,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 3.324960947036743,
+          "cost_input": 1.5759999999999998e-05,
+          "cost_output": 4.275e-05,
+          "cost_total": 5.851e-05,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:38",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "4d0d5983b395b07cc9b661aa3bae6a93e0cfe59f46eb286c370db25984a67b4a",
+        "most_common_count": 1,
+        "hashes": [
+          "4d0d5983b395b07cc9b661aa3bae6a93e0cfe59f46eb286c370db25984a67b4a"
+        ]
+      },
+      "total_tokens": 368,
+      "total_cost": 5.851e-05,
+      "avg_time": 3.325
+    },
+    {
+      "task_id": "A15",
+      "task_name": "Возведение в степень по модулю",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция СтепеньПоМодулю(Основание, Показатель, Модуль) Экспорт\n\t\n\tЕсли Модуль = 1 Тогда\n\t\tВозврат 0;\n\tКонецЕсли;\n\t\n\tРезультат = 1;\n\tОснование = Основание % Модуль;\n\t\n\tПока Показатель > 0 Цикл\n\t\t\n\t\tЕсли Показатель % 2 = 1 Тогда\n\t\t\tРезультат = (Результат * Основание) % Модуль;\n\t\tКонецЕсли;\n\t\t\n\t\tОснование = (Основание * Основание) % Модуль;\n\t\tПоказатель = Цел(Показатель / 2);\n\t\t\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "64af45ef425f835922638197a9928fa4a72546f32d78979864ca19eeb7f0d0fb",
+          "tokens_input": 221,
+          "tokens_output": 180,
+          "tokens_total": 401,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 2.9864089488983154,
+          "cost_input": 1.768e-05,
+          "cost_output": 4.5e-05,
+          "cost_total": 6.268e-05,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:39",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "64af45ef425f835922638197a9928fa4a72546f32d78979864ca19eeb7f0d0fb",
+        "most_common_count": 1,
+        "hashes": [
+          "64af45ef425f835922638197a9928fa4a72546f32d78979864ca19eeb7f0d0fb"
+        ]
+      },
+      "total_tokens": 401,
+      "total_cost": 6.268e-05,
+      "avg_time": 2.986
+    },
+    {
+      "task_id": "A1",
+      "task_name": "Группировка таблицы значений",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция СгруппироватьТаблицуЗначений(ТаблицаИсточник, ИмяКолонкиГруппировки, ИмяКолонкиСуммы) Экспорт\n\t\n\tРезультат = Новый ТаблицаЗначений;\n\tРезультат.Колонки.Добавить(ИмяКолонкиГруппировки, ТаблицаИсточник.Колонки[ИмяКолонкиГруппировки].ТипЗначения);\n\tРезультат.Колонки.Добавить(ИмяКолонкиСуммы, Новый ОписаниеТипов(\"Число\"));\n\t\n\tСоответствие = Новый Соответствие;\n\t\n\tДля Каждого Строка Из ТаблицаИсточник Цикл\n\t\tКлюч = Строка[ИмяКолонкиГруппировки];\n\t\tСтрокаРезультата = Соответствие[Ключ];\n\t\tЕсли СтрокаРезультата = Неопределено Тогда\n\t\t\tСтрокаРезультата = Результат.Добавить();\n\t\t\tСтрокаРезультата[ИмяКолонкиГруппировки] = Ключ;\n\t\t\tСтрокаРезультата[ИмяКолонкиСуммы] = 0;\n\t\t\tСоответствие.Вставить(Ключ, СтрокаРезультата);\n\t\tКонецЕсли;\n\t\tСтрокаРезультата[ИмяКолонкиСуммы] = СтрокаРезультата[ИмяКолонкиСуммы] + Строка[ИмяКолонкиСуммы];\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "e069c10552ab7b0c6811f58a3eb42a2bac6f0137e1c5ce43bd42351592f9eca0",
+          "tokens_input": 154,
+          "tokens_output": 377,
+          "tokens_total": 531,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 7.010454177856445,
+          "cost_input": 1.232e-05,
+          "cost_output": 9.425e-05,
+          "cost_total": 0.00010657,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:44",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "e069c10552ab7b0c6811f58a3eb42a2bac6f0137e1c5ce43bd42351592f9eca0",
+        "most_common_count": 1,
+        "hashes": [
+          "e069c10552ab7b0c6811f58a3eb42a2bac6f0137e1c5ce43bd42351592f9eca0"
+        ]
+      },
+      "total_tokens": 531,
+      "total_cost": 0.00010657,
+      "avg_time": 7.01
+    },
+    {
+      "task_id": "A2",
+      "task_name": "Уникальные элементы массива",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция УникальныеЭлементыМассива(Массив) Экспорт\n\t\n\tРезультат = Новый Массив;\n\tУжеЕсть = Новый Соответствие;\n\t\n\tДля Каждого Элемент Из Массив Цикл\n\t\tЕсли УжеЕсть[Элемент] = Неопределено Тогда\n\t\t\tУжеЕсть.Вставить(Элемент, Истина);\n\t\t\tРезультат.Добавить(Элемент);\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "931624c9e92d71e95ba1a4b54b0dd76c375cd8b7d9d95dac95b44b7bef6b72ea",
+          "tokens_input": 139,
+          "tokens_output": 140,
+          "tokens_total": 279,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 4.4798712730407715,
+          "cost_input": 1.112e-05,
+          "cost_output": 3.5e-05,
+          "cost_total": 4.612e-05,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:42",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "931624c9e92d71e95ba1a4b54b0dd76c375cd8b7d9d95dac95b44b7bef6b72ea",
+        "most_common_count": 1,
+        "hashes": [
+          "931624c9e92d71e95ba1a4b54b0dd76c375cd8b7d9d95dac95b44b7bef6b72ea"
+        ]
+      },
+      "total_tokens": 279,
+      "total_cost": 4.612e-05,
+      "avg_time": 4.48
+    },
+    {
+      "task_id": "A3",
+      "task_name": "Объединение пересекающихся интервалов",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция ОбъединитьИнтервалы(Интервалы) Экспорт\n\t\n\tРезультат = Новый Массив;\n\t\n\tЕсли Интервалы.Количество() = 0 Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\t\n\t// Сортировка по началу\n\tДля Индекс1 = 0 По Интервалы.Количество() - 2 Цикл\n\t\tДля Индекс2 = 0 По Интервалы.Количество() - 2 - Индекс1 Цикл\n\t\t\tЕсли Интервалы[Индекс2][0] > Интервалы[Индекс2 + 1][0] Тогда\n\t\t\t\tВременный = Интервалы[Индекс2];\n\t\t\t\tИнтервалы[Индекс2] = Интервалы[Индекс2 + 1];\n\t\t\t\tИнтервалы[Индекс2 + 1] = Временный;\n\t\t\tКонецЕсли;\n\t\tКонецЦикла;\n\tКонецЦикла;\n\t\n\tТекущийНачало = Интервалы[0][0];\n\tТекущийКонец = Интервалы[0][1];\n\t\n\tДля Индекс = 1 По Интервалы.Количество() - 1 Цикл\n\t\tНачало = Интервалы[Индекс][0];\n\t\tКонец = Интервалы[Индекс][1];\n\t\t\n\t\tЕсли Начало <= ТекущийКонец Тогда\n\t\t\tЕсли Конец > ТекущийКонец Тогда\n\t\t\t\tТекущийКонец = Конец;\n\t\t\tКонецЕсли;\n\t\tИначе\n\t\t\tНовыйИнтервал = Новый Массив;\n\t\t\tНовыйИнтервал.Добавить(ТекущийНачало);\n\t\t\tНовыйИнтервал.Добавить(ТекущийКонец);\n\t\t\tРезультат.Добавить(НовыйИнтервал);\n\t\t\t\n\t\t\tТекущийНачало = Начало;\n\t\t\tТекущийКонец = Конец;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tНовыйИнтервал = Новый Массив;\n\tНовыйИнтервал.Добавить(ТекущийНачало);\n\tНовыйИнтервал.Добавить(ТекущийКонец);\n\tРезультат.Добавить(НовыйИнтервал);\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "8a3d4579b6657e15231a5c828bc6e07aa075101d032a878d43ed6357cd138c57",
+          "tokens_input": 200,
+          "tokens_output": 518,
+          "tokens_total": 718,
+          "tokens_reasoning": 0,
+          "tokens_cached": 64,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 8.376339197158813,
+          "cost_input": 1.6000000000000003e-05,
+          "cost_output": 0.0001295,
+          "cost_total": 0.0001455,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:47",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "8a3d4579b6657e15231a5c828bc6e07aa075101d032a878d43ed6357cd138c57",
+        "most_common_count": 1,
+        "hashes": [
+          "8a3d4579b6657e15231a5c828bc6e07aa075101d032a878d43ed6357cd138c57"
+        ]
+      },
+      "total_tokens": 718,
+      "total_cost": 0.0001455,
+      "avg_time": 8.376
+    },
+    {
+      "task_id": "A4",
+      "task_name": "Скользящее среднее",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция СкользящиеСредние(МассивЧисел, Окно) Экспорт\n\t\n\tРезультат = Новый Массив;\n\t\n\tЕсли Окно > МассивЧисел.Количество() Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\t\n\tДля Индекс = 0 По МассивЧисел.Количество() - Окно Цикл\n\t\t\n\t\tСумма = 0;\n\t\tДля Сдвиг = 0 По Окно - 1 Цикл\n\t\t\tСумма = Сумма + МассивЧисел[Индекс + Сдвиг];\n\t\tКонецЦикла;\n\t\t\n\t\tРезультат.Добавить(Сумма / Окно);\n\t\t\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "f13cbe356d26cc7e7031627478b92e19ec2f6bd6adc7451974c1a2a2d2707f41",
+          "tokens_input": 161,
+          "tokens_output": 192,
+          "tokens_total": 353,
+          "tokens_reasoning": 0,
+          "tokens_cached": 64,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 4.603056192398071,
+          "cost_input": 1.288e-05,
+          "cost_output": 4.8e-05,
+          "cost_total": 6.088e-05,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:43",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "f13cbe356d26cc7e7031627478b92e19ec2f6bd6adc7451974c1a2a2d2707f41",
+        "most_common_count": 1,
+        "hashes": [
+          "f13cbe356d26cc7e7031627478b92e19ec2f6bd6adc7451974c1a2a2d2707f41"
+        ]
+      },
+      "total_tokens": 353,
+      "total_cost": 6.088e-05,
+      "avg_time": 4.603
+    },
+    {
+      "task_id": "A5",
+      "task_name": "Частота слов",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция ПодсчитатьСлова(Текст) Экспорт\n\t\n\tРезультат = Новый Структура;\n\t\n\tЕсли ПустаяСтрока(Текст) Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\t\n\tТекстНижний = НРег(Текст);\n\t\n\t// Заменяем знаки препинания на пробелы\n\tЗнакиПрепинания = \".,;:!?-—()[]{}\"\"'«»/\\<>|+*=~%#$@^&_№\";\n\t\n\tДля НомерСимвола = 1 По СтрДлина(ЗнакиПрепинания) Цикл\n\t\tСимвол = Сред(ЗнакиПрепинания, НомерСимвола, 1);\n\t\tТекстНижний = СтрЗаменить(ТекстНижний, Символ, \" \");\n\tКонецЦикла;\n\t\n\t// Разбиваем на слова\n\tМассивСлов = СтрРазделить(ТекстНижний, \" \", Ложь);\n\t\n\tДля Каждого Слово Из МассивСлов Цикл\n\t\t\n\t\tСлово = СокрЛП(Слово);\n\t\t\n\t\tЕсли ПустаяСтрока(Слово) Тогда\n\t\t\tПродолжить;\n\t\tКонецЕсли;\n\t\t\n\t\tЕсли Результат.Свойство(Слово) Тогда\n\t\t\tРезультат.Вставить(Слово, Результат[Слово] + 1);\n\t\tИначе\n\t\t\tРезультат.Вставить(Слово, 1);\n\t\tКонецЕсли;\n\t\t\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "794ef0b9d5ae280463f1e1f01107431122ae28cd54c1784037b1661444ed5f35",
+          "tokens_input": 159,
+          "tokens_output": 400,
+          "tokens_total": 559,
+          "tokens_reasoning": 0,
+          "tokens_cached": 64,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 6.1927385330200195,
+          "cost_input": 1.272e-05,
+          "cost_output": 0.0001,
+          "cost_total": 0.00011272,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:49",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "794ef0b9d5ae280463f1e1f01107431122ae28cd54c1784037b1661444ed5f35",
+        "most_common_count": 1,
+        "hashes": [
+          "794ef0b9d5ae280463f1e1f01107431122ae28cd54c1784037b1661444ed5f35"
+        ]
+      },
+      "total_tokens": 559,
+      "total_cost": 0.00011272,
+      "avg_time": 6.193
+    },
+    {
+      "task_id": "A6",
+      "task_name": "Расстояние Левенштейна",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция РасстояниеЛевенштейна(Строка1, Строка2)\n\n\tДлина1 = СтрДлина(Строка1);\n\tДлина2 = СтрДлина(Строка2);\n\n\tЕсли Длина1 = 0 Тогда\n\t\tВозврат Длина2;\n\tКонецЕсли;\n\tЕсли Длина2 = 0 Тогда\n\t\tВозврат Длина1;\n\tКонецЕсли;\n\n\tПредыдущаяСтрока = Новый Массив(Длина2 + 1);\n\tТекущаяСтрока = Новый Массив(Длина2 + 1);\n\n\tДля Индекс2 = 0 По Длина2 Цикл\n\t\tПредыдущаяСтрока[Индекс2] = Индекс2;\n\tКонецЦикла;\n\n\tДля Индекс1 = 1 По Длина1 Цикл\n\n\t\tТекущаяСтрока[0] = Индекс1;\n\n\t\tДля Индекс2 = 1 По Длина2 Цикл\n\n\t\t\tСтоимостьЗамены = 1;\n\t\t\tЕсли Сред(Строка1, Индекс1, 1) = Сред(Строка2, Индекс2, 1) Тогда\n\t\t\t\tСтоимостьЗамены = 0;\n\t\t\tКонецЕсли;\n\n\t\t\tУдаление = ПредыдущаяСтрока[Индекс2] + 1;\n\t\t\tВставка = ТекущаяСтрока[Индекс2 - 1] + 1;\n\t\t\tЗамена = ПредыдущаяСтрока[Индекс2 - 1] + СтоимостьЗамены;\n\n\t\t\tМинимум = Удаление;\n\t\t\tЕсли Вставка < Минимум Тогда\n\t\t\t\tМинимум = Вставка;\n\t\t\tКонецЕсли;\n\t\t\tЕсли Замена < Минимум Тогда\n\t\t\t\tМинимум = Замена;\n\t\t\tКонецЕсли;\n\n\t\t\tТекущаяСтрока[Индекс2] = Минимум;\n\n\t\tКонецЦикла;\n\n\t\tВременнаяСтрока = ПредыдущаяСтрока;\n\t\tПредыдущаяСтрока = ТекущаяСтрока;\n\t\tТекущаяСтрока = ВременнаяСтрока;\n\n\tКонецЦикла;\n\n\tВозврат ПредыдущаяСтрока[Длина2];\n\nКонецФункции\n```",
+          "response_hash": "d53c12aee6d80906a9248d787f6e91fcbc2f9147a2df28ac4465dc865dd1d6ad",
+          "tokens_input": 131,
+          "tokens_output": 538,
+          "tokens_total": 669,
+          "tokens_reasoning": 0,
+          "tokens_cached": 64,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 6.354212045669556,
+          "cost_input": 1.0480000000000001e-05,
+          "cost_output": 0.0001345,
+          "cost_total": 0.00014497999999999998,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:09:50",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "d53c12aee6d80906a9248d787f6e91fcbc2f9147a2df28ac4465dc865dd1d6ad",
+        "most_common_count": 1,
+        "hashes": [
+          "d53c12aee6d80906a9248d787f6e91fcbc2f9147a2df28ac4465dc865dd1d6ad"
+        ]
+      },
+      "total_tokens": 669,
+      "total_cost": 0.00014497999999999998,
+      "avg_time": 6.354
+    },
+    {
+      "task_id": "A7",
+      "task_name": "RLE-сжатие строки",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция RLEСжать(Строка) Экспорт\n\tЕсли СтрДлина(Строка) = 0 Тогда\n\t\tВозврат \"\";\n\tКонецЕсли;\n\n\tРезультат = \"\";\n\tТекущийСимвол = Сред(Строка, 1, 1);\n\tСчетчик = 1;\n\n\tДля Индекс = 2 По СтрДлина(Строка) Цикл\n\t\tСимвол = Сред(Строка, Индекс, 1);\n\t\tЕсли Символ = ТекущийСимвол Тогда\n\t\t\tСчетчик = Счетчик + 1;\n\t\tИначе\n\t\t\tРезультат = Результат + ТекущийСимвол + Формат(Счетчик, \"ЧГ=0\");\n\t\t\tТекущийСимвол = Символ;\n\t\t\tСчетчик = 1;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\n\tРезультат = Результат + ТекущийСимвол + Формат(Счетчик, \"ЧГ=0\");\n\n\tВозврат Результат;\nКонецФункции\n```",
+          "response_hash": "47068dbb8ae3b1cb5772a354a815648ce66e81dde4886f5ee433e7e27986277d",
+          "tokens_input": 177,
+          "tokens_output": 260,
+          "tokens_total": 437,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 47.791234254837036,
+          "cost_input": 1.416e-05,
+          "cost_output": 6.5e-05,
+          "cost_total": 7.916e-05,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:10:32",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "47068dbb8ae3b1cb5772a354a815648ce66e81dde4886f5ee433e7e27986277d",
+        "most_common_count": 1,
+        "hashes": [
+          "47068dbb8ae3b1cb5772a354a815648ce66e81dde4886f5ee433e7e27986277d"
+        ]
+      },
+      "total_tokens": 437,
+      "total_cost": 7.916e-05,
+      "avg_time": 47.791
+    },
+    {
+      "task_id": "A8",
+      "task_name": "Проверка анаграмм",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция ЯвляютсяАнаграммами(Строка1, Строка2) Экспорт\n\t\n\tОчиститьСтроку1 = СтрЗаменить(ВРег(Строка1), \" \", \"\");\n\tОчиститьСтроку2 = СтрЗаменить(ВРег(Строка2), \" \", \"\");\n\t\n\tЕсли СтрДлина(ОчиститьСтроку1) <> СтрДлина(ОчиститьСтроку2) Тогда\n\t\tВозврат Ложь;\n\tКонецЕсли;\n\t\n\tМассив1 = СтрРазделить(ОчиститьСтроку1, \"\", Ложь);\n\tМассив2 = СтрРазделить(ОчиститьСтроку2, \"\", Ложь);\n\t\n\tМассив1.Сортировать();\n\tМассив2.Сортировать();\n\t\n\tВозврат СтрСоединить(Массив1) = СтрСоединить(Массив2);\n\t\nКонецФункции\n```",
+          "response_hash": "d8c023f1c9c8d2e2cd037769a78289d8c23acc94ea4a4eb9d64289da03310c6d",
+          "tokens_input": 141,
+          "tokens_output": 231,
+          "tokens_total": 372,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 44.837172985076904,
+          "cost_input": 1.128e-05,
+          "cost_output": 5.775e-05,
+          "cost_total": 6.903000000000001e-05,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:10:32",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "d8c023f1c9c8d2e2cd037769a78289d8c23acc94ea4a4eb9d64289da03310c6d",
+        "most_common_count": 1,
+        "hashes": [
+          "d8c023f1c9c8d2e2cd037769a78289d8c23acc94ea4a4eb9d64289da03310c6d"
+        ]
+      },
+      "total_tokens": 372,
+      "total_cost": 6.903000000000001e-05,
+      "avg_time": 44.837
+    },
+    {
+      "task_id": "A9",
+      "task_name": "Простые числа до границы",
+      "model_id": "GLM-5.3-Flash",
+      "model_name": "GLM 5.3 Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```bsl\nФункция ПростыеЧислаДоГраницы(Граница) Экспорт\n\t\n\tРезультат = Новый Массив;\n\t\n\tЕсли Граница < 2 Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\t\n\tРешето = Новый Массив(Граница + 1);\n\tДля Индекс = 0 По Граница Цикл\n\t\tРешето[Индекс] = Истина;\n\tКонецЦикла;\n\tРешето[0] = Ложь;\n\tРешето[1] = Ложь;\n\t\n\tКвКор = Цел(Sqrt(Граница));\n\t\n\tДля Число = 2 По КвКор Цикл\n\t\tЕсли Решето[Число] Тогда\n\t\t\tКратное = Число * Число;\n\t\t\tПока Кратное <= Граница Цикл\n\t\t\t\tРешето[Кратное] = Ложь;\n\t\t\t\tКратное = Кратное + Число;\n\t\t\tКонецЦикла;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tДля Число = 2 По Граница Цикл\n\t\tЕсли Решето[Число] Тогда\n\t\t\tРезультат.Добавить(Число);\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "ec06eaad4ceb4c35601c7e02c6bffea3a146e95b9f6d0c603c63a4960f03958f",
+          "tokens_input": 148,
+          "tokens_output": 330,
+          "tokens_total": 478,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 43.60608959197998,
+          "cost_input": 1.184e-05,
+          "cost_output": 8.25e-05,
+          "cost_total": 9.434e-05,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T01:10:32",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "ec06eaad4ceb4c35601c7e02c6bffea3a146e95b9f6d0c603c63a4960f03958f",
+        "most_common_count": 1,
+        "hashes": [
+          "ec06eaad4ceb4c35601c7e02c6bffea3a146e95b9f6d0c603c63a4960f03958f"
+        ]
+      },
+      "total_tokens": 478,
+      "total_cost": 9.434e-05,
+      "avg_time": 43.606
+    }
+  ],
+  "total_tokens": 6889,
+  "total_cost": 0.0012862,
+  "total_time": 0.0
+}
