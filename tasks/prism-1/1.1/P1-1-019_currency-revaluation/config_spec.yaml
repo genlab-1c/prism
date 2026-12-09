@@ -1,0 +1,42 @@
+catalogs:
+  Валюты: { hierarchical: false }
+  БанковскиеСчета: { hierarchical: false }
+  Кассы: { hierarchical: false }
+constants:
+  БазоваяВалюта: { type: СправочникСсылка.Валюты }
+documents:
+  ВводДенежныхОстатков:
+    registers: [ДенежныеСредства]
+  КассоваяОперация:
+    registers: [КассовыеОстатки]
+accumulation_registers:
+  ДенежныеСредства:
+    register_type: Balance
+    dimensions:
+      Счет: { type: СправочникСсылка.БанковскиеСчета }
+      Валюта: { type: СправочникСсылка.Валюты }
+    resources:
+      СуммаВал: { type: Число, length: 15, precision: 2 }
+      СуммаРуб: { type: Число, length: 15, precision: 2 }
+  КассовыеОстатки:
+    register_type: Balance
+    dimensions:
+      Касса: { type: СправочникСсылка.Кассы }
+      Валюта: { type: СправочникСсылка.Валюты }
+    resources:
+      СуммаВал: { type: Число, length: 15, precision: 2 }
+information_registers:
+  КурсыВалют:
+    periodicity: Day
+    dimensions:
+      Валюта: { type: СправочникСсылка.Валюты }
+    resources:
+      Курс: { type: Число, length: 15, precision: 4 }
+      Кратность: { type: Число, length: 10, precision: 0 }
+  ПлановыеКурсы:
+    periodicity: Day
+    dimensions:
+      Валюта: { type: СправочникСсылка.Валюты }
+    resources:
+      Курс: { type: Число, length: 15, precision: 4 }
+      Кратность: { type: Число, length: 10, precision: 0 }
