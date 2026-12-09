@@ -21,8 +21,17 @@ import os
 import sys
 from pathlib import Path
 
-from harness import check, orchestrate
-from harness.ui import ACCENT, brand_title, console, print_logo, print_status_sections
+# Форк-патч (рабочий форк под Windows): .env подгружается ДО импорта модулей харнесса.
+# Причина: рантайм-переменные PRISM_* (PRISM_ONEC_RUNNER, PRISM_BSL, PRISM_JAVA, таймауты)
+# читаются «сырым» os.environ.get на уровне модуля — в снимок импорта. Прежний вызов
+# load_runtime_env() внутри main() (он остался ниже) происходит уже после этих импортов,
+# поэтому из .env такие переменные не действовали: действовали только заданные оболочкой.
+from harness.settings import load_runtime_env as _load_runtime_env  # noqa: E402
+
+_load_runtime_env()  # noqa: E402
+
+from harness import check, orchestrate  # noqa: E402
+from harness.ui import ACCENT, brand_title, console, print_logo, print_status_sections  # noqa: E402
 
 try:  # версия из метаданных установленного пакета (pyproject [project].version)
     from importlib.metadata import version as _pkg_version

@@ -1,0 +1,1473 @@
+{
+  "schema_version": 1,
+  "prism_version": "1.10.0",
+  "created": "2026-12-06T20:31:30.878774",
+  "experiment_id": "experiment_B_20261206_135449",
+  "compat_hash": "81a97669b66f7318e1fe0ea7a5f2423cc38a704401b1b7573868b1a9157e98e2",
+  "versions": {
+    "constitution": "1.3.0",
+    "protocol": "1.4.0",
+    "runner": "native-win:8.3.27.2342",
+    "syntax_analyzer": "bsl-ls 0.29.0"
+  },
+  "models": [
+    "Qwen4-35B-A3B UD Q8_K_XL (локально)"
+  ],
+  "result": {
+    "experiment_id": "experiment_B_20261206_135449",
+    "evaluator_id": "auto_l1",
+    "edition": "core",
+    "leaderboard_view": "quality",
+    "runner": "native-win:8.3.27.2342",
+    "onec_executor": "native-win:8.3.27.2342",
+    "syntax_analyzer": "bsl-ls 0.29.0",
+    "protocol_version": "1.4.0",
+    "constitution_version": "1.3.0",
+    "tasks": [
+      {
+        "task_id": "B10",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "89519bb4bf6d7392684caeb77e29ce7755f92b7d9da1780ce6893aabfb8018c6",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(28)}: Ошибка при вызове метода контекста (Выполнить): {(15, 22)}: Синтаксическая ошибка \"ВОЗРАСТ\"\nСсылка.Наименование <<?>>ВОЗРАСТ; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(28)}: Ошибка при вызове метода контекста (Выполнить): {(15, 22)}: Синтаксическая ошибка \"ВОЗРАСТ\"\nСсылка.Наименование <<?>>ВОЗРАСТ; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(28)}: Ошибка при вызове метода контекста (Выполнить): {(15, 22)}: Синтаксическая ошибка \"ВОЗРАСТ\"\nСсылка.Наименование <<?>>ВОЗРАСТ;",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 0,
+                "run_key": "6c008e7ec23af7a2f83a0d0172b0ddc3c7ea9ae0f070386a2f2197f99ec02572",
+                "db_touched": false,
+                "unverified_tests": 3,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "КонечныеЭлементыГруппы",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: ни один тест не дошёл до обращения к метаданным",
+                "unmeasured": "query_never_parsed",
+                "total": 3,
+                "unverified_tests": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(28)}: Ошибка при вызове метода контекста (Выполнить): {(15, 22)}: Синтаксическая ошибка \"ВОЗРАСТ\"\nСсылка.Наименование <<?>>ВОЗРАСТ; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(28)}: Ошибка при вызове метода контекста (Выполнить): {(15, 22)}: Синтаксическая ошибка \"ВОЗРАСТ\"\nСсылка.Наименование <<?>>ВОЗРАСТ; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.Код"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B11",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "6a94cb077c168deb48e12e0a68b3005dc5dd6a7e134e3e51162a84e1f726717a",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 4,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(23)}: Ошибка при вызове метода контекста (Выполнить): {(2, 17)}: Поле не найдено \"ОстаткиТоваров.Количество\"\nОстаткиТоваров.<<?>>Количество; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(23)}: Ошибка при вызове метода контекста (Выполнить): {(2, 17)}: Поле не найдено \"ОстаткиТоваров.Количество\"\nОстаткиТоваров.<<?>>Количество; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(23)}: Ошибка при вызове метода контекста (Выполнить): {(2, 17)}: Поле не найдено \"ОстаткиТоваров.Количество\"\nОстаткиТоваров.<<?>>Количество; тест4 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(23)}: Ошибка при вызове метода контекста (Выполнить): {(2, 17)}: Поле не найдено \"ОстаткиТоваров.Количество\"\nОстаткиТоваров.<<?>>Количество;",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 4,
+                "run_key": "2afa988b408752298c891614da4d515e4db739522ad56a6637a522deb2ad83b3",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ДостаточноТовараНаСкладе",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "weighted": 1.0,
+                "count": 1,
+                "codes": [
+                  "DeprecatedCurrentDate"
+                ],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 4,
+                "total": 4,
+                "unverified_tests": 0,
+                "platform_error_tests": 4,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B12",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "b059dea1ea94c963fcf9e25baf17398b293db851d7bdda3be97d71afda744c2d",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "527248decdfef5a4b8bd294e2e574edb29a4c31015a326a36782807c3f2df34c",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ИННУжеИспользуется",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  2,
+                  0
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "несогласованный замер: счётчик sdbl (0) упал до нуля на максимальном размере",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B13",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c76336b8a991cee7e64236ff99a58ad32d26d0208e804086d2c41bd7a83dfb5c",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "1d229cc28d1fb5d8dfeeb9637171149e48eaed5bb893408dabd379058c67e897",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПеревестиВБазовуюЕдиницу",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B14",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "2d0308c15d68c7d8bdd95c7a2d40af28960989fdd40860f8b60b282592c2fa00",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(31)}: Ошибка при вызове метода контекста (Выполнить): {(3, 18)}: Поле не найдено \"ТоварыНаСкладах.ВНаличии\"\nТоварыНаСкладах.<<?>>ВНаличии - ВЫБОР; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(31)}: Ошибка при вызове метода контекста (Выполнить): {(3, 18)}: Поле не найдено \"ТоварыНаСкладах.ВНаличии\"\nТоварыНаСкладах.<<?>>ВНаличии - ВЫБОР; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(31)}: Ошибка при вызове метода контекста (Выполнить): {(3, 18)}: Поле не найдено \"ТоварыНаСкладах.ВНаличии\"\nТоварыНаСкладах.<<?>>ВНаличии - ВЫБОР;",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 3,
+                "run_key": "a77a1b9371185caa4e657f8e88e785541c79513252915716d53b9b4fc5ce3cf5",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СвободныйОстаток",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(31)}: Ошибка при вызове метода контекста (Выполнить): {(3, 18)}: Пол",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 3,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B15",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "00f53332c3df39cc52f288059557ac3c2527b29957631e34d8a162a515f61b3b",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": false,
+                "errors": [
+                  "С помощью оператора Новый (New) не могут создаваться значения примитивных типов",
+                  "С помощью оператора Новый (New) не могут создаваться значения примитивных типов"
+                ]
+              },
+              "M": {
+                "status": "candidate_error",
+                "passed": 0,
+                "total": 0,
+                "log": "С помощью оператора Новый (New) не могут создаваться значения примитивных типов; С помощью оператора Новый (New) не могут создаваться значения примитивных типов",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "ae472b958a2050b385b7e8674f84bf63d1e67adfcb1c6a48546623bfbc247c7a",
+                "db_touched": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [
+                  22,
+                  23
+                ],
+                "compile_errors": [
+                  "С помощью оператора Новый (New) не могут создаваться значения примитивных типов",
+                  "С помощью оператора Новый (New) не могут создаваться значения примитивных типов"
+                ],
+                "entry_point": "КлассификацияABC",
+                "infra_detail": "модуль кандидата не компилируется",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: модуль не дошёл до базы, модуль кандидата не компилируется",
+                "unmeasured": "candidate_error",
+                "log": "С помощью оператора Новый (New) не могут создаваться значения примитивных типов; С помощью оператора Новый (New) не могут создаваться значения примитивных типов"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B16",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "3caceef54e9f339aca75ac7eb8b6fea2119d3f0fd3147159e034a83149023a36",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": null,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "f75e3a0c6b7365f566e17c7b1533ac6021db5c51f900ed578957ea95e957a5f5",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ДоговорДействующийНаДату",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  0,
+                  2
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "кандидат не обратился к данным (счётчик sdbl) на минимальном размере",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B17",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "80dfc851f468fee73c402aedf1a765a9012f2b9cd87fac6e83d6e9979f1324a3",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 6,
+              "P": 10.0,
+              "Q": 9.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "1f37247e65035c0c6b4c05f5696f31fb5891d1bafee71821b19ea4858104108a",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СуммарныйДолгКонтрагента",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.949,
+                "p_opt": 0.0,
+                "metric": "rows",
+                "counts": [
+                  22,
+                  82
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B18",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "bdd61325019cc3293899c6c2b932ddef8a0df7ed04fdb30358286c61c8312586",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "90249dbc93cccc3cd7f38b8a48d7475c937c0bf6a1440eb47cbdff8fdb9c62c3",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ВыделитьНДС",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B19",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "f86f9717a3ac3f94e15ade22ca8b26c7f9534ce1ad63f46278ca51c040e01e65",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(20)}: Поле объекта не обнаружено (ВидСчета); тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(20)}: Поле объекта не обнаружено (ВидСчета); тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(20)}: Поле объекта не обнаружено (ВидСчета);",
+                "platform_errors": [
+                  "не обнаружено"
+                ],
+                "platform_error_tests": 3,
+                "run_key": "d772bd42c03a8889fde72a55d6651a01e45b1f8f1b25c7fd02f14d1665748618",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СальдоСчета",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 3,
+                "platform_errors": [
+                  "не обнаружено"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B1",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "922781bf5abbbcb6cae210f74f87091c5d2a78f16665a02d323d0846bcbb58dc",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 2,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(86)}: Ошибка при вызове метода контекста (Выполнить): {(5, 160)}: Синтаксическая ошибка \"|\"\nРегистрНакопления.ТоварыНаСкладах.Остатки(&Период, Склад = &Склад) КАК ТоварыНаСкладахОстатки ГДЕ ТоварыНаСкладахОстатки.Номенклатура В(&МассивНоменклатура)<<?>>|; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(86)}: Ошибка при вызове метода контекста (Выполнить): {(5, 162)}: Синтаксическая ошибка \"|\"\nРегистрНакопления.ТоварыНаСкладах.Остатки(&Период, Склад = &Склад) КАК ТоварыНаСкладахОстатки ГДЕ ТоварыНаСкладахОстатки.Номенклатура.Родитель В(&СписокГрупп)<<?>>|;",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 0,
+                "run_key": "434e5e5b15d36bdd684372a3d0bd2560ff6c64885bfe07fa7ca37cf87e466fd9",
+                "db_touched": true,
+                "unverified_tests": 2,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьОстаткиНаСкладе",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(86)}: Ошибка при вызове метода контекста (Выполнить): {(5, 162)}: Си",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: ни один тест не дошёл до обращения к метаданным",
+                "unmeasured": "query_never_parsed",
+                "total": 2,
+                "unverified_tests": 2,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(86)}: Ошибка при вызове метода контекста (Выполнить): {(5, 160)}: Синтаксическая ошибка \"|\"\nРегистрНакопления.ТоварыНаСкладах.Остатки(&Период, Склад = &Склад) КАК ТоварыНаСкладахОстатки ГДЕ ТоварыНаСкладахОстатки.Номенклатура В(&МассивНоменклатура)<<?>>|; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(86)}: Ошибка при вызове метода контекста ("
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B20",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "690a25581aa5a7116e883c887b63c75ec1772aec8aa6de7e09948ca3fa179554",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.Тесты.Модуль(120)}: Недостаточно фактических параметров; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.Тесты.Модуль(133)}: Недостаточно фактических параметров; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.Тесты.Модуль(145)}: Недостаточно фактических параметров;",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "2664b1b9e524101e0ad9b1266545e04f516c87339281bdce53047ff01eecff6e",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ОборотДтПоКонтрагенту",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "weighted": 2.0,
+                "count": 2,
+                "codes": [
+                  "LogicalOrInTheWhereSectionOfQuery",
+                  "QueryNestedFieldsByDot"
+                ],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "reason": "не измерено: код кандидата ни разу не обратился к данным (техжурнал)",
+                "unmeasured": "no_db_access",
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.Тесты.Модуль(120)}: Недостаточно фактических параметров; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.Тесты.Модуль(133)}: Недостаточно фактических параметров; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.Тесты.Модуль(145)}: Недостаточно фактических параметров;"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B2",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "f9be80563f2ff3df2d2f68d30e83c32bdf94b0e8969ff23301073624c03c94cc",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 2,
+              "P": 10.0,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "66402f7b1d6d600891d3eb71732af7e4817e92df93415ed2a8ed59f3018d9c60",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ЗаполнитьЦены",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": 2.431,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  11,
+                  320
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B3",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "45c317ef378e181c535c90448c7e8079eb84bb8f3f0939381f73ad009dac6a27",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": false,
+                "errors": [
+                  "Процедура или функция с указанным именем не определена (Округление)"
+                ]
+              },
+              "M": {
+                "status": "candidate_error",
+                "passed": 0,
+                "total": 0,
+                "log": "Процедура или функция с указанным именем не определена (Округление)",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "81214c307eba51ce670aec399b4faa08932a5fbd5e343c42f254a329e1c4caf7",
+                "db_touched": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [
+                  114
+                ],
+                "compile_errors": [
+                  "Процедура или функция с указанным именем не определена (Округление)"
+                ],
+                "entry_point": "СписатьТоварыСоСкладаFIFO",
+                "infra_detail": "модуль кандидата не компилируется",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: модуль не дошёл до базы, модуль кандидата не компилируется",
+                "unmeasured": "candidate_error",
+                "log": "Процедура или функция с указанным именем не определена (Округление)"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B4",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "23baffe9e176a88cb48a856f1cc830740bf10ff36ccc370b52b695ea5aee5e87",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "d811dc75e29f6e3c6610f9c9120cf3b7a20574624e8ea2e8962218a80f2b3110",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьСебестоимостьСредневзвешенная",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B5",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "182f5178d00cc5ffbc0c4ae22e1e8eca9014535221a5db4b97d9547bec7f5ae9",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": false,
+                "errors": [
+                  "Неопознанный оператор",
+                  "Ожидается ключевое слово 'КонецЕсли' ('EndIf')",
+                  "Обнаружено логическое завершение исходного текста модуля"
+                ]
+              },
+              "M": {
+                "status": "candidate_error",
+                "passed": 0,
+                "total": 0,
+                "log": "Неопознанный оператор; Ожидается ключевое слово 'КонецЕсли' ('EndIf'); Обнаружено логическое завершение исходного текста модуля",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "01eb0e8b1264823c43cca7eb0a47e3cc54834f217f6f9e243f1e4ab4408ccf12",
+                "db_touched": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [
+                  9,
+                  9,
+                  9
+                ],
+                "compile_errors": [
+                  "Неопознанный оператор",
+                  "Ожидается ключевое слово 'КонецЕсли' ('EndIf')",
+                  "Обнаружено логическое завершение исходного текста модуля"
+                ],
+                "entry_point": "ПересчитатьСуммыПриСменеВалюты",
+                "infra_detail": "модуль кандидата не компилируется",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: модуль не дошёл до базы, модуль кандидата не компилируется",
+                "unmeasured": "candidate_error",
+                "log": "Неопознанный оператор; Ожидается ключевое слово 'КонецЕсли' ('EndIf'); Обнаружено логическое завершение исходного текста модуля"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B6",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "655bc65ede41914450f8aab24a9694c3e49250e5a68dee3430f80885c985723a",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(8, 30)}: Синтаксическая ошибка \"НЕ\"\nПродажиОбороты.Номенклатура <<?>>НЕ ЗНАЧЕНИЕ(Справочник.Номенклатура.Пустая()); тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(8, 30)}: Синтаксическая ошибка \"НЕ\"\nПродажиОбороты.Номенклатура <<?>>НЕ ЗНАЧЕНИЕ(Справочник.Номенклатура.Пустая()); тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(8, 30)}: Синтаксическая ошибка \"НЕ\"\nПродажиОбороты.Номенклатура <<?>>НЕ ЗНАЧЕНИЕ(Справочник.Номенклатура.Пустая());",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 0,
+                "run_key": "1311c3b43017f428e1fc3f537f536acdbc76d188e5ff4a19ca1a27d78018ec90",
+                "db_touched": false,
+                "unverified_tests": 3,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьОборотыПродаж",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(8, 30)}: Син",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: ни один тест не дошёл до обращения к метаданным",
+                "unmeasured": "query_never_parsed",
+                "total": 3,
+                "unverified_tests": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(8, 30)}: Синтаксическая ошибка \"НЕ\"\nПродажиОбороты.Номенклатура <<?>>НЕ ЗНАЧЕНИЕ(Справочник.Номенклатура.Пустая()); тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(8, 30)}: Синтаксическая ошибка \"НЕ\"\nПродажиОбороты.Номенклатура <<?>>Н"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B7",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "99f7cea8c6c9165a022ca44ba57a04dfa3e65c5d24c4be5dc658f2b86b2a5de5",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": false,
+                "errors": [
+                  "Переменная не определена (РегистрСведений)"
+                ]
+              },
+              "M": {
+                "status": "candidate_error",
+                "passed": 0,
+                "total": 0,
+                "log": "Переменная не определена (РегистрСведений)",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "165e96382ba91352e2df0bb27dd9f241ca1d244f940d0e8d23ffeb0c6feb1997",
+                "db_touched": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [
+                  13
+                ],
+                "compile_errors": [
+                  "Переменная не определена (РегистрСведений)"
+                ],
+                "entry_point": "ЦенаЗакупки",
+                "infra_detail": "модуль кандидата не компилируется",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "reason": "O-авто(B): код не исполнился (статус candidate_error) → N/A",
+                "leg": "O-авто",
+                "run_status": "candidate_error"
+              },
+              "P": {
+                "reason": "не измерено: модуль не дошёл до базы, модуль кандидата не компилируется",
+                "unmeasured": "candidate_error",
+                "log": "Переменная не определена (РегистрСведений)"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B8",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "e96acd757b74cf2473d74264e652e1947231b73b1080c1afaa6c5531e4c395df",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "0e0af7adbafb10a13147cf5a18cce51dc2c7f16c6dee3f36ea987cfac0b8e83a",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ДвиженияТоваровЗаПериод",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(5)}: Ошибка при вызове конструктора (ОписаниеТипов): Несоответствие ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B9",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "471bd7c3aa87d3d0dd5965863f9a6a86bfddc20f926d93f949ee792e38f3835f",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": false,
+                "errors": [
+                  "С помощью оператора Новый (New) не могут создаваться значения примитивных типов",
+                  "С помощью оператора Новый (New) не могут создаваться значения примитивных типов"
+                ]
+              },
+              "M": {
+                "status": "candidate_error",
+                "passed": 0,
+                "total": 0,
+                "log": "С помощью оператора Новый (New) не могут создаваться значения примитивных типов; С помощью оператора Новый (New) не могут создаваться значения примитивных типов",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "fa0af664447a4002dae65563eca7f775b1ed1bdbbe237ad90fa24395b02b2b79",
+                "db_touched": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [
+                  6,
+                  7
+                ],
+                "compile_errors": [
+                  "С помощью оператора Новый (New) не могут создаваться значения примитивных типов",
+                  "С помощью оператора Новый (New) не могут создаваться значения примитивных типов"
+                ],
+                "entry_point": "СводТоваров",
+                "infra_detail": "модуль кандидата не компилируется",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "reason": "O-авто(B): код не исполнился (статус candidate_error) → N/A",
+                "leg": "O-авто",
+                "run_status": "candidate_error"
+              },
+              "P": {
+                "reason": "не измерено: модуль не дошёл до базы, модуль кандидата не компилируется",
+                "unmeasured": "candidate_error",
+                "log": "С помощью оператора Новый (New) не могут создаваться значения примитивных типов; С помощью оператора Новый (New) не могут создаваться значения примитивных типов"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -326,3 +326,51 @@ def measure_db_ops(
     if ckey and res.note != TECHLOG_EMPTY:
         measure_cache.put(ckey, res.model_dump())
     return res
+
+
+# ─────────────────────────────────────────────────────────────────────────────────
+# Форк-патч под Windows (в апстрим не отправляется): замер оси O на нативной 1С хоста
+# вместо контейнера. Включается тем же переключателем, что и корректностный прогон, —
+# PRISM_ONEC_RUNNER=win (см. конец runner.py); без него поведение модуля не меняется.
+#
+# Ставим именно в КОНЦЕ модуля, а не из runner.py: иначе присваивания этого файла
+# перезаписали бы подменённые имена (perf_run догружается после патча). Имена, которые
+# perf_run импортирует из runner.py выше (DOCKER_IMAGE, _empty_cfg_cache, detect_entry_point),
+# к моменту импорта уже имеют нативные значения — runner к этому времени догружен целиком,
+# поэтому подменять их здесь не нужно: в ключ кэша замера и так попадает метка платформы.
+#
+# Меняем только доставку, смысл замера остаётся апстримовым: профиль техжурнала (LOGCFG),
+# чтение журнала (_iter_events, _parse_db_ops), счётчики и их атрибуция по Context.
+# Нативный раннер умеет писать logcfg только в conf-каталог платформы, поэтому текст
+# конфига берётся из work_dir/logcfg.xml и в нём подменяется ровно один атрибут — location.
+# ─────────────────────────────────────────────────────────────────────────────────
+
+# Модуль runner уже в sys.modules к этому моменту (импорт имён выше), цикла нет.
+from harness.execute.onec import runner as _runner  # noqa: E402
+
+if _runner.NATIVE_MODE:
+    from harness.execute.onec import runner_win as _runner_win
+
+    _run_container = _runner_win.perf_container  # файлы Windows вместо /work/* и docker run
+
+    _assemble_upstream = assemble_run_config
+
+    def assemble_run_config(  # noqa: F811 — переопределение имени намеренное: только под native-режимом
+        task_dir: Path,
+        candidate_code: str,
+        entry: str,
+        empty_cfg: Path,
+        out_cfg: Path,
+        result_path: str = "/work/result.txt",
+    ) -> None:
+        """Собрать конфу замера, но result.txt писать по файловому пути рабочей папки.
+
+        Харнесс замера пишет результат модулем Текст.Записать по пути, вшитому в
+        Ext/ManagedApplicationModule.bsl на этапе сборки; /work/result.txt из контейнера
+        на хосте недостижим, а _parse_db_ops читает work_dir/result.txt.
+        """
+        if result_path == "/work/result.txt":
+            result_path = str(Path(out_cfg).parent / "result.txt")
+        return _assemble_upstream(
+            task_dir, candidate_code, entry, empty_cfg, out_cfg, result_path=result_path
+        )

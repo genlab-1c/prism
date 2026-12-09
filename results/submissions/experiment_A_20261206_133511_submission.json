@@ -1,0 +1,989 @@
+{
+  "schema_version": 1,
+  "prism_version": "1.10.0",
+  "created": "2026-12-06T20:31:30.878825",
+  "experiment_id": "experiment_A_20261206_133511",
+  "compat_hash": "81a97669b66f7318e1fe0ea7a5f2423cc38a704401b1b7573868b1a9157e98e2",
+  "versions": {
+    "constitution": "1.3.0",
+    "protocol": "1.4.0",
+    "runner": "local",
+    "syntax_analyzer": "bsl-ls 0.29.0"
+  },
+  "models": [
+    "Qwen4-35B-A3B UD Q8_K_XL (локально)"
+  ],
+  "result": {
+    "experiment_id": "experiment_A_20261206_133511",
+    "evaluator_id": "auto_l1",
+    "edition": "core",
+    "leaderboard_view": "quality",
+    "runner": "local",
+    "onec_executor": null,
+    "syntax_analyzer": "bsl-ls 0.29.0",
+    "protocol_version": "1.4.0",
+    "constitution_version": "1.3.0",
+    "tasks": [
+      {
+        "task_id": "A10",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "2db10ce28fde915326f3f3aa3f49bd152f449ddac817719dce8e9b9f522b3319",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 10,
+                "entry_point": "СлияниеМассивовПоВозрастанию",
+                "errors": [
+                  "compile_error: {Ожидается завершение директивы препроцессора #Область}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "СлияниеМассивовПоВозрастанию",
+                "note": "не исполнился на размере 400: место не определилось · Метод объекта не обнаружен (Граница)",
+                "fail_size": 400,
+                "fail_line": null,
+                "fail_message": "Метод объекта не обнаружен (Граница)",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A11",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "a72d705c750304de79f95838e83a5eb709f1fa9faf2ad6a1e870ae06adb1b945",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A11\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.check.os / Ошибка в строке: 66,13 / Неизвестный символ: НеделяПериода}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 12,
+                "entry_point": "КоличествоРабочихДней",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A11\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 66,13 / Неизвестный символ: НеделяПериода}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "КоличествоРабочихДней",
+                "note": "не исполнился на размере 500: место не определилось · Неизвестный символ: НеделяПериода",
+                "fail_size": 500,
+                "fail_line": null,
+                "fail_message": "Неизвестный символ: НеделяПериода",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A12",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "03e649efb2a95b5ceba179ebde53139a83eddb4dc55db485716405448e34947b",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 10,
+                "total": 10,
+                "entry_point": "УдалитьЗначенияИзМассива",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  3006,
+                  6006,
+                  12006,
+                  24006
+                ],
+                "sizes": [
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "entry_point": "УдалитьЗначенияИзМассива",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A13",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "924d4ff3483a8e840385f6a83dadaeb7ecde1ba185f2ec7d657cb3d1f94f5b59",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 11,
+                "total": 11,
+                "entry_point": "МаксимальнаяСуммаПодмассива",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  2421,
+                  4817,
+                  9628,
+                  19246
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "МаксимальнаяСуммаПодмассива",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A14",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "ed8fa7053fb89dbfeed8422337f23f2f9952ade995a23a6965cad08a70d2bcdf",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 0,
+                "total": 9,
+                "entry_point": "ОбратныйПорядокСлов",
+                "errors": [
+                  "PRISM_ERR 0 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A14\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 10 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 1 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A14\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 10 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 2 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A14\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 10 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 3 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A14\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 10 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 4 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A14\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 10 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 5 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A14\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 10 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 6 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A14\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 10 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 7 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A14\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 10 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 8 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A14\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 10 / Свойство объекта не обнаружено (Табуляция)}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ОбратныйПорядокСлов",
+                "note": "не исполнился на размере 200: место не определилось · Свойство объекта не обнаружено (Табуляция)",
+                "fail_size": 200,
+                "fail_line": null,
+                "fail_message": "Свойство объекта не обнаружено (Табуляция)",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A15",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "839777b8c931691beb79d5a269b0b7f7e4e5afc9d9e570487e20e09a0f21bd1d",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 11,
+                "total": 11,
+                "entry_point": "СтепеньПоМодулю",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 0.11,
+                "p_opt": 0.0,
+                "ops": [
+                  95,
+                  103,
+                  111,
+                  119
+                ],
+                "sizes": [
+                  1000,
+                  2000,
+                  4000,
+                  8000
+                ],
+                "entry_point": "СтепеньПоМодулю",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A1",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "70aa7c06e6c7e8e7d63be64c860f72f884bb34b18eb22429b5d73dc1a1fbcc57",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 1,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [
+                  "ParseError"
+                ],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A1\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.check.os / Ошибка в строке: 16,17 / Ошибка в выражении}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 3,
+                "entry_point": "СгруппироватьИСуммировать",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A1\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 16,17 / Ошибка в выражении}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "СгруппироватьИСуммировать",
+                "note": "не исполнился на размере 200: место не определилось · Ошибка в выражении",
+                "fail_size": 200,
+                "fail_line": null,
+                "fail_message": "Ошибка в выражении",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A2",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "e7c793f7cbb82c73931767234290b9d15e6dfa86bc70b1a3886df91485a734fa",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 3,
+                "parse_error_clusters": 3,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [
+                  "ParseError"
+                ],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A2\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.check.os / Ошибка в строке: 23,16 / Ожидается символ: Equal}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 5,
+                "entry_point": "УникальныеЭлементыМассива",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A2\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 23,16 / Ожидается символ: Equal}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "УникальныеЭлементыМассива",
+                "note": "не исполнился на размере 200: место не определилось · Ожидается символ: Equal",
+                "fail_size": 200,
+                "fail_line": null,
+                "fail_message": "Ожидается символ: Equal",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A3",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "030f8bacc3c17f591d0a4b5da55bc4754b0d000791c708ede12c133447079cb9",
+            "scores": {
+              "S": 10,
+              "M": 1.7,
+              "O": null,
+              "P": null,
+              "Q": 5.85
+            },
+            "bands": {
+              "M": 2,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 1,
+                "total": 6,
+                "entry_point": "ОбъединитьИнтервалы",
+                "errors": [
+                  "PRISM_ERR 0 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A3\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 38 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 1 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A3\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 38 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 3 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A3\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 38 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 4 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A3\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 38 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 5 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A3\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 38 / Метод объекта не обнаружен (Сортировать)}"
+                ],
+                "band": 2
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.1,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ОбъединитьИнтервалы",
+                "note": "не исполнился на размере 200: место не определилось · Метод объекта не обнаружен (Сортировать)",
+                "fail_size": 200,
+                "fail_line": null,
+                "fail_message": "Метод объекта не обнаружен (Сортировать)",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A4",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "90d408fac97de075df1a2ccd61cbd1a154ab451a783fa3b549f5cf31e0691119",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "СкользящиеСредние",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 0.99,
+                "p_opt": 1.0,
+                "ops": [
+                  1420,
+                  2820,
+                  5620,
+                  11220
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "СкользящиеСредние",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A5",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "2ea5b8f7afd08f3bbc892d53dd2f461c937bddb1f771a38a7e9cd5d58b5e455d",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A5\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.check.os / Ошибка в строке: 45,35 / Неизвестный символ: НайденноеЗначение}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 4,
+                "entry_point": "ЧастотыСлов",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A5\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 45,35 / Неизвестный символ: НайденноеЗначение}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ЧастотыСлов",
+                "note": "не исполнился на размере 300: место не определилось · Неизвестный символ: НайденноеЗначение",
+                "fail_size": 300,
+                "fail_line": null,
+                "fail_message": "Неизвестный символ: НайденноеЗначение",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A6",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "922367263f3825324f033f96baa0e8970c7c612df3f3c759bdda8f35515bfb00",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A6\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.check.os / Ошибка в строке: 3,16 / Неизвестный символ: Стр}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 7,
+                "entry_point": "РасстояниеЛевенштейна",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A6\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 3,16 / Неизвестный символ: Стр}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 2.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "РасстояниеЛевенштейна",
+                "note": "не исполнился на размере 5: место не определилось · Неизвестный символ: Стр",
+                "fail_size": 5,
+                "fail_line": null,
+                "fail_message": "Неизвестный символ: Стр",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A7",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "8648a661423faa1913c27787b0a39abca5fa10125036da69a7cee98c29372bd1",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "RLEСжатие",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.96,
+                "p_opt": 1.0,
+                "ops": [
+                  158045,
+                  606325,
+                  2336964,
+                  9362620
+                ],
+                "sizes": [
+                  300,
+                  600,
+                  1200,
+                  2400
+                ],
+                "entry_point": "RLEСжатие",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A8",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "6adb4537a6125a2308c93879499f93ae23a1fee6bf07894559d1aa5233134ade",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 0,
+                "total": 7,
+                "entry_point": "ЯвляетсяАнаграммой",
+                "errors": [
+                  "PRISM_ERR 0 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A8\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 21 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 1 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A8\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 21 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 2 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A8\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 21 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 3 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A8\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 21 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 4 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A8\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 21 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 5 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A8\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 21 / Свойство объекта не обнаружено (Табуляция)}",
+                  "PRISM_ERR 6 {Модуль D:\\git\\prism\\work\\experiment_A_20261206_133511\\A8\\qwen4-35b-a3b-ud-q8_k_xl\\run0\\cand.test.os / Ошибка в строке: 21 / Свойство объекта не обнаружено (Табуляция)}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ЯвляетсяАнаграммой",
+                "note": "не исполнился на размере 500: место не определилось · Свойство объекта не обнаружено (Табуляция)",
+                "fail_size": 500,
+                "fail_line": null,
+                "fail_message": "Свойство объекта не обнаружено (Табуляция)",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A9",
+        "model_id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "model_name": "Qwen4-35B-A3B UD Q8_K_XL (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "2cce1b2f78e1b21f3743c0fbbdbb835cf20ecea74590e1ac9523d7d5789f6dc4",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "ПростыеЧислаДо",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.04,
+                "p_opt": 1.0,
+                "ops": [
+                  38777,
+                  80075,
+                  164986,
+                  339218
+                ],
+                "sizes": [
+                  2000,
+                  4000,
+                  8000,
+                  16000
+                ],
+                "entry_point": "ПростыеЧислаДо",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

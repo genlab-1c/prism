@@ -973,6 +973,61 @@ models:
       supports_seed: false
       supports_tools: true               # ClientTool: агентный сбор метаданных в категории B
 
+  qwen38_flash_next_iq3xxs:
+    id: "qwen3.8-flash-next-iq3_xxs"     # локальный инференс (Strata, http://127.0.0.1:8081/v1);
+                                         # id сверен по GET /v1/models. Квантизация — часть идентичности
+                                         # модели: iq3_xxs и iq2_xs от одной семьи это РАЗНЫЕ модели.
+    name: "Qwen3.8 Flash Next IQ3_XXS (локально)"
+    vendor: alibaba
+    weights: open                        # GGUF-квант открытых весов (Strata pack iq3_xxs)
+    released: "2026-08-26"              # дата наследуется от qwen38_flash: у точной Next-вариации
+                                         # дата релиза не сверена с вендором; снимок кванта — 2026-11-22
+    access:
+      adapter: openai_compat
+      endpoint: "http://127.0.0.1:8081/v1"   # ключ доступа не нужен (локальный сервер, OPENAI_COMPAT_API_KEY опционален)
+    capabilities:
+      context_window: 131072                # max_context запущенного рантайма (Strata --max-context 131072)
+      supports_seed: false                  # seed в API эндпоинта не передаётся
+      supports_tools: true                  # function calling проверен (finish=tool_calls) — без этого
+                                            # агентный контекст кат. B пуст и ось P низкая
+
+  qwen38_flash_next_iq2xs:
+    id: "qwen3.8-flash-next-iq2_xs"      # локальный инференс (Strata, http://127.0.0.1:8081/v1);
+                                         # id сверен по GET /v1/models. Второй квант той же семьи:
+                                         # iq3_xxs и iq2_xs это РАЗНЫЕ модели — корпуса и баллы
+                                         # одного кванта не переносятся на другой.
+    name: "Qwen3.8 Flash Next IQ2_XS (локально)"
+    vendor: alibaba
+    weights: open                        # GGUF-квант открытых весов (Strata pack iq2_xs)
+    released: "2026-08-26"              # дата наследуется от qwen38_flash; снимок кванта — 2026-11-25
+    access:
+      adapter: openai_compat
+      endpoint: "http://127.0.0.1:8081/v1"   # ключ доступа не нужен (локальный сервер, OPENAI_COMPAT_API_KEY опционален)
+    capabilities:
+      context_window: 131072                # max_context запущенного рантайма (Strata --max-context 131072)
+      supports_seed: false                  # seed в API эндпоинта не передаётся
+      supports_tools: true                  # function calling проверен на этом рантайме:
+                                            # finish_reason=tool_calls, аргументы {"city":"Москва"}
+
+  qwen4_35b_a3b_ud_q8_k_xl:
+    id: "qwen4-35b-a3b-ud-q8_k_xl"       # локальный инференс (Strata, http://127.0.0.1:8081/v1);
+                                         # id сверен по GET /v1/models. Квантизация — часть идентичности модели:
+                                         # ud-q8_k_xl это отдельная модель семейства Qwen4-35B-A3B.
+                                         # Рантайм требует авторизацию → обязателен OPENAI_COMPAT_API_KEY (sk-strata-…).
+    name: "Qwen4-35B-A3B UD Q8_K_XL (локально)"
+    vendor: alibaba
+    weights: open                        # UD-Q8_K_XL (native trunk + dense GGUF, expert-profile 40x256)
+    released: "2026-12-05"
+    access:
+      adapter: openai_compat
+      endpoint: "http://127.0.0.1:8081/v1"   # ключ обязателен: сервер отдаёт 401 без Bearer (см. launch api_key)
+    capabilities:
+      context_window: 1048576                # max_context запущенного рантайма (Strata --max-context 1048576)
+      supports_seed: false                  # seed в API эндпоинта не передаётся
+      supports_tools: true                  # function calling проверен: tool_choice="required" →
+                                            # FINISH=tool_calls, args {"city":"Moscow"} (рассуждению нужен
+                                            # запас в max_tokens: уходящий в thinking бюджет не должен обрезаться)
+
 # Примеры будущих записей (раскомментировать при подключении адаптера):
 #
 #  qwen-local:
