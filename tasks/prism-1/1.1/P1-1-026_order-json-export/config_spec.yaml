@@ -1,0 +1,25 @@
+catalogs:
+  Контрагенты: { hierarchical: false }
+  Номенклатура: { hierarchical: false }
+  Поставщики: { hierarchical: false }
+  НоменклатураПоставщиков: { hierarchical: false }
+documents:
+  ЗаказКлиента:
+    attributes:
+      Контрагент: { type: СправочникСсылка.Контрагенты }
+    tabular_sections:
+      Товары:
+        attributes:
+          Номенклатура: { type: СправочникСсылка.Номенклатура }
+          Количество: { type: Число, length: 15, precision: 3 }
+          Цена: { type: Число, length: 15, precision: 2 }
+          Описание: { type: Строка, length: 100 }
+  ЗаказПоставщику:
+    attributes:
+      Поставщик: { type: СправочникСсылка.Поставщики }
+    tabular_sections:
+      Товары:
+        attributes:
+          Номенклатура: { type: СправочникСсылка.НоменклатураПоставщиков }
+          Количество: { type: Число, length: 15, precision: 3 }
+          Цена: { type: Число, length: 15, precision: 2 }
