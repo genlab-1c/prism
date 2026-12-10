@@ -36,6 +36,7 @@ from harness.bank import holdout, releases
 from harness.bank.tasks import Task, load_tasks
 from harness.generate.config import load_edition, load_generation
 from harness.schemas.generation import ModelEntry
+from harness.utils.json_io import validate_journal
 from harness.utils.runtime import runtime_snapshot
 from harness.utils.yaml import read_yaml
 
@@ -179,6 +180,9 @@ class GenerationRunner:
             resume=files if resume else None,
             route=self.route_settings,
         )
+        route_log = self.results_dir / f"{exp_name}.openrouter.jsonl" if write else None
+        if route_log and self.route_settings:
+            validate_journal(route_log)
         exp = ExperimentResult(
             experiment_name=exp_name,
             audit=audit,
@@ -288,10 +292,7 @@ class GenerationRunner:
                     meter=meter,
                     checkpoint=(lambda result: files.save_part(key, result)) if write else None,
                     progress=events,
-                    context=RequestContext(
-                        task.id,
-                        self.results_dir / f"{exp_name}.openrouter.jsonl" if write else None,
-                    ),
+                    context=RequestContext(task.id, route_log),
                 )
                 if not tr.runs:
                     if events is not None:

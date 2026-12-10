@@ -347,6 +347,8 @@ def run(
     event_path: Path | None = None,
     progress_factory=None,
 ) -> dict:
+    if event_path and holdout.current() != "open":
+        holdout.inside(holdout.storage(PRISM) / "results", event_path)
     if event_path and event_path.exists() and event_path.samefile(experiment_path):
         raise ValueError("Нельзя записывать журнал событий в исходный эксперимент")
     edition = load_edition(edition_name)
