@@ -7,6 +7,7 @@ import yaml
 
 from harness.bank.tasks import load_tasks
 from harness.bank.validation import validate_platform_package
+from harness.evaluation import check
 
 RELEASE = "prism-1.1-1226"
 
@@ -21,6 +22,14 @@ def package(bank, tmp_path):
     task = bank["P1-1-001"].model_copy(deep=True)
     task.dir = copytree(task.dir, tmp_path / task.dir.name)
     return task
+
+
+def test_open_and_legacy_packages(bank):
+    legacy = load_tasks(release="prism-1.0-0626", category="B")
+    assert any(not t.perf for t in legacy)
+    assert any(not t.optimization_applicable for t in bank.values())
+    for task in [*bank.values(), *legacy]:
+        assert validate_platform_package(task) == [], task.id
 
 
 @pytest.mark.parametrize(
@@ -100,6 +109,41 @@ def test_performance_growth_and_sizes(package):
     assert "sizes" in " ".join(validate_platform_package(package))
 
 
+def test_no_execution_on_package_failure(package, monkeypatch):
+    (package.dir / "canonical.bsl").unlink()
+    monkeypatch.setattr(check, "load_tasks", lambda **kw: [package])
+    monkeypatch.setattr(check, "_check_canonicals", lambda *a: pytest.fail("Запуск эталонов"))
+    sections, ok = check.run_checks(release=RELEASE)
+    assert not ok
+    assert any(package.id in msg and "canonical.bsl" in msg for st, msg in sections[-1]["items"])
+
+
+def test_account_must_belong_to_register_chart(bank, tmp_path):
+    task = bank["P1-1-022"].model_copy(deep=True)
+    task.dir = copytree(task.dir, tmp_path / task.dir.name)
+    path = task.dir / "fixtures.yaml"
+    data = yaml.safe_load(path.read_text())
+    block = data["accounting_records"]["Хозрасчетный"]
+    block["records"][0]["СчетДт"] = data["accounts"]["Управленческий"][0]["ref"]
+    path.write_text(yaml.safe_dump(data, sort_keys=False))
+    assert "СчетДт" in " ".join(validate_platform_package(task))
+
+
+def test_tests_must_preserve_platform_diagnostics(package):
+    (package.dir / "tests.bsl").write_text("{{ENTRY}}(); Лев(ОписаниеОшибки(),100)")
+    assert "обрезает" in " ".join(validate_platform_package(package))
+
+
+def test_schema_error_stops_before_execution(monkeypatch):
+    def invalid(**kwargs):
+        raise ValueError("profiles/rows.yaml")
+
+    monkeypatch.setattr(check, "load_tasks", invalid)
+    monkeypatch.setattr(check, "_check_canonicals", lambda *a: pytest.fail("Запуск эталонов"))
+    sections, ok = check.run_checks(release=RELEASE)
+    assert not ok and "profiles/rows.yaml" in sections[-1]["items"][0][1]
+
+
 def test_mixed_main_layout(package):
     (package.dir / "perf.yaml").touch()
     assert "конфликт" in " ".join(validate_platform_package(package))
@@ -119,3 +163,22 @@ def test_invalid_controls(package, change):
         data["passed"]["wrong_price.bsl"] = {"negative": -1, "overflow": 13, "type": True}[change]
     path.write_text(yaml.safe_dump(data))
     assert "controls/manifest.yaml" in " ".join(validate_platform_package(package))
+
+
+def test_controls_absent(package, monkeypatch):
+    (package.dir / "controls/manifest.yaml").unlink()
+    monkeypatch.setattr(check, "load_tasks", lambda **kw: [package])
+    assert not check.run_checks(release=RELEASE, controls=True)[1]
+
+
+def test_fingerprint_includes_scored_profiles(package, monkeypatch):
+    from harness.report import submit
+
+    monkeypatch.setattr(submit, "load_tasks", lambda **kw: [package])
+    before = submit.benchmark_fingerprint(RELEASE)
+    for name in ("main", "rows"):
+        path = package.dir / "profiles" / f"{name}.yaml"
+        path.write_text(path.read_text() + "\n# edit\n")
+        after = submit.benchmark_fingerprint(RELEASE)
+        assert before != after
+        before = after
