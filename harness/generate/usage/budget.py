@@ -45,19 +45,25 @@ class CostMeter:
             return self._spent >= self.max_cost
 
 
-def estimate_cost(pricing: PriceTable, pairs: list[tuple[str, int]], max_tokens: int) -> dict:
-    """Грубая ВЕРХНЯЯ оценка стоимости до прогона.
+def estimate_cost(
+    pricing: PriceTable,
+    pairs: list[tuple[str, int]],
+    max_tokens: int,
+    *,
+    output_limits: dict[str, int] | None = None,
+) -> dict:
+    """Смета для одного запроса кода на попытку без ретраев и раундов поиска.
 
-    pairs — список (id_модели, число_прогонов). На прогон считаем по max_tokens и на
-    вход, и на выход (консервативно: реальный вход обычно меньше). Возвращает итог +
-    разбивку по моделям + список моделей без цены (бюджет по ним недосчитан).
+    На вход закладываем общий объём, на выход — лимит конкретной модели.
+    Неизвестные тарифы перечисляем отдельно.
     """
+    limits = output_limits or {}
     by_model: dict[str, float] = {}
     unknown: set[str] = set()
     for model_id, runs in pairs:
         if not pricing.known(model_id):
             unknown.add(model_id)
-        _, _, per_run = pricing.cost(model_id, max_tokens, max_tokens)
+        _, _, per_run = pricing.cost(model_id, max_tokens, limits.get(model_id, max_tokens))
         by_model[model_id] = by_model.get(model_id, 0.0) + per_run * runs
     return {
         "total": round(sum(by_model.values()), 4),

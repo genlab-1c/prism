@@ -67,3 +67,23 @@ def test_rebuild_rejects_external_directory(tmp_path):
     (tmp_path / "experiment.parts").symlink_to(tmp_path, target_is_directory=True)
     with pytest.raises(ValueError):
         Checkpoints(tmp_path, "experiment")
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        dict(model_keys=[]),
+        dict(model_keys=["mock", "mock"]),
+        dict(model_keys=["mock", "typo"]),
+        dict(task_ids=["A1", "unknown"]),
+        dict(runs=0),
+    ],
+)
+def test_estimate_and_run_reject_same_invalid_plan(tmp_path, options):
+    runner = build_mock_runner("stub", verbose=False)
+    runner.results_dir = tmp_path
+    runner.adapter_factory = lambda *_: pytest.fail("Запрос модели")
+    for action in (runner.estimate, runner.run_experiment):
+        with pytest.raises(ValueError):
+            action("A", **options)
+    assert not list(tmp_path.iterdir())

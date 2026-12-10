@@ -390,3 +390,17 @@ def test_resume_rejects_changed_system_prompt(tmp_path):
     runner.prompts = {**runner.prompts, "B": "Другой промпт"}
     with pytest.raises(ValueError, match="протокол"):
         runner.run_experiment(**args, resume=exp.experiment_name)
+
+
+def test_estimate_uses_actual_output_limits_for_each_model(tmp_path):
+    from harness.generate.usage.pricing import PriceTable
+
+    pricing = PriceTable(
+        prices={m.id: {"input": 1.0, "output": 4.0} for m in _TEST_MODELS.values()}
+    )
+    runner = _runner(results_dir=tmp_path, pricing=pricing)
+    runner.params = {"max_tokens": 10000, "model_params": {"claude": {"max_tokens": 2500}}}
+    estimate = runner.estimate("A", task_ids=["A1"], runs=2)
+    assert estimate["by_model"] == pytest.approx({"test/claude": 0.04, "test/gpt": 0.10})
+    assert estimate["total"] == 0.14
+    assert not list(tmp_path.iterdir())
