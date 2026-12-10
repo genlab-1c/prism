@@ -53,7 +53,7 @@ def render(root: Path = PRISM) -> str:
     out.append("")
     out.append("# Банк задач PRISM")
     out.append("")
-    out.append("[Семейство PRISM-1](prism-1/README.md)")
+    out.append("[Семейство PRISM-1](prism-1/README.md) · [PRISM-1.1](prism-1/1.1/README.md)")
     out.append("")
     out.append("## PRISM-1.0")
     out.append("")

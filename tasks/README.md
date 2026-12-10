@@ -4,7 +4,7 @@
 
 # Банк задач PRISM
 
-[Семейство PRISM-1](prism-1/README.md)
+[Семейство PRISM-1](prism-1/README.md) · [PRISM-1.1](prism-1/1.1/README.md)
 
 ## PRISM-1.0
 
