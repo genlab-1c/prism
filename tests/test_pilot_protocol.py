@@ -1,0 +1,153 @@
+"""Проверка протокола PRISM-1.1 без сети."""
+
+import json
+from types import SimpleNamespace
+
+import pytest
+import yaml
+
+from harness import PRISM
+from harness.bank.tasks import load_tasks
+from harness.evaluation.orchestrate import _score_optimization
+from harness.evaluation.protocol import stages
+from harness.generate.adapters.openai_compat import OpenAICompatAdapter
+from harness.generate.adapters.transport import HttpResponse
+from harness.generate.runner.engine import GenerationRunner
+from harness.score.metrics import load_protocol_l1
+
+RELEASE = "prism-1.1-1226"
+
+
+class Wire:
+    def __init__(self):
+        self.requests = []
+
+    def request(self, method, url, *, json, **kwargs):
+        self.requests.append(json)
+        msg = {"content": "Функция Тест() Экспорт\nКонецФункции"}
+        if "tools" in json:
+            msg = {
+                "tool_calls": [
+                    {
+                        "id": str(i),
+                        "function": {
+                            "name": "get_object_structure",
+                            "arguments": '{"name":"Справочник.Номенклатура"}',
+                        },
+                    }
+                    for i in range(2)
+                ]
+                + [{"id": "end", "function": {"name": "finish_research", "arguments": "{}"}}]
+            }
+        return HttpResponse(200, {"choices": [{"message": msg}]}, "")
+
+
+def test_openrouter_request_and_trace(tmp_path):
+    wire = Wire()
+    adapter = OpenAICompatAdapter("https://openrouter.ai/api/v1", transport=wire)
+    runner = GenerationRunner(adapter_factory=lambda *_: adapter, results_dir=tmp_path)
+    exp = runner.run_experiment(
+        "B", ["gemini38_or"], ["P1-1-001"], release=RELEASE, runs=1, repeat_reason="тест"
+    )
+    run = exp.task_results[0].runs[0]
+    search, code = wire.requests
+    system = yaml.safe_load((PRISM / "generation/prompts.yaml").read_text())["system"]["B"]
+    assert search["messages"][0]["role"] == "system" and search["temperature"] == 0
+    assert code["messages"] == run.generation_messages
+    first, second = code["messages"]
+    assert first == {
+        "role": "system",
+        "content": system + "\n\n# Метаданные конфигурации:\n" + run.context_trace[1]["result"],
+    }
+    assert second == {
+        "role": "user",
+        "content": next(t.prompt for t in load_tasks(release=RELEASE) if t.id == "P1-1-001"),
+    }
+    assert run.context_trace[2]["duplicate"] and len(run.context_objects) == 1
+    assert run.context_stop == "finish_research"
+    assert exp.audit["repeat_reason"] == "тест" and not exp.audit["missing"]
+    path = tmp_path / (exp.experiment_name + ".json")
+    payload = json.loads(path.read_text())
+    payload["audit"]["packages"]["P1-1-001"]["tests.bsl"] = "changed"
+    path.write_text(json.dumps(payload))
+    with pytest.raises(ValueError, match="пакет"):
+        runner.run_experiment(
+            "B", ["gemini38_or"], ["P1-1-001"], release=RELEASE, resume=exp.experiment_name
+        )
+
+
+def test_json_static_diagnostic_and_acceptance(tmp_path):
+    task = next(t for t in load_tasks(release=RELEASE) if t.id == "P1-1-026")
+    score, detail = _score_optimization(
+        task, "", load_protocol_l1(), tmp_path, SimpleNamespace(diagnostics=[])
+    )
+    assert score is None and detail["diagnostic"]["static_score"] == 10
+    run = {"scores": dict(S=10, M=10, O=None, P=10), "detail": {"O": detail}}
+    assert stages(run)["accepted"]
+    run["detail"]["O"] = {}
+    assert not stages(run)["accepted"]
+    run["scores"]["O"] = 6
+    assert stages(run)["accepted"]
+    run["scores"]["M"] = 7.5
+    assert not stages(run)["accepted"]
+
+
+def test_release_identity_and_search_limits():
+    from harness.bank.holdout import check_record
+
+    legacy = load_tasks()
+    assert [t.id for t in legacy] == [t.id for t in load_tasks(release="prism-1.0-0626")]
+    assert len(legacy) == 35
+    assert all(t.metadata_search.rounds == 8 and t.metadata_search.structures == 5 for t in legacy)
+    tasks = load_tasks(release=RELEASE)
+    manifest = yaml.safe_load((PRISM / "releases" / f"{RELEASE}.yaml").read_text())
+    assert len(tasks) == len(manifest["tasks"])
+    for task in tasks:
+        assert task.dir.name.startswith(task.id + "_")
+        assert task.metadata_search.rounds == 12
+        assert task.metadata_search.structures == 10
+        assert task.metadata_search.unique_structures
+    with pytest.raises(ValueError, match="вне открытого банка"):
+        check_record({"release": RELEASE, "tasks": [{"task_id": "unregistered"}]})
+
+
+def test_o_policy_independent_of_task_id(tmp_path):
+    task = next(t for t in load_tasks(release=RELEASE) if not t.optimization_applicable)
+    task = task.model_copy(update={"id": "renamed"})
+    score, detail = _score_optimization(
+        task, "", load_protocol_l1(), tmp_path, SimpleNamespace(diagnostics=[])
+    )
+    assert score is None
+    assert detail["unmeasured"] == "no_execution_profile"
+
+
+def test_legacy_prompt_includes_one_block_with_repeated_structures(tmp_path):
+    wire = Wire()
+    adapter = OpenAICompatAdapter("https://openrouter.ai/api/v1", transport=wire)
+    runner = GenerationRunner(adapter_factory=lambda *_: adapter, results_dir=tmp_path)
+    exp = runner.run_experiment(
+        "B", ["gemini38_or"], ["B1"], release="prism-1.0-0626", runs=1, write=False
+    )
+    run = exp.task_results[0].runs[0]
+    search, code = wire.requests
+    assert "tools" in search and "tools" not in code
+    assert len(run.context_objects) == 2
+    structure = run.context_trace[1]["result"]
+    first, second = code["messages"]
+    assert (
+        first["content"]
+        == runner.prompts["B"]
+        + "\n\n# Метаданные конфигурации:\n"
+        + structure
+        + "\n\n---\n\n"
+        + structure
+    )
+    assert second["content"] == next(t.prompt for t in load_tasks() if t.id == "B1")
+
+
+def test_policy_threshold_and_missing_measurement():
+    run = {"scores": dict(M=10, P=10, O=6), "detail": {}}
+    assert stages(run, min_o=6)["accepted"]
+    assert not stages(run, min_o=7)["accepted"]
+    run["scores"]["O"] = None
+    assert not stages(run, min_o=0)["accepted"]
