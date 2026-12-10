@@ -1,6 +1,5 @@
 """Явный маршрут OpenRouter и журнал фактических HTTP-вызовов CLI."""
 
-import json as codec
 import threading
 import time
 from copy import copy
@@ -8,6 +7,7 @@ from datetime import datetime
 
 from harness.generate.runner.engine import GenerationRunner
 from harness.generate.usage.requests import response_usage
+from harness.utils.json_io import append_jsonl
 
 
 class RouteJournal:
@@ -24,10 +24,8 @@ class RouteJournal:
                 self.unknown += 1
             else:
                 self.cost += row["cost_usd"]
-            if path is None:
-                return
-            with path.open("a", encoding="utf-8") as file:
-                file.write(codec.dumps(row, ensure_ascii=False) + "\n")
+            if path is not None:
+                append_jsonl(path, row)
 
 
 class RoutedTransport:
