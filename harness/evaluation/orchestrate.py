@@ -543,7 +543,11 @@ def newest_experiment(category: str = "A", release: str | None = None) -> Path:
 
 def _latest_experiment(category: str, release: str) -> Path | None:
     return latest_experiment(
-        holdout.storage(PRISM) / "results", category, release, releases.defaults().legacy_release
+        holdout.storage(PRISM) / "results",
+        category,
+        release,
+        releases.defaults().legacy_release,
+        split=holdout.current(),
     )
 
 
@@ -575,6 +579,7 @@ def _latest(category, release):
         category,
         release,
         releases.defaults().legacy_release,
+        split=holdout.current(),
     )
 
 

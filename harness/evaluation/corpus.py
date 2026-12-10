@@ -196,7 +196,9 @@ def select_corpora(category, experiment, auto, release):
     directory = holdout.storage(PRISM) / "results" / "auto"
     corpora = []
     for cat in [selected] if selected else ["A", "B"]:
-        path = results.latest_auto(directory, cat, release, config.legacy_release)
+        path = results.latest_auto(
+            directory, cat, release, config.legacy_release, split=holdout.current()
+        )
         if path:
             corpora.append(load_corpus(cat, auto=path, release=release))
     return corpora

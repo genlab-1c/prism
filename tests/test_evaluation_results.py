@@ -51,3 +51,34 @@ def test_auto_uses_rescore_time_then_name(tmp_path):
         stamp = 1 if suffix == "3" else 2
         os.utime(path, (stamp, stamp))
     assert latest_auto(tmp_path, None, "r", "legacy").name == "experiment_B_2_auto_l1.json"
+
+
+@pytest.mark.parametrize("auto", [False, True])
+def test_latest_respects_split_and_category(tmp_path, auto):
+    latest = latest_auto if auto else latest_experiment
+    paths = []
+    for i, (audit, category) in enumerate(
+        [
+            ({}, "B"),
+            (dict(split="holdout"), "B"),
+            (dict(split="all"), "B"),
+            (dict(split="open"), "A"),
+            ("broken", "B"),
+        ]
+    ):
+        path = tmp_path / (f"experiment_B_{i}" + ("_auto_l1.json" if auto else ".json"))
+        path.write_text(
+            json.dumps(
+                {
+                    "release": "r",
+                    "category": category,
+                    "audit": audit,
+                    ("tasks" if auto else "task_results"): [{"model_id": "model", "runs": [{}]}],
+                }
+            )
+        )
+        os.utime(path, (i, i))
+        paths.append(path)
+    assert latest(tmp_path, "B", "r", "old") == paths[0]
+    assert latest(tmp_path, "B", "r", "old", split="holdout") == paths[1]
+    assert latest(tmp_path, "B", "r", "old", split="all") == paths[2]
