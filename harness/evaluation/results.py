@@ -11,20 +11,32 @@ def record_release(record: dict, legacy: str) -> str:
     if record.get("release"):
         return record["release"]
     name = record.get("experiment_id") or record.get("experiment_name") or ""
-    if record.get("category") in ("A", "B") or re.match(r"^experiment_[AB]_", name):
+    if record.get("category") in ("A", "B") or (
+        isinstance(name, str) and re.match(r"^experiment_[AB]_", name)
+    ):
         return legacy
     return ""
 
 
-def _latest(paths: Iterable[Path], release: str, legacy: str, group_key: str) -> Path | None:
+def _latest(
+    paths: Iterable[Path],
+    release: str,
+    legacy: str,
+    group_key: str,
+    split: str,
+    category: str | None,
+) -> Path | None:
     """Вход отсортирован от новых файлов к старым. Демо допустимо только при отсутствии реальных попыток."""
     demo = None
+    wrong_split = False
     for path in paths:
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         if not isinstance(record, dict) or record_release(record, legacy) != release:
+            continue
+        if category and record.get("category", category) != category:
             continue
         groups = record.get(group_key)
         if not isinstance(groups, list):
@@ -40,17 +52,25 @@ def _latest(paths: Iterable[Path], release: str, legacy: str, group_key: str) ->
         }
         if not models:
             continue
+        audit = record.get("audit", {})
+        if not isinstance(audit, dict) or audit.get("split", "open") != split:
+            wrong_split = True
+            continue
         if any(not model.lower().startswith("mock") for model in models):
             return path
         if demo is None:
             demo = path
+    if demo is None and wrong_split:
+        raise ValueError(f"Нет подходящих результатов для --split {split}. Проверьте раздел банка")
     return demo
 
 
-def latest_experiment(directory: Path, category: str, release: str, legacy: str) -> Path | None:
+def latest_experiment(
+    directory: Path, category: str, release: str, legacy: str, *, split: str = "open"
+) -> Path | None:
     """Время генерации зафиксировано в имени файла. Дозапись не меняет порядок."""
     paths = sorted(directory.glob(f"experiment_{category}_*.json"), reverse=True)
-    return _latest(paths, release, legacy, "task_results")
+    return _latest(paths, release, legacy, "task_results", split, category)
 
 
 def auto_directory(directory: Path, release: str) -> Path:
@@ -72,7 +92,9 @@ def auto_files(directory: Path, release: str, pattern: str):
     return files.values()
 
 
-def latest_auto(directory: Path, category: str | None, release: str, legacy: str) -> Path | None:
+def latest_auto(
+    directory: Path, category: str | None, release: str, legacy: str, *, split: str = "open"
+) -> Path | None:
     """Для оценок важен момент последнего пересчёта, при равенстве — имя файла."""
     pattern = f"experiment_{category}_*_auto_l1.json" if category else "*_auto_l1.json"
     files = sorted(
@@ -80,4 +102,4 @@ def latest_auto(directory: Path, category: str | None, release: str, legacy: str
         key=lambda p: (p.stat().st_mtime_ns, p.name),
         reverse=True,
     )
-    return _latest(files, release, legacy, "tasks")
+    return _latest(files, release, legacy, "tasks", split, category)
