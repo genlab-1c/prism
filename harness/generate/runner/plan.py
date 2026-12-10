@@ -8,6 +8,7 @@ from harness.bank.tasks import Task
 from harness.evaluation.protocol import snapshot
 
 from .checkpoints import Checkpoints
+from .results import TaskResult
 
 
 def prepare_plan(
@@ -21,7 +22,7 @@ def prepare_plan(
     distractors: dict | None,
     resume: Checkpoints | None,
     route: dict | None,
-) -> tuple[dict[str, str], dict]:
+) -> tuple[dict[str, str], dict, dict[tuple[str, str], TaskResult]]:
     if not prompt.strip():
         raise ValueError(f"Пустой системный промпт категории {category}")
     task_hashes = {}
@@ -47,18 +48,17 @@ def prepare_plan(
         audit["limits"] = tasks[0].metadata_search.model_dump()
         audit["system_prompt_sha256"] = hashlib.sha256(prompt.encode()).hexdigest()
 
-    if resume:
-        _check_resume(resume, category, release, task_hashes, audit)
-    return task_hashes, audit
+    previous = _check_resume(resume, category, release, task_hashes, audit) if resume else {}
+    return task_hashes, audit, previous
 
 
 def _check_resume(
     files: Checkpoints, category: str, release: str | None, task_hashes: dict[str, str], audit: dict
-) -> None:
+) -> dict[tuple[str, str], TaskResult]:
     if not files.summary.exists():
         if audit or not files.parts.is_dir():
             raise ValueError("Нет манифеста эксперимента для resume")
-        return
+        return {}
     saved = json.loads(files.summary.read_text(encoding="utf-8"))
     if not isinstance(saved, dict) or saved.get("experiment_name") != files.name:
         raise ValueError("resume: неверный манифест эксперимента")
@@ -100,3 +100,24 @@ def _check_resume(
         prior = saved.get("task_hashes", {}).get(task_id)
         if prior and prior != digest:
             raise ValueError(f"resume: изменились файлы задачи {task_id}")
+    try:
+        pairs = [TaskResult.model_validate(row) for row in saved.get("task_results", [])]
+    except (ValueError, TypeError):
+        raise ValueError("resume: повреждены результаты эксперимента") from None
+    previous = {(pair.task_id, pair.model_id): pair for pair in pairs}
+    if len(previous) != len(pairs):
+        raise ValueError("resume: повтор пары задачи и модели")
+    return previous
+
+
+def missing_attempts(audit: dict, results: dict[tuple[str, str], TaskResult]) -> list[dict]:
+    """Полнота по исходному плану, включая пары без единого ответа."""
+    return [
+        {"task": task, "model": key, "run_index": i, "reason": "no_successful_response"}
+        for task in audit["packages"]
+        for key, count in audit["planned_runs"].items()
+        for i in range(count)
+        if (task, key) not in results
+        or i >= len(results[task, key].runs)
+        or not results[task, key].runs[i].completed
+    ]
