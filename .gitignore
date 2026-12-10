@@ -19,6 +19,7 @@ tools/*
 !tools/backfill_provenance.py
 !tools/backfill_generated_at.py
 !tools/export_dataset.py
+!tools/check_holdout.py
 
 # Рабочие артефакты прогонов (промежуточные; канонические результаты — в results/).
 # ДВЕ строки, и вторая не лишняя: у части разработчиков work — это СИМЛИНК на быстрый
@@ -66,6 +67,12 @@ results/.measure_cache/
 
 # журналы режима grasp (локальные)
 .grasp/
+
+# Сырые прогоны новых выпусков, логи и локальная диагностика
+/results/experiment_*_prism-1.1-*
+/results/**/*.log
+/results/diagnostics/
+/.playwright-cli/
 
 # Локальные данные закрытого банка на случай ошибочного копирования в проект.
 /.secrets

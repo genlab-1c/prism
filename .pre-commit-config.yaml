@@ -47,3 +47,11 @@ repos:
         files: ^mkdocs\.yml$
       - id: check-merge-conflict     # забытые маркеры конфликтов
       - id: check-added-large-files  # случайные большие файлы (>500 КБ)
+
+  - repo: local
+    hooks:
+      - id: prism-public-bank
+        stages: [pre-commit]
+        name: Проверка публикации открытого банка PRISM
+        language: system
+        entry: uv run python tools/check_holdout.py

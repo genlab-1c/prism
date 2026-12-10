@@ -17,6 +17,7 @@ from harness.execute import measure_cache
 from harness.generate.hashing import compute_hash
 from harness.report.publish import aggregate
 from harness.score.metrics import evaluation_for
+from tools.check_holdout import check
 
 RELEASE = "prism-1.1-1226"
 
@@ -125,6 +126,54 @@ def test_storage_and_cache_isolation(banks):
         assert measure_cache.CACHE_DIR == cache
         with pytest.raises(ValueError):
             holdout.check_record({"audit": {"split": split}})
+
+
+def test_public_guard(banks):
+    public, _ = banks
+    report = Path("notes.md")
+    new_serial = "P1-1-" + "998"
+    (public / report).write_text(new_serial)
+    assert check(public, [report]) == [report]
+    (public / report).write_text("P11-" + "998")
+    assert check(public, [report]) == [report]
+    (public / report).write_text(json.dumps(dict(split="all", response="hidden")))
+    assert check(public, [report]) == [report]
+    assert not check(public, [Path("tasks/prism-1/1.1/shown/task.yaml")])
+
+
+@pytest.mark.parametrize(
+    ("name", "content", "blocked"),
+    [
+        ("export.yaml", yaml.safe_dump(dict(audit=dict(split="holdout"))), True),
+        (
+            "export.yml",
+            yaml.safe_dump(dict(audit=dict(split="all")), default_flow_style=True),
+            True,
+        ),
+        ("export.json", json.dumps(dict(audit=dict(split="all"))), True),
+        ("notes.md", "split: allowed", False),
+        ("export.yaml", "audit:\n  split: open\n", False),
+        ("data.csv", "task,score\nP1-1-" + "998,7", True),
+        ("P1-1-" + "998.png", "", True),
+        ("results/trace.JSONL", "", True),
+    ],
+)
+def test_guard_without_private_manifest(banks, monkeypatch, name, content, blocked):
+    public, _ = banks
+    monkeypatch.delenv("PRISM_HOLDOUT_ROOT")
+    path = Path(name)
+    (public / path).parent.mkdir(exist_ok=True)
+    (public / path).write_text(content)
+    assert check(public, [path]) == ([path] if blocked else [])
+
+
+def test_guard_rejects_private_paths(banks):
+    public, private = banks
+    (public / "link").symlink_to(private, target_is_directory=True)
+    paths = [Path("link/export.txt"), Path("../private/export.txt"), Path("private_sample.png")]
+    (private / "export.txt").write_text("data")
+    (public / paths[-1]).touch()
+    assert check(public, paths) == paths
 
 
 def test_public_projection_and_equal_task_weights():
@@ -282,6 +331,21 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
     )
     with pytest.raises(FileExistsError):
         publish.publish(path, dry_run=False)
+
+
+@pytest.mark.parametrize("split", ["holdout", "all"])
+def test_check_selected_release_uses_manifest_only(tmp_path, monkeypatch, split):
+    from harness.evaluation import check
+
+    n = releases.manifest(PRISM, RELEASE)["holdout"]["count"]
+    private = _bank(tmp_path / "private", [f"example{i}" for i in range(n)])
+    monkeypatch.setenv("PRISM_HOLDOUT_ROOT", str(private))
+    monkeypatch.setattr(
+        check.catalog, "is_current", lambda: pytest.fail("unrelated public catalog")
+    )
+    with holdout.session(split):
+        section = check._check_tasks(RELEASE)
+        assert any("example0" in text for _, text in section["items"])
 
 
 def test_explicit_release_and_split_required(banks):
