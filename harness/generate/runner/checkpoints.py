@@ -23,6 +23,23 @@ class Checkpoints:
         self.summary = _child(root, f"{name}.json")
         self.parts = _child(root, f"{name}.parts")
 
+    @classmethod
+    def reserve(cls, root: Path, name: str) -> "Checkpoints":
+        """Атомарно занять имя нового прогона, даже если два процесса стартовали в одну секунду."""
+        for index in range(10000):
+            candidate = cls(root, name if not index else f"{name}_{index:04d}")
+            if candidate.summary.exists() or any(
+                (root / f"{candidate.name}.{kind}.jsonl").exists()
+                for kind in ("events", "openrouter")
+            ):
+                continue
+            try:
+                candidate.parts.mkdir(parents=True)
+            except FileExistsError:
+                continue
+            return candidate
+        raise FileExistsError("Не удалось зарезервировать имя эксперимента")
+
     def save(self, experiment: ExperimentResult) -> None:
         if experiment.experiment_name != self.name:
             raise ValueError("Имя эксперимента не совпадает с файлом результата")
@@ -62,3 +79,12 @@ class Checkpoints:
             ):
                 raise ValueError(f"Не совпадает хеш ответа: {path.name}")
         return pair
+
+
+def check_saved_attempts(old: TaskResult, new: TaskResult | None) -> None:
+    """Часть может содержать новые попытки, но обязана сохранить готовые ответы сводки."""
+    if new is None or len(new.runs) < len(old.runs):
+        raise ValueError("Операция потеряет сохранённые попытки")
+    for before, after in zip(old.runs, new.runs, strict=False):
+        if before.completed and (not after.completed or before.response != after.response):
+            raise ValueError("Изменился сохранённый ответ модели")

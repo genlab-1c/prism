@@ -21,7 +21,6 @@ adapter_factory по умолчанию (registry.build_adapter), нужны к�
 
 from __future__ import annotations
 
-import json
 import threading
 import time
 from collections.abc import Callable
@@ -48,9 +47,10 @@ from ..types import ChatMessage
 from ..usage.budget import CostMeter, estimate_cost
 from ..usage.pricing import PriceTable, load_pricing, rubles
 from ..usage.requests import trial_adapter
-from .checkpoints import Checkpoints
+from .checkpoints import Checkpoints, check_saved_attempts
 from .events import GenerationEvents
-from .plan import prepare_plan
+from .plan import missing_attempts, prepare_plan
+from .rebuild import rebuild
 from .results import DeterminismResult, ExperimentResult, RunResult, TaskResult
 
 AdapterFactory = Callable[[str, ModelEntry], Adapter]
@@ -185,7 +185,7 @@ class GenerationRunner:
         files = Checkpoints(self.results_dir, exp_name)
         planned_runs = {k: runs or self._runs_for(k) for k in keys}
         runs_per = max(planned_runs.values(), default=0)
-        task_hashes, audit = prepare_plan(
+        task_hashes, audit, previous = prepare_plan(
             tasks,
             category=category,
             release=release,
@@ -196,6 +196,9 @@ class GenerationRunner:
             resume=files if resume else None,
             route=self.route_settings,
         )
+        if write and not resume:
+            files = Checkpoints.reserve(self.results_dir, exp_name)
+            exp_name = files.name
         route_log = self.results_dir / f"{exp_name}.openrouter.jsonl" if write else None
         if route_log and self.route_settings:
             validate_journal(route_log)
@@ -211,7 +214,6 @@ class GenerationRunner:
             runs_per_task=runs_per,
         )
 
-        parts_dir = files.parts
         pairs = [(task, key) for task in tasks for key in keys]  # детерминированный порядок
 
         # resume: уже завершённые пары пропускаем, их стоимость учитываем в счётчике
@@ -221,6 +223,9 @@ class GenerationRunner:
         if resume:
             for task, key in pairs:
                 tr = files.load_part(task.id, key, model_id=self.models[key].id)
+                recorded = previous.get((task.id, self.models[key].id))
+                if recorded is not None:
+                    check_saved_attempts(recorded, tr)
                 if tr is not None:
                     meter.add(tr.total_cost)
                     if len(tr.runs) >= planned_runs[key] and all(
@@ -238,7 +243,8 @@ class GenerationRunner:
 
         pending = [(t, k) for (t, k) in pairs if (t.id, k) not in done]
         if write:
-            parts_dir.mkdir(parents=True, exist_ok=True)
+            if resume:
+                files.parts.mkdir(parents=True, exist_ok=True)
             if audit and not files.summary.exists():
                 files.save(exp)
 
@@ -359,14 +365,7 @@ class GenerationRunner:
         # сборка в исходном (детерминированном) порядке пар
         exp.task_results = [results[(t.id, k)] for (t, k) in pairs if (t.id, k) in results]
         if audit:
-            exp.audit["missing"] = [
-                {"task": t.id, "model": key, "run_index": i, "reason": "no_successful_response"}
-                for t, key in pairs
-                for i in range(audit["planned_runs"][key])
-                if (t.id, key) not in results
-                or i >= len(results[t.id, key].runs)
-                or not results[t.id, key].runs[i].completed
-            ]
+            exp.audit["missing"] = missing_attempts(audit, results)
         exp.calculate_totals()
         if write:
             files.save(exp)
@@ -375,82 +374,10 @@ class GenerationRunner:
     def rebuild_from_parts(
         self, exp_name: str, category: str | None = None, write: bool = True
     ) -> ExperimentResult:
-        """Пересобрать experiment_*.json из ВСЕХ чекпойнтов <exp>.parts/, без сети.
-
-        Зачем: resume и обычный прогон кладут в рулон-json только пары своих --models
-        (сборка из pairs), тогда как .parts хранят все накопленные пары. После
-        дозапуска новых моделей рулон перестаёт отражать полный состав — эта команда
-        приводит его к полному набору с диска. Источник правды — .parts.
-
-        Порядок пар — как в боевой сборке: задачи в порядке банка, модели в порядке
-        каталога; пары вне каталога/банка уходят в хвост по имени файла."""
-        files = Checkpoints(self.results_dir, exp_name)
-        parts_dir = files.parts
-        if not parts_dir.is_dir():
-            raise FileNotFoundError(f"нет каталога чекпойнтов: {parts_dir}")
-
-        if category is None:  # из имени: experiment_<cat>_<timestamp>
-            bits = exp_name.split("_")
-            category = bits[1] if len(bits) > 1 else ""
-
-        existing = files.summary
-        timestamp = datetime.now().isoformat()
-        audit = {}
-        release = ""
-        task_hashes = {}
-        if existing.exists():
-            try:
-                metadata = json.loads(existing.read_text(encoding="utf-8"))
-                timestamp = metadata.get("timestamp", timestamp)
-                audit = metadata.get("audit", {})
-                release = metadata.get("release", "")
-                task_hashes = metadata.get("task_hashes", {})
-            except (ValueError, OSError) as exc:
-                raise ValueError("Не удалось прочитать манифест эксперимента") from exc
-        holdout.check_record({"audit": audit})
-        task_order = {
-            t.id: i
-            for i, t in enumerate(
-                load_tasks(category=category, release=release or releases.defaults().legacy_release)
-            )
-        }
-        key_order = {k: i for i, k in enumerate(self.models)}
-        big = len(task_order) + len(key_order) + 1  # незнакомые — в хвост
-
-        loaded: list[tuple[int, int, str, str, TaskResult]] = []
-        for path in parts_dir.glob("*.json"):
-            task_id, sep, key = path.stem.partition("__")
-            if not sep:  # не наш формат имени <task>__<key>.json
-                continue
-            tr = files.load_part(task_id, key)
-            if tr is not None:
-                loaded.append(
-                    (task_order.get(task_id, big), key_order.get(key, big), task_id, key, tr)
-                )
-        loaded.sort(key=lambda r: (r[0], r[1], r[2], r[3]))
-
-        seen = {r[3] for r in loaded}
-        models_used = [self.models[k].name for k in self.models if k in seen]
-        for r in loaded:  # модели вне каталога — по имени из чекпойнта, в хвост
-            if r[3] not in self.models and r[4].model_name not in models_used:
-                models_used.append(r[4].model_name)
-
-        exp = ExperimentResult(
-            experiment_name=exp_name,
-            audit=audit,
-            category=category,
-            release=release,
-            task_hashes=task_hashes,
-            timestamp=timestamp,
-            models_used=models_used,
-            tasks_count=len({r[2] for r in loaded}),
-            runs_per_task=max((len(r[4].runs) for r in loaded), default=0),
-        )
-        exp.task_results = [r[4] for r in loaded]
-        exp.calculate_totals()
-        if write:
-            files.save(exp)
-        return exp
+        """Собрать накопленные пары всех моделей без вызова адаптеров."""
+        if holdout.current() != "open":
+            holdout.inside(holdout.storage(PRISM), self.results_dir)
+        return rebuild(Checkpoints(self.results_dir, exp_name), self.models, category, write=write)
 
     def estimate(
         self,
