@@ -124,6 +124,31 @@ class GenerationRunner:
         self.show_details = False
         self.route_settings: dict | None = None
 
+    def _selection(
+        self,
+        category: str,
+        model_keys: list[str] | None,
+        task_ids: list[str] | None,
+        release: str | None,
+        runs: int | None,
+    ) -> tuple[list[Task], list[str]]:
+        """Расчёт бюджета и запуск используют один и тот же набор пар."""
+        if runs is not None and (type(runs) is not int or runs < 1):
+            raise ValueError("runs должен быть положительным целым числом")
+        keys = list(self.models) if model_keys is None else list(model_keys)
+        if not keys or set(keys) - self.models.keys():
+            raise ValueError("Выберите модели из каталога")
+        if len({self.models[k].id for k in keys}) != len(keys):
+            raise ValueError("Модель указана несколько раз. Для повторов используйте runs")
+        tasks = [
+            t
+            for t in load_tasks(category=category, release=release)
+            if task_ids is None or t.id in task_ids
+        ]
+        if not tasks or (task_ids and set(task_ids) - {t.id for t in tasks}):
+            raise ValueError("В выбранном разделе нет запрошенных задач")
+        return tasks, keys
+
     # ── публичный API ────────────────────────────────────────────────────────
     def run_experiment(
         self,
@@ -147,21 +172,12 @@ class GenerationRunner:
                 f"издание {edition_name}: mode={edition.mode!r} не реализован "
                 f"(поддержан single-shot)"
             )
-        tasks = [
-            t
-            for t in load_tasks(category=category, release=release)
-            if task_ids is None or t.id in task_ids
-        ]
-        keys = [k for k in (model_keys or list(self.models)) if k in self.models]
-        if runs is not None and runs < 1:
-            raise ValueError("runs должен быть положительным")
+        tasks, keys = self._selection(category, model_keys, task_ids, release, runs)
 
         if holdout.current() != "open":
             holdout.inside(holdout.storage(PRISM), self.results_dir)
         if resume and Path(resume).name != resume:
             raise ValueError("resume принимает только имя эксперимента")
-        if release and (not tasks or (task_ids and set(task_ids) - {t.id for t in tasks})):
-            raise ValueError("В выбранном разделе нет запрошенных задач")
         exp_name = (
             resume
             or f"experiment_{category}_{(release or 'legacy')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
@@ -444,16 +460,12 @@ class GenerationRunner:
         release: str | None = None,
         runs: int | None = None,
     ) -> dict:
-        """Предполётная (грубая верхняя) оценка стоимости без вызовов сети."""
-        tasks = [
-            t
-            for t in load_tasks(category=category, release=release)
-            if task_ids is None or t.id in task_ids
-        ]
-        keys = [k for k in (model_keys or list(self.models)) if k in self.models]
+        """Смета генерации кода без вызовов сети."""
+        tasks, keys = self._selection(category, model_keys, task_ids, release, runs)
         max_tokens = int(self.params.get("max_tokens", 4096))
         pairs = [(self.models[k].id, runs or self._runs_for(k)) for _ in tasks for k in keys]
-        est = estimate_cost(self.pricing, pairs, max_tokens)
+        limits = {self.models[k].id: self._output_limit(k) for k in keys}
+        est = estimate_cost(self.pricing, pairs, max_tokens, output_limits=limits)
         est["pairs"] = len(pairs)
         return est
 
@@ -488,10 +500,7 @@ class GenerationRunner:
             seeds = (seeds + [None] * runs)[:runs]
         mp = self.params.get("model_params", {}).get(key, {})
         temperature = mp.get("temperature", 0.0)
-        # потолок выхода: на модель (model_params.max_tokens) поверх общего. Нужен дорогим
-        # моделям — провайдер резервирует предоплату ПО ПОТОЛКУ, а не по факту (см. AITUNNEL):
-        # 65536 у модели за $50/1M — это 655 ₽ заморозки на КАЖДЫЙ запрос.
-        max_tokens = mp.get("max_tokens") or self.params.get("max_tokens", 4096)
+        max_tokens = self._output_limit(key)
 
         def record(run: RunResult) -> None:
             # Стоимость старых попыток уже включена в счётчик при resume.
@@ -736,6 +745,10 @@ class GenerationRunner:
         if context_text:
             system = f"{system}\n\n# Метаданные конфигурации:\n{context_text}"
         return [ChatMessage.system(system), ChatMessage.user(task_prompt)]
+
+    def _output_limit(self, key: str) -> int:
+        params = self.params.get("model_params", {}).get(key, {})
+        return int(params.get("max_tokens") or self.params.get("max_tokens", 4096))
 
     def _seeds_for(self, key: str, entry: ModelEntry) -> list[int | None]:
         """Список seed по прогонам: seeds из params, если модель их поддерживает; иначе [None]*runs."""
