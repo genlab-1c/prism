@@ -1,0 +1,148 @@
+"""Управление одним запуском. Каждый готовый ответ остаётся в штатных чекпойнтах."""
+
+import os
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from harness.evaluation import orchestrate, store
+from harness.experiments import registry
+from harness.utils.json_io import write_json_atomic
+
+
+@contextmanager
+def runtime(values):
+    previous = {k: os.environ.get(k) for k in values}
+    try:
+        os.environ.update(values)
+        yield
+    finally:
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
+class Lifecycle:
+    def __init__(self, plan, runner, notice):
+        self.plan = plan
+        self.runner = runner
+        self.notice = notice
+        self.stack = ExitStack()
+        self.pending = []
+        self.scored = {}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.stack.close()
+
+    def start(self, files, exp, runs):
+        import fcntl
+
+        self.files = files
+        self.header = exp.model_dump()
+        self.signal = files.parts / "stop"
+        path = files.parts / "plan"
+        if path.is_symlink():
+            raise ValueError("Недопустимый путь плана")
+        lock = self.stack.enter_context(path.open("a+", encoding="utf-8"))
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError("Эксперимент уже запущен") from None
+        if not path.stat().st_size:
+            import json
+
+            json.dump(self.plan, lock)
+            lock.flush()
+        saved = registry.auto_path(registry.root() / "auto", exp.release, files.name)
+        if saved.is_file():
+            old = registry.read(saved)
+            if old["experiment_id"] != files.name or registry.release_of(old) != exp.release:
+                raise ValueError("Оценка относится к другому эксперименту")
+            self.scored = {
+                (g["task_id"], g["model_id"]): [
+                    (r["run_index"], r.get("response_hash")) for r in g["runs"]
+                ]
+                for g in old["tasks"]
+            }
+        self.signal.unlink(missing_ok=True)
+        if not files.summary.exists():
+            files.save(exp)
+        self.pool = self.stack.enter_context(ThreadPoolExecutor(max_workers=1))
+        self.notice(registry.short(files.name))
+
+    def stopped(self):
+        return self.signal.exists() or any(f.done() and f.exception() for f in self.pending)
+
+    def ready(self, pair):
+        if self.plan["score"] == "parallel" and not self.stopped():
+            self.pending.append(self.pool.submit(self.score, [pair]))
+
+    def score(self, pairs):
+        pairs = [
+            p
+            for p in pairs
+            if self.scored.get((p.task_id, p.model_id))
+            != [(r.run_index, r.response_hash) for r in p.runs]
+        ]
+        if not pairs or self.signal.exists():
+            return
+        snapshot = {**self.header, "task_results": [p.model_dump() for p in pairs]}
+        with TemporaryDirectory(dir=self.files.parts) as tmp:
+            path = Path(tmp) / self.files.summary.name
+            write_json_atomic(path, snapshot)
+            result = orchestrate.run(
+                path,
+                self.plan["edition"],
+                self.runner,
+                event_path=registry.journals(self.files.summary, self.header["release"])[1],
+            )
+            store.save_result(result, task_id_set={p.task_id for p in pairs})
+
+    def finish(self, exp):
+        for f in self.pending:
+            f.result()
+        if self.plan["score"] == "after" and not self.signal.exists():
+            ready = [p for p in exp.task_results if p.runs and all(r.completed for r in p.runs)]
+            if ready:
+                self.score(ready)
+        return self.files.summary
+
+
+def stop(path):
+    folder = registry.parts(path)
+    if not registry.active(folder):
+        raise ValueError("Нет активного запуска prism run")
+    (folder / "stop").touch(exist_ok=False)
+    return {"id": registry.short(path.stem), "status": "stopping"}
+
+
+def execute(plan, generator, notice, resume=None):
+    from harness.execute.runner import get_runner
+
+    env = {"PRISM_CONCURRENCY": str(plan["score_concurrency"]), "PRISM_RUNNER": plan["runner"]}
+    with runtime(env):
+        runner = None
+        if plan["score"] != "later":
+            runner = get_runner()
+            if not runner.available():
+                raise ValueError(f"Недоступен раннер {runner.name}")
+        with Lifecycle(plan, runner, notice) as run:
+            exp = generator.run_experiment(
+                plan["category"],
+                model_keys=plan["models"],
+                task_ids=plan["tasks"],
+                release=plan["release"],
+                runs=plan["runs"],
+                edition_name=plan["edition"],
+                resume=resume,
+                repeat_reason=plan.get("repeat_reason"),
+                lifecycle=run,
+            )
+            path = run.finish(exp)
+    return registry.inspect_run(path)

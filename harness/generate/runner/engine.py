@@ -161,6 +161,7 @@ class GenerationRunner:
         release: str | None = None,
         runs: int | None = None,
         repeat_reason: str | None = None,
+        lifecycle=None,
     ) -> ExperimentResult:
         if release is None and holdout.current() == "open":
             defaults = releases.defaults()
@@ -248,6 +249,11 @@ class GenerationRunner:
             if audit and not files.summary.exists():
                 files.save(exp)
 
+        if lifecycle:
+            lifecycle.start(files, exp, planned_runs)
+            for pair in done.values():
+                lifecycle.ready(pair)
+
         prior = list(done.values()) + list(partial.values())
         done_runs = sum(sum(r.completed for r in tr.runs) for tr in prior)
         observer = (
@@ -277,7 +283,7 @@ class GenerationRunner:
                 len(done),
                 done_runs,
             )
-            if self.verbose or observer
+            if self.verbose or observer or lifecycle is not None
             else None
         )
 
@@ -298,7 +304,7 @@ class GenerationRunner:
             if sem:
                 sem.acquire()
             try:
-                if sem and meter.exceeded():
+                if (sem and meter.exceeded()) or (lifecycle and lifecycle.stopped()):
                     if events is not None:
                         events.pair_done(task.id, key, False)
                     return (task.id, key), None
@@ -347,6 +353,12 @@ class GenerationRunner:
                 files.save_part(key, tr)
             if events is not None:
                 events.pair_done(task.id, key, all(r.completed for r in tr.runs))
+            if (
+                lifecycle
+                and len(tr.runs) == planned_runs[key]
+                and all(r.completed for r in tr.runs)
+            ):
+                lifecycle.ready(tr)
             self._progress(f"  ● {task.name} · {self.models[key].name}", style="green")
             return (task.id, key), tr
 
@@ -394,6 +406,7 @@ class GenerationRunner:
         limits = {self.models[k].id: self._output_limit(k) for k in keys}
         est = estimate_cost(self.pricing, pairs, max_tokens, output_limits=limits)
         est["pairs"] = len(pairs)
+        est["attempts"] = sum(count for _, count in pairs)
         return est
 
     # ── одна пара (задача, модель) ─────────────────────────────────────────────
