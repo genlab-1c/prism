@@ -121,6 +121,19 @@ def test_other_channels_unchanged():
     assert "session_id" not in adapter.transport.bodies[0]
 
 
+def test_display_partial_coverage():
+    from harness.cli.progress.usage import usage_lines
+
+    rows = [
+        dict(stage="metadata", tokens_input=10, tokens_cached=6, tokens_fresh=4, cost_usd=0),
+        dict(stage="metadata"),
+        dict(stage="code"),
+    ]
+    text = "\n".join(usage_lines(summarize_requests(rows), "openrouter", 85))
+    assert "кэш 60.0% (1/2)" in text and "новые 4 · из кэша 6" in text
+    assert "цена ≈ 0.0000 ₽ (1/2)" in text and "цена — (0/1)" in text
+
+
 def test_retry_after_resume_keeps_trial_history():
     adapter = OpenAICompatAdapter("https://example.test", transport=Wire())
     rows = [{"stage": "code", "session_id": "previous", "cost_usd": 0.02}]
@@ -180,6 +193,7 @@ def test_resume_accounts_for_failed_code_and_repeated_metadata(tmp_path, failure
 
 
 def test_aitunnel_and_openrouter_together(tmp_path):
+    from harness.cli.progress.usage import usage_lines
 
     def response_body(**usage):
         return dict(choices=[dict(message=dict(content="BSL"))], usage=usage)
@@ -212,4 +226,10 @@ def test_aitunnel_and_openrouter_together(tmp_path):
     a = exp.api_usage["aitunnel"]["code"]
     assert a["known_cost_rub"] == 0.125 and a["known_cost_usd"] is None
     assert (a["tokens_cached"], a["tokens_fresh"], a["tokens_cache_write"]) == (150, 50, 10)
-    assert exp.api_usage["openrouter"]["code"]["known_cost_usd"] == pytest.approx(0.01)
+    text = " ".join(
+        line for k, v in exp.api_usage.items() for line in usage_lines(v, k, exp.rub_per_usd)
+    )
+    assert "0.8500 ₽" in text and "0.125000 ₽" in text and "$" not in text
+    data = json.loads((tmp_path / (exp.experiment_name + ".json")).read_text())
+    assert data["api_usage"] == exp.api_usage
+    assert all(t["runs"][0]["api_requests"] for t in data["task_results"])

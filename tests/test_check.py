@@ -1,4 +1,4 @@
-"""Тесты проверки целостности (harness/evaluation/check.py) и диспетчера CLI (harness/cli.py).
+"""Тесты проверки целостности (harness/evaluation/check.py) и диспетчера CLI (harness/cli/app.py).
 
 run_checks на РЕАЛЬНЫХ контрактах репозитория: ни одного fail (skip допустим —
 например, когерентность эталонов без OneScript). Это «прехук» целостности данных.
@@ -6,9 +6,12 @@ run_checks на РЕАЛЬНЫХ контрактах репозитория: н
 
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from harness import cli
+from harness.bank import holdout, releases
 from harness.evaluation import check
 
 # run_checks/cli check поднимают реальную песочницу (эталоны A в OneScript, B в Docker-1С)
@@ -16,13 +19,26 @@ from harness.evaluation import check
 pytestmark = pytest.mark.slow
 
 
-@pytest.fixture(scope="module")
-def bank_check():
-    """Выполняем проверку через CLI один раз и сохраняем её результат для всех тестов."""
+@pytest.fixture(scope="module", params=list(releases.registered()), ids=lambda m: m["id"])
+def bank_check(request):
+    """Один настоящий вызов CLI на выпуск. Закрытые пакеты включаем только явно."""
+    manifest = request.param
+    release = manifest["id"]
+    private = (manifest.get("holdout") or {}).get("count", 0)
+    full = private and os.getenv("PRISM_TEST_HOLDOUT") == "1"
+    args = ["check"]
+    # Сохраняем проверку CLI без аргументов и актуальности tasks/README.md.
+    if full or release != releases.defaults().default_release:
+        args.extend(["--release", release])
+    if full:
+        args.extend(["--split", "all"])
+
     run_checks = check.run_checks
     reports = []
 
     def record(**kwargs):
+        assert (kwargs["release"] or releases.defaults().default_release) == release
+        assert holdout.current() == ("all" if full else "open")
         result = run_checks(**kwargs)
         reports.append(result)
         return result
@@ -31,8 +47,8 @@ def bank_check():
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("PRISM_NO_CACHE", "1")
         patch.setattr(check, "run_checks", record)
-        rc = cli.main(["check"])
-    assert len(reports) == 1, f"вызовов run_checks — {len(reports)}"
+        rc = cli.main(args)
+    assert len(reports) == 1, f"{release}: вызовов run_checks — {len(reports)}"
     sections, ok = reports[0]
     return sections, ok, rc
 

@@ -13,8 +13,10 @@ import yaml
 from harness import PRISM
 from harness.bank import holdout, releases
 from harness.bank.tasks import load_tasks
+from harness.cli import main
 from harness.execute import measure_cache
 from harness.generate.hashing import compute_hash
+from harness.generate.runner.mock import build_mock_runner
 from harness.report.publish import aggregate
 from harness.score.metrics import evaluation_for
 from tools.check_holdout import check
@@ -64,6 +66,11 @@ def test_open_only_clone(tmp_path, monkeypatch):
     for split in ("all", "holdout"):
         with pytest.raises(ValueError, match="PRISM_HOLDOUT_ROOT"):
             load_tasks(public, release=RELEASE, split=split)
+    assert main(["tasks", "--release", RELEASE]) == 0
+    with pytest.raises(SystemExit) as exc:
+        main(["generate", "--category", "B", "--release", RELEASE, "--split", "all", "--mock"])
+    assert exc.value.code == 2
+    assert holdout.current() == "open"
 
 
 def test_freeze_and_verify(banks):
@@ -126,6 +133,38 @@ def test_storage_and_cache_isolation(banks):
         assert measure_cache.CACHE_DIR == cache
         with pytest.raises(ValueError):
             holdout.check_record({"audit": {"split": split}})
+
+
+def test_cli_mock_private_without_real_pack(tmp_path, monkeypatch):
+    n = releases.manifest(PRISM, RELEASE)["holdout"]["count"]
+    names = [f"secret{i}" for i in range(n)]
+    private = _bank(tmp_path / "private", names)
+    monkeypatch.setenv("PRISM_HOLDOUT_ROOT", str(private))
+    with holdout.session("holdout"):
+        runner = build_mock_runner("stub", release=RELEASE, verbose=False)
+        exp = runner.run_experiment("B", release=RELEASE, runs=1)
+        assert exp.audit["split"] == "holdout"
+        assert {t.task_id for t in exp.task_results} == set(names)
+        path = runner.results_dir / (exp.experiment_name + ".json")
+        assert path.is_relative_to(private) and path.exists()
+        assert list(runner.results_dir.glob("*.parts"))
+        with pytest.raises(ValueError):
+            runner.run_experiment("B", release=RELEASE, resume="../escape")
+    with pytest.raises(SystemExit):
+        main(["score", "--experiment", str(path)])
+    with pytest.raises(SystemExit):
+        main(
+            [
+                "score",
+                "--split",
+                "holdout",
+                "--experiment",
+                str(path),
+                "--out",
+                str(tmp_path / "outside.json"),
+            ]
+        )
+    assert not (tmp_path / "outside.json").exists()
 
 
 def test_public_guard(banks):

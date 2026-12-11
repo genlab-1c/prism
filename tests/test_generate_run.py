@@ -263,7 +263,7 @@ def test_max_cost_cap_skips_all(tmp_path):
 
 
 def test_leaderboard_view_ranks_models(capsys):
-    from harness.orchestrate import print_report
+    from harness.cli.reports import print_report
 
     result = {
         "leaderboard_view": "quality",
@@ -338,6 +338,61 @@ def test_metadata_trace_is_per_run():
     assert len(runs) == 2
     assert all(r.context_trace and r.context_objects and r.context_elapsed_time >= 0 for r in runs)
     assert all(any(e["kind"] == "tool" for e in r.context_trace) for r in runs)
+
+
+def test_leaderboard_selects_release(monkeypatch, tmp_path):
+    from harness.cli import reports
+    from harness.evaluation import orchestrate
+
+    auto = tmp_path / "results" / "auto"
+    auto.mkdir(parents=True)
+    old = auto / "experiment_B_old_auto_l1.json"
+    new = auto / "experiment_B_new_auto_l1.json"
+
+    def save(path, experiment, task, release=None):
+        group = {
+            "task_id": task,
+            "model_id": "test",
+            "model_name": "Test",
+            "runs": [{"run_index": 0, "scores": {"Q": 8}}],
+        }
+        record = {"experiment_id": experiment, "tasks": [group]}
+        if release:
+            record["release"] = release
+        path.write_text(json.dumps(record))
+
+    save(old, "old", "B1", "prism-1.0-0626")
+    save(new, "new", "P1-1-001", "prism-1.1-1226")
+    empty = auto / "experiment_B_empty_auto_l1.json"
+    empty.write_text(json.dumps({"release": "prism-1.1-1226", "tasks": []}))
+    seen = []
+    monkeypatch.setattr(orchestrate, "PRISM", tmp_path)
+    monkeypatch.setattr(
+        reports,
+        "_print_one_leaderboard",
+        lambda board, full: seen.append(board.path) if board.path else None,
+    )
+    assert reports.leaderboard_report(release="prism-1.1-1226") == [new]
+    assert seen == [new]
+    with pytest.raises(SystemExit):
+        reports.leaderboard_report(old, release="prism-1.1-1226")
+    legacy = auto / "experiment_B_legacy_auto_l1.json"
+    save(legacy, "experiment_B_legacy", "B1")
+    import os
+
+    os.utime(old, (1000, 1000))
+    os.utime(legacy, (2000, 2000))
+    assert orchestrate.release_of(json.loads(legacy.read_text())) == "prism-1.0-0626"
+    assert reports.leaderboard_report(legacy, release="prism-1.0-0626") == [legacy]
+    first_a = auto / "experiment_A_first_auto_l1.json"
+    save(first_a, "experiment_A_first", "A1")
+    seen.clear()
+    latest_b = max((old, legacy), key=lambda path: path.stat().st_mtime)
+    assert reports.leaderboard_report(release="prism-1.0-0626") == [first_a, latest_b]
+    assert seen == [first_a, latest_b]
+    seen.clear()
+    assert reports.leaderboard_report() == [first_a, latest_b]
+    assert seen == [first_a, latest_b]
 
 
 def test_failed_metadata_search_does_not_generate_code(tmp_path):
