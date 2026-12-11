@@ -49,7 +49,9 @@ jobs:
         run: |
           .venv/bin/python -c "import sys; assert sys.version_info[:2] == tuple(map(int, '${{ matrix.python }}'.split('.')))"
           .venv/bin/prism --version
-          .venv/bin/prism check --static
+          for manifest in releases/*.yaml; do
+            .venv/bin/prism check --static --release "$(basename "$manifest" .yaml)"
+          done
 
       - name: Кеш окружений pre-commit
         if: matrix.python == '3.14'
