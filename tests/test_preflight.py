@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from harness import preflight
+from harness.cli import preflight
 from harness.generate.types import LLMResult
-from harness.loaders import Generation, ModelAccess, ModelEntry
+from harness.schemas.generation import Generation, ModelAccess, ModelEntry
 
 
 def _gen() -> Generation:

@@ -1,36 +1,29 @@
-"""Совместимость команд CLI с движком оценки из harness.evaluation."""
+"""Таблицы и команды оценки в терминале."""
 
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 from rich.table import Table
+from rich.text import Text
 
 from harness import PRISM
+from harness.bank import holdout
 from harness.bank.tasks import load_tasks
-from harness.evaluation.orchestrate import (
-    newest_auto as newest_auto,
-)
-from harness.evaluation.orchestrate import (
-    newest_autos,
-    run,
-)
-from harness.evaluation.orchestrate import (
-    newest_experiment as newest_experiment,
-)
-from harness.evaluation.orchestrate import (
-    newest_experiments as newest_experiments,
-)
-from harness.evaluation.orchestrate import (
-    o_correctness_gate as o_correctness_gate,
-)
+from harness.cli.progress.score import ScoreProgress, completion
+from harness.cli.theme import ACCENT, AXES, DIM, GREEN, data_table, output
+from harness.cli.ui import brand_title, console
+from harness.evaluation.orchestrate import release_of, run
+from harness.evaluation.protocol import summarize
+from harness.evaluation.results import auto_directory
 from harness.evaluation.store import save_result
 from harness.execute.runner import get_runner
 from harness.generate.config import load_generation
-from harness.stats.leaderboard import display_score, ranked_models
-from harness.ui import brand_title, console
-from harness.utils.bsl import extract_code as extract_code
+from harness.stats.leaderboard import display_score, groups_by_model, ranked_models
+
+# ── сводка и сверка с экспертом ───────────────────────────────────────────────
 
 
 def _expert_index(experiment_path: Path) -> dict[tuple, dict]:
@@ -86,47 +79,57 @@ def print_summary(result: dict, experiment_path: Path) -> None:
                 )
                 row += [_fmt(e.get("S")), _fmt(e.get("M")), _fmt(e.get("Q")), m_info]
             table.add_row(*row)
-    console.print(table)
+    output(console, table)
 
 
 def print_leaderboard(result: dict) -> None:
     table = leaderboard_table(result)
     if table is not None:
-        console.print(table)
+        output(console, table)
 
 
 def leaderboard_table(result: dict) -> Table | None:
-    """Ранжирование моделей по Q̄ + средние по осям S·M·O·P (по модели).
+    """Ранжирование моделей по Q + средние по осям S·M·O·P (по модели).
 
     n — число оценённых прогонов (где Q измерена). Средние берутся по измеренным
     значениям оси (None — «не измерено» — в среднее не входит; нет ни одного → «—»).
     """
-    ranked = ranked_models(result)
+    return ranked_table(ranked_models(result))
+
+
+def ranked_table(ranked, *, offset=0, pilot=False):
     if not ranked:
         return None
 
     def fmt(v, prec=1):
         return "—" if v is None else f"{display_score(v, prec):.{prec}f}"
 
-    table = Table(
-        title="Лидерборд — средние баллы по моделям",
-        title_style="bold",
-        header_style="bold",
-    )
-    table.add_column("#", justify="right")
-    table.add_column("модель")
-    for col in ("S̄", "M̄", "Ō", "P̄"):
-        table.add_column(col, justify="right")
-    table.add_column("Q̄", justify="right", style="bold")  # ключ ранжирования
-    # Q усредняет ТОЛЬКО измеренные оси, поэтому у записи с выпавшими осями он завышен.
-    # Охват держит это на виду: Q̄=6 при полноте 100% и при 60% — разные утверждения.
-    table.add_column("полнота", justify="right")
-    table.add_column("n", justify="right")
-    for i, (name, b, count) in enumerate(ranked, 1):
+    compact = console.width < (72 if console.is_terminal else 68)
+    table = data_table(title="Лидерборд · средние баллы", expand=True)
+    table.add_column("#", justify="right", style=DIM, no_wrap=True)
+    table.add_column("Модель", ratio=1)
+    if not compact:
+        for col, color in AXES.items():
+            table.add_column(col, justify="right", header_style="bold " + color, no_wrap=True)
+    table.add_column("Q", justify="right", style="bold " + GREEN, no_wrap=True)
+    if not compact:
+        table.add_column("Полнота", justify="right", style=DIM, no_wrap=True)
+        table.add_column("Попытки" if pilot else "n", justify="right", style=DIM, no_wrap=True)
+    for i, (name, b, count) in enumerate(ranked, offset + 1):
         share = b["cov"]
+        if compact:
+            coverage = f"{share:.0%}" if share is not None else "—"
+            details = Text(name, "bold")
+            for axis, color in AXES.items():
+                details.append("\n" if axis in "SO" else "  ")
+                details.append(axis + " ", color)
+                details.append(fmt(b[axis]), "default")
+            details.append(f"\nПолнота {coverage} · {'попыток' if pilot else 'n'} {count}", DIM)
+            table.add_row(str(i), details, fmt(b["Q"], 2))
+            continue
         table.add_row(
             str(i),
-            name,
+            Text(name, "bold " + ACCENT if i == 1 else "default"),
             fmt(b["S"]),
             fmt(b["M"]),
             fmt(b["O"]),
@@ -136,6 +139,39 @@ def leaderboard_table(result: dict) -> Table | None:
             str(count),
         )
     return table
+
+
+def print_comparison(result: dict) -> None:
+    if not result.get("release"):
+        return
+    policy = (result.get("audit") or {}).get("accepted_min_o")
+    if policy is None:
+        return
+    table = Table(title="Стадии проверки · число попыток", expand=False)
+    for label in (
+        "Модель",
+        "Всего",
+        "Сборка",
+        "Запуск",
+        "БД",
+        "Решено",
+        "Принято",
+        "n S/M/O/P",
+        "Охват",
+    ):
+        table.add_column(label)
+    comparison = result.get("comparison") or summarize(result["tasks"], min_o=policy)
+    for row in comparison.values():
+        table.add_row(
+            row["name"],
+            *(str(row[k]) for k in ("runs", "compiled", "executed", "db", "solved", "accepted")),
+            "/".join(map(str, row["axis_n"].values())),
+            f"{row['measured']}/{row['applicable']}",
+        )
+    output(console, table)
+    console.print(
+        f"Решено при M=10. Принято при M=P=10 и O≥{policy}, если O применима.", style="dim"
+    )
 
 
 def print_report(result: dict, experiment_path: Path, full: bool = False) -> None:
@@ -148,6 +184,12 @@ def print_report(result: dict, experiment_path: Path, full: bool = False) -> Non
     is_quality = result.get("leaderboard_view") == "quality"
     if is_quality:
         print_leaderboard(result)
+    _report_details(result, experiment_path, full)
+
+
+def _report_details(result, experiment_path, full):
+    is_quality = result.get("leaderboard_view") == "quality"
+    print_comparison(result)
     if full or not is_quality:
         if is_quality:
             console.print()
@@ -158,31 +200,52 @@ def print_report(result: dict, experiment_path: Path, full: bool = False) -> Non
         print_tag_profiles(result)
 
 
-def _print_one_leaderboard(auto_path: Path, full: bool) -> None:
-    result = json.loads(auto_path.read_text(encoding="utf-8"))
-    # эксперимент рядом с auto (для сверки с экспертом в --full); может и не существовать
-    experiment_path = PRISM / "results" / f"{result['experiment_id']}.json"
-    console.print(f"  [dim]· {auto_path.name}[/dim]\n", highlight=False)
-    print_report(result, experiment_path, full=full)
+def _print_one_leaderboard(board, full: bool) -> None:
+    console.print(f"  {board.name} · {board.info}", style="bold", markup=False)
+    if board.path:
+        console.print(f"  {board.path.name}", style="dim", markup=False)
+    table = ranked_table(board.ranking, pilot=board.pilot)
+    if table is not None:
+        output(console, table)
+    if board.record is not None:
+        result = board.record
+        path = holdout.storage(PRISM) / "results" / f"{result['experiment_id']}.json"
+        _report_details(result, path, full)
 
 
-def leaderboard_report(auto_path: Path | None = None, full: bool = False) -> list[Path]:
-    """Мгновенная сводка из СОХРАНЁННОЙ авто-оценки L1 — без пере-исполнения в 1С.
+def leaderboard_report(
+    auto_path: Path | None = None, full: bool = False, release: str | None = None, *, machine=False
+) -> list[Path]:
+    """Один набор оценок для терминала и JSON. Явный путь исключает остальные таблицы."""
+    from harness.bank import releases
+    from harness.cli.output import emit
+    from harness.stats.boards import boards
 
-    Без явного пути печатает свежайший лидерборд КАЖДОЙ категории (A и B, как в README),
-    а не одну случайную по mtime."""
-    brand_title("лидерборд")
-    if auto_path is not None:
-        _print_one_leaderboard(auto_path, full)
-        return [auto_path]
-    paths = newest_autos()
-    if not paths:
-        raise SystemExit("в results/auto/ нет оценок L1 — сначала запустите `prism score`")
-    for i, p in enumerate(paths):
-        if i:
-            console.print()
-        _print_one_leaderboard(p, full)
-    return paths
+    if not auto_path and not release:
+        release = releases.defaults().default_release
+    selected = boards(release, experiment=auto_path)
+    if not selected:
+        raise SystemExit("Нет оценок L1 для этого выпуска. Сначала выполните prism score")
+    if machine:
+        rows = []
+        for board in selected:
+            row = dict(
+                name=board.name,
+                tasks=board.tasks,
+                pilot=board.pilot,
+                ranking=[dict(model=m, scores=s, attempts=n) for m, s, n in board.ranking],
+            )
+            if board.path:
+                row["source"] = board.path.name
+            if full and board.record is not None:
+                row["details"] = board.record["tasks"]
+            rows.append(row)
+        emit(dict(boards=rows), True)
+    else:
+        brand_title("лидерборд")
+        for board in selected:
+            _print_one_leaderboard(board, full)
+    return [b.path for b in selected if b.path]
 
 
 def score_report(
@@ -192,6 +255,8 @@ def score_report(
     full: bool = False,
     model_keys: list[str] | None = None,
     task_ids: list[str] | None = None,
+    *,
+    machine: bool = False,
 ) -> Path:
     """Прогнать издание по эксперименту (пересчёт в 1С), записать L1 и напечатать сводку.
 
@@ -199,7 +264,10 @@ def score_report(
     существующий auto_l1 (непересчитанные группы берутся готовыми). Так добавляют новые
     генерации (напр. новые задачи на всех моделях), не гоняя 1С по уже посчитанному базлайну.
     """
-    brand_title("оценка L1")
+    if out_path and out_path.resolve() == experiment_path.resolve():
+        raise ValueError("--out совпадает с исходным экспериментом. Выберите другой файл")
+    started = time.monotonic()
+    brand_title("оценка L1 · проверка окружения")
     runner = get_runner()
     if not runner.available():
         console.print(
@@ -224,17 +292,42 @@ def score_report(
             raise SystemExit("ни одной известной модели в --models")
 
     task_id_set = set(task_ids) if task_ids else None
+    experiment = json.loads(experiment_path.read_text(encoding="utf-8"))
+    holdout.check_record(experiment)
+    if holdout.current() != "open":
+        base = holdout.storage(PRISM) / "results"
+        holdout.inside(base, experiment_path)
+        if out_path:
+            holdout.inside(base, out_path)
+    events = (
+        out_path
+        or auto_directory(holdout.storage(PRISM) / "results" / "auto", release_of(experiment))
+        / experiment_path.name
+    ).with_suffix(".score.events.jsonl")
     result = run(
-        experiment_path, edition_name, runner, model_names=model_names, task_ids=task_id_set
+        experiment_path,
+        edition_name,
+        runner,
+        model_names=model_names,
+        task_ids=task_id_set,
+        event_path=events,
+        progress_factory=None if machine else ScoreProgress,
     )
-    # Пока прежние отчёты читают плоский каталог, сохраняем их путь.
-    if out_path and out_path.resolve() == experiment_path.resolve():
-        raise ValueError("--out совпадает с исходным экспериментом")
-    out_path = out_path or (PRISM / "results" / "auto" / f"{result['experiment_id']}_auto_l1.json")
-    out_path, kept = save_result(result, out_path, model_names=model_names, task_id_set=task_id_set)
-    if kept is not None:
-        console.print(f"Сохранено прежних групп: {kept}", style="dim")
+    n_new = len(result["tasks"])
+    out_path, previous_count = save_result(
+        result, out_path, model_names=model_names, task_id_set=task_id_set
+    )
+    if machine:
+        return out_path
+    if previous_count is not None:
+        console.print(
+            f"дозапись в {out_path.name}: пересчитано групп {n_new}, "
+            f"сохранено прежних {previous_count}\n",
+            style="dim",
+            highlight=False,
+        )
 
+    experiment = json.loads(experiment_path.read_text(encoding="utf-8"))
     analyzer = result["syntax_analyzer"] or "S/O вне издания или анализатор недоступен"
     console.print(
         f"  [dim]издание {result['edition']} × {experiment_path.name}[/dim]\n"
@@ -242,14 +335,32 @@ def score_report(
         f"протокол L1 v{result['protocol_version']}[/dim]\n",
         highlight=False,
     )
-    print_report(result, experiment_path, full=full)
-    try:
-        out_display = out_path.relative_to(PRISM)
-    except ValueError:
-        out_display = out_path  # --out вне репозитория — показываем абсолютный путь
-    console.print(f"\n→ {out_display}", style="green", highlight=False)
+    if full or result.get("leaderboard_view") != "quality":
+        print_summary(result, experiment_path)
+        print_funnel(result)
+        print_tag_profiles(result)
+    print_comparison(result)
+    paths = [
+        path.relative_to(PRISM) if path.is_relative_to(PRISM) else path
+        for path in (experiment_path, out_path, events)
+    ]
+    output(
+        console,
+        completion(
+            experiment,
+            result,
+            time.monotonic() - started,
+            paths,
+            bool(model_keys or task_ids),
+        ),
+    )
     console.print(
-        "  детали по прогонам: --full · переоткрыть без пересчёта: prism leaderboard",
+        "  детали по прогонам: --full · переоткрыть без пересчёта: prism leaderboard"
+        + (
+            f" --release {result['release']} --split {holdout.current()}"
+            if result.get("release")
+            else ""
+        ),
         style="dim",
         highlight=False,
     )
@@ -299,14 +410,14 @@ def print_funnel(result: dict) -> None:
     компилируется. В сумме всегда 100%. «самая частая поломка» — что чинить первым.
     Атрибуция к корню: итог считается там, где прогон ВПЕРВЫЕ сломался, без двойного счёта.
     """
-    from harness.loaders import load_error_taxonomy
+    from harness.score.metrics import load_error_taxonomy
     from harness.stats.funnel import funnel
 
     rows = funnel(result, load_error_taxonomy())
     if not rows:
         return
     legend = "   ".join(f"[{c}]{g}[/] {b}" for b, (c, g) in _FUNNEL_STYLE.items())
-    console.print("где ломается код у каждой модели (все попытки = 100%)", style="bold")
+    output(console, "где ломается код у каждой модели (все попытки = 100%)", style="bold")
     console.print(f"  {legend}", highlight=False)
     table = Table(header_style="bold", title_justify="left")
     table.add_column("модель", no_wrap=True)
@@ -325,23 +436,20 @@ def print_funnel(result: dict) -> None:
             cause_txt,
             str(f["n"]),
         )
-    console.print(table)
+    output(console, table)
 
 
 def print_tag_profiles(result: dict) -> None:
     """Срезы качества по тегам — по каждой модели (где модель сильнее/слабее)."""
     from harness.stats.tags import tag_profile
 
-    tasks_by_id = {t.id: t for t in load_tasks()}
-    by_model: dict[tuple, list] = {}
-    for t in result["tasks"]:
-        by_model.setdefault((t["model_id"], t["model_name"]), []).append(t)
+    tasks_by_id = {t.id: t for t in load_tasks(release=release_of(result) or None)}
     console.print(
-        "── срезы по тегам (M̄ — логика, P̄ — платформа; n — задач; модель-vs-модель) ──",
+        "── срезы по тегам (M — логика, P — платформа; n — задач; модель-vs-модель) ──",
         style="bold",
         highlight=False,
     )
-    for (_mid, mname), groups in by_model.items():
+    for mname, groups in groups_by_model(result).items():
         prof = tag_profile(groups, tasks_by_id)
         if not prof:
             continue
@@ -353,8 +461,8 @@ def print_tag_profiles(result: dict) -> None:
         )
         table.add_column("измерение")
         table.add_column("тег")
-        table.add_column("M̄", justify="right")
-        table.add_column("P̄", justify="right")
+        table.add_column("M", justify="right")
+        table.add_column("P", justify="right")
         table.add_column("n", justify="right")
         for di, dim in enumerate(sorted(prof)):
             if di:
@@ -372,4 +480,4 @@ def print_tag_profiles(result: dict) -> None:
                     f"{row['n']} ⚠" if low else str(row["n"]),
                     style="dim" if low else None,
                 )
-        console.print(table)
+        output(console, table)

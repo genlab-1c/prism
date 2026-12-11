@@ -9,6 +9,7 @@ import yaml
 from harness import PRISM
 from harness.bank import releases
 from harness.bank.tasks import load_tasks
+from harness.cli import main
 from harness.evaluation import orchestrate
 from harness.evaluation.protocol import snapshot
 from harness.score.metrics import evaluation_for
@@ -27,6 +28,16 @@ def test_default_does_not_relabel_old_results(monkeypatch):
     assert {t.id for t in load_tasks()} == {t.id for t in load_tasks(release=current)}
     assert snapshot(load_tasks(), None)["accepted_min_o"] == 6
     assert not snapshot(load_tasks(release=legacy), legacy)
+
+
+def test_manifest_category(monkeypatch):
+    from harness.cli.commands import generation
+
+    monkeypatch.setattr(generation, "cmd_generate", lambda args: args.category)
+    args = ["generate", "--release", "prism-1.1-1226", "--mock", "stub"]
+    assert main(args) == main([*args, "--category", "B"]) == "B"
+    with pytest.raises(SystemExit):
+        main([*args, "--category", "A"])
 
 
 def test_both_search_budgets_are_explicit():

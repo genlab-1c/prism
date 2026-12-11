@@ -21,25 +21,25 @@ from rich.progress import (
 )
 from rich.text import Text
 
-console = Console()
+from harness.cli.theme import ACCENT as ACCENT
+from harness.cli.theme import AMBER, DIM, GREEN, output, title
 
-# Бренд-акцент: cyan из спектра логотипа (ось M). Единый акцент команд CLI.
-ACCENT = "#22D3EE"
+console = Console()
 
 # Статус среза → (точка, rich-стиль). Цветные точки вместо «галочек» — современно и чисто.
 STATUS_STYLE: dict[str, tuple[str, str]] = {
-    "ok": ("●", "green"),
-    "warn": ("●", "yellow"),
-    "fail": ("●", "red"),
-    "skip": ("○", "dim"),
+    "ok": ("✓", GREEN),
+    "warn": ("!", AMBER),
+    "fail": ("×", "red"),
+    "skip": ("○", DIM),
 }
 
 
 def brand_title(subtitle: str) -> None:
     """Брендовая шапка вывода команды: «PRISM · <subtitle>»."""
-    console.print(
-        f"\n  [bold {ACCENT}]PRISM[/bold {ACCENT}] [dim]· {subtitle}[/dim]\n", highlight=False
-    )
+    console.print()
+    output(console, title(subtitle))
+    console.print()
 
 
 def print_status_sections(sections: list) -> None:
@@ -48,7 +48,7 @@ def print_status_sections(sections: list) -> None:
     from rich.text import Text
 
     for s in sections:
-        console.print(f"  [dim]{s['title']}[/dim]", highlight=False)
+        output(console, Text(s["title"], "bold " + ACCENT))
         grid = Table.grid(padding=(0, 1))
         grid.add_column(width=2)  # отступ
         grid.add_column(justify="center")  # статус-точка
@@ -113,7 +113,6 @@ def progress_bar(description: str, total: int) -> Iterator[Callable[[], None]]:
 # волна (белый фронт), оставляя за собой расщеплённый спектр — дисперсия.
 _LOGO_W = "#E8EDF4"  # белый фронт волны
 _LOGO_DIM = "#5B6B7E"  # подпись / ещё не пройденные колонки
-_ONEC = "#F4B400"  # «1С» — янтарный акцент бренда
 # 4 цветовые стопы спектра S·M·O·P (rgb) — те же hex, что в SVG-логотипе
 _SPECTRUM: tuple[tuple[int, int, int], ...] = (
     (124, 126, 248),  # S #7C7EF8
@@ -179,22 +178,22 @@ def _logo_lines(sweep: int | None = None) -> list[Text]:
     return out
 
 
-def _logo_wordmark() -> Text:
-    t = Text("  многомерная оценка генерации кода ", style=_LOGO_DIM)
-    t.append("1С", style=f"bold {_ONEC}")
-    if os.environ.get("PRISM_FUN"):  # пасхалка: котик «подаёт» свет в призму
-        t.append("   =^.^=", style=_LOGO_DIM)
-    return t
+def animate_logo(live):
+    """Световая волна до полного раскрытия спектра, 30 мс на колонку."""
+    for sweep in range(_GRID_W + _LOGO_EDGE + 1):
+        live.update(Group(*_logo_lines(sweep)), refresh=True)
+        time.sleep(0.03)
 
 
 def print_logo() -> None:
     """Брендовый баннер PRISM для «главной» (prism без команды).
 
-    Только в интерактивном терминале; на не-tty (пайп/CI/тесты) — тихо ничего, чтобы
+    В узком окне и вне терминала — короткое имя без анимации, чтобы
     не сорить управляющими кодами в логи. В терминале по слову пробегает световая
     волна, расщепляясь в спектр S·M·O·P. PRISM_NO_ANIM=1 — сразу финальный кадр.
     """
-    if not console.is_terminal:
+    if not console.is_terminal or console.width < 2 + 2 * _GRID_W:
+        console.print("  PRISM", style="bold " + ACCENT)
         return
     console.print()
     if os.environ.get("PRISM_NO_ANIM"):
@@ -203,10 +202,6 @@ def print_logo() -> None:
     else:
         from rich.live import Live
 
-        with Live(console=console, refresh_per_second=60) as live:
-            # фронт идёт за правый край (+EDGE) — последний кадр выходит полным спектром
-            for sweep in range(_GRID_W + _LOGO_EDGE + 1):
-                live.update(Group(*_logo_lines(sweep)))
-                time.sleep(0.03)
+        with Live(console=console, auto_refresh=False) as live:
+            animate_logo(live)
     console.print()
-    console.print(_logo_wordmark())

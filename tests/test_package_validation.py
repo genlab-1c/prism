@@ -5,6 +5,7 @@ from shutil import copytree
 import pytest
 import yaml
 
+from harness import cli
 from harness.bank.tasks import load_tasks
 from harness.bank.validation import validate_platform_package
 from harness.evaluation import check
@@ -118,6 +119,16 @@ def test_no_execution_on_package_failure(package, monkeypatch):
     assert any(package.id in msg and "canonical.bsl" in msg for st, msg in sections[-1]["items"])
 
 
+def test_cli_static_selection(monkeypatch, capsys):
+    monkeypatch.setattr(check, "_check_canonicals", lambda *a: pytest.fail("Запуск эталонов"))
+    monkeypatch.setattr(check, "_check_instruments", lambda: pytest.fail("Запуск инструментов"))
+    args = ["check", "--static", "--release", RELEASE, "--task"]
+    assert cli.main([*args, "P1-1-001"]) == 0
+    text = capsys.readouterr().out
+    assert "P1-1-001" in text and "P1-1-002" not in text
+    assert cli.main([*args, "unknown"]) == 1
+
+
 def test_account_must_belong_to_register_chart(bank, tmp_path):
     task = bank["P1-1-022"].model_copy(deep=True)
     task.dir = copytree(task.dir, tmp_path / task.dir.name)
@@ -163,6 +174,32 @@ def test_invalid_controls(package, change):
         data["passed"]["wrong_price.bsl"] = {"negative": -1, "overflow": 13, "type": True}[change]
     path.write_text(yaml.safe_dump(data))
     assert "controls/manifest.yaml" in " ".join(validate_platform_package(package))
+
+
+@pytest.mark.parametrize("problem", [None, "count", "infra", "platform", "total"])
+def test_control_cli(package, monkeypatch, problem):
+    from harness.execute.onec.runner import OneCRunResult
+
+    monkeypatch.setattr(check, "load_tasks", lambda **kw: [package])
+    monkeypatch.setattr(check.onec, "available", lambda: True)
+    monkeypatch.setattr(check, "_check_canonicals", lambda *a: pytest.fail("Запуск эталонов"))
+    calls = []
+
+    def run(code, folder, work, patterns):
+        calls.append(work.name)
+        passed = {"wrong_ambiguity": 10, "wrong_fallback": 11, "wrong_price": 2}[work.name]
+        return OneCRunResult(
+            status="infra_error" if problem == "infra" else "ok",
+            passed=passed + int(problem == "count"),
+            total=11 if problem == "total" else 12,
+            platform_errors=["Ошибка"] if problem == "platform" else [],
+        )
+
+    monkeypatch.setattr(check.onec, "run_candidate", run)
+    assert cli.main(["check", "--release", RELEASE, "--task", package.id, "--controls"]) == int(
+        problem is not None
+    )
+    assert len(calls) == 3
 
 
 def test_controls_absent(package, monkeypatch):

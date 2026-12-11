@@ -15,10 +15,11 @@ from __future__ import annotations
 import platform
 import shutil
 
-from rich.table import Table
 from rich.text import Text
 
 from harness import __version__ as _VERSION
+from harness.cli.theme import ACCENT, DIM, data_table, output
+from harness.cli.ui import STATUS_STYLE, brand_title, console, print_status_sections
 from harness.evaluation.check import Item, Section, _check_instruments
 from harness.execute.onec import runner as onec
 from harness.execute.runner import get_runner
@@ -27,10 +28,9 @@ from harness.generate.adapters.registry import (
     AdapterConfigError,
     build_adapter,
 )
+from harness.generate.config import load_generation
 from harness.generate.types import ChatMessage
-from harness.loaders import load_generation
 from harness.settings import credentials_env
-from harness.ui import STATUS_STYLE, brand_title, console, print_status_sections
 
 # Короткий запрос пинга: минимум токенов, детерминированно.
 _PING_PROMPT = "Ответь одним символом: 1"
@@ -151,22 +151,20 @@ def ping_models(model_keys: list[str] | None = None) -> list[dict]:
 
 def render_ping(results: list[dict]) -> None:
     brand_title("связь с моделями")
-    grid = Table.grid(padding=(0, 2))
-    grid.add_column(width=2)  # отступ
+    grid = data_table(expand=True)
     grid.add_column(justify="center")  # статус-точка
-    grid.add_column()  # ключ модели
-    grid.add_column(style="dim")  # канал
-    grid.add_column(overflow="fold")  # детали
+    grid.add_column("Модель", style=ACCENT)
+    grid.add_column("Канал", style=DIM)
+    grid.add_column("Результат", ratio=1, overflow="fold")
     for r in results:
         glyph, style = STATUS_STYLE.get(r["status"], ("·", "dim"))
         grid.add_row(
-            "",
             Text(glyph, style=style),
             Text(r["key"], style="bold"),
             Text(r["adapter"]),
             Text(r["detail"], style=style),
         )
-    console.print(grid)
+    output(console, grid)
 
     n_ok = sum(r["status"] == "ok" for r in results)
     n_fail = sum(r["status"] == "fail" for r in results)

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from harness.orchestrate import leaderboard_table
+from harness.cli.reports import leaderboard_table
 from harness.report.leaderboard_md import render_overall
 from harness.report.web import legacy_tables, pilot_tables
 from harness.stats.leaderboard import ranked_models, stability
