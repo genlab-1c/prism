@@ -10,13 +10,22 @@
 
 from __future__ import annotations
 
+import json
+import math
+from pathlib import Path
+
 from pydantic import BaseModel
 
 from harness import PRISM
+from harness.generate.config import load_catalog
 from harness.utils.yaml import read_yaml
 
 # Фиксированный курс представления, как на витрине. Внутренние бюджеты остаются в USD.
-RUB_PER_USD = 85.0
+RUB_PER_USD = json.loads((PRISM / "generation/currency.json").read_text(encoding="utf-8"))[
+    "rub_per_usd"
+]
+if type(RUB_PER_USD) not in (int, float) or not math.isfinite(RUB_PER_USD) or RUB_PER_USD <= 0:
+    raise ValueError("currency.json: курс rub_per_usd должен быть положительным числом")
 
 
 def rubles(usd: float, rate: float = RUB_PER_USD) -> str:
@@ -48,9 +57,24 @@ class PriceTable(BaseModel):
         return ci, co, ci + co
 
 
-def load_pricing(root: object = PRISM) -> PriceTable:
-    path = root / "generation" / "pricing.yaml"  # type: ignore[operator]
+def load_pricing(root: Path = PRISM) -> PriceTable:
+    path = root / "generation" / "pricing.yaml"
     if not path.exists():
         return PriceTable()
     data = read_yaml(path) or {}
+    catalog = load_catalog(root)
+    prices = data["prices"]
+    routes = {f"{m['model_key']}@{m['provider']}": m["id"] for m in catalog.values()}
+    if prices.keys() != routes.keys():
+        raise ValueError(f"Тарифы и маршруты расходятся: {sorted(prices.keys() ^ routes.keys())}")
+    for route, rates in prices.items():
+        if (
+            not isinstance(rates, dict)
+            or set(rates) != {"input", "output"}
+            or any(
+                type(n) not in (float, int) or not math.isfinite(n) or n < 0 for n in rates.values()
+            )
+        ):
+            raise ValueError(f"Некорректный тариф для {route}")
+    data["prices"] = {routes[k]: v for k, v in prices.items()}
     return PriceTable(**{k: data[k] for k in ("as_of", "source", "prices") if k in data})

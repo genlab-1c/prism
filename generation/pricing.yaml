@@ -1,13 +1,5 @@
-# Цены токенов — ВОЛАТИЛЬНЫ, поэтому отдельной ДАТИРОВАННОЙ таблицей, а не в каталоге
-# моделей (см. шапку models.yaml). Используются только для учёта стоимости прогона
-# (живой счётчик, кап, предполётная оценка) — на баллы SMOP не влияют.
-#
-# Единицы: USD за 1 000 000 токенов (как публикуют провайдеры). Ключ — id модели
-# (как в models.yaml), не ключ каталога. Модель без записи → стоимость считается
-# нулевой, раннер один раз предупреждает (бюджет недосчитан, а не соврал).
-#
-# Обновление: правьте as_of + source при сверке с тарифами. Это снимок, не истина.
-
+# Справочные цены за миллион токенов в USD по маршруту модель@провайдер.
+# Фактическое списание провайдера может отличаться. Курс представления в currency.json.
 as_of: "2026-10-25"
 source: "Снимок 2026-10-25 — добавлены строки gemini-4-argon, claude-haiku-5.5, kimi-k3.1-pro,
   deepseek-v4.1-flash-1017, mistral-large-4-0 (OpenRouter API + обзоры, страницы вендоров напрямую не открывались).
@@ -15,93 +7,89 @@ source: "Снимок 2026-10-25 — добавлены строки gemini-4-ar
   Ранее, 2026-08-13, сверены deepseek-v4-pro-0813 и qwen3.8-max.
   Ранее, 2026-08-01, пересверен тир OpenAI GPT-5.6 после снижения прайса 30.07.2026 (Luna −80%
   1.0/6.0→0.2/1.2, Terra −20% 2.5/15→2/12, Sol без изменений). Прочие строки — снимок 2026-07-08,
-  заново не сверялись. ЕДИНАЯ база — прайс-лист провайдера. Зарубежные: OpenRouter API (снимок). Sber: прайс-лист дев-документации (₽/1M ÷85). Yandex AI Studio: тариф из фактического счёта, sync-режим, вход=«входящие» (не кеш) (₽/1M ÷85). Оценочных цен НЕ осталось. Канал доступа (AITUNNEL/OpenRouter) на цену НЕ влияет — берём прайс модели, не розницу реселлера."
+  заново не сверялись. ЕДИНАЯ база — прайс-лист провайдера. Зарубежные: OpenRouter API (снимок). Sber: прайс-лист дев-документации (₽/1M ÷85). Yandex AI Studio: тариф из фактического счёта, sync-режим, вход=«входящие» (не кеш) (₽/1M ÷85). Тариф привязан к маршруту. Для части маршрутов использована розничная цена канала, источник указан в комментарии к строке."
 
 prices:
-  "aliceai-llm/latest":            { input: 5.88, output: 14.12 }  # Yandex AI Studio, счёт 500/1200 ₽/1M ÷85 (sync)
-  "gemini-2.5-flash-lite":  { input: 0.1,  output: 0.4 }    # OpenRouter/Google, прайс-лист
-  "google/gemini-2.5-flash-lite": { input: 0.1, output: 0.4 }  # OpenRouter, сверено 2026-12-11
-  "deepseek-v4-flash":    { input: 0.09, output: 0.18 }   # OpenRouter, прайс-лист (сверено с API)
-  "deepseek/deepseek-v4-flash": { input: 0.09, output: 0.18 }  # OpenRouter /api/v1/models, 2026-12-12
-  "deepseek-v4-pro":      { input: 0.44, output: 0.87 }   # AITUNNEL розница 87/174 ₽ ÷199.75 (нет прямого прайса провайдера)
-  "qwen3-235b-a22b-2507":     { input: 0.09, output: 0.1 }    # OpenRouter, прайс-лист
-  "glm-4.7-flash":            { input: 0.06, output: 0.4 }    # OpenRouter, прайс-лист
-  "claude-opus-4.8":     { input: 5.0,  output: 25.0 }   # OpenRouter/Anthropic, прайс-лист (сверено с API)
-  "yandexgpt-5-lite/latest":       { input: 2.35,  output: 2.35 }  # Yandex AI Studio, счёт 200/200 ₽/1M ÷85 (sync)
-  "yandexgpt-5.1/latest":          { input: 9.41,  output: 9.41 }  # Yandex AI Studio, счёт 800/800 ₽/1M ÷85 (sync)
-  "yandexgpt-5-pro/latest":        { input: 14.12, output: 14.12 } # Yandex AI Studio, счёт 1200/1200 ₽/1M ÷85 (sync)
-  "qwen3.6-35b-a3b":       { input: 0.10, output: 0.90 }  # AITUNNEL розница 20/180 ₽ ÷199.75 (нет прямого прайса провайдера)
-  "aliceai-llm-flash/latest":      { input: 1.18,  output: 2.35 }  # Yandex AI Studio, счёт 100/200 ₽/1M ÷85 (sync)
-  "GigaChat-2-Max":                { input: 7.65, output: 7.65 }   # Сбер, прайс-лист 650 ₽/1M ÷85 (плоско, без деления вход/выход)
-  "GigaChat-2-Pro":                { input: 5.88, output: 5.88 }   # Сбер, прайс-лист 500 ₽/1M ÷85
-  "GigaChat-2":                    { input: 0.76, output: 0.76 }   # Сбер, прайс-лист 65 ₽/1M ÷85 (Lite-тир)
+  "aliceai-llm@yandex":            { input: 5.88, output: 14.12 }  # Yandex AI Studio, счёт 500/1200 ₽/1M ÷85 (sync)
+  "gemini-2.5-flash-lite@aitunnel":  { input: 0.1,  output: 0.4 }    # OpenRouter/Google, прайс-лист
+  "gemini-2.5-flash-lite@openrouter": { input: 0.1, output: 0.4 }  # OpenRouter, сверено 2026-12-11
+  "deepseek-v4-flash@aitunnel":    { input: 0.09, output: 0.18 }   # OpenRouter, прайс-лист (сверено с API)
+  "deepseek-v4-flash@openrouter": { input: 0.09, output: 0.18 }  # OpenRouter /api/v1/models, 2026-12-12
+  "deepseek-v4-pro@aitunnel":      { input: 0.44, output: 0.87 }   # AITUNNEL розница 87/174 ₽ ÷199.75 (нет прямого прайса провайдера)
+  "qwen3-235b-a22b-2507@aitunnel":     { input: 0.09, output: 0.1 }    # OpenRouter, прайс-лист
+  "glm-4.7-flash@aitunnel":            { input: 0.06, output: 0.4 }    # OpenRouter, прайс-лист
+  "claude-opus-4.8@aitunnel":     { input: 5.0,  output: 25.0 }   # OpenRouter/Anthropic, прайс-лист (сверено с API)
+  "yandexgpt-5-lite@yandex":       { input: 2.35,  output: 2.35 }  # Yandex AI Studio, счёт 200/200 ₽/1M ÷85 (sync)
+  "yandexgpt-5.1@yandex":          { input: 9.41,  output: 9.41 }  # Yandex AI Studio, счёт 800/800 ₽/1M ÷85 (sync)
+  "yandexgpt-5-pro@yandex":        { input: 14.12, output: 14.12 } # Yandex AI Studio, счёт 1200/1200 ₽/1M ÷85 (sync)
+  "qwen3.6-35b-a3b@aitunnel":       { input: 0.10, output: 0.90 }  # AITUNNEL розница 20/180 ₽ ÷199.75 (нет прямого прайса провайдера)
+  "aliceai-llm-flash@yandex":      { input: 1.18,  output: 2.35 }  # Yandex AI Studio, счёт 100/200 ₽/1M ÷85 (sync)
+  "gigachat-2-max@gigachat":                { input: 7.65, output: 7.65 }   # Сбер, прайс-лист 650 ₽/1M ÷85 (плоско, без деления вход/выход)
+  "gigachat-2-pro@gigachat":                { input: 5.88, output: 5.88 }   # Сбер, прайс-лист 500 ₽/1M ÷85
+  "gigachat-2@gigachat":                    { input: 0.76, output: 0.76 }   # Сбер, прайс-лист 65 ₽/1M ÷85 (Lite-тир)
   # Модели канала AITUNNEL (openai_compat): id свои, но цена — по ПРАЙС-ЛИСТУ провайдера
   # (OpenRouter API, снимок as_of), НЕ по рублёвой рознице реселлера. Канал на цену не влияет.
-  "claude-sonnet-4.6":             { input: 3.0,  output: 15.0 }   # Anthropic, прайс-лист (= anthropic/claude-sonnet-4.6)
-  "gpt-5.5":                       { input: 5.0,  output: 30.0 }   # OpenRouter openai/gpt-5.5
-  "gpt-5-mini":                    { input: 0.25, output: 2.0 }    # OpenAI, прайс-лист (gpt-5-mini)
-  "gpt-oss-120b":                  { input: 0.03, output: 0.15 }   # OpenRouter openai/gpt-oss-120b
-  "openai/gpt-oss-120b":           { input: 0.09, output: 0.36 }   # OpenRouter /api/v1/models, 2026-12-12
-  "gemini-3.1-pro-preview":        { input: 2.0,  output: 12.0 }   # OpenRouter google/gemini-3.1-pro-preview (<200K ctx)
-  "gemini-3.5-flash":              { input: 1.5,  output: 9.0 }    # OpenRouter google/gemini-3.5-flash
-  "mimo-v2.5":                     { input: 0.75, output: 5.0 }    # OpenRouter xiaomi/mimo-v2.5
-  "minimax/minimax-m4":            { input: 0.8,  output: 3.1 }    # OpenRouter /api/v1/models, 2026-12-13
-  "minimax-m3":                    { input: 0.3,  output: 1.2 }    # OpenRouter minimax/minimax-m3
-  "amazon/ergo-1.0":              { input: 1.0, output: 3.0 }  # OpenRouter /api/v1/models, 2026-12-13
-  "qwen3.7-plus":                  { input: 0.32, output: 1.28 }   # OpenRouter qwen/qwen3.7-plus
-  "grok-build-0.1":                { input: 1.0,  output: 2.0 }    # OpenRouter x-ai/grok-build-0.1
-  "grok-4.3":                      { input: 1.25, output: 2.5 }    # OpenRouter x-ai/grok-4.3
-  "grok-4.6":                      { input: 2.0,  output: 6.0 }    # OpenRouter x-ai/grok-4.6 (<200K ctx; ×2 при >200K)
-  "claude-sonnet-5":               { input: 2.0,  output: 10.0 }   # OpenRouter anthropic/claude-sonnet-5
-  "claude-sonnet-5.5":             { input: 2.0,  output: 10.0 }   # Anthropic, прайс-лист (из PR #19, первичным источником не сверено)
-  "gpt-5.6-terra":                 { input: 2.0,  output: 12.0 }   # OpenAI, прайс-лист после снижения 2026-07-30 (было 2.5/15, −20%)
-  "gpt-5.6-sol":                   { input: 5.0,  output: 30.0 }   # OpenAI, прайс-лист; снижение 2026-07-30 флагмана НЕ коснулось
-  "seed-2.0-code":                 { input: 0.5,  output: 3.0 }    # ByteDance Seed, прайс-лист (сверено: розница AITUNNEL 100/600 ₽ ÷199.75 = 0.50/3.00)
-  "deepseek-v4-pro-0813":          { input: 0.435, output: 0.87 }  # DeepSeek, прайс-лист api-docs — тот же тариф, что у V4 Pro (вход без кеша)
-  "qwen3.8-max":                   { input: 2.0,  output: 6.0 }    # Alibaba, прайс-лист (сверено: розница AITUNNEL 400/1200 ₽ ÷199.75 = 2.00/6.01)
-  "deepseek-v4-flash-0731":        { input: 0.14, output: 0.28 }   # DeepSeek, прайс-лист api-docs (вход без кеша; hit 0.0028 не применяем —
+  "claude-sonnet-4.6@aitunnel":             { input: 3.0,  output: 15.0 }   # Anthropic, прайс-лист (= anthropic/claude-sonnet-4.6)
+  "gpt-5.5@aitunnel":                       { input: 5.0,  output: 30.0 }   # OpenRouter openai/gpt-5.5
+  "gpt-5-mini@aitunnel":                    { input: 0.25, output: 2.0 }    # OpenAI, прайс-лист (gpt-5-mini)
+  "gpt-oss-120b@aitunnel":                  { input: 0.03, output: 0.15 }   # OpenRouter openai/gpt-oss-120b
+  "gpt-oss-120b@openrouter":           { input: 0.09, output: 0.36 }   # OpenRouter /api/v1/models, 2026-12-12
+  "gemini-3.1-pro-preview@aitunnel":        { input: 2.0,  output: 12.0 }   # OpenRouter google/gemini-3.1-pro-preview (<200K ctx)
+  "gemini-3.5-flash@aitunnel":              { input: 1.5,  output: 9.0 }    # OpenRouter google/gemini-3.5-flash
+  "mimo-v2.5@aitunnel":                     { input: 0.75, output: 5.0 }    # OpenRouter xiaomi/mimo-v2.5
+  "minimax-m4@openrouter":            { input: 0.8,  output: 3.1 }    # OpenRouter /api/v1/models, 2026-12-13
+  "minimax-m3@aitunnel":                    { input: 0.3,  output: 1.2 }    # OpenRouter minimax/minimax-m3
+  "ergo-1.0@openrouter":              { input: 1.0, output: 3.0 }  # OpenRouter /api/v1/models, 2026-12-13
+  "qwen3.7-plus@aitunnel":                  { input: 0.32, output: 1.28 }   # OpenRouter qwen/qwen3.7-plus
+  "grok-build-0.1@aitunnel":                { input: 1.0,  output: 2.0 }    # OpenRouter x-ai/grok-build-0.1
+  "grok-4.3@aitunnel":                      { input: 1.25, output: 2.5 }    # OpenRouter x-ai/grok-4.3
+  "grok-4.6@aitunnel":                      { input: 2.0,  output: 6.0 }    # OpenRouter x-ai/grok-4.6 (<200K ctx; ×2 при >200K)
+  "claude-sonnet-5@aitunnel":               { input: 2.0,  output: 10.0 }   # OpenRouter anthropic/claude-sonnet-5
+  "claude-sonnet-5.5@aitunnel":             { input: 2.0,  output: 10.0 }   # Anthropic, прайс-лист (из PR #19, первичным источником не сверено)
+  "gpt-5.6-terra@aitunnel":                 { input: 2.0,  output: 12.0 }   # OpenAI, прайс-лист после снижения 2026-07-30 (было 2.5/15, −20%)
+  "gpt-5.6-sol@aitunnel":                   { input: 5.0,  output: 30.0 }   # OpenAI, прайс-лист; снижение 2026-07-30 флагмана НЕ коснулось
+  "seed-2.0-code@aitunnel":                 { input: 0.5,  output: 3.0 }    # ByteDance Seed, прайс-лист (сверено: розница AITUNNEL 100/600 ₽ ÷199.75 = 0.50/3.00)
+  "deepseek-v4-pro-0813@aitunnel":          { input: 0.435, output: 0.87 }  # DeepSeek, прайс-лист api-docs — тот же тариф, что у V4 Pro (вход без кеша)
+  "qwen3.8-max@aitunnel":                   { input: 2.0,  output: 6.0 }    # Alibaba, прайс-лист (сверено: розница AITUNNEL 400/1200 ₽ ÷199.75 = 2.00/6.01)
+  "deepseek-v4-flash-0731@aitunnel":        { input: 0.14, output: 0.28 }   # DeepSeek, прайс-лист api-docs (вход без кеша; hit 0.0028 не применяем —
                                                                    # у нас каждая задача идёт своим промптом, попаданий в кеш нет)
-  "gpt-5.6-luna-pro":              { input: 0.2,  output: 1.2 }    # OpenAI, прайс-лист после снижения 2026-07-30 (было 1.0/6.0, −80%).
+  "gpt-5.6-luna-pro@aitunnel":              { input: 0.2,  output: 1.2 }    # OpenAI, прайс-лист после снижения 2026-07-30 (было 1.0/6.0, −80%).
                                                                    # Отдельного SKU «Luna Pro» у OpenAI нет: это Luna с reasoning.mode=pro,
                                                                    # тариф за токен тот же — «про» отражается в объёме выхода, не в цене.
-  "mimo-v2.5-pro":                 { input: 0.44, output: 0.87 }   # OpenRouter xiaomi/mimo-v2.5-pro
-  "glm-5.2":                       { input: 0.92, output: 2.9 }    # OpenRouter z-ai/glm-5.2
-  "kimi-k2.7-code":                { input: 0.72, output: 3.49 }   # OpenRouter moonshotai/kimi-k2.7-code
-  "kimi-k3":                       { input: 3.0,  output: 15.0 }   # Moonshot/OpenRouter kimi-k3, прайс-лист (сверено веб-поиском)
-  "gemini-3.6-flash":              { input: 1.5,  output: 7.5 }    # Google (ai.google.dev) = OpenRouter, прайс-лист 2026-07-23; розница AITUNNEL ~2x выше
-  "gemini-3.5-flash-lite":         { input: 0.3,  output: 2.5 }    # Google (ai.google.dev) = OpenRouter, прайс-лист 2026-07-23; розница AITUNNEL ~2x выше
-  "claude-opus-5":                 { input: 5.0,  output: 25.0 }   # Anthropic, прайс-лист (= anthropic/claude-opus-5, тариф Opus без изменений); розница AITUNNEL ~2x выше
-  "gemini-3.7-flash":              { input: 0.75, output: 3.75 }   # Google (ai.google.dev), ВВОДНАЯ цена до 2027-01-01 (вдвое дешевле 3.6 Flash); с 01.01.2027 → 1.50/7.50
-  "qwen3.8-flash":                 { input: 0.15, output: 0.47 }   # нет прямого прайса провайдера — розница AITUNNEL 30/94 ₽ ÷200
-  "glm-5.3-flash":                 { input: 0.08, output: 0.25 }   # нет прямого прайса провайдера — розница AITUNNEL 15/50 ₽ ÷200
-  "z-ai/glm-5.3-flash":            { input: 0.105, output: 0.34 } # OpenRouter /api/v1/models, 2026-12-12
-  "glm-5.3":                       { input: 1.4,  output: 4.4 }    # нет прямого прайса провайдера — розница AITUNNEL 280/880 ₽ ÷200
-  "qwen3.8-27b":                   { input: 0.4,  output: 3.0 }    # нет прямого прайса провайдера — розница AITUNNEL 80/600 ₽ ÷200
-  "gemini-3.8-flash":              { input: 0.75, output: 3.75 }  # Google (ai.google.dev), ВВОДНАЯ цена до 2027-01-01 (та же, что у 3.7 Flash); с 01.01.2027 → 1.50/7.50
-  "google/gemini-3.8-flash":       { input: 0.75, output: 3.75 }  # OpenRouter, сверено 2026-12-11
-  "qwen3.8-max-0902":              { input: 2.0,  output: 6.0 }   # Alibaba, прайс-лист — тариф базового Qwen3.8 Max не изменился для снимка 0902
-  "gpt-6-astra":                   { input: 10.0, output: 50.0 }  # OpenAI, прайс-лист; кеш входа 1.0, свыше 272K входа тариф 20/75
-  "gpt-5.6-luna":                  { input: 0.2,  output: 1.2 }   # OpenAI, прайс-лист; тот же SKU, что «Luna Pro» — уровень рассуждений на тариф не влияет
-  "deepseek-v4.1-flash":           { input: 0.3,  output: 1.2 }   # DeepSeek, прайс-лист api-docs (вход без кеша, базовый тариф).
+  "mimo-v2.5-pro@aitunnel":                 { input: 0.44, output: 0.87 }   # OpenRouter xiaomi/mimo-v2.5-pro
+  "glm-5.2@aitunnel":                       { input: 0.92, output: 2.9 }    # OpenRouter z-ai/glm-5.2
+  "kimi-k2.7-code@aitunnel":                { input: 0.72, output: 3.49 }   # OpenRouter moonshotai/kimi-k2.7-code
+  "kimi-k3@aitunnel":                       { input: 3.0,  output: 15.0 }   # Moonshot/OpenRouter kimi-k3, прайс-лист (сверено веб-поиском)
+  "gemini-3.6-flash@aitunnel":              { input: 1.5,  output: 7.5 }    # Google (ai.google.dev) = OpenRouter, прайс-лист 2026-07-23; розница AITUNNEL ~2x выше
+  "gemini-3.5-flash-lite@aitunnel":         { input: 0.3,  output: 2.5 }    # Google (ai.google.dev) = OpenRouter, прайс-лист 2026-07-23; розница AITUNNEL ~2x выше
+  "claude-opus-5@aitunnel":                 { input: 5.0,  output: 25.0 }   # Anthropic, прайс-лист (= anthropic/claude-opus-5, тариф Opus без изменений); розница AITUNNEL ~2x выше
+  "gemini-3.7-flash@aitunnel":              { input: 0.75, output: 3.75 }   # Google (ai.google.dev), ВВОДНАЯ цена до 2027-01-01 (вдвое дешевле 3.6 Flash); с 01.01.2027 → 1.50/7.50
+  "qwen3.8-flash@aitunnel":                 { input: 0.15, output: 0.47 }   # нет прямого прайса провайдера — розница AITUNNEL 30/94 ₽ ÷200
+  "glm-5.3-flash@aitunnel":                 { input: 0.08, output: 0.25 }   # нет прямого прайса провайдера — розница AITUNNEL 15/50 ₽ ÷200
+  "glm-5.3-flash@openrouter":            { input: 0.105, output: 0.34 } # OpenRouter /api/v1/models, 2026-12-12
+  "glm-5.3@aitunnel":                       { input: 1.4,  output: 4.4 }    # нет прямого прайса провайдера — розница AITUNNEL 280/880 ₽ ÷200
+  "qwen3.8-27b@aitunnel":                   { input: 0.4,  output: 3.0 }    # нет прямого прайса провайдера — розница AITUNNEL 80/600 ₽ ÷200
+  "gemini-3.8-flash@aitunnel":              { input: 0.75, output: 3.75 }  # Google (ai.google.dev), ВВОДНАЯ цена до 2027-01-01 (та же, что у 3.7 Flash); с 01.01.2027 → 1.50/7.50
+  "gemini-3.8-flash@openrouter":       { input: 0.75, output: 3.75 }  # OpenRouter, сверено 2026-12-11
+  "qwen3.8-max-0902@aitunnel":              { input: 2.0,  output: 6.0 }   # Alibaba, прайс-лист — тариф базового Qwen3.8 Max не изменился для снимка 0902
+  "gpt-6-astra@aitunnel":                   { input: 10.0, output: 50.0 }  # OpenAI, прайс-лист; кеш входа 1.0, свыше 272K входа тариф 20/75
+  "gpt-5.6-luna@aitunnel":                  { input: 0.2,  output: 1.2 }   # OpenAI, прайс-лист; тот же SKU, что «Luna Pro» — уровень рассуждений на тариф не влияет
+  "deepseek-v4.1-flash@aitunnel":           { input: 0.3,  output: 1.2 }   # DeepSeek, прайс-лист api-docs (вход без кеша, базовый тариф).
                                                                   # В непиковые часы вдвое дешевле (0.15/0.60) — скидку по времени суток не берём,
                                                                   # как и кеш-хит: прогон идёт в произвольное время.
-  "grok-4.7":                      { input: 2.0,  output: 6.0 }   # xAI (docs.x.ai/developers/pricing), <200K ctx; ×2 при ≥200K; кеш входа 0.5
-  "mimo-v2.6-pro":                 { input: 0.435, output: 0.87 } # Xiaomi = OpenRouter xiaomi/mimo-v2.6-pro, прайс-лист (тот же тариф, что V2.5 Pro)
-  "claude-opus-5.5":               { input: 4.0,  output: 20.0 }  # Anthropic, прайс-лист (platform.claude.com/docs pricing) — на 20% ниже Opus 5; кеш-хит 0.2
-  "gpt-6-sol":                     { input: 2.0,  output: 10.0 }  # OpenAI, прайс-лист (developers.openai.com/api/docs/pricing)
-  "gpt-6-luna":                    { input: 0.1,  output: 0.5 }   # OpenAI, прайс-лист (developers.openai.com/api/docs/pricing)
-  "gpt-6.1-sol":                   { input: 2.0,  output: 10.0 }  # OpenAI, прайс-лист (developers.openai.com/api/docs/pricing), сверено 2026-10-05; кеш входа 0.1
-  "gpt-6.1-sol-pro":               { input: 2.0,  output: 10.0 }  # в прайсе OpenAI строки нет: та же gpt-6.1-sol с reasoning.mode=pro, тариф тот же (каталог OpenRouter, 2026-10-05); токенов жжёт в разы больше
-  "gemini-4-argon":                { input: 2.0,  output: 10.0 }  # Google, ВВОДНАЯ цена до 2026-11-30 (OpenRouter google/gemini-4-argon, обзоры); с 01.12.2026 → 4.0/20.0
-  "claude-haiku-5.5":              { input: 0.1,  output: 0.5 }   # Anthropic, промпт ≤100K (наши все); свыше 100K 0.5/2.5. OpenRouter совпадает
-  "kimi-k3.1-pro":                 { input: 2.0,  output: 10.0 }  # = OpenRouter moonshotai/kimi-k3.1-pro; прайс Moonshot на K3.1 Pro не найден
-  "deepseek-v4.1-flash-1017":      { input: 0.3,  output: 1.2 }   # снимок того же SKU deepseek-flash → базовый тариф как у deepseek-v4.1-flash;
+  "grok-4.7@aitunnel":                      { input: 2.0,  output: 6.0 }   # xAI (docs.x.ai/developers/pricing), <200K ctx; ×2 при ≥200K; кеш входа 0.5
+  "mimo-v2.6-pro@aitunnel":                 { input: 0.435, output: 0.87 } # Xiaomi = OpenRouter xiaomi/mimo-v2.6-pro, прайс-лист (тот же тариф, что V2.5 Pro)
+  "claude-opus-5.5@aitunnel":               { input: 4.0,  output: 20.0 }  # Anthropic, прайс-лист (platform.claude.com/docs pricing) — на 20% ниже Opus 5; кеш-хит 0.2
+  "gpt-6-sol@aitunnel":                     { input: 2.0,  output: 10.0 }  # OpenAI, прайс-лист (developers.openai.com/api/docs/pricing)
+  "gpt-6-luna@aitunnel":                    { input: 0.1,  output: 0.5 }   # OpenAI, прайс-лист (developers.openai.com/api/docs/pricing)
+  "gpt-6.1-sol@aitunnel":                   { input: 2.0,  output: 10.0 }  # OpenAI, прайс-лист (developers.openai.com/api/docs/pricing), сверено 2026-10-05; кеш входа 0.1
+  "gpt-6.1-sol-pro@aitunnel":               { input: 2.0,  output: 10.0 }  # в прайсе OpenAI строки нет: та же gpt-6.1-sol с reasoning.mode=pro, тариф тот же (каталог OpenRouter, 2026-10-05); токенов жжёт в разы больше
+  "gemini-4-argon@aitunnel":                { input: 2.0,  output: 10.0 }  # Google, ВВОДНАЯ цена до 2026-11-30 (OpenRouter google/gemini-4-argon, обзоры); с 01.12.2026 → 4.0/20.0
+  "claude-haiku-5.5@aitunnel":              { input: 0.1,  output: 0.5 }   # Anthropic, промпт ≤100K (наши все); свыше 100K 0.5/2.5. OpenRouter совпадает
+  "kimi-k3.1-pro@aitunnel":                 { input: 2.0,  output: 10.0 }  # = OpenRouter moonshotai/kimi-k3.1-pro; прайс Moonshot на K3.1 Pro не найден
+  "deepseek-v4.1-flash-1017@aitunnel":      { input: 0.3,  output: 1.2 }   # снимок того же SKU deepseek-flash → базовый тариф как у deepseek-v4.1-flash;
                                                                   # OpenRouter даёт 0.15/0.60, это непиковая цена, её не берём (см. строку выше)
-  "deepseek-flash":                { input: 0.3,  output: 1.2 }   # TaoToken Coding (id канала — тот же SKU deepseek-flash, V4.1 Flash 1017);
-                                                                  # тариф базовый, как у deepseek-v4.1-flash (снимок на 25.10)
-  "GLM-5.3-Flash":                 { input: 0.08, output: 0.25 }  # TaoToken Coding (официальное написание SKU из карточки канала; id канала — тот же glm-5.3-flash)
-                                                                  # нет прямого прайса провайдера — розница AITUNNEL 15/50 ₽ ÷200
-  "mistral-large-4-0":             { input: 1.36, output: 4.18 }  # Mistral, прайс-лист docs.mistral.ai (по обзорам на 17.10); OpenRouter совпадает.
+  "mistral-large-4-0@aitunnel":             { input: 1.36, output: 4.18 }  # Mistral, прайс-лист docs.mistral.ai (по обзорам на 17.10); OpenRouter совпадает.
                                                                   # 0.68/2.09 у агрегаторов — двухнедельная скидка запуска, закончилась ~19.10
   "1c-naparnik-public-api":        { input: 0.0, output: 0.0 }    # НЕ бесплатно: платная подписка и непрозрачные units;
                                                                   # токенной цены нет, поэтому стоимость прогона этой таблицей не измеряется.

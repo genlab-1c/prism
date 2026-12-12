@@ -143,7 +143,13 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         default=None,
         metavar="USD",
-        help="кап стоимости: новые пары не запускать сверх порога",
+        help="лимит в USD для совместимости. В рублях используйте --max-cost-rub",
+    )
+    ge.add_argument(
+        "--max-cost-rub",
+        type=float,
+        metavar="RUB",
+        help="не начинать новые пары после достижения бюджета в рублях",
     )
     ge.add_argument(
         "--retries",
@@ -566,6 +572,12 @@ def main(argv: list[str] | None = None) -> int:
             selected = selected or releases.defaults().default_release
             manifest = releases.manifest(PRISM, selected)
         if args.command in ("generate", "run"):
+            if args.max_cost_rub is not None:
+                from harness.generate.usage.pricing import RUB_PER_USD
+
+                if args.max_cost is not None:
+                    raise ValueError("Укажите один лимит: --max-cost-rub или --max-cost")
+                args.max_cost = args.max_cost_rub / RUB_PER_USD
             args.release = selected
             fixed = manifest.get("category")
             if fixed and args.category not in (None, fixed):
