@@ -35,7 +35,12 @@ const catalog = JSON.parse(execFileSync('python3', ['-c',
 ], {cwd: REPO, input: JSON.stringify(registries), encoding: 'utf8'}));
 const byName = {};
 for (const m of Object.values(catalog)) byName[m.name] = { id: m.id, vendor: m.vendor, released: m.released || '', weights: m.weights || '' };
-const pricing = readYAML(path.join(REPO, 'generation', 'pricing.yaml')).prices || {};
+const tariffs = readYAML(path.join(REPO, 'generation', 'pricing.yaml')).prices;
+const pricing = Object.fromEntries(Object.values(catalog).map(m => {
+  const route = m.model_key + '@' + m.provider;
+  if (!tariffs[route]) throw new Error('Нет тарифа для ' + route);
+  return [m.id, tariffs[route]];
+}));
 
 const VENDOR = {
   anthropic: 'Anthropic', openai: 'OpenAI', google: 'Google', deepseek: 'DeepSeek',
@@ -190,7 +195,7 @@ const highlightAs = (code, lang) =>
 const highlight = (code) => highlightAs(code, 'bsl');
 
 /* ---- 4. Сборка моделей для таблицы ---- */
-const RUB = 85; // курс для отображения (как в pricing.yaml)
+const RUB = readJSON(path.join(REPO, 'generation', 'currency.json')).rub_per_usd;
 const costOf = (id) => {
   const p = pricing[id];
   if (!p) return '—';
