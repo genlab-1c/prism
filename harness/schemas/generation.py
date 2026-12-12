@@ -1,5 +1,7 @@
 """Структура издания, записи каталога моделей и конфигурации генерации."""
 
+from hashlib import sha256
+
 from pydantic import BaseModel
 
 
@@ -27,6 +29,32 @@ class ModelEntry(BaseModel):
     """Запись каталога generation/models.yaml."""
 
     id: str
+    model_key: str = ""
+    model_name: str = ""
+    provider: str = ""
+    provider_name: str = ""
+    hosting: str = ""
+    model_type: str = "llm"
+    api_id: str = ""
+    inference: dict = {}
+
+    def route_snapshot(self) -> dict:
+        if not self.model_key:
+            return {}
+        return dict(
+            model=self.model_key,
+            provider=self.provider,
+            api_id=self.api_id,
+            hosting=self.hosting,
+            type=self.model_type,
+            adapter=self.access.adapter,
+            endpoint_sha256=sha256(self.access.endpoint.encode()).hexdigest()
+            if self.access.endpoint
+            else None,
+            inference=self.inference,
+            reasoning_effort=self.access.reasoning_effort,
+        )
+
     name: str
     vendor: str
     weights: str | None = None  # open | proprietary; полноту каталога гейтит prism check

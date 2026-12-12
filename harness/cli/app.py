@@ -122,6 +122,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--runs", type=int, default=None, help="число независимых генераций на задачу и модель"
     )
     ge.add_argument("--edition", default="core", help="издание из editions/ (по умолчанию core)")
+    ge.add_argument("--provider", help="канал из prism providers, например aitunnel или openrouter")
     ge.add_argument("--models", nargs="+", default=None, help="ключи из prism models")
     ge.add_argument(
         "--tasks",
@@ -227,6 +228,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sc.add_argument("--release", default=None, help="последний эксперимент выбранного выпуска")
     sc.add_argument("--edition", default="core", help="издание из editions/ (по умолчанию core)")
+    sc.add_argument("--provider", help="канал из prism providers")
     sc.add_argument(
         "--models",
         nargs="+",
@@ -378,7 +380,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     md = sub.add_parser("models", help="показать каталог моделей (ключи для --models, без сети)")
     md.add_argument("--search", help="фильтр по ключу, модели, поставщику или каналу")
+    md.add_argument("--provider", help="только модели выбранного канала")
     md.set_defaults(func=models.cmd_models)
+    sub.add_parser("providers", help="каналы доступа и размещение моделей").set_defaults(
+        func=models.cmd_providers
+    )
 
     dc = sub.add_parser(
         "docs",
@@ -435,6 +441,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  prism ping --models KEY"
         ),
     )
+    pg.add_argument("--provider", help="канал из prism providers")
     pg.add_argument(
         "--models",
         required=True,
@@ -537,6 +544,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     split = getattr(args, "split", "open")
     try:
+        if args.command in ("run", "generate", "score"):
+            from harness.generate.catalog import resolve_keys
+            from harness.generate.config import load_generation
+
+            provider = getattr(args, "provider", None)
+            if provider and not args.models:
+                raise ValueError("--provider требует --models")
+            if args.models:
+                args.models = resolve_keys(load_generation().models, args.models, provider)
         if split != "open" and not (
             getattr(args, "release", None)
             or getattr(args, "experiment", None)

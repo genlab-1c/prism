@@ -6,10 +6,10 @@ import math
 import time
 from collections import defaultdict
 from copy import copy
-from urllib.parse import urlsplit
 from uuid import uuid4
 
 from ..adapters.base import Adapter
+from ..catalog import access_channel
 from .tokens import parse_tokens
 
 
@@ -85,11 +85,7 @@ class TrialTransport:
 def trial_adapter(adapter, channel, calls, endpoint=None, *, session_id=None):
     if not isinstance(adapter, Adapter) or adapter.name == "mock":
         return adapter
-    if (
-        channel == "openai_compat"
-        and urlsplit(endpoint or getattr(adapter, "base_url", "")).hostname == "api.aitunnel.ru"
-    ):
-        channel = "aitunnel"
+    channel = access_channel(channel, endpoint or getattr(adapter, "base_url", ""))
     # Копия сохраняет OAuth-токен и оставляет журнал предыдущей попытки независимым.
     adapter = copy(adapter)
     transport = adapter.transport

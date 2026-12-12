@@ -1,0 +1,712 @@
+# Модель → провайдер → параметры API. legacy_key и legacy_name сохраняют старые команды и результаты.
+# Для новых маршрутов они не нужны. Идентификатор маршрута имеет вид модель@провайдер.
+routes:
+  aliceai-llm:
+    yandex:
+      # Yandex Cloud Foundation Models → gpt://<folder>/aliceai-llm/latest
+      # Alice умеет function calling → агентный сбор метаданных в кат. B
+      api_id: aliceai-llm/latest
+      legacy_key: alice
+      adapter: yandexgpt
+      capabilities:
+        context_window: 32000
+        supports_seed: false
+        supports_tools: true
+  gemini-2.5-flash-lite:
+    aitunnel:
+      # через AITUNNEL (openai_compat); id по GET /v1/models
+      api_id: gemini-2.5-flash-lite
+      legacy_key: gemini
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+    openrouter:
+      api_id: google/gemini-2.5-flash-lite
+      legacy_key: gemini_or
+      legacy_name: Gemini 2.5 Flash Lite (OpenRouter)
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  deepseek-v4-flash:
+    aitunnel:
+      # через AITUNNEL (openai_compat); id по GET /v1/models
+      api_id: deepseek-v4-flash
+      legacy_key: deepseek
+      capabilities:
+        context_window: 163840
+        supports_seed: false
+        supports_tools: true
+    openrouter:
+      api_id: deepseek/deepseek-v4-flash
+      legacy_key: deepseek_or
+      legacy_name: DeepSeek V4-Flash (OpenRouter)
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  deepseek-v4-pro:
+    aitunnel:
+      # через AITUNNEL (openai_compat); id по GET /v1/models
+      # function calling → агентная B
+      api_id: deepseek-v4-pro
+      legacy_key: deepseek_pro
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  ergo-1.0:
+    openrouter:
+      api_id: amazon/ergo-1.0
+      legacy_key: ergo_10_or
+      legacy_name: Amazon Ergo 1.0 (OpenRouter)
+      capabilities:
+        context_window: 1048576
+        supports_seed: true
+        supports_tools: true
+  qwen3-235b-a22b-2507:
+    aitunnel:
+      # через AITUNNEL (openai_compat); id по GET /v1/models
+      api_id: qwen3-235b-a22b-2507
+      legacy_key: qwen
+      capabilities:
+        context_window: 262144
+        supports_seed: false
+        supports_tools: true
+  glm-4.7-flash:
+    aitunnel:
+      # через AITUNNEL (openai_compat); id по GET /v1/models
+      api_id: glm-4.7-flash
+      legacy_key: glm
+      capabilities:
+        context_window: 200000
+        supports_seed: false
+        supports_tools: true
+  claude-sonnet-4.6:
+    aitunnel:
+      # через AITUNNEL (openai_compat); id сверен по GET /v1/models
+      api_id: claude-sonnet-4.6
+      legacy_key: sonnet
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  claude-opus-4.8:
+    aitunnel:
+      # через AITUNNEL (openai_compat); id по GET /v1/models
+      api_id: claude-opus-4.8
+      legacy_key: opus
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  yandexgpt-5-lite:
+    yandex:
+      # Yandex Cloud Responses API
+      # function calling работает (проверено)
+      api_id: yandexgpt-5-lite/latest
+      legacy_key: ygpt5_lite
+      capabilities:
+        context_window: 32768
+        supports_seed: false
+        supports_tools: true
+  yandexgpt-5.1:
+    yandex:
+      # Yandex Cloud Responses API
+      # function calling работает (проверено)
+      api_id: yandexgpt-5.1/latest
+      legacy_key: ygpt51_pro
+      capabilities:
+        context_window: 32768
+        supports_seed: false
+        supports_tools: true
+  qwen3.6-35b-a3b:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # гасим reasoning: канал ручку слушает (0 токенов рассуждения, проверено)
+      # function calling работает (проверено end-to-end)
+      api_id: qwen3.6-35b-a3b
+      legacy_key: qwen36
+      reasoning_effort: none
+      capabilities:
+        context_window: 262144
+        supports_seed: false
+        supports_tools: true
+  yandexgpt-5-pro:
+    yandex:
+      # Yandex Cloud Responses API
+      # function calling — поддерживается (Responses API)
+      api_id: yandexgpt-5-pro/latest
+      legacy_key: ygpt5_pro
+      capabilities:
+        context_window: 32768
+        supports_seed: false
+        supports_tools: true
+  aliceai-llm-flash:
+    yandex:
+      # Yandex Cloud Responses API
+      # быстрая агентная модель, function calling
+      api_id: aliceai-llm-flash/latest
+      legacy_key: alice_flash
+      capabilities:
+        context_window: 65536
+        supports_seed: false
+        supports_tools: true
+  gigachat-2-max:
+    gigachat:
+      # детерминизм у GigaChat только температурой
+      api_id: GigaChat-2-Max
+      legacy_key: gigachat_max
+      capabilities:
+        context_window: 131072
+        supports_seed: false
+        supports_tools: true
+  gigachat-2-pro:
+    gigachat:
+      api_id: GigaChat-2-Pro
+      legacy_key: gigachat_pro
+      capabilities:
+        context_window: 131072
+        supports_seed: false
+        supports_tools: true
+  gigachat-2:
+    gigachat:
+      api_id: GigaChat-2
+      legacy_key: gigachat_lite
+      capabilities:
+        context_window: 131072
+        supports_seed: false
+        supports_tools: true
+  gpt-5.5:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat)
+      # reasoning-модель: рассуждение ест max_tokens (см. params)
+      api_id: gpt-5.5
+      legacy_key: gpt55
+      capabilities:
+        context_window: 1050000
+        supports_seed: false
+        supports_tools: true
+  gpt-5-mini:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat), дешёвый GPT-5
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: gpt-5-mini
+      legacy_key: gpt5_mini
+      capabilities:
+        context_window: 400000
+        supports_seed: false
+        supports_tools: true
+  gpt-oss-120b:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat), открытая 120B OpenAI
+      api_id: gpt-oss-120b
+      legacy_key: gpt_oss120b
+      capabilities:
+        context_window: 131072
+        supports_seed: false
+        supports_tools: true
+    openrouter:
+      api_id: openai/gpt-oss-120b
+      legacy_key: gpt_oss120b_or
+      legacy_name: GPT-OSS 120B (OpenRouter)
+      capabilities:
+        context_window: 131072
+        supports_seed: false
+        supports_tools: true
+  gemini-3.1-pro-preview:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat), флагман Google
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: gemini-3.1-pro-preview
+      legacy_key: gemini31_pro
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  gemini-3.5-flash:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat), новейший flash Google
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: gemini-3.5-flash
+      legacy_key: gemini35_flash
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  mimo-v2.5:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # function calling заявлен; проверить на кат. B (риск как у reasoning-моделей)
+      api_id: mimo-v2.5
+      legacy_key: mimo25
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  minimax-m4:
+    openrouter:
+      api_id: minimax/minimax-m4
+      legacy_key: minimax_m4_or
+      legacy_name: MiniMax M4 (OpenRouter)
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  minimax-m3:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # reasoning-модель: рассуждение ест max_tokens; кат. B на AITUNNEL под вопросом (как Qwen3.6)
+      api_id: minimax-m3
+      legacy_key: minimax_m3
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  qwen3.7-plus:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # reasoning-модель
+      api_id: qwen3.7-plus
+      legacy_key: qwen37_plus
+      capabilities:
+        context_window: 262144
+        supports_seed: false
+        supports_tools: true
+  grok-build-0.1:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # reasoning-модель (chain of thought)
+      api_id: grok-build-0.1
+      legacy_key: grok_build
+      capabilities:
+        context_window: 256000
+        supports_seed: false
+        supports_tools: true
+  grok-4.3:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # reasoning по reasoning_effort; tool calling
+      api_id: grok-4.3
+      legacy_key: grok43
+      capabilities:
+        context_window: 256000
+        supports_seed: false
+        supports_tools: true
+  claude-sonnet-5:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      api_id: claude-sonnet-5
+      legacy_key: sonnet5
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  claude-sonnet-5.5:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      api_id: claude-sonnet-5.5
+      legacy_key: sonnet55
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  gpt-5.6-terra:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: gpt-5.6-terra
+      legacy_key: gpt56_terra
+      capabilities:
+        context_window: 1050000
+        supports_seed: false
+        supports_tools: true
+  gpt-5.6-sol:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # reasoning-модель (флагман тира): для кат. B поднимать max_tokens
+      api_id: gpt-5.6-sol
+      legacy_key: gpt56_sol
+      capabilities:
+        context_window: 1050000
+        supports_seed: false
+        supports_tools: true
+  seed-2.0-code:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # семейство Seed 2.0 закрытое (только API); открытые чекпойнты
+      # дата карточки канала; OpenRouter показывает 12.08.2026
+      api_id: seed-2.0-code
+      legacy_key: seed2_code
+      capabilities:
+        context_window: 262144
+        supports_seed: false
+        supports_tools: true
+  deepseek-v4-pro-0813:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      api_id: deepseek-v4-pro-0813
+      legacy_key: deepseek_pro_0813
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  qwen3.8-max:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # на 2026-08-13 веса ещё не выложены: Alibaba обещала неделю
+      api_id: qwen3.8-max
+      legacy_key: qwen38_max
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  deepseek-v4-flash-0731:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # обновление V4-Flash: заявлен рост в агентных и кодовых задачах
+      api_id: deepseek-v4-flash-0731
+      legacy_key: deepseek_flash_0731
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  gpt-5.6-luna-pro:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # GA тира GPT-5.6 (Sol/Terra/Luna) — одна дата на семейство
+      # тот же Luna с reasoning.mode=pro: размышления идут в выход,
+      api_id: gpt-5.6-luna-pro
+      legacy_key: gpt56_luna_pro
+      capabilities:
+        context_window: 1050000
+        supports_seed: false
+        supports_tools: true
+  mimo-v2.5-pro:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # reasoning-модель: function calling заявлен; риск на агентной B (как Qwen3.6/MiniMax)
+      api_id: mimo-v2.5-pro
+      legacy_key: mimo25_pro
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  glm-5.2:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # reasoning-модель (флагман Zhipu); function calling → агентная B
+      api_id: glm-5.2
+      legacy_key: glm52
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  kimi-k2.7-code:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); кодовая версия Kimi K2.7
+      # function calling → агентная B
+      api_id: kimi-k2.7-code
+      legacy_key: kimi27
+      capabilities:
+        context_window: 262144
+        supports_seed: false
+        supports_tools: true
+  kimi-k3:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); флагман Moonshot Kimi K3
+      # function calling → агентная B
+      api_id: kimi-k3
+      legacy_key: kimi3
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  gemini-3.6-flash:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id по странице модели, сверить GET /v1/models
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: gemini-3.6-flash
+      legacy_key: gemini36_flash
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  gemini-3.5-flash-lite:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id по странице модели, сверить GET /v1/models
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: gemini-3.5-flash-lite
+      legacy_key: gemini35_lite
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  claude-opus-5:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); флагман Anthropic, id по странице модели
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: claude-opus-5
+      legacy_key: opus5
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  gemini-3.7-flash:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по странице модели
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: gemini-3.7-flash
+      legacy_key: gemini37_flash
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  qwen3.8-flash:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по странице модели
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: qwen3.8-flash
+      legacy_key: qwen38_flash
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  glm-5.3-flash:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по странице модели
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: glm-5.3-flash
+      legacy_key: glm53_flash
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+    openrouter:
+      api_id: z-ai/glm-5.3-flash
+      legacy_key: glm53_flash_or
+      legacy_name: GLM 5.3 Flash (OpenRouter)
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  glm-5.3:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по странице модели
+      # reasoning-модель (флагман Zhipu): для кат. B поднимать max_tokens
+      api_id: glm-5.3
+      legacy_key: glm53
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  qwen3.8-27b:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по странице модели
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: qwen3.8-27b
+      legacy_key: qwen38_27b
+      capabilities:
+        context_window: 262144
+        supports_seed: false
+        supports_tools: true
+  grok-4.6:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по странице модели
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: grok-4.6
+      legacy_key: grok46
+      capabilities:
+        context_window: 500000
+        supports_seed: false
+        supports_tools: true
+  gemini-3.8-flash:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      api_id: gemini-3.8-flash
+      legacy_key: gemini38_flash
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+    openrouter:
+      api_id: google/gemini-3.8-flash
+      legacy_key: gemini38_or
+      legacy_name: Gemini 3.8 Flash (OpenRouter)
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  qwen3.8-max-0902:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # снимок того же закрытого Max-класса, что и qwen38_max:
+      # дата снимка в id; карточка канала показывает 03.09.2026
+      # дообучен на коде и агентной работе: для кат. B держать max_tokens высоким
+      api_id: qwen3.8-max-0902
+      legacy_key: qwen38_max_0902
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  gpt-6-astra:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # reasoning-флагман: рассуждения идут в выходной бюджет
+      api_id: gpt-6-astra
+      legacy_key: gpt6_astra
+      capabilities:
+        context_window: 1100000
+        supports_seed: false
+        supports_tools: true
+  gpt-5.6-luna:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # GA тира GPT-5.6 (Sol/Terra/Luna) — одна дата на семейство
+      # отдельного SKU «Luna Max» у OpenAI НЕТ: это та же Luna
+      # рассуждения идут в выходной бюджет: для кат. B держать max_tokens высоким
+      api_id: gpt-5.6-luna
+      legacy_key: gpt56_luna_max
+      reasoning_effort: max
+      capabilities:
+        context_window: 1050000
+        supports_seed: false
+        supports_tools: true
+  deepseek-v4.1-flash:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      api_id: deepseek-v4.1-flash
+      legacy_key: deepseek_flash_41
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  grok-4.7:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # reasoning-модель: для кат. B поднимать max_tokens
+      api_id: grok-4.7
+      legacy_key: grok47
+      capabilities:
+        context_window: 500000
+        supports_seed: false
+        supports_tools: true
+  mimo-v2.6-pro:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # веса на HF: XiaomiMiMo/MiMo-V2.6-Pro-RL
+      # reasoning-модель: function calling заявлен; риск на агентной B (как Qwen3.6/MiniMax)
+      api_id: mimo-v2.6-pro
+      legacy_key: mimo26_pro
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  claude-opus-5.5:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # reasoning-модель, флагман Anthropic
+      api_id: claude-opus-5.5
+      legacy_key: opus55
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  gpt-6-sol:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # GA тира GPT-6 Sol/Luna — одна дата на семейство
+      # reasoning-модель (флагман тира): рассуждения идут в выходной бюджет
+      api_id: gpt-6-sol
+      legacy_key: gpt6_sol
+      capabilities:
+        context_window: 1050000
+        supports_seed: false
+        supports_tools: true
+  gpt-6-luna:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # GA тира GPT-6 Sol/Luna — одна дата на семейство
+      api_id: gpt-6-luna
+      legacy_key: gpt6_luna
+      capabilities:
+        context_window: 1050000
+        supports_seed: false
+        supports_tools: true
+  gpt-6.1-sol:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # дата релиза со страницы модели в AITUNNEL
+      api_id: gpt-6.1-sol
+      legacy_key: gpt61_sol
+      capabilities:
+        context_window: 1100000
+        supports_seed: false
+        supports_tools: true
+  gpt-6.1-sol-pro:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      api_id: gpt-6.1-sol-pro
+      legacy_key: gpt61_sol_pro
+      capabilities:
+        context_window: 1100000
+        supports_seed: false
+        supports_tools: true
+  gemini-4-argon:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # дата появления в AITUNNEL (created в /v1/models), не сверена с вендором
+      # 1M по карточке AITUNNEL
+      # флагман, вывод 4000 ₽/1M: гонять с низким параллелизмом (предоплата по max_tokens)
+      api_id: gemini-4-argon
+      legacy_key: gemini4_argon
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  claude-haiku-5.5:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # дата появления в AITUNNEL (created в /v1/models), не сверена с вендором
+      # 1M по карточке AITUNNEL
+      api_id: claude-haiku-5.5
+      legacy_key: haiku55
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  kimi-k3.1-pro:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # open-weight по описанию OpenRouter
+      # дата появления в AITUNNEL (created в /v1/models), не сверена с вендором
+      # 1M по карточке AITUNNEL
+      api_id: kimi-k3.1-pro
+      legacy_key: kimi31_pro
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  deepseek-v4.1-flash-1017:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # закреплённый снимок от 17.10; пара к deepseek_flash_41 для дрейфа версий
+      api_id: deepseek-v4.1-flash-1017
+      legacy_key: deepseek_flash_41_1017
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+  mistral-large-4-0:
+    aitunnel:
+      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
+      # заявлена open-weight; на 25.10 только API-превью, веса обещаны
+      # дата появления в AITUNNEL (created в /v1/models), не сверена с вендором
+      # по OpenRouter
+      api_id: mistral-large-4-0
+      legacy_key: mistral_large4
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true

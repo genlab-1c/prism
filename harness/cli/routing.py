@@ -4,7 +4,7 @@ import argparse
 import sys
 
 GROUPS = (
-    ("Начало работы", "doctor releases tasks models ping"),
+    ("Начало работы", "doctor releases tasks models providers ping"),
     ("Эксперименты", "run experiments status logs resume stop"),
     ("Результаты", "leaderboard results usage errors artifacts"),
     ("Отдельные этапы", "generate score"),
@@ -81,6 +81,7 @@ def add_json_options(sub):
         "stop",
         "tasks",
         "models",
+        "providers",
         "doctor",
         "audit",
         "leaderboard",

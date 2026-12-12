@@ -137,6 +137,7 @@ def prepare(a):
         plan,
         dict(
             plan=plan,
+            routes=est["routes"],
             pairs=est["pairs"],
             attempts=est["attempts"],
             by_model_rub={k: round(v * RUB_PER_USD, 4) for k, v in est["by_model"].items()},

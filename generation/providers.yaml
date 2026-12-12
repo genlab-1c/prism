@@ -1,0 +1,19 @@
+# Канал доступа и тип размещения. Адреса API не должны содержать секретов.
+providers:
+  aitunnel:
+    name: AI Tunnel
+    adapter: openai_compat
+    hosting: cloud
+    endpoint: https://api.aitunnel.ru/v1
+  openrouter:
+    name: OpenRouter
+    adapter: openrouter
+    hosting: cloud
+  yandex:
+    name: Yandex AI Studio
+    adapter: yandex_responses
+    hosting: cloud
+  gigachat:
+    name: GigaChat
+    adapter: gigachat
+    hosting: cloud
