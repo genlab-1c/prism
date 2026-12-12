@@ -66,6 +66,8 @@ class ModelEntry(BaseModel):
 class Generation(BaseModel):
     """generation/: каталог моделей + числовые параметры + system-промпты."""
 
+    profiles: dict[str, dict] = {}
+    common: dict = {}
     models: dict[str, ModelEntry]
     params: dict  # defaults из params.yaml
     prompts: dict[str, str]  # категория → system-промпт

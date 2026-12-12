@@ -6,6 +6,7 @@ from harness import PRISM
 from harness.cli.app import main
 from harness.generate.catalog import CatalogIndex, compile_catalog, resolve_keys
 from harness.generate.config import load_generation
+from harness.generate.usage.pricing import RUB_PER_USD
 from harness.utils.yaml import read_yaml
 
 
@@ -95,6 +96,47 @@ def test_cli_catalog(capsys):
     assert {"aitunnel", "openrouter"} <= {r["provider"] for r in row["routes"]}
 
 
+@pytest.mark.parametrize("release,cap", [("prism-1.0-0626", 16384), ("prism-1.1-1226", 65536)])
+def test_preview_profile(capsys, release, cap):
+    assert (
+        main(
+            [
+                "run",
+                "--release",
+                release,
+                "--category",
+                "B",
+                "--models",
+                "claude-opus-5.5",
+                "--provider",
+                "aitunnel",
+                "--max-cost-rub",
+                str(RUB_PER_USD),
+                "--dry-run",
+                "--json",
+            ]
+        )
+        == 0
+    )
+    data = json.loads(capsys.readouterr().out)
+    assert data["routes"][0]["max_tokens"] == cap
+    assert data["plan"]["max_cost"] == 1
+
+
+def test_no_release_leakage():
+    profiles = load_generation().profiles
+    assert {
+        tuple(p[k] for k in ("runs", "temperature", "max_tokens"))
+        for p in profiles["prism-1.1-1226"]["model_params"].values()
+    } == {(1, 0.1, 65536)}
+
+
+def test_legacy_rows_are_preserved():
+    models = load_generation().models
+    assert models["glm53_flash"].name == "GLM 5.3 Flash"
+    assert models["glm53_flash_or"].name == "GLM 5.3 Flash (OpenRouter)"
+
+
 def test_usage_does_not_add_billing_or_reasoning(tmp_path):
     from harness.report.usage import published_usage
 
@@ -111,3 +153,18 @@ def test_usage_does_not_add_billing_or_reasoning(tmp_path):
     (folder / "exp.json").unlink()
     assert published_usage("test", tmp_path) == dict(billing=report["billing"], saved=None)
     assert published_usage("unknown", tmp_path) is None
+
+
+@pytest.mark.parametrize(
+    "override", [{"runs": 0}, {"temperature": True}, {"max_token": 20}, {"max_tokens": -1}]
+)
+def test_bad_route_parameters(override):
+    from harness.generate.config import release_params
+
+    data = {
+        "defaults": {"runs": 1, "temperature": 0.1, "max_tokens": 100},
+        "releases": {"test": {"overrides": {"m@p": override}}},
+    }
+    entries = {"legacy": {"model_key": "m", "provider": "p"}}
+    with pytest.raises(ValueError, match="параметры генерации"):
+        release_params(data, entries, "test")

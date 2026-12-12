@@ -1,94 +1,25 @@
-# Параметры генерации (run-config) — ТОЛЬКО числовые ручки.
-# Отделено от: определений задач (tasks/), каталога моделей (generation/models.yaml),
-# текста промптов (generation/prompts.yaml).
-
+# Лимит относится к одному ответу API. Число попыток можно изменить через --runs.
 defaults:
-  max_tokens: 65536                               # запас под reasoning-модели (рассуждение сидит в выходном бюджете);
-                                                   # не-reasoning модели заканчивают ответ сами задолго до потолка → им не вредит.
-                                                   # Поднято 16384→32768→65536: очень многословные reasoning-модели (GLM 5.3, Qwen3.8 Flash)
-                                                   # пробивали 32768 даже на A-задачах — ответ приходил пустым.
-                                                   # Для дорогих моделей на aitunnel помнить: предоценка ключа растёт пропорционально (см. memory)
-  concurrency: 4                                 # параллельных пар (задача×модель); I/O-bound
-  model_params:
-    ergo_10_or:    { temperature: 0.0, runs: 1 }  # Amazon Ergo 1.0 через OpenRouter
-    minimax_m4_or: { temperature: 0.0, runs: 1 }  # MiniMax M4 через OpenRouter
-    alice:    { temperature: 0.1, runs: 1 }      # Alice AI LLM (Yandex)
-    gemini:   { temperature: 0.1, runs: 1 }      # Gemini 2.5 Flash Lite через AITUNNEL
-    gemini_or: { temperature: 0.1, runs: 1 }     # Gemini 2.5 Flash Lite через OpenRouter
-    deepseek: { temperature: 0.1, runs: 1 }      # DeepSeek V4-Flash через AITUNNEL
-    deepseek_or: { temperature: 0.1, runs: 1 }   # DeepSeek V4-Flash через OpenRouter
-    deepseek_pro: { temperature: 0.1, runs: 1 }  # DeepSeek V4 Pro через AITUNNEL
-    qwen:     { temperature: 0.1, runs: 1 }      # Qwen3-235B-A22B (OpenRouter)
-    glm:      { temperature: 0.1, runs: 1 }      # GLM-4.7 Flash (OpenRouter)
-    sonnet:   { temperature: 0.1, runs: 1 }      # Claude Sonnet 4.6 (OpenRouter)
-    opus:     { temperature: 0.1, runs: 1 }      # Claude Opus 4.8 (OpenRouter)
-    ygpt5_lite:  { temperature: 0.1, runs: 1 }   # YandexGPT 5 Lite (Yandex Responses API)
-    ygpt51_pro:  { temperature: 0.1, runs: 1 }   # YandexGPT 5.1 Pro (Yandex Responses API)
-    qwen36:      { temperature: 0.1, runs: 1 }   # Qwen3.6-35B-A3B (Yandex Responses API, tools)
-    ygpt5_pro:   { temperature: 0.1, runs: 1 }   # YandexGPT 5 Pro (Yandex Responses API, tools)
-    alice_flash: { temperature: 0.1, runs: 1 }   # Alice AI LLM Flash (Yandex Responses API, tools)
-    gigachat_max:  { temperature: 0.1, runs: 1 }  # GigaChat 2 Max (Сбер)
-    gigachat_pro:  { temperature: 0.1, runs: 1 }  # GigaChat 2 Pro (Сбер)
-    gigachat_lite: { temperature: 0.1, runs: 1 }  # GigaChat 2 Lite (Сбер)
-    gpt55:    { temperature: 0.1, runs: 1 }        # GPT-5.5 через AITUNNEL (reasoning — следить за обрезкой)
-    gpt5_mini:   { temperature: 0.1, runs: 1 }     # GPT-5 Mini через AITUNNEL
-    gpt_oss120b: { temperature: 0.1, runs: 1 }     # GPT-OSS 120B через AITUNNEL
-    gpt_oss120b_or: { temperature: 0.1, runs: 1 }  # GPT-OSS 120B через OpenRouter
-    gemini31_pro: { temperature: 0.1, runs: 1 }    # Gemini 3.1 Pro через AITUNNEL
-    gemini35_flash: { temperature: 0.1, runs: 1 }  # Gemini 3.5 Flash через AITUNNEL
-    mimo25:      { temperature: 0.1, runs: 1 }      # MiMo-V2.5 (Xiaomi) через AITUNNEL
-    minimax_m3:  { temperature: 0.1, runs: 1 }      # MiniMax M3 через AITUNNEL (reasoning)
-    qwen37_plus: { temperature: 0.1, runs: 1 }      # Qwen3.7 Plus через AITUNNEL (reasoning)
-    grok_build:  { temperature: 0.1, runs: 1 }      # Grok Build 0.1 через AITUNNEL (reasoning)
-    grok43:      { temperature: 0.1, runs: 1 }      # Grok 4.3 через AITUNNEL (reasoning)
-    sonnet5:     { temperature: 0.1, runs: 1 }      # Claude Sonnet 5 через AITUNNEL
-    sonnet55:    { temperature: 0.1, runs: 1, max_tokens: 16384 }  # Claude Sonnet 5.5 через AITUNNEL.
-      # max_tokens урезан с общих 65536, как у Opus 5.5: предоплата по потолку при 2000 ₽/1M вывода
-      # = ~131 ₽ заморозки на запрос. Факт соседей: самый длинный ответ Opus 5.5 на B 3875 токенов
-    gpt56_terra: { temperature: 0.1, runs: 1 }      # GPT-5.6 Terra через AITUNNEL (reasoning)
-    gpt56_sol:   { temperature: 0.1, runs: 1 }      # GPT-5.6 Sol через AITUNNEL (reasoning, флагман)
-    mimo25_pro:  { temperature: 0.1, runs: 1 }      # MiMo-V2.5 Pro через AITUNNEL (reasoning)
-    glm52:       { temperature: 0.1, runs: 1 }      # GLM-5.2 через AITUNNEL (reasoning, флагман Zhipu)
-    kimi27:      { temperature: 0.1, runs: 1 }      # Kimi K2.7 Code через AITUNNEL (Moonshot)
-    kimi3:       { temperature: 0.1, runs: 1 }      # Kimi K3 (флагман) через AITUNNEL (Moonshot)
-    gemini36_flash: { temperature: 0.1, runs: 1 }   # Gemini 3.6 Flash через AITUNNEL (reasoning)
-    gemini35_lite:  { temperature: 0.1, runs: 1 }   # Gemini 3.5 Flash Lite через AITUNNEL (reasoning)
-    opus5:       { temperature: 0.1, runs: 1 }       # Claude Opus 5 через AITUNNEL (reasoning, флагман Anthropic)
-    gemini37_flash: { temperature: 0.1, runs: 1 }   # Gemini 3.7 Flash через AITUNNEL (reasoning)
-    qwen38_flash: { temperature: 0.1, runs: 1 }     # Qwen3.8 Flash через AITUNNEL (reasoning)
-    glm53_flash:  { temperature: 0.1, runs: 1 }     # GLM 5.3 Flash через AITUNNEL (reasoning)
-    glm53_flash_or: { temperature: 0.1, runs: 1 }  # GLM 5.3 Flash через OpenRouter
-    glm53:        { temperature: 0.1, runs: 1 }     # GLM 5.3 через AITUNNEL (reasoning, флагман Zhipu)
-    qwen38_27b:   { temperature: 0.1, runs: 1 }     # Qwen3.8 27b через AITUNNEL (reasoning)
-    grok46:       { temperature: 0.1, runs: 1 }     # Grok 4.6 через AITUNNEL (reasoning)
-    gpt56_luna_pro: { temperature: 0.1, runs: 1 }    # GPT-5.6 Luna Pro через AITUNNEL (Luna с reasoning.mode=pro)
-    deepseek_flash_0731: { temperature: 0.1, runs: 1 } # DeepSeek V4 Flash 0731 через AITUNNEL
-    gemini38_flash: { temperature: 0.1, runs: 1 }  # Gemini 3.8 Flash через AITUNNEL
-    gemini38_or: { temperature: 0.1, runs: 1 }     # Gemini 3.8 Flash через OpenRouter
-    qwen38_max_0902: { temperature: 0.1, runs: 1 } # Qwen3.8 Max 0902 (снимок 02.09) через AITUNNEL
-    gpt56_luna_max: { temperature: 0.1, runs: 1 }  # GPT-5.6 Luna Max = Luna при reasoning_effort=max
-    gpt6_astra: { temperature: 0.1, runs: 1, max_tokens: 16384 }  # GPT-6 Astra через AITUNNEL.
-      # max_tokens урезан с общих 65536: канал резервирует предоплату ПО ПОТОЛКУ, а при $50/1M
-      # это 655 ₽ заморозки на запрос. 16384 — двадцатикратный запас к факту тира (~700 ток/задачу)
-    deepseek_pro_0813:   { temperature: 0.1, runs: 1 } # DeepSeek V4 Pro 0813 через AITUNNEL
-    qwen38_max:          { temperature: 0.1, runs: 1 } # Qwen3.8 Max через AITUNNEL (флагман тира Max)
-    seed2_code:          { temperature: 0.1, runs: 1 } # Seed 2.0 Code (ByteDance) через AITUNNEL
-    deepseek_flash_41:   { temperature: 0.1, runs: 1 } # DeepSeek V4.1 Flash через AITUNNEL
-    grok47:              { temperature: 0.1, runs: 1 } # Grok 4.7 через AITUNNEL (reasoning)
-    mimo26_pro:          { temperature: 0.1, runs: 1 } # MiMo-V2.6 Pro через AITUNNEL (reasoning)
-    opus55:   { temperature: 0.1, runs: 1, max_tokens: 16384 }  # Claude Opus 5.5 через AITUNNEL.
-      # max_tokens урезан с общих 65536 по той же причине, что у GPT-6 Astra: предоплата по потолку
-      # при 4000 ₽/1M вывода = ~260 ₽ заморозки на запрос. Факт Opus 5 ~1–1.5 тыс. ток/задачу
-    gpt6_sol: { temperature: 0.1, runs: 1, max_tokens: 16384 }  # GPT-6 Sol через AITUNNEL (reasoning).
-      # max_tokens урезан: предоплата по потолку при 2000 ₽/1M = ~130 ₽ на запрос; факт 5.6 Sol ~0.7–0.8 тыс. ток/задачу
-    gpt6_luna: { temperature: 0.1, runs: 1 }                   # GPT-6 Luna через AITUNNEL
-    gpt61_sol: { temperature: 0.1, runs: 1, max_tokens: 16384 }      # GPT-6.1 Sol через AITUNNEL (reasoning).
-    gpt61_sol_pro: { temperature: 0.1, runs: 1, max_tokens: 16384 }  # GPT-6.1 Sol Pro через AITUNNEL (reasoning).
-      # Обеим потолок как у GPT-6 Sol: предоплата по потолку при 2000 ₽/1M вывода = ~33 ₽ на запрос
-    gemini4_argon: { temperature: 0.1, runs: 1, max_tokens: 16384 }  # Gemini 4 Argon через AITUNNEL.
-      # Потолок как у Opus 5.5: при 4000 ₽/1M вывода 65536 = ~260 ₽ заморозки на запрос, больше баланса
-    kimi31_pro:    { temperature: 0.1, runs: 1, max_tokens: 16384 }  # Kimi K3.1 Pro через AITUNNEL.
-      # Потолок урезан: 2000 ₽/1M вывода, факт Kimi K3 ~2–3 тыс. ток/задачу
-    haiku55:                { temperature: 0.1, runs: 1 } # Claude Haiku 5.5 через AITUNNEL
-    deepseek_flash_41_1017: { temperature: 0.1, runs: 1 } # DeepSeek V4.1 Flash 1017 (снимок 17.10) через AITUNNEL
-    mistral_large4:         { temperature: 0.1, runs: 1 } # Mistral Large 4 через AITUNNEL
+  concurrency: 4
+  max_tokens: 65536
+  temperature: 0.1
+  runs: 1
+
+# Профиль выбирается по выпуску. Изменения старых маршрутов не наследуются новыми выпусками.
+releases:
+  prism-1.0-0626:
+    overrides:
+      ergo-1.0@openrouter: {"temperature": 0.0}
+      minimax-m4@openrouter: {"temperature": 0.0}
+      claude-sonnet-5.5@aitunnel: {"max_tokens": 16384}
+      gpt-6-astra@aitunnel: {"max_tokens": 16384}
+      claude-opus-5.5@aitunnel: {"max_tokens": 16384}
+      gpt-6-sol@aitunnel: {"max_tokens": 16384}
+      gpt-6.1-sol@aitunnel: {"max_tokens": 16384}
+      gpt-6.1-sol-pro@aitunnel: {"max_tokens": 16384}
+      gemini-4-argon@aitunnel: {"max_tokens": 16384}
+      kimi-k3.1-pro@aitunnel: {"max_tokens": 16384}
+  prism-1.1-1226:
+    max_tokens: 65536
+    temperature: 0.1
+    runs: 1
