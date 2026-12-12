@@ -26,6 +26,9 @@ const readJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const readYAML = (p) => yaml.load(fs.readFileSync(p, 'utf8'));
 const legacy = readYAML(path.join(REPO, 'releases', 'config', 'defaults.yaml')).legacy_release;
 const AUTO = path.join(RESULTS, 'auto', legacy);
+const usage = JSON.parse(execFileSync('python3', ['-c',
+  'import json, sys; from harness.report.usage import published_usage; print(json.dumps(published_usage(sys.argv[1])))', legacy
+], {cwd: REPO, encoding: 'utf8'}));
 
 // --- каталог моделей (имя → id, вендор) и цены (id → тариф)
 const registries = Object.fromEntries(['models', 'providers', 'routes'].map(key =>
@@ -1130,7 +1133,7 @@ try {
 const OUT = path.join(WEB, 'src', 'data', 'leaderboard.json');
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify({
-  meta: { version, models: models.length, tasksA, tasksB, gens, cases, lastRun, profileCols, tagLabels, changelog, releases, repo: { url: `https://github.com/${GH_REPO}`, stars: repoStars } },
+  meta: { usage, version, models: models.length, tasksA, tasksB, gens, cases, lastRun, profileCols, tagLabels, changelog, releases, repo: { url: `https://github.com/${GH_REPO}`, stars: repoStars } },
   models,
 }, null, 2) + '\n');
 

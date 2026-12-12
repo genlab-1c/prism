@@ -93,3 +93,21 @@ def test_cli_catalog(capsys):
     assert main(["models", "--search", "glm-5.3-flash", "--json"]) == 0
     (row,) = json.loads(capsys.readouterr().out)["models"]
     assert {"aitunnel", "openrouter"} <= {r["provider"] for r in row["routes"]}
+
+
+def test_usage_does_not_add_billing_or_reasoning(tmp_path):
+    from harness.report.usage import published_usage
+
+    folder = tmp_path / "results"
+    (folder / "usage").mkdir(parents=True)
+    (folder / "usage" / "test.json").write_text(
+        json.dumps(dict(billing={"approx_tokens": 900}, experiments=["exp"]))
+    )
+    runs = [dict(tokens_input=10, tokens_output=20, tokens_reasoning=19, tokens_cached=5), {}]
+    (folder / "exp.json").write_text(json.dumps(dict(task_results=[dict(runs=runs)])))
+    report = published_usage("test", tmp_path)
+    assert report["saved"] == dict(tokens=30, attempts=2, measured=1)
+    assert report["billing"]["approx_tokens"] == 900
+    (folder / "exp.json").unlink()
+    assert published_usage("test", tmp_path) == dict(billing=report["billing"], saved=None)
+    assert published_usage("unknown", tmp_path) is None

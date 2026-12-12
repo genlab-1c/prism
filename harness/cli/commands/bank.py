@@ -71,6 +71,12 @@ def cmd_releases(args: argparse.Namespace) -> int:
 
     default = releases.defaults().default_release
     items = [releases.manifest(PRISM, args.name)] if args.name else releases.registered()
+    from harness.report.usage import published_usage
+
+    items = [
+        dict(item, usage=usage) if (usage := published_usage(item["id"])) else item
+        for item in items
+    ]
     if args.json:
         emit(dict(releases=items), True)
         return 0
@@ -90,6 +96,23 @@ def cmd_releases(args: argparse.Namespace) -> int:
         if spec := item.get("holdout"):
             counts += f" / {item['open_target']}    Закрытых {spec['count']} / {spec['target']}"
         output(console, Text(counts, DIM))
+        if usage := item.get("usage"):
+            billing = usage["billing"]
+            output(
+                console,
+                Text(
+                    f"Биллинг {billing['provider']} на {billing['as_of']} · ≈ {billing['approx_tokens'] / 1e6:g} млн токенов",
+                    DIM,
+                ),
+            )
+            if saved := usage["saved"]:
+                output(
+                    console,
+                    Text(
+                        f"В ответах · {saved['tokens']:,} токенов ({saved['measured']}/{saved['attempts']}). С биллингом не суммировать.",
+                        DIM,
+                    ),
+                )
         output(console, Text("prism tasks --release " + release, ACCENT))
         if args.name or not console.is_terminal:
             output(console, Text(item["description"]))
