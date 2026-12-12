@@ -839,7 +839,7 @@ fs.writeFileSync(path.join(WEB, 'public', 'data', 'tasks.json'), JSON.stringify(
 /* ---- 5c. Мета страницы задач: параметры генерации + системные промпты ---- */
 const params = readYAML(path.join(REPO, 'generation', 'params.yaml')) || {};
 const promptsCfg = readYAML(path.join(REPO, 'generation', 'prompts.yaml')) || {};
-const mp = params.defaults?.model_params || params.model_params || {};
+const mp = [params.defaults, ...Object.values(params.releases?.[legacy]?.overrides || {})];
 const temps = [...new Set(Object.values(mp).map((m) => m.temperature).filter((v) => v != null))];
 const runsSet = [...new Set(Object.values(mp).map((m) => m.runs).filter((v) => v != null))];
 const tasksMeta = {

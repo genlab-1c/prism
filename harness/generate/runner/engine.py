@@ -111,6 +111,7 @@ class GenerationRunner:
         self.pricing = pricing or load_pricing()
         gen = load_generation()  # каталог/параметры можно переопределить (тесты)
         self.models = models if models is not None else gen.models
+        self._profiles = gen if params is None and models is None else None
         self.params = params if params is not None else gen.params
         self.prompts = gen.prompts  # {категория: system-текст}
         self.concurrency = concurrency or int(self.params.get("concurrency", 4))
@@ -136,6 +137,9 @@ class GenerationRunner:
         """Расчёт бюджета и запуск используют один и тот же набор пар."""
         if runs is not None and (type(runs) is not int or runs < 1):
             raise ValueError("runs должен быть положительным целым числом")
+        if self._profiles is not None:
+            gen = self._profiles
+            self.params = gen.profiles.get(release, gen.common) if release else gen.params
         keys = list(self.models) if model_keys is None else list(model_keys)
         if not keys or set(keys) - self.models.keys():
             raise ValueError("Выберите модели из каталога")

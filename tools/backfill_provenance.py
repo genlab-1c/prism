@@ -37,8 +37,6 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-import yaml
-
 PRISM = Path(__file__).resolve().parent.parent
 
 # Потолок выхода по датам: (действует с даты, значение). Границы подтверждены коммитами
@@ -58,10 +56,19 @@ def cap_for(date: str) -> int:
 
 def overrides() -> dict[str, int]:
     """Переопределения потолка на модель из generation/params.yaml."""
-    params = yaml.safe_load((PRISM / "generation/params.yaml").read_text(encoding="utf-8"))
-    mp = (params.get("defaults") or {}).get("model_params") or {}
+    sys.path.insert(0, str(PRISM))
+    from harness.bank.releases import defaults
+    from harness.generate.config import load_catalog
+    from harness.utils.yaml import read_yaml
+
+    params = read_yaml(PRISM / "generation/params.yaml")
+    legacy = defaults(PRISM).legacy_release
+    settings = params["releases"][legacy].get("overrides", {})
+    # Только явные исключения. Для остальных ответов потолок зависит от даты.
     return {
-        k: v["max_tokens"] for k, v in mp.items() if isinstance(v, dict) and v.get("max_tokens")
+        key: settings[address]["max_tokens"]
+        for key, route in load_catalog(PRISM).items()
+        if "max_tokens" in settings.get(address := f"{route['model_key']}@{route['provider']}", {})
     }
 
 

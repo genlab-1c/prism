@@ -29,9 +29,42 @@ def load_catalog(root: Path = PRISM):
     return catalog
 
 
+def release_params(data, entries, release):
+    profile = data["releases"].get(release, {})
+    common = data["defaults"] | profile
+    overrides = common.pop("overrides", {})
+    routes = {f"{m['model_key']}@{m['provider']}": key for key, m in entries.items()}
+    unknown = set(overrides) - routes.keys()
+    if unknown:
+        raise ValueError(f"Неизвестные маршруты в params.yaml: {sorted(unknown)}")
+    fields = {"runs", "temperature", "max_tokens"}
+    if set(profile) - fields - {"overrides"}:
+        raise ValueError(f"{release}: неизвестные параметры выпуска в params.yaml")
+    base = {k: common[k] for k in ("runs", "temperature", "max_tokens")}
+    per_model = {key: base | overrides.get(route, {}) for route, key in routes.items()}
+    for key, p in per_model.items():
+        if (
+            set(p) != fields
+            or type(p["temperature"]) not in (int, float)
+            or any(type(p[k]) is not int or p[k] < 1 for k in ("runs", "max_tokens"))
+            or not 0 <= p["temperature"] <= 2
+        ):
+            raise ValueError(f"Некорректные параметры генерации: {key}")
+    return {**common, "model_params": per_model}
+
+
 def load_generation(root: Path = PRISM) -> Generation:
+    entries = load_catalog(root)
+    data = read_yaml(root / "generation" / "params.yaml")
+    profiles = {release: release_params(data, entries, release) for release in data["releases"]}
+    from harness.bank.releases import defaults
+
+    default = defaults(root).default_release
+    common = release_params(data, entries, None)
     return Generation(
-        models=load_catalog(root),
-        params=read_yaml(root / "generation" / "params.yaml")["defaults"],
+        models=entries,
+        params=profiles.get(default, common),
+        profiles=profiles,
+        common=common,
         prompts=read_yaml(root / "generation" / "prompts.yaml")["system"],
     )
