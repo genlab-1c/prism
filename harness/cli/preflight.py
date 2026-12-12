@@ -132,9 +132,10 @@ def ping_models(model_keys: list[str] | None = None) -> list[dict]:
                 adapter_name,
                 endpoint=m.access.endpoint,
                 reasoning_effort=m.access.reasoning_effort,
+                **({"env": {}} if m.hosting in ("local", "self-hosted") else {}),
             )
             out = adapter.chat(
-                m.id, [ChatMessage.user(_PING_PROMPT)], temperature=0.0, max_tokens=8
+                m.api_id or m.id, [ChatMessage.user(_PING_PROMPT)], temperature=0.0, max_tokens=8
             )
         except AdapterConfigError as e:
             results.append({**base, "status": "skip", "detail": str(e)})

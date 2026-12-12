@@ -491,6 +491,7 @@ def run(
                 "task_id": tr["task_id"],
                 "model_id": tr["model_id"],
                 "model_name": tr["model_name"],
+                **({"route": tr["route"]} if tr.get("route") else {}),
                 "runs": [],
             },
         )

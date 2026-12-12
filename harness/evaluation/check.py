@@ -17,7 +17,6 @@ run_checks() возвращает (секции, ok). ok=False, если ест�
 from __future__ import annotations
 
 import tempfile
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from pathlib import Path
@@ -228,15 +227,6 @@ def _check_contracts(const: Constitution, proto: ProtocolL1) -> Section:
                 f"генерация: недопустимый reasoning_effort — {bad_effort}; "
                 f"допустимо {list(REASONING_EFFORTS)}",
             )
-        )
-
-    # генерация: id моделей уникальны. На паре (task_id, model_id) держится ВЕСЬ скоринг
-    # (orchestrate: имена файлов BSL LS, каталоги work/, группы auto_l1) — дубль склеил бы
-    # две записи каталога в одну строку лидерборда, молча.
-    dup_ids = sorted(i for i, n in Counter(m.id for m in gen.models.values()).items() if n > 1)
-    if dup_ids:
-        items.append(
-            ("fail", f"генерация: дубль id в каталоге — {dup_ids} (ключ скоринга не уникален)")
         )
 
     # цены: у каждой модели каталога есть тариф, и нет тарифов-сирот

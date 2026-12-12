@@ -22,6 +22,7 @@ def prepare_plan(
     distractors: dict | None,
     resume: Checkpoints | None,
     route: dict | None,
+    generation_routes: dict | None = None,
 ) -> tuple[dict[str, str], dict, dict[tuple[str, str], TaskResult]]:
     if not prompt.strip():
         raise ValueError(f"Пустой системный промпт категории {category}")
@@ -43,6 +44,8 @@ def prepare_plan(
             inclusion="all_planned_attempts",
             distractors=distractors,
         )
+        if generation_routes:
+            audit["generation_routes"] = generation_routes
         if route is not None:
             audit["route"] = dict(route)
         audit["limits"] = tasks[0].metadata_search.model_dump()
@@ -69,6 +72,10 @@ def _check_resume(
     holdout.check_record(saved)
     prior_audit = saved.get("audit") or {}
     if audit:
+        if "generation_routes" in prior_audit and prior_audit["generation_routes"] != audit.get(
+            "generation_routes"
+        ):
+            raise ValueError("resume: изменился маршрут или параметры генерации")
         if prior_audit.get("route") != audit.get("route"):
             raise ValueError("resume: изменился маршрут или лимит поиска метаданных")
         if any(

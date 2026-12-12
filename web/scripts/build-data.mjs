@@ -11,7 +11,7 @@
    ============================================================ */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { createHighlighter } from 'shiki';
@@ -28,7 +28,11 @@ const legacy = readYAML(path.join(REPO, 'releases', 'config', 'defaults.yaml')).
 const AUTO = path.join(RESULTS, 'auto', legacy);
 
 // --- каталог моделей (имя → id, вендор) и цены (id → тариф)
-const catalog = readYAML(path.join(REPO, 'generation', 'models.yaml')).models;
+const registries = Object.fromEntries(['models', 'providers', 'routes'].map(key =>
+  [key, readYAML(path.join(REPO, 'generation', key + '.yaml'))[key]]));
+const catalog = JSON.parse(execFileSync('python3', ['-c',
+  'import json, sys; from harness.generate.catalog import compile_catalog, CatalogIndex; rows = compile_catalog(**json.load(sys.stdin)); CatalogIndex(rows); print(json.dumps(rows))'
+], {cwd: REPO, input: JSON.stringify(registries), encoding: 'utf8'}));
 const byName = {};
 for (const m of Object.values(catalog)) byName[m.name] = { id: m.id, vendor: m.vendor, released: m.released || '', weights: m.weights || '' };
 const pricing = readYAML(path.join(REPO, 'generation', 'pricing.yaml')).prices || {};

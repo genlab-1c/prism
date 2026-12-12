@@ -63,6 +63,7 @@ def _default_factory(model_key: str, entry: ModelEntry) -> Adapter:
         entry.access.adapter,
         endpoint=entry.access.endpoint,
         reasoning_effort=entry.access.reasoning_effort,
+        **({"env": {}} if entry.hosting in ("local", "self-hosted") else {}),
     )
 
 
@@ -140,6 +141,10 @@ class GenerationRunner:
             raise ValueError("Выберите модели из каталога")
         if len({self.models[k].id for k in keys}) != len(keys):
             raise ValueError("Модель указана несколько раз. Для повторов используйте runs")
+        for key in keys:
+            ceiling = self.models[key].capabilities.get("max_output_tokens")
+            if ceiling is not None and self._output_limit(key) > ceiling:
+                raise ValueError(f"{key}: маршрут допускает только {ceiling} токенов ответа")
         tasks = [
             t
             for t in load_tasks(category=category, release=release)
@@ -196,6 +201,7 @@ class GenerationRunner:
             distractors=self.distractors,
             resume=files if resume else None,
             route=self.route_settings,
+            generation_routes={k: self._route(k) for k in keys if self.models[k].model_key},
         )
         if write and not resume:
             files = Checkpoints.reserve(self.results_dir, exp_name)
@@ -228,6 +234,8 @@ class GenerationRunner:
                 if recorded is not None:
                     check_saved_attempts(recorded, tr)
                 if tr is not None:
+                    if tr.route and tr.route != self.models[key].route_snapshot():
+                        raise ValueError(f"Изменился маршрут {key}, продолжение невозможно")
                     meter.add(tr.total_cost)
                     if len(tr.runs) >= planned_runs[key] and all(
                         r.completed for r in tr.runs[: planned_runs[key]]
@@ -405,6 +413,7 @@ class GenerationRunner:
         pairs = [(self.models[k].id, runs or self._runs_for(k)) for _ in tasks for k in keys]
         limits = {self.models[k].id: self._output_limit(k) for k in keys}
         est = estimate_cost(self.pricing, pairs, max_tokens, output_limits=limits)
+        est["routes"] = [self._route(key) for key in keys if self.models[key].model_key]
         est["pairs"] = len(pairs)
         est["attempts"] = sum(count for _, count in pairs)
         return est
@@ -431,7 +440,11 @@ class GenerationRunner:
     ) -> TaskResult:
         adapter = self._pair_adapter(key, entry, context)
         tr = existing or TaskResult(
-            task_id=task.id, task_name=task.name, model_id=entry.id, model_name=entry.name
+            task_id=task.id,
+            task_name=task.name,
+            model_id=entry.id,
+            model_name=entry.name,
+            route=entry.route_snapshot(),
         )
 
         # доставка метаданных для B задаётся изданием (edition.context)
@@ -559,7 +572,7 @@ class GenerationRunner:
                 if progress:
                     progress.stage(task.id, key, run_number, "Генерация BSL · ожидание API")
                 return client.chat(
-                    entry.id,
+                    entry.api_id or entry.id,
                     current_messages,
                     temperature=temperature,
                     max_tokens=max_tokens,
@@ -667,7 +680,7 @@ class GenerationRunner:
         loader = AgenticContextLoader(
             adapter,
             SpecMetadataProvider(spec),
-            entry.id,
+            entry.api_id or entry.id,
             max_context_chars=budget,
             max_iterations=task.metadata_search.rounds,
             max_objects=task.metadata_search.structures,
@@ -685,6 +698,13 @@ class GenerationRunner:
         if context_text:
             system = f"{system}\n\n# Метаданные конфигурации:\n{context_text}"
         return [ChatMessage.system(system), ChatMessage.user(task_prompt)]
+
+    def _route(self, key):
+        return dict(
+            **self.models[key].route_snapshot(),
+            max_tokens=self._output_limit(key),
+            temperature=self.params.get("model_params", {}).get(key, {}).get("temperature", 0.0),
+        )
 
     def _output_limit(self, key: str) -> int:
         params = self.params.get("model_params", {}).get(key, {})

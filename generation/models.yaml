@@ -1,1035 +1,404 @@
-# Каталог моделей-генераторов — переиспользуемый реестр.
-# На ключ (claude/gpt/gemini/...) ссылаются generation/params.yaml и результаты прогонов.
-#
-# Схема записи:
-#   vendor — кто сделал модель (факт о модели);
-#   weights — open (веса опубликованы) | proprietary (закрытая модель); факт о модели,
-#     тянется в датасет PRISM-SMOP как model_class;
-#   released — дата релиза модели (YYYY-MM-DD; YYYY-MM, если известен только месяц);
-#   access.adapter — каким адаптером харнесса ходим (канал доступа, harness/generate/adapters/):
-#     openrouter    — шлюз OpenRouter;
-#     openai_compat — любой OpenAI-совместимый API (Ollama, vLLM, LM Studio; нужен endpoint);
-#     gigachat, yandexgpt, ... — провайдеры со своим протоколом (адаптер на каждого).
-#   Вендор ≠ канал: Claude может идти через OpenRouter, Qwen — локально через Ollama.
-#
-# Воспроизводимость: для локальных моделей фиксируйте квантизацию/версию весов прямо в id
-# (например qwen2.5-coder:32b-q8_0) — разная квантизация = разная модель.
-# Волатильные данные (цены) здесь НЕ храним: при расчёте стоимости цена берётся
-# отдельной датированной таблицей (generation/pricing.yaml) или из API провайдера.
-
+# Одна запись на версию модели или агента. Каналы доступа описаны в routes.yaml.
 models:
-  alice:
-    id: "aliceai-llm/latest"        # Yandex Cloud Foundation Models → gpt://<folder>/aliceai-llm/latest
-    name: "Alice AI LLM"
+  aliceai-llm:
+    name: Alice AI LLM
+    type: llm
     vendor: yandex
     weights: proprietary
-    released: "2026-03-03"
-    access:
-      adapter: yandexgpt
-    capabilities:
-      context_window: 32000
-      supports_seed: false
-      supports_tools: true          # Alice умеет function calling → агентный сбор метаданных в кат. B
-
-  gemini:
-    id: "gemini-2.5-flash-lite"   # через AITUNNEL (openai_compat); id по GET /v1/models
-    name: "Gemini 2.5 Flash Lite"
+    released: '2026-03-03'
+  gemini-2.5-flash-lite:
+    name: Gemini 2.5 Flash Lite
+    type: llm
     vendor: google
     weights: proprietary
-    released: "2025-07-22"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  gemini_or:
-    id: "google/gemini-2.5-flash-lite"
-    name: "Gemini 2.5 Flash Lite (OpenRouter)"
-    vendor: google
-    weights: proprietary
-    released: "2025-07-22"
-    access:
-      adapter: openrouter
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true
-
-  deepseek:
-    id: "deepseek-v4-flash"   # через AITUNNEL (openai_compat); id по GET /v1/models
-    name: "DeepSeek V4-Flash"
+    released: '2025-07-22'
+  deepseek-v4-flash:
+    name: DeepSeek V4-Flash
+    type: llm
     vendor: deepseek
     weights: open
-    released: "2026-04-24"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 163840
-      supports_seed: false
-      supports_tools: true
-
-  deepseek_or:
-    id: "deepseek/deepseek-v4-flash"
-    name: "DeepSeek V4-Flash (OpenRouter)"
+    released: '2026-04-24'
+  deepseek-v4-pro:
+    name: DeepSeek V4 Pro
+    type: llm
     vendor: deepseek
     weights: open
-    released: "2026-04-24"
-    access:
-      adapter: openrouter
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true
-
-  deepseek_pro:
-    id: "deepseek-v4-pro"     # через AITUNNEL (openai_compat); id по GET /v1/models
-    name: "DeepSeek V4 Pro"
-    vendor: deepseek
-    weights: open
-    released: "2026-04-24"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # function calling → агентная B
-
-  ergo_10_or:
-    id: "amazon/ergo-1.0"
-    name: "Amazon Ergo 1.0 (OpenRouter)"
+    released: '2026-04-24'
+  ergo-1.0:
+    name: Amazon Ergo 1.0
+    type: llm
     vendor: amazon
     weights: open
-    released: "2026-12-01"
-    access:
-      adapter: openrouter
-    capabilities:
-      context_window: 1048576
-      supports_seed: true
-      supports_tools: true
-
-  qwen:
-    id: "qwen3-235b-a22b-2507"   # через AITUNNEL (openai_compat); id по GET /v1/models
-    name: "Qwen3-235B-A22B"
+    released: '2026-12-01'
+  qwen3-235b-a22b-2507:
+    name: Qwen3-235B-A22B
+    type: llm
     vendor: alibaba
     weights: open
-    released: "2025-07-21"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 262144
-      supports_seed: false
-      supports_tools: true
-
-  glm:
-    id: "glm-4.7-flash"   # через AITUNNEL (openai_compat); id по GET /v1/models
-    name: "GLM-4.7 Flash"
+    released: '2025-07-21'
+  glm-4.7-flash:
+    name: GLM-4.7 Flash
+    type: llm
     vendor: zhipu
     weights: open
-    released: "2026-01-19"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 200000
-      supports_seed: false
-      supports_tools: true
-
-  sonnet:
-    id: "claude-sonnet-4.6"              # через AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Claude Sonnet 4.6"
+    released: '2026-01-19'
+  claude-sonnet-4.6:
+    name: Claude Sonnet 4.6
+    type: llm
     vendor: anthropic
     weights: proprietary
-    released: "2026-02-17"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  opus:
-    id: "claude-opus-4.8"   # через AITUNNEL (openai_compat); id по GET /v1/models
-    name: "Claude Opus 4.8"
+    released: '2026-02-17'
+  claude-opus-4.8:
+    name: Claude Opus 4.8
+    type: llm
     vendor: anthropic
     weights: proprietary
-    released: "2026-05-28"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  ygpt5_lite:
-    id: "yandexgpt-5-lite/latest"        # Yandex Cloud Responses API
-    name: "YandexGPT 5 Lite"
+    released: '2026-05-28'
+  yandexgpt-5-lite:
+    name: YandexGPT 5 Lite
+    type: llm
     vendor: yandex
     weights: proprietary
-    released: "2025-03-31"
-    access:
-      adapter: yandex_responses
-    capabilities:
-      context_window: 32768
-      supports_seed: false
-      supports_tools: true               # function calling работает (проверено)
-
-  ygpt51_pro:
-    id: "yandexgpt-5.1/latest"           # Yandex Cloud Responses API
-    name: "YandexGPT 5.1 Pro"
+    released: '2025-03-31'
+  yandexgpt-5.1:
+    name: YandexGPT 5.1 Pro
+    type: llm
     vendor: yandex
     weights: proprietary
-    released: "2025-08-28"
-    access:
-      adapter: yandex_responses
-    capabilities:
-      context_window: 32768
-      supports_seed: false
-      supports_tools: true               # function calling работает (проверено)
-
-  qwen36:
-    id: "qwen3.6-35b-a3b"                # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Qwen3.6-35B-A3B"
+    released: '2025-08-28'
+  qwen3.6-35b-a3b:
+    name: Qwen3.6-35B-A3B
+    type: llm
     vendor: alibaba
     weights: open
-    released: "2026-04"
-    access:                              # переезд с Yandex Responses (там кончилась квота), модель та же
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-      reasoning_effort: "none"           # гасим reasoning: канал ручку слушает (0 токенов рассуждения, проверено)
-    capabilities:
-      context_window: 262144
-      supports_seed: false
-      supports_tools: true               # function calling работает (проверено end-to-end)
-
-  ygpt5_pro:
-    id: "yandexgpt-5-pro/latest"         # Yandex Cloud Responses API
-    name: "YandexGPT 5 Pro"
+    released: 2026-04
+  yandexgpt-5-pro:
+    name: YandexGPT 5 Pro
+    type: llm
     vendor: yandex
     weights: proprietary
-    released: "2025-02-25"
-    access:
-      adapter: yandex_responses
-    capabilities:
-      context_window: 32768
-      supports_seed: false
-      supports_tools: true               # function calling — поддерживается (Responses API)
-
-  alice_flash:
-    id: "aliceai-llm-flash/latest"       # Yandex Cloud Responses API
-    name: "Alice AI LLM Flash"
+    released: '2025-02-25'
+  aliceai-llm-flash:
+    name: Alice AI LLM Flash
+    type: llm
     vendor: yandex
     weights: proprietary
-    released: "2026-03-03"
-    access:
-      adapter: yandex_responses
-    capabilities:
-      context_window: 65536
-      supports_seed: false
-      supports_tools: true               # быстрая агентная модель, function calling
-
-  gigachat_max:
-    id: "GigaChat-2-Max"
-    name: "GigaChat 2 Max"
+    released: '2026-03-03'
+  gigachat-2-max:
+    name: GigaChat 2 Max
+    type: llm
     vendor: sber
     weights: proprietary
-    released: "2025-03-13"
-    access:
-      adapter: gigachat
-    capabilities:
-      context_window: 131072
-      supports_seed: false             # детерминизм у GigaChat только температурой
-      supports_tools: true
-
-  gigachat_pro:
-    id: "GigaChat-2-Pro"
-    name: "GigaChat 2 Pro"
+    released: '2025-03-13'
+  gigachat-2-pro:
+    name: GigaChat 2 Pro
+    type: llm
     vendor: sber
     weights: proprietary
-    released: "2025-03-13"
-    access:
-      adapter: gigachat
-    capabilities:
-      context_window: 131072
-      supports_seed: false
-      supports_tools: true
-
-  gigachat_lite:
-    id: "GigaChat-2"
-    name: "GigaChat 2 Lite"
+    released: '2025-03-13'
+  gigachat-2:
+    name: GigaChat 2 Lite
+    type: llm
     vendor: sber
     weights: proprietary
-    released: "2025-03-13"
-    access:
-      adapter: gigachat
-    capabilities:
-      context_window: 131072
-      supports_seed: false
-      supports_tools: true
-
-  gpt55:
-    id: "gpt-5.5"                        # канал — AITUNNEL (openai_compat)
-    name: "GPT-5.5"
+    released: '2025-03-13'
+  gpt-5.5:
+    name: GPT-5.5
+    type: llm
     vendor: openai
     weights: proprietary
-    released: "2026-04-23"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1050000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: рассуждение ест max_tokens (см. params)
-
-  gpt5_mini:
-    id: "gpt-5-mini"                     # канал — AITUNNEL (openai_compat), дешёвый GPT-5
-    name: "GPT-5 Mini"
+    released: '2026-04-23'
+  gpt-5-mini:
+    name: GPT-5 Mini
+    type: llm
     vendor: openai
     weights: proprietary
-    released: "2025-08-07"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 400000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  gpt_oss120b:
-    id: "gpt-oss-120b"                   # канал — AITUNNEL (openai_compat), открытая 120B OpenAI
-    name: "GPT-OSS 120B"
+    released: '2025-08-07'
+  gpt-oss-120b:
+    name: GPT-OSS 120B
+    type: llm
     vendor: openai
     weights: open
-    released: "2025-08-05"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 131072
-      supports_seed: false
-      supports_tools: true
-
-  gpt_oss120b_or:
-    id: "openai/gpt-oss-120b"
-    name: "GPT-OSS 120B (OpenRouter)"
-    vendor: openai
-    weights: open
-    released: "2025-08-05"
-    access:
-      adapter: openrouter
-    capabilities:
-      context_window: 131072
-      supports_seed: false
-      supports_tools: true
-
-  gemini31_pro:
-    id: "gemini-3.1-pro-preview"         # канал — AITUNNEL (openai_compat), флагман Google
-    name: "Gemini 3.1 Pro"
+    released: '2025-08-05'
+  gemini-3.1-pro-preview:
+    name: Gemini 3.1 Pro
+    type: llm
     vendor: google
     weights: proprietary
-    released: "2026-02-19"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  gemini35_flash:
-    id: "gemini-3.5-flash"               # канал — AITUNNEL (openai_compat), новейший flash Google
-    name: "Gemini 3.5 Flash"
+    released: '2026-02-19'
+  gemini-3.5-flash:
+    name: Gemini 3.5 Flash
+    type: llm
     vendor: google
     weights: proprietary
-    released: "2026-05-19"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  mimo25:
-    id: "mimo-v2.5"                      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "MiMo-V2.5"
+    released: '2026-05-19'
+  mimo-v2.5:
+    name: MiMo-V2.5
+    type: llm
     vendor: xiaomi
     weights: open
-    released: "2026-04"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true               # function calling заявлен; проверить на кат. B (риск как у reasoning-моделей)
-
-  minimax_m4_or:
-    id: "minimax/minimax-m4"
-    name: "MiniMax M4 (OpenRouter)"
+    released: 2026-04
+  minimax-m4:
+    name: MiniMax M4
+    type: llm
     vendor: minimax
     weights: open
-    released: "2026-12-03"
-    access:
-      adapter: openrouter
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  minimax_m3:
-    id: "minimax-m3"                     # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "MiniMax M3"
+    released: '2026-12-03'
+  minimax-m3:
+    name: MiniMax M3
+    type: llm
     vendor: minimax
     weights: open
-    released: "2026-06-01"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: рассуждение ест max_tokens; кат. B на AITUNNEL под вопросом (как Qwen3.6)
-
-  qwen37_plus:
-    id: "qwen3.7-plus"                   # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Qwen3.7 Plus"
+    released: '2026-06-01'
+  qwen3.7-plus:
+    name: Qwen3.7 Plus
+    type: llm
     vendor: alibaba
     weights: proprietary
-    released: "2026-06-01"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 262144
-      supports_seed: false
-      supports_tools: true               # reasoning-модель
-
-  grok_build:
-    id: "grok-build-0.1"                 # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Grok Build 0.1"
+    released: '2026-06-01'
+  grok-build-0.1:
+    name: Grok Build 0.1
+    type: llm
     vendor: xai
     weights: proprietary
-    released: "2026-06"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 256000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель (chain of thought)
-
-  grok43:
-    id: "grok-4.3"                       # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Grok 4.3"
+    released: 2026-06
+  grok-4.3:
+    name: Grok 4.3
+    type: llm
     vendor: xai
     weights: proprietary
-    released: "2026-04-17"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 256000
-      supports_seed: false
-      supports_tools: true               # reasoning по reasoning_effort; tool calling
-
-  sonnet5:
-    id: "claude-sonnet-5"                # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Claude Sonnet 5"
+    released: '2026-04-17'
+  claude-sonnet-5:
+    name: Claude Sonnet 5
+    type: llm
     vendor: anthropic
     weights: proprietary
-    released: "2026-06-30"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  sonnet55:
-    id: "claude-sonnet-5.5"              # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Claude Sonnet 5.5"
+    released: '2026-06-30'
+  claude-sonnet-5.5:
+    name: Claude Sonnet 5.5
+    type: llm
     vendor: anthropic
     weights: proprietary
-    released: "2026-09-29"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  gpt56_terra:
-    id: "gpt-5.6-terra"                  # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "GPT-5.6 Terra"
+    released: '2026-09-29'
+  gpt-5.6-terra:
+    name: GPT-5.6 Terra
+    type: llm
     vendor: openai
     weights: proprietary
-    released: "2026-07-09"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1050000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  gpt56_sol:
-    id: "gpt-5.6-sol"                    # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "GPT-5.6 Sol"
+    released: '2026-07-09'
+  gpt-5.6-sol:
+    name: GPT-5.6 Sol
+    type: llm
     vendor: openai
     weights: proprietary
-    released: "2026-07-09"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1050000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель (флагман тира): для кат. B поднимать max_tokens
-
-  seed2_code:
-    id: "seed-2.0-code"                  # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Seed 2.0 Code"
+    released: '2026-07-09'
+  seed-2.0-code:
+    name: Seed 2.0 Code
+    type: llm
     vendor: bytedance
-    weights: proprietary                 # семейство Seed 2.0 закрытое (только API); открытые чекпойнты
-                                         # у ByteDance есть лишь для прежних Seed-OSS
-    released: "2026-07-30"               # дата карточки канала; OpenRouter показывает 12.08.2026
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 262144
-      supports_seed: false
-      supports_tools: true
-
-  deepseek_pro_0813:
-    id: "deepseek-v4-pro-0813"           # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "DeepSeek V4 Pro 0813"
+    weights: proprietary
+    released: '2026-07-30'
+  deepseek-v4-pro-0813:
+    name: DeepSeek V4 Pro 0813
+    type: llm
     vendor: deepseek
     weights: open
-    released: "2026-08-12"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  qwen38_max:
-    id: "qwen3.8-max"                    # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Qwen3.8 Max"
+    released: '2026-08-12'
+  qwen3.8-max:
+    name: Qwen3.8 Max
+    type: llm
     vendor: alibaba
-    weights: proprietary                 # на 2026-08-13 веса ещё не выложены: Alibaba обещала неделю
-                                         # 10 августа (первый Max-класс в открытом доступе) — репозитория
-                                         # на HF нет. Появятся — переключить на open
-    released: "2026-08-03"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  deepseek_flash_0731:
-    id: "deepseek-v4-flash-0731"         # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "DeepSeek V4 Flash 0731"
+    weights: proprietary
+    released: '2026-08-03'
+  deepseek-v4-flash-0731:
+    name: DeepSeek V4 Flash 0731
+    type: llm
     vendor: deepseek
     weights: open
-    released: "2026-07-31"               # обновление V4-Flash: заявлен рост в агентных и кодовых задачах
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  gpt56_luna_pro:
-    id: "gpt-5.6-luna-pro"               # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "GPT-5.6 Luna Pro"
+    released: '2026-07-31'
+  gpt-5.6-luna-pro:
+    name: GPT-5.6 Luna Pro
+    type: llm
     vendor: openai
     weights: proprietary
-    released: "2026-07-09"               # GA тира GPT-5.6 (Sol/Terra/Luna) — одна дата на семейство
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1050000
-      supports_seed: false
-      supports_tools: true               # тот же Luna с reasoning.mode=pro: размышления идут в выход,
-                                         # для кат. B поднимать max_tokens
-
-  mimo25_pro:
-    id: "mimo-v2.5-pro"                  # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "MiMo-V2.5 Pro"
+    released: '2026-07-09'
+  mimo-v2.5-pro:
+    name: MiMo-V2.5 Pro
+    type: llm
     vendor: xiaomi
     weights: open
-    released: "2026-04-22"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: function calling заявлен; риск на агентной B (как Qwen3.6/MiniMax)
-
-  glm52:
-    id: "glm-5.2"                        # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "GLM-5.2"
+    released: '2026-04-22'
+  glm-5.2:
+    name: GLM-5.2
+    type: llm
     vendor: zhipu
     weights: open
-    released: "2026-06-13"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # reasoning-модель (флагман Zhipu); function calling → агентная B
-
-  kimi27:
-    id: "kimi-k2.7-code"                 # канал — AITUNNEL (openai_compat); кодовая версия Kimi K2.7
-    name: "Kimi K2.7 Code"
+    released: '2026-06-13'
+  kimi-k2.7-code:
+    name: Kimi K2.7 Code
+    type: llm
     vendor: moonshot
     weights: open
-    released: "2026-06-12"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 262144
-      supports_seed: false
-      supports_tools: true               # function calling → агентная B
-
-  kimi3:
-    id: "kimi-k3"                        # канал — AITUNNEL (openai_compat); флагман Moonshot Kimi K3
-    name: "Kimi K3"
+    released: '2026-06-12'
+  kimi-k3:
+    name: Kimi K3
+    type: llm
     vendor: moonshot
     weights: open
-    released: "2026-07-16"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # function calling → агентная B
-
-  gemini36_flash:
-    id: "gemini-3.6-flash"               # канал — AITUNNEL (openai_compat); id по странице модели, сверить GET /v1/models
-    name: "Gemini 3.6 Flash"
+    released: '2026-07-16'
+  gemini-3.6-flash:
+    name: Gemini 3.6 Flash
+    type: llm
     vendor: google
     weights: proprietary
-    released: "2026-07-21"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  gemini35_lite:
-    id: "gemini-3.5-flash-lite"          # канал — AITUNNEL (openai_compat); id по странице модели, сверить GET /v1/models
-    name: "Gemini 3.5 Flash Lite"
+    released: '2026-07-21'
+  gemini-3.5-flash-lite:
+    name: Gemini 3.5 Flash Lite
+    type: llm
     vendor: google
     weights: proprietary
-    released: "2026-07-21"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  opus5:
-    id: "claude-opus-5"                  # канал — AITUNNEL (openai_compat); флагман Anthropic, id по странице модели
-    name: "Claude Opus 5"
+    released: '2026-07-21'
+  claude-opus-5:
+    name: Claude Opus 5
+    type: llm
     vendor: anthropic
     weights: proprietary
-    released: "2026-07-24"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  gemini37_flash:
-    id: "gemini-3.7-flash"               # канал — AITUNNEL (openai_compat); id сверен по странице модели
-    name: "Gemini 3.7 Flash"
+    released: '2026-07-24'
+  gemini-3.7-flash:
+    name: Gemini 3.7 Flash
+    type: llm
     vendor: google
     weights: proprietary
-    released: "2026-08-13"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  qwen38_flash:
-    id: "qwen3.8-flash"                  # канал — AITUNNEL (openai_compat); id сверен по странице модели
-    name: "Qwen3.8 Flash"
+    released: '2026-08-13'
+  qwen3.8-flash:
+    name: Qwen3.8 Flash
+    type: llm
     vendor: alibaba
     weights: open
-    released: "2026-08-26"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  glm53_flash:
-    id: "glm-5.3-flash"                  # канал — AITUNNEL (openai_compat); id сверен по странице модели
-    name: "GLM 5.3 Flash"
+    released: '2026-08-26'
+  glm-5.3-flash:
+    name: GLM 5.3 Flash
+    type: llm
     vendor: zhipu
     weights: open
-    released: "2026-08-26"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  glm53_flash_or:
-    id: "z-ai/glm-5.3-flash"
-    name: "GLM 5.3 Flash (OpenRouter)"
+    released: '2026-08-26'
+  glm-5.3:
+    name: GLM 5.3
+    type: llm
     vendor: zhipu
     weights: open
-    released: "2026-08-26"
-    access:
-      adapter: openrouter
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true
-
-  glm53:
-    id: "glm-5.3"                        # канал — AITUNNEL (openai_compat); id сверен по странице модели
-    name: "GLM 5.3"
-    vendor: zhipu
-    weights: open
-    released: "2026-08-18"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # reasoning-модель (флагман Zhipu): для кат. B поднимать max_tokens
-
-  qwen38_27b:
-    id: "qwen3.8-27b"                    # канал — AITUNNEL (openai_compat); id сверен по странице модели
-    name: "Qwen3.8 27b"
+    released: '2026-08-18'
+  qwen3.8-27b:
+    name: Qwen3.8 27b
+    type: llm
     vendor: alibaba
     weights: open
-    released: "2026-08-14"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 262144
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  grok46:
-    id: "grok-4.6"                       # канал — AITUNNEL (openai_compat); id сверен по странице модели
-    name: "Grok 4.6"
+    released: '2026-08-14'
+  grok-4.6:
+    name: Grok 4.6
+    type: llm
     vendor: xai
     weights: proprietary
-    released: "2026-08-12"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 500000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  gemini38_flash:
-    id: "gemini-3.8-flash"               # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Gemini 3.8 Flash"
+    released: '2026-08-12'
+  gemini-3.8-flash:
+    name: Gemini 3.8 Flash
+    type: llm
     vendor: google
     weights: proprietary
-    released: "2026-09-02"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  gemini38_or:
-    id: "google/gemini-3.8-flash"
-    name: "Gemini 3.8 Flash (OpenRouter)"
-    vendor: google
-    weights: proprietary
-    released: "2026-09-02"
-    access:
-      adapter: openrouter
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true
-
-  qwen38_max_0902:
-    id: "qwen3.8-max-0902"               # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Qwen3.8 Max 0902"
+    released: '2026-09-02'
+  qwen3.8-max-0902:
+    name: Qwen3.8 Max 0902
+    type: llm
     vendor: alibaba
-    weights: proprietary                 # снимок того же закрытого Max-класса, что и qwen38_max:
-                                         # веса по-прежнему не выложены. Появятся — переключить на open
-    released: "2026-09-02"               # дата снимка в id; карточка канала показывает 03.09.2026
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true               # дообучен на коде и агентной работе: для кат. B держать max_tokens высоким
-
-  gpt6_astra:
-    id: "gpt-6-astra"                    # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "GPT-6 Astra"
+    weights: proprietary
+    released: '2026-09-02'
+  gpt-6-astra:
+    name: GPT-6 Astra
+    type: llm
     vendor: openai
     weights: proprietary
-    released: "2026-09-03"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1100000
-      supports_seed: false
-      supports_tools: true               # reasoning-флагман: рассуждения идут в выходной бюджет
-
-  gpt56_luna_max:
-    id: "gpt-5.6-luna"                   # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "GPT-5.6 Luna Max"
+    released: '2026-09-03'
+  gpt-5.6-luna:
+    name: GPT-5.6 Luna Max
+    type: llm
     vendor: openai
     weights: proprietary
-    released: "2026-07-09"               # GA тира GPT-5.6 (Sol/Terra/Luna) — одна дата на семейство
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-      reasoning_effort: "max"            # отдельного SKU «Luna Max» у OpenAI НЕТ: это та же Luna
-                                         # на предельном уровне рассуждений (шкала none…max)
-    capabilities:
-      context_window: 1050000
-      supports_seed: false
-      supports_tools: true               # рассуждения идут в выходной бюджет: для кат. B держать max_tokens высоким
-
-  deepseek_flash_41:
-    id: "deepseek-v4.1-flash"            # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "DeepSeek V4.1 Flash"
+    released: '2026-07-09'
+  deepseek-v4.1-flash:
+    name: DeepSeek V4.1 Flash
+    type: llm
     vendor: deepseek
     weights: open
-    released: "2026-09-10"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  grok47:
-    id: "grok-4.7"                       # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Grok 4.7"
+    released: '2026-09-10'
+  grok-4.7:
+    name: Grok 4.7
+    type: llm
     vendor: xai
     weights: proprietary
-    released: "2026-09-21"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 500000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: для кат. B поднимать max_tokens
-
-  mimo26_pro:
-    id: "mimo-v2.6-pro"                  # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "MiMo-V2.6 Pro"
+    released: '2026-09-21'
+  mimo-v2.6-pro:
+    name: MiMo-V2.6 Pro
+    type: llm
     vendor: xiaomi
-    weights: open                        # веса на HF: XiaomiMiMo/MiMo-V2.6-Pro-RL
-    released: "2026-09-21"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576
-      supports_seed: false
-      supports_tools: true               # reasoning-модель: function calling заявлен; риск на агентной B (как Qwen3.6/MiniMax)
-
-  opus55:
-    id: "claude-opus-5.5"                # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Claude Opus 5.5"
+    weights: open
+    released: '2026-09-21'
+  claude-opus-5.5:
+    name: Claude Opus 5.5
+    type: llm
     vendor: anthropic
     weights: proprietary
-    released: "2026-09-22"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель, флагман Anthropic
-
-  gpt6_sol:
-    id: "gpt-6-sol"                      # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "GPT-6 Sol"
+    released: '2026-09-22'
+  gpt-6-sol:
+    name: GPT-6 Sol
+    type: llm
     vendor: openai
     weights: proprietary
-    released: "2026-09-22"               # GA тира GPT-6 Sol/Luna — одна дата на семейство
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1050000
-      supports_seed: false
-      supports_tools: true               # reasoning-модель (флагман тира): рассуждения идут в выходной бюджет
-
-  gpt6_luna:
-    id: "gpt-6-luna"                     # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "GPT-6 Luna"
+    released: '2026-09-22'
+  gpt-6-luna:
+    name: GPT-6 Luna
+    type: llm
     vendor: openai
     weights: proprietary
-    released: "2026-09-22"               # GA тира GPT-6 Sol/Luna — одна дата на семейство
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1050000
-      supports_seed: false
-      supports_tools: true
-
-  gpt61_sol:
-    id: "gpt-6.1-sol"                    # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "GPT-6.1 Sol"
+    released: '2026-09-22'
+  gpt-6.1-sol:
+    name: GPT-6.1 Sol
+    type: llm
     vendor: openai
     weights: proprietary
-    released: "2026-09-29"               # дата релиза со страницы модели в AITUNNEL
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1100000
-      supports_seed: false
-      supports_tools: true
-
-  gpt61_sol_pro:
-    id: "gpt-6.1-sol-pro"                # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "GPT-6.1 Sol Pro"
+    released: '2026-09-29'
+  gpt-6.1-sol-pro:
+    name: GPT-6.1 Sol Pro
+    type: llm
     vendor: openai
     weights: proprietary
-    released: "2026-09-29"
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1100000
-      supports_seed: false
-      supports_tools: true
-
-  gemini4_argon:
-    id: "gemini-4-argon"                 # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Gemini 4 Argon"
+    released: '2026-09-29'
+  gemini-4-argon:
+    name: Gemini 4 Argon
+    type: llm
     vendor: google
     weights: proprietary
-    released: "2026-10-13"               # дата появления в AITUNNEL (created в /v1/models), не сверена с вендором
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000            # 1M по карточке AITUNNEL
-      supports_seed: false
-      supports_tools: true               # флагман, вывод 4000 ₽/1M: гонять с низким параллелизмом (предоплата по max_tokens)
-
-  haiku55:
-    id: "claude-haiku-5.5"               # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Claude Haiku 5.5"
+    released: '2026-10-13'
+  claude-haiku-5.5:
+    name: Claude Haiku 5.5
+    type: llm
     vendor: anthropic
     weights: proprietary
-    released: "2026-10-07"               # дата появления в AITUNNEL (created в /v1/models), не сверена с вендором
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000            # 1M по карточке AITUNNEL
-      supports_seed: false
-      supports_tools: true
-
-  kimi31_pro:
-    id: "kimi-k3.1-pro"                  # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Kimi K3.1 Pro"
+    released: '2026-10-07'
+  kimi-k3.1-pro:
+    name: Kimi K3.1 Pro
+    type: llm
     vendor: moonshot
-    weights: open                        # open-weight по описанию OpenRouter
-    released: "2026-10-23"               # дата появления в AITUNNEL (created в /v1/models), не сверена с вендором
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000            # 1M по карточке AITUNNEL
-      supports_seed: false
-      supports_tools: true
-
-  deepseek_flash_41_1017:
-    id: "deepseek-v4.1-flash-1017"       # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "DeepSeek V4.1 Flash 1017"
+    weights: open
+    released: '2026-10-23'
+  deepseek-v4.1-flash-1017:
+    name: DeepSeek V4.1 Flash 1017
+    type: llm
     vendor: deepseek
     weights: open
-    released: "2026-10-17"               # закреплённый снимок от 17.10; пара к deepseek_flash_41 для дрейфа версий
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1000000
-      supports_seed: false
-      supports_tools: true
-
-  mistral_large4:
-    id: "mistral-large-4-0"              # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
-    name: "Mistral Large 4"
+    released: '2026-10-17'
+  mistral-large-4-0:
+    name: Mistral Large 4
+    type: llm
     vendor: mistral
-    weights: open                        # заявлена open-weight; на 25.10 только API-превью, веса обещаны
-                                         # к концу октября под своей лицензией (не Apache, как у Large 3)
-    released: "2026-10-06"               # дата появления в AITUNNEL (created в /v1/models), не сверена с вендором
-    access:
-      adapter: openai_compat
-      endpoint: "https://api.aitunnel.ru/v1"
-    capabilities:
-      context_window: 1048576            # по OpenRouter
-      supports_seed: false
-      supports_tools: true
-
-# Примеры будущих записей (раскомментировать при подключении адаптера):
-#
-#  qwen-local:
-#    id: "qwen2.5-coder:32b-q8_0"      # квантизация в id — это часть идентичности модели
-#    name: "Qwen 2.5 Coder 32B q8 (локально)"
-#    vendor: alibaba
-#    access:
-#      adapter: openai_compat
-#      endpoint: "http://localhost:11434/v1"
-#    capabilities:
-#      context_window: 32768
-#      supports_seed: true
-#      supports_tools: false          # без tools агентный режим недоступен → контекст пустой
+    weights: open
+    released: '2026-10-06'

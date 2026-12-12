@@ -108,6 +108,7 @@ class TaskResult(BaseModel):
     task_name: str
     model_id: str
     model_name: str
+    route: dict = Field(default_factory=dict)
     context_loaded: bool = False
     context_objects: list[str] = Field(default_factory=list)
     context_analysis_cost: float = 0.0

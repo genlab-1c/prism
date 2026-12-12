@@ -20,82 +20,89 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
 def cmd_ping(args: argparse.Namespace) -> int:
     from harness.cli import preflight
+    from harness.generate.catalog import resolve_keys
     from harness.generate.config import load_generation
 
-    catalog = load_generation().models
-    unknown = [k for k in (args.models or []) if k not in catalog]
-    if unknown:
-        raise ValueError("Нет моделей в каталоге: " + ", ".join(unknown) + ". См. prism models")
-    results = preflight.ping_models(args.models)
+    keys = resolve_keys(load_generation().models, args.models, args.provider)
+    results = preflight.ping_models(keys)
     preflight.render_ping(results)
     return 1 if any(r["status"] == "fail" for r in results) else 0
 
 
-def cmd_models(args: argparse.Namespace) -> int:
-    from rich.text import Text
-
-    from harness.cli.theme import ACCENT, DIM, GREEN, data_table
-    from harness.generate.adapters.registry import ADAPTER_REQUIRED_KEYS
+def cmd_providers(args):
+    from harness.cli.theme import data_table
     from harness.generate.config import load_generation
-    from harness.settings import credentials_env
 
-    gen = load_generation()
-    query = getattr(args, "search", None) or ""
-    entries = [
-        (k, m)
-        for k, m in gen.models.items()
-        if query.casefold() in " ".join((k, m.name, m.id, m.vendor, m.access.adapter)).casefold()
-    ]
+    providers = {}
+    for m in load_generation().models.values():
+        p = providers.setdefault(
+            m.provider, dict(key=m.provider, name=m.provider_name, hosting=m.hosting, models=0)
+        )
+        p["models"] += 1
     if args.json:
-        emit(
-            dict(
-                models=[
-                    dict(key=k, name=m.name, vendor=m.vendor, adapter=m.access.adapter)
-                    for k, m in entries
-                ]
-            ),
-            True,
-        )
-        return 0
-    env = credentials_env()
-    brand_title(f"Модели · {len(entries)} из {len(gen.models)}")
-    output(
-        console, Text("● Ключ задан или не нужен    ○ Нет ключа    ·    Без запросов к API", DIM)
-    )
-    compact = console.width < 84
-    grid = data_table(expand=True)
-    grid.add_column("", width=1)
-    grid.add_column("Ключ --models" if not compact else "Модель · ключ", ratio=2)
-    if not compact:
-        grid.add_column("Модель", ratio=3)
-    grid.add_column("Поставщик / API", ratio=2)
-    if not compact:
-        grid.add_column("Опции", style=DIM)
-    for key, m in entries:
-        caps = m.capabilities or {}
-        required = ADAPTER_REQUIRED_KEYS.get(m.access.adapter, [])
-        missing = any(not env.get(k) for k in required)
-        dot = Text("○" if missing else "●", DIM if missing else GREEN)
-        flags = " · ".join(
-            label
-            for flag, label in (("supports_tools", "tools"), ("supports_seed", "seed"))
-            if caps.get(flag)
-        )
-        label = Text(key, ACCENT)
-        provider = Text(m.vendor)
-        provider.append("\n" + m.access.adapter, DIM)
-        if compact:
-            label = Text(m.name, "bold")
-            label.append("\n" + key, ACCENT)
-            if flags:
-                provider.append("\n" + flags, DIM)
-            grid.add_row(dot, label, provider)
-        else:
-            grid.add_row(dot, label, Text(m.name), provider, flags or "—")
-    if entries:
-        output(console, grid)
+        emit(dict(providers=list(providers.values())), True)
     else:
-        output(console, "Совпадений нет")
-    output(console, Text("Поиск  prism models --search <текст>", DIM))
-    output(console, Text("Проверка с запросом к API  prism ping --models <ключ>", DIM))
+        brand_title("Провайдеры")
+        grid = data_table()
+        for title in ("Ключ --provider", "Провайдер", "Размещение", "Моделей"):
+            grid.add_column(title)
+        for p in providers.values():
+            grid.add_row(p["key"], p["name"], p["hosting"], str(p["models"]))
+        output(console, grid)
+        output(console, "Выбор канала  prism models --provider openrouter")
+    return 0
+
+
+def cmd_models(args: argparse.Namespace) -> int:
+    from harness.cli.theme import data_table
+    from harness.generate.config import load_generation
+
+    entries = load_generation().models
+    provider = args.provider
+    if provider and not any(m.provider == provider for m in entries.values()):
+        raise ValueError(f"Неизвестный провайдер {provider}. См. prism providers")
+    query = (args.search or "").casefold()
+    groups = {}
+    for key, m in entries.items():
+        if provider and m.provider != provider:
+            continue
+        if (
+            query
+            not in " ".join(
+                (
+                    key,
+                    m.model_key,
+                    m.name,
+                    m.vendor,
+                    m.provider,
+                    m.provider_name,
+                    m.api_id,
+                    m.access.adapter,
+                )
+            ).casefold()
+        ):
+            continue
+        row = groups.setdefault(
+            m.model_key,
+            dict(key=m.model_key, name=m.model_name, type=m.model_type, vendor=m.vendor, routes=[]),
+        )
+        row["routes"].append(
+            dict(provider=m.provider, api_id=m.api_id, hosting=m.hosting, adapter=m.access.adapter)
+        )
+    if args.json:
+        emit(dict(models=list(groups.values())), True)
+    else:
+        brand_title(f"Модели · {len(groups)}")
+        grid = data_table(expand=True)
+        for label in ("Ключ --models", "Модель", "Провайдеры --provider"):
+            grid.add_column(label)
+        for row in groups.values():
+            grid.add_row(row["key"], row["name"], ", ".join(r["provider"] for r in row["routes"]))
+        if groups:
+            output(console, grid)
+        else:
+            output(console, "Совпадений нет")
+        output(
+            console, "Для нескольких каналов укажите --provider. Список каналов  prism providers"
+        )
     return 0
