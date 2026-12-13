@@ -38,7 +38,7 @@ from harness.execute.docker import run_container
 from harness.execute.onec.assemble import CAND_CONTEXT, assemble_run_config, module_marker
 from harness.execute.onec.cache import assembly_inputs
 from harness.execute.onec.fixtures_gen import NOW_MARKER
-from harness.execute.onec.runner import DOCKER_IMAGE, _empty_cfg_cache, detect_entry_point
+from harness.execute.onec.runner import _empty_cfg_cache, detect_entry_point, image_ref
 from harness.execute.onec.techlog import belongs_to, events, fields
 from harness.utils.yaml import read_yaml
 
@@ -204,7 +204,7 @@ sleep 2
 chmod -R a+rwX /work 2>/dev/null; true
 """
     run_container(
-        ["-v", f"{work_dir}:/work", DOCKER_IMAGE, "bash", "-lc", script],
+        ["-v", f"{work_dir}:/work", image_ref(), "bash", "-lc", script],
         prefix="operf",
         timeout=STEP_TIMEOUT_S * 3,
     )
@@ -286,7 +286,7 @@ def _perf_key(candidate_code: str, task_dir: Path, perf: dict, n: int, entry: st
             PERF_CACHE_VERSION,
             candidate_code,
             entry,
-            DOCKER_IMAGE,
+            image_ref(),
             str(n),
             repr(sorted(rendered.items())),
         ]

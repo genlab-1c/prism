@@ -28,6 +28,7 @@ from pydantic import BaseModel
 from harness.bank.task_yaml import read_task_yaml
 from harness.execute import measure_cache
 from harness.execute.docker import image_available, run_container
+from harness.execute.environment import current
 from harness.execute.onec.assemble import CAND_CONTEXT, module_marker
 from harness.execute.onec.cache import assembly_inputs
 from harness.execute.onec.lock_trace import lock_before_balance_read
@@ -185,13 +186,90 @@ class OneCRunResult(BaseModel):
     compiler_exit: int | None = None
 
 
+def image_name() -> str:
+    runtime = current()
+    return runtime.profile.platform.image if runtime else DOCKER_IMAGE
+
+
+def _image_id() -> str:
+    """В рамках оценки все обращения используют уже проверенный образ."""
+    runtime = current()
+    if runtime and runtime.image_id:
+        return runtime.image_id
+    return _cached_image(image_name())
+
+
+@lru_cache(maxsize=8)
+def _cached_image(tag: str) -> str:
+    return _inspect_image(tag)
+
+
+def _inspect_image(tag: str) -> str:
+    result = subprocess.run(
+        ["docker", "image", "inspect", "--format", "{{.Id}}", tag],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=True,
+    )
+    identity = result.stdout.strip()
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", identity):
+        raise ValueError("Docker не вернул ID образа 1С")
+    return identity
+
+
+def image_ref() -> str:
+    """В отсутствие Docker разрешаем вычисление тестовых ключей без запуска образа."""
+    try:
+        return _image_id()
+    except (OSError, subprocess.SubprocessError):
+        return image_name()
+
+
+@lru_cache(maxsize=1)
+def _platform_build(image: str) -> str:
+    result = run_container(
+        [
+            "--pull=never",
+            "--read-only",
+            "--entrypoint",
+            "/bin/sh",
+            image,
+            "-c",
+            'set -- /opt/1cv8t/x86_64/*/1cv8t; test "$#" -eq 1 && test -x "$1" && dirname "$1"',
+        ],
+        prefix="onec-version",
+        timeout=20,
+    )
+    match = re.fullmatch(r"/opt/1cv8t/x86_64/(8\.\d+\.\d+\.\d+)", result.stdout.strip())
+    if result.returncode or not match:
+        raise ValueError("В образе должна быть одна установленная сборка 1С")
+    return match[1]
+
+
+def verify_platform(profile) -> dict:
+    platform = profile.platform
+    try:
+        image = _inspect_image(platform.image)
+        actual = _platform_build(image)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError(f"Не удалось проверить сборку 1С в {platform.image}") from exc
+    if not actual.startswith(platform.version + ".") or (
+        platform.build and actual != platform.build
+    ):
+        raise ValueError(
+            f"{profile.id}: требуется 1С {platform.build or platform.version}, обнаружена {actual}"
+        )
+    return dict(profile=profile.id, platform_version=platform.version, build=actual, image_id=image)
+
+
 def available() -> bool:
     """Docker + образ с платформой на месте."""
-    return image_available(DOCKER_IMAGE)
+    return image_available(image_ref())
 
 
 def unavailable_reason() -> str:
-    return f"нет docker или образа {DOCKER_IMAGE} (учебная 1С) — категория B пропущена"
+    return f"нет docker или образа {image_name()} (учебная 1С) — категория B пропущена"
 
 
 _empty_cfg_lock = threading.Lock()
@@ -201,7 +279,7 @@ def _empty_cfg_cache() -> Path | None:
     """Выгрузка пустой конфигурации — общий кэш (work/_onec/empty-cfg)."""
     from harness import PRISM
 
-    cache_root = PRISM / "work" / "_onec"
+    cache_root = PRISM / "work" / "_onec" / image_ref().replace(":", "-")
     cache = cache_root / "empty-cfg"
     if (cache / "Configuration.xml").exists():
         return cache
@@ -234,7 +312,7 @@ def _in_container(work_dir: Path, script: str, timeout: int) -> subprocess.Compl
     if os.environ.get("PRISM_ONEC_CPUS"):
         limits += ["--cpus", os.environ["PRISM_ONEC_CPUS"]]
     return run_container(
-        [*limits, "-v", f"{work_dir}:/work", DOCKER_IMAGE, "bash", "-lc", script],
+        [*limits, "-v", f"{work_dir}:/work", image_ref(), "bash", "-lc", script],
         prefix="onec",
         timeout=timeout,
     )
@@ -403,7 +481,7 @@ def _run_key(candidate_code: str, task_dir: Path, entry: str | None) -> str | No
     Общие зависимости сборки и BSL фикстур учитывает assembly_inputs.
     """
     try:
-        parts = [RUN_CACHE_VERSION, candidate_code, entry or "", DOCKER_IMAGE]
+        parts = [RUN_CACHE_VERSION, candidate_code, entry or "", image_ref()]
         for name in ("config_spec.yaml", "fixtures.yaml", "tests.bsl"):
             parts.append(_read(task_dir / name))
         task_meta = read_task_yaml(task_dir / "task.yaml")

@@ -6,10 +6,10 @@ import re
 from pathlib import Path
 
 import yaml
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from harness import PRISM
-from harness.schemas.releases import Contract, Family, PackageList, Release
+from harness.schemas.releases import Family, PackageList, Release
 from harness.schemas.releases import ReleaseDefaults as ReleaseDefaults
 from harness.utils.yaml import read_yaml, validation_issues
 
@@ -27,7 +27,7 @@ def _file(root: Path, relative: Path) -> Path:
     return path
 
 
-def _read(root: Path, relative: Path, schema: type[Contract]):
+def read_contract(root: Path, relative: Path, schema: type[BaseModel]):
     path = _file(root, relative)
     try:
         return schema.model_validate(read_yaml(path))
@@ -38,7 +38,7 @@ def _read(root: Path, relative: Path, schema: type[Contract]):
 
 
 def defaults(root: Path = PRISM) -> ReleaseDefaults:
-    config = _read(root, Path("releases/config/defaults.yaml"), ReleaseDefaults)
+    config = read_contract(root, Path("releases/config/defaults.yaml"), ReleaseDefaults)
     for key, name in config.model_dump().items():
         if not (root / "releases" / f"{name}.yaml").is_file():
             raise ValueError(f"defaults.yaml: {key} ссылается на неизвестный выпуск {name}")
@@ -48,7 +48,7 @@ def defaults(root: Path = PRISM) -> ReleaseDefaults:
 def _release(root: Path, release: str, schema: type[PackageList]):
     if not isinstance(release, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", release):
         raise ValueError("Укажите корректный --release")
-    data = _read(root, Path("releases") / f"{release}.yaml", schema)
+    data = read_contract(root, Path("releases") / f"{release}.yaml", schema)
     if data.id != release:
         raise ValueError(f"ID манифеста не совпадает с именем файла {release}.yaml")
     return data
@@ -56,7 +56,7 @@ def _release(root: Path, release: str, schema: type[PackageList]):
 
 def manifest(root: Path, release: str) -> dict:
     data = _release(root, release, Release)
-    family = _read(root, Path("tasks") / data.family / "family.yaml", Family)
+    family = read_contract(root, Path("tasks") / data.family / "family.yaml", Family)
     if family.id != data.family:
         raise ValueError(f"Выпуск {release} несовместим с семейством {data.family}")
     # Оставляем исходную структуру для фиксации состава без добавления полей.

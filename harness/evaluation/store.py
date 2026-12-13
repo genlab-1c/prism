@@ -45,6 +45,8 @@ def _check_compatible(previous, current, *, partial):
         "evaluator_id",
         "runner",
         "syntax_analyzer",
+        "execution_environment",
+        "prompt_profile",
         "leaderboard_view",
     ):
         if previous.get(field) != current.get(field):

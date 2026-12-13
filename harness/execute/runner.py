@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from pydantic import BaseModel
 from harness import PRISM
 from harness.execute import measure_cache
 from harness.execute.docker import image_available, run_container
+from harness.execute.environment import current
 
 OSCRIPT = PRISM / "tools" / "onescript" / "bin" / "oscript"
 DOCKER_IMAGE = "prism-onescript:2.0.1"
@@ -234,11 +236,31 @@ def _read_text(path: Path) -> str:
 Runner = LocalRunner | DockerRunner
 
 
+def for_profile(runner, version: str):
+    """Docker выбираем по версии. Уже установленный локальный OneScript сверяем."""
+    if isinstance(runner, DockerRunner):
+        return runner.model_copy(update={"image": f"prism-onescript:{version}"})
+    if isinstance(runner, LocalRunner) and runner.available():
+        try:
+            result = subprocess.run(
+                [str(OSCRIPT), "--version"], text=True, capture_output=True, timeout=10
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise ValueError("Не удалось проверить версию OneScript") from exc
+        if result.returncode or not re.search(
+            r"(?<![\d.])" + re.escape(version) + r"(?!\d)", result.stdout
+        ):
+            raise ValueError(f"Требуется OneScript {version}, получено {result.stdout.strip()!r}")
+    return runner
+
+
 def get_runner(mode: str | None = None) -> Runner:
     """Фабрика по режиму: аргумент → env PRISM_RUNNER → docker (песочница по умолчанию)."""
     mode = (mode or os.environ.get("PRISM_RUNNER") or "docker").lower()
+    runtime = current()
+    tool = runtime.profile.tools.onescript if runtime else None
     if mode == "local":
-        return LocalRunner()
+        return for_profile(LocalRunner(), tool.version) if tool else LocalRunner()
     if mode == "docker":
-        return DockerRunner()
+        return for_profile(DockerRunner(), tool.version) if tool else DockerRunner()
     raise ValueError(f"неизвестный режим исполнения: {mode!r} (local | docker)")

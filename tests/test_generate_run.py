@@ -442,7 +442,12 @@ def test_resume_rejects_changed_system_prompt(tmp_path):
         category="B", model_keys=["claude"], task_ids=["P1-1-001"], release="prism-1.1-1226", runs=1
     )
     exp = runner.run_experiment(**args)
-    runner.prompts = {**runner.prompts, "B": "Другой промпт"}
+    import json
+
+    path = tmp_path / f"{exp.experiment_name}.json"
+    saved = json.loads(path.read_text())
+    saved["prompt_profile"]["system"] = "Другой промпт"
+    path.write_text(json.dumps(saved))
     with pytest.raises(ValueError, match="протокол"):
         runner.run_experiment(**args, resume=exp.experiment_name)
 

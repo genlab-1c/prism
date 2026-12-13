@@ -17,6 +17,7 @@ def prepare_plan(
     category: str,
     release: str | None,
     prompt: str,
+    prompt_profile: dict | None = None,
     planned_runs: dict[str, int],
     repeat_reason: str | None,
     distractors: dict | None,
@@ -51,12 +52,21 @@ def prepare_plan(
         audit["limits"] = tasks[0].metadata_search.model_dump()
         audit["system_prompt_sha256"] = hashlib.sha256(prompt.encode()).hexdigest()
 
-    previous = _check_resume(resume, category, release, task_hashes, audit) if resume else {}
+    previous = (
+        _check_resume(resume, category, release, task_hashes, audit, prompt_profile)
+        if resume
+        else {}
+    )
     return task_hashes, audit, previous
 
 
 def _check_resume(
-    files: Checkpoints, category: str, release: str | None, task_hashes: dict[str, str], audit: dict
+    files: Checkpoints,
+    category: str,
+    release: str | None,
+    task_hashes: dict[str, str],
+    audit: dict,
+    prompt_profile: dict | None,
 ) -> dict[tuple[str, str], TaskResult]:
     if not files.summary.exists():
         if audit or not files.parts.is_dir():
@@ -65,6 +75,8 @@ def _check_resume(
     saved = json.loads(files.summary.read_text(encoding="utf-8"))
     if not isinstance(saved, dict) or saved.get("experiment_name") != files.name:
         raise ValueError("resume: неверный манифест эксперимента")
+    if saved.get("prompt_profile") and saved["prompt_profile"] != prompt_profile:
+        raise ValueError("resume: изменился протокол генерации или профиль промптов")
     if saved.get("category") != category:
         raise ValueError("resume: категория не совпадает с исходным экспериментом")
     if saved.get("release", "") != (release or ""):

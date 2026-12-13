@@ -70,6 +70,11 @@ def test_dynamic_check_validates_only_selected_packages(monkeypatch):
     monkeypatch.setattr(check, "_check_tasks", validate)
     monkeypatch.setattr(check, "_check_canonicals", lambda *a: {"items": []})
     monkeypatch.setattr(check, "_check_instruments", lambda *a: {"items": []})
+    monkeypatch.setattr(
+        check.onec,
+        "verify_platform",
+        lambda profile: {"build": profile.platform.build, "image_id": "test"},
+    )
     _, ok = check.run_checks(only={"B1"})
     assert ok
     assert validate.call_args.kwargs["tasks"] == tasks[:1]

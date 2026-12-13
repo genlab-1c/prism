@@ -18,6 +18,7 @@ closed_at: null
 category: B
 
 generation:
+  prompt_profile: atomic-v2
   # Поиск метаданных в категории B. Ограничиваем число раундов и загрузок структур.
   # При unique_structures: true повторы не расходуют лимит структур.
   metadata_search:
@@ -26,6 +27,7 @@ generation:
     unique_structures: true
 
 evaluation:
+  environment_profile: atomic-2
   methodology: SMOP
   protocol_version: "1.4.0"      # Правила автоматической оценки L1 (metrics/smop_l1_auto.yaml)
   constitution_version: "1.3.0"  # Определения осей и формула Q (metrics/smop.yaml)

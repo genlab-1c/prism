@@ -32,6 +32,7 @@ from pathlib import Path
 
 from harness import PRISM
 from harness.bank import holdout, releases
+from harness.bank.conditions import load_conditions
 from harness.bank.tasks import Task, load_tasks
 from harness.generate.config import load_edition, load_generation
 from harness.schemas.generation import ModelEntry
@@ -110,10 +111,10 @@ class GenerationRunner:
         self.log = log
         self.pricing = pricing or load_pricing()
         gen = load_generation()  # каталог/параметры можно переопределить (тесты)
-        self.models = models if models is not None else gen.models
         self._profiles = gen if params is None and models is None else None
+        self.models = models if models is not None else gen.models
         self.params = params if params is not None else gen.params
-        self.prompts = gen.prompts  # {категория: system-текст}
+        self.prompts = gen.prompts
         self.concurrency = concurrency or int(self.params.get("concurrency", 4))
         # лимиты параллелизма на канал доступа (GigaChat/Yandex строже облака)
         self._provider_limits: dict[str, int] = dict(self.params.get("provider_concurrency", {}))
@@ -137,6 +138,10 @@ class GenerationRunner:
         """Расчёт бюджета и запуск используют один и тот же набор пар."""
         if runs is not None and (type(runs) is not int or runs < 1):
             raise ValueError("runs должен быть положительным целым числом")
+        self.conditions = load_conditions(release)
+        self.prompts = self.conditions.system
+        if category not in self.prompts:
+            raise ValueError(f"Нет промпта категории {category} в выпуске {release}")
         if self._profiles is not None:
             gen = self._profiles
             self.params = gen.profiles.get(release, gen.common) if release else gen.params
@@ -200,6 +205,7 @@ class GenerationRunner:
             category=category,
             release=release,
             prompt=self.prompts.get(category, ""),
+            prompt_profile=self.conditions.snapshot(category),
             planned_runs=planned_runs,
             repeat_reason=repeat_reason,
             distractors=self.distractors,
@@ -216,6 +222,7 @@ class GenerationRunner:
         exp = ExperimentResult(
             experiment_name=exp_name,
             audit=audit,
+            prompt_profile=self.conditions.snapshot(category),
             category=category,
             release=release or "",
             task_hashes=task_hashes,
@@ -418,6 +425,7 @@ class GenerationRunner:
         limits = {self.models[k].id: self._output_limit(k) for k in keys}
         est = estimate_cost(self.pricing, pairs, max_tokens, output_limits=limits)
         est["routes"] = [self._route(key) for key in keys if self.models[key].model_key]
+        est["prompt_profile"] = self.conditions.snapshot(category)
         est["pairs"] = len(pairs)
         est["attempts"] = sum(count for _, count in pairs)
         return est
@@ -685,6 +693,8 @@ class GenerationRunner:
             adapter,
             SpecMetadataProvider(spec),
             entry.api_id or entry.id,
+            system_prompt=self.conditions.search,
+            user_template=self.conditions.prompts.metadata_user,
             max_context_chars=budget,
             max_iterations=task.metadata_search.rounds,
             max_objects=task.metadata_search.structures,

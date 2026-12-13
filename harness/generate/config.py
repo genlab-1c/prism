@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from harness import PRISM
+from harness.bank.conditions import load_conditions
 from harness.generate.catalog import CatalogIndex, compile_catalog
 from harness.schemas.generation import Edition, Generation
 from harness.utils.yaml import read_yaml
@@ -66,5 +67,5 @@ def load_generation(root: Path = PRISM) -> Generation:
         params=profiles.get(default, common),
         profiles=profiles,
         common=common,
-        prompts=read_yaml(root / "generation" / "prompts.yaml")["system"],
+        prompts=load_conditions(default, root).system,
     )

@@ -182,6 +182,11 @@ def test_control_cli(package, monkeypatch, problem):
 
     monkeypatch.setattr(check, "load_tasks", lambda **kw: [package])
     monkeypatch.setattr(check.onec, "available", lambda: True)
+    monkeypatch.setattr(
+        check.onec,
+        "verify_platform",
+        lambda profile: {"build": profile.platform.build, "image_id": "test"},
+    )
     monkeypatch.setattr(check, "_check_canonicals", lambda *a: pytest.fail("Запуск эталонов"))
     calls = []
 

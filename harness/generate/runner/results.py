@@ -162,6 +162,7 @@ class ExperimentResult(BaseModel):
     category: str
     release: str = ""
     audit: dict = Field(default_factory=dict)
+    prompt_profile: dict = Field(default_factory=dict)
     task_hashes: dict[str, str] = Field(default_factory=dict)
     timestamp: str
     models_used: list[str] = Field(default_factory=list)
