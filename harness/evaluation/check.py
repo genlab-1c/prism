@@ -23,10 +23,12 @@ from pathlib import Path
 
 from harness import PRISM
 from harness.bank import releases
+from harness.bank.conditions import load_conditions
 from harness.bank.tags import load_tags_vocab
 from harness.bank.tasks import load_tasks
 from harness.bank.validation import load_controls, validate_platform_package
 from harness.execute import bsl_ls
+from harness.execute.environment import activate, in_worker
 from harness.execute.onec import runner as onec
 from harness.execute.runner import get_runner
 from harness.generate.adapters.registry import REASONING_EFFORTS
@@ -66,6 +68,7 @@ def run_checks(
     try:
         selected = release or releases.defaults().default_release
         const, proto = evaluation_for(selected)
+        conditions = load_conditions(selected)
     except (ValueError, OSError, KeyError) as exc:
         return [{"title": "Контракты метрики", "items": [("fail", str(exc))]}], False
     sections = [_check_contracts(const, proto)]
@@ -88,15 +91,29 @@ def run_checks(
         section["items"].append(("fail", "В выборке нет задач"))
     if any(st == "fail" for s in sections for st, _ in s["items"]):
         return sections, False
-    if controls:
-        sections.append(_check_controls(chosen))
-    elif not static:
-        sections.extend(
-            [
-                _check_canonicals(chosen, proto, progress),
-                _check_instruments({t.category for t in chosen}),
-            ]
-        )
+    if not static:
+        environment = conditions.environment
+        categories = {t.category for t in chosen}
+        try:
+            facts = None
+            if "B" in categories:
+                with activate(environment):
+                    if environment.platform.build or onec.available():
+                        facts = onec.verify_platform(environment)
+                        section["items"].append(("ok", f"{environment.id}: 1С {facts['build']}"))
+            with activate(environment, facts["image_id"] if facts else None):
+                if controls:
+                    sections.append(_check_controls(chosen))
+                else:
+                    sections.extend(
+                        [
+                            _check_canonicals(chosen, proto, progress),
+                            _check_instruments(categories),
+                        ]
+                    )
+        except ValueError as exc:
+            section["items"].append(("fail", str(exc)))
+            return sections, False
     ok = not any(st == "fail" for s in sections for st, _ in s["items"])
     return sections, ok
 
@@ -402,7 +419,7 @@ def _run_canonicals(selected, proto: ProtocolL1, work: Path, progress=None) -> S
 
     if tasks_a:
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            items.extend(pool.map(_check_a, tasks_a))  # map сохраняет порядок задач
+            items.extend(pool.map(in_worker(_check_a), tasks_a))  # map сохраняет порядок задач
 
     # — категория B: исполнение против синтетической базы (тот же жёсткий гейт)
     if tasks_b and not onec.available():
@@ -494,7 +511,7 @@ def _run_canonicals(selected, proto: ProtocolL1, work: Path, progress=None) -> S
             ) as advance,
             ThreadPoolExecutor(max_workers=workers) as pool,
         ):
-            for it in pool.map(_check_b, tasks_b):  # порядок задач сохранён
+            for it in pool.map(in_worker(_check_b), tasks_b):  # порядок задач сохранён
                 items.append(it)
                 advance()
 
@@ -533,7 +550,7 @@ def _check_instruments(categories: set[str] | None = None) -> Section:
             items.append(("warn", f"S кат. A: {bsl_ls.unavailable_reason()}"))
     if categories is None or "B" in categories:
         if onec.available():
-            items.append(("ok", f"1С кат. B: docker-образ {onec.DOCKER_IMAGE}"))
+            items.append(("ok", f"1С кат. B: docker-образ {onec.image_name()}"))
         else:
             items.append(("warn", f"1С кат. B: {onec.unavailable_reason()}"))
     return {"title": "Инструменты по осям", "items": items}

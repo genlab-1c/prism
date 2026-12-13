@@ -28,6 +28,7 @@ from pydantic import BaseModel
 
 from harness import PRISM
 from harness.execute.docker import image_available, run_container
+from harness.execute.environment import current
 
 VERSION = "0.29.0"
 JAR = PRISM / "tools" / f"bsl-language-server-{VERSION}-exec.jar"
@@ -57,23 +58,32 @@ class LocalBSL(BaseModel):
     """BSL LS на хосте: java -jar из tools/."""
 
     name: str = "local"
+    version: str = VERSION
+
+    @property
+    def jar(self):
+        return (
+            JAR
+            if self.version == VERSION
+            else PRISM / "tools" / f"bsl-language-server-{self.version}-exec.jar"
+        )
 
     def available(self) -> bool:
-        return JAR.exists() and java_bin() is not None
+        return self.jar.exists() and java_bin() is not None
 
     def unavailable_reason(self) -> str:
-        if not JAR.exists():
-            return f"нет {JAR.name} — ./tools/get-bsl-ls.sh"
+        if not self.jar.exists():
+            return f"нет {self.jar.name} — ./tools/get-bsl-ls.sh"
         return "не найден java 21+ — задайте PRISM_JAVA"
 
     def describe(self) -> str:
-        return f"BSL LS {VERSION} · {java_bin()} (local)"
+        return f"BSL LS {self.version} · {java_bin()} (local)"
 
     def analyze(self, src_dir: Path, out_dir: Path) -> dict[str, list[dict]]:
         cmd = [
             java_bin(),
             "-jar",
-            str(JAR),
+            str(self.jar),
             *_ANALYZE,
             "--srcDir",
             str(src_dir),
@@ -87,6 +97,7 @@ class DockerBSL(BaseModel):
     """BSL LS в песочнице: JRE внутри образа, без сети, ro-mount исходников."""
 
     name: str = "docker"
+    version: str = VERSION
     image: str = DOCKER_IMAGE
 
     def available(self) -> bool:
@@ -99,7 +110,7 @@ class DockerBSL(BaseModel):
         )
 
     def describe(self) -> str:
-        return f"BSL LS {VERSION} · {self.image} (docker)"
+        return f"BSL LS {self.version} · {self.image} (docker)"
 
     def analyze(self, src_dir: Path, out_dir: Path) -> dict[str, list[dict]]:
         src_dir, out_dir = src_dir.resolve(), out_dir.resolve()
@@ -128,10 +139,13 @@ BSL = LocalBSL | DockerBSL
 def get_analyzer(mode: str | None = None) -> BSL:
     """Фабрика по режиму: аргумент → env PRISM_BSL → docker (песочница по умолчанию)."""
     mode = (mode or os.environ.get("PRISM_BSL") or "docker").lower()
+    runtime = current()
+    tool = runtime.profile.tools.bsl_ls if runtime else None
+    version = tool.version if tool else VERSION
     if mode == "local":
-        return LocalBSL()
+        return LocalBSL(version=version)
     if mode == "docker":
-        return DockerBSL()
+        return DockerBSL(version=version, image=f"prism-bsl-ls:{version}" if tool else DOCKER_IMAGE)
     raise ValueError(f"неизвестный режим BSL LS: {mode!r} (local | docker)")
 
 

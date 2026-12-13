@@ -36,8 +36,12 @@ def bank(tmp_path):
             opened_at=None,
             closed_at=None,
             category="B",
-            generation=dict(metadata_search=dict(rounds=12, structures=10, unique_structures=True)),
+            generation=dict(
+                prompt_profile="atomic-v2",
+                metadata_search=dict(rounds=12, structures=10, unique_structures=True),
+            ),
             evaluation=dict(
+                environment_profile="atomic-2",
                 methodology="SMOP",
                 protocol_version="1.4.0",
                 constitution_version="1.3.0",

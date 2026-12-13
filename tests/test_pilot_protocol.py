@@ -51,7 +51,10 @@ def test_openrouter_request_and_trace(tmp_path):
     )
     run = exp.task_results[0].runs[0]
     search, code = wire.requests
-    system = yaml.safe_load((PRISM / "generation/prompts.yaml").read_text())["system"]["B"]
+    system = exp.prompt_profile["system"]
+    assert "8.3.27" in system and "8.3.27.1508" not in system
+    assert search["messages"][0]["content"] == exp.prompt_profile["metadata_search"]
+    assert exp.prompt_profile["id"] == "atomic-v2"
     assert search["messages"][0]["role"] == "system" and search["temperature"] == 0
     assert code["messages"] == run.generation_messages
     first, second = code["messages"]

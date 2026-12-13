@@ -36,15 +36,6 @@ FINISH_TOOL = {
     },
 }
 
-_SYSTEM = (
-    "Ты эксперт по 1С:Предприятие. По описанию задачи найди в конфигурации нужные "
-    "объекты метаданных через инструменты: list_objects/search_objects — чтобы найти "
-    "кандидатов, get_object_structure — чтобы изучить структуру выбранного объекта. "
-    "Когда собрал достаточно для написания кода — вызови finish_research с кратким резюме. "
-    "Не выдумывай объекты, которых нет в конфигурации."
-)
-_USER = "Задача:\n{task}\n\nНайди нужные объекты метаданных."
-
 # инструменты-исследования, чьи результаты складываются в контекст (не служебные)
 _STRUCTURE_TOOL = "get_object_structure"
 
@@ -73,8 +64,8 @@ class AgenticContextLoader:
         provider: MetadataProvider,
         model_id: str,
         *,
-        system_prompt: str = _SYSTEM,
-        user_template: str = _USER,
+        system_prompt: str | None = None,
+        user_template: str | None = None,
         max_iterations: int = 8,
         max_objects: int = 5,
         unique_structures: bool = True,
@@ -84,6 +75,12 @@ class AgenticContextLoader:
         self.adapter = adapter
         self.provider = provider
         self.model_id = model_id
+        if system_prompt is None or user_template is None:
+            from harness.bank.conditions import load_conditions
+
+            default = load_conditions()
+            system_prompt = system_prompt or default.search
+            user_template = user_template or default.prompts.metadata_user
         self.system_prompt = system_prompt
         self.user_template = user_template
         self.max_iterations = max_iterations

@@ -28,6 +28,7 @@ PRISM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PRISM))
 
 from harness.bank import releases  # noqa: E402
+from harness.bank.conditions import load_conditions  # noqa: E402
 from harness.bank.tasks import load_tasks  # noqa: E402
 from harness.evaluation.results import auto_files, record_release  # noqa: E402
 from harness.generate.config import load_generation  # noqa: E402
@@ -130,7 +131,9 @@ def load_auto(results: Path) -> dict:
 def build_rows(results: Path) -> tuple[list[dict], list[dict]]:
     tasks = {t.id: t for t in load_tasks(release=releases.defaults().legacy_release)}
     gen = load_generation()
-    prompts = gen.prompts  # категория → system-промпт
+    prompts = load_conditions(
+        releases.defaults().legacy_release
+    ).system  # категория → system-промпт
     # Идентичность модели — по ИМЕНИ: id мог расколоться после переезда каналов, имя стабильно.
     byname = {e.name: e for e in gen.models.values()}
     ctx_spec = {}  # текст config_spec.yaml для B

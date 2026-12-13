@@ -17,13 +17,15 @@ from urllib.parse import quote
 
 from harness import PRISM
 from harness.bank import holdout, releases
+from harness.bank.conditions import load_conditions
 from harness.bank.tasks import Task, load_tasks
 from harness.evaluation.events import ScoreEvents
 from harness.evaluation.protocol import scoring_snapshot
 from harness.evaluation.results import latest_auto, latest_experiment, record_release
 from harness.execute import bsl_ls
+from harness.execute.environment import activate, in_worker
 from harness.execute.onec import runner as onec
-from harness.execute.runner import Runner
+from harness.execute.runner import Runner, for_profile
 from harness.generate.config import load_edition
 from harness.generate.hashing import compute_hash
 from harness.score.meaning import fine_m, score_m, score_m_onec
@@ -408,6 +410,22 @@ def run(
                 }
             )
 
+    target = load_conditions(release).environment
+    categories = {rec["task"].category for rec in records if rec["r"].get("success") is not False}
+    environment = {"profile": target.id}
+    if "A" in categories:
+        version = target.tools.onescript.version
+        runner = for_profile(runner, version)
+        environment["onescript"] = {"version": version, "mode": runner.name}
+    if "B" in categories:
+        with activate(target):
+            if target.platform.build or onec.available():
+                environment.update(onec.verify_platform(target))
+    diagnostics = [
+        r
+        for r in records
+        if r["task"].category in target.diagnostics and r["r"].get("success") is not False
+    ]
     # Фаза 1: один батч BSL LS на всех кандидатов (старт JVM дорог) → {имя: диагностики}
     observer = progress_factory(len(records), release, runner.name) if progress_factory else None
     progress = ScoreEvents(len(records), event_path, observer) if event_path or observer else None
@@ -424,7 +442,11 @@ def run(
                 "tr": tr,
                 "run": {"run_index": r["run_index"], "response_hash": r.get("response_hash"), **na},
             }
-        diags = None if diags_by_file is None else diags_by_file.get(rec["fname"], [])
+        diags = (
+            None
+            if diags_by_file is None or rec["task"].category not in target.diagnostics
+            else diags_by_file.get(rec["fname"], [])
+        )
         instr = Instruments(runner=runner, diagnostics=diags)
         if progress:
             instr.stage = lambda stage: progress.stage(rec["fname"], stage)
@@ -467,16 +489,23 @@ def run(
             progress.finish(rec["fname"], result["run"])
         return result
 
-    with progress if progress else nullcontext():
-        if progress:
-            progress.set_phase("Анализ BSL LS")
-        diags_by_file = _batch_diagnostics(records, requested, work_root)
+    with activate(target, environment.get("image_id")), progress if progress else nullcontext():
+        diags_by_file = None
+        if diagnostics and requested & BSL_AXES:
+            if progress:
+                progress.set_phase("Анализ BSL LS")
+            diags_by_file = _batch_diagnostics(diagnostics, requested, work_root)
+            if diags_by_file is not None:
+                environment["bsl_ls"] = {
+                    "version": target.tools.bsl_ls.version,
+                    "mode": bsl_ls.get_analyzer().name,
+                }
         if progress:
             progress.set_phase("Оценивание решений")
         workers = evaluation_workers()
         if workers > 1 and len(records) > 1:
             with ThreadPoolExecutor(max_workers=workers) as pool:
-                scored = list(pool.map(evaluate, records))
+                scored = list(pool.map(in_worker(evaluate), records))
         else:
             scored = list(map(evaluate, records))
         if progress:
@@ -505,7 +534,15 @@ def run(
         "edition": edition.name,
         "leaderboard_view": edition.leaderboard_view,  # как ранжировать сводку (см. print_summary)
         "runner": runner.name,
-        "syntax_analyzer": f"bsl-ls {bsl_ls.VERSION}" if diags_by_file is not None else None,
+        **({"execution_environment": environment} if environment else {}),
+        **(
+            {"prompt_profile": experiment["prompt_profile"]}
+            if experiment.get("prompt_profile")
+            else {}
+        ),
+        "syntax_analyzer": f"bsl-ls {target.tools.bsl_ls.version}"
+        if diags_by_file is not None
+        else None,
         "protocol_version": protocol.version,
         "constitution_version": constitution.version,
         "tasks": list(groups.values()),

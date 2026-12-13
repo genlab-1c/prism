@@ -42,10 +42,12 @@ class MetadataSearch(Contract):
 
 
 class Generation(Contract):
+    prompt_profile: Identifier
     metadata_search: MetadataSearch | None = None
 
 
 class Evaluation(Contract):
+    environment_profile: Identifier
     methodology: Literal["SMOP"]
     protocol_version: Version
     constitution_version: Version
