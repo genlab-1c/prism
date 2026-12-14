@@ -91,5 +91,7 @@ prices:
                                                                   # OpenRouter даёт 0.15/0.60, это непиковая цена, её не берём (см. строку выше)
   "mistral-large-4-0@aitunnel":             { input: 1.36, output: 4.18 }  # Mistral, прайс-лист docs.mistral.ai (по обзорам на 17.10); OpenRouter совпадает.
                                                                   # 0.68/2.09 у агрегаторов — двухнедельная скидка запуска, закончилась ~19.10
-  "1c-naparnik-public-api":        { input: 0.0, output: 0.0 }    # НЕ бесплатно: платная подписка и непрозрачные units;
-                                                                  # токенной цены нет, поэтому стоимость прогона этой таблицей не измеряется.
+  "deepseek-v4.1-flash-1017@taotoken": { input: 0.3, output: 1.2 }
+  "glm-5.3-flash@taotoken": { input: 0.08, output: 0.25 }
+  # Платная подписка. Нули означают отсутствие тарифа за токен.
+  "naparnik-public-api@naparnik": { input: 0.0, output: 0.0 }

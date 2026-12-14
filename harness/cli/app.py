@@ -485,6 +485,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="режим автора: сверить отпечаток пакета с текущим репозиторием",
     )
     sb.add_argument(
+        "--generations",
+        type=Path,
+        metavar="EXPERIMENT",
+        help="с --verify: сверить задачи, попытки и хеши исходных ответов",
+    )
+    sb.add_argument(
         "--apply",
         action="store_true",
         help="с --verify: при совместимости влить оценку в results/auto/",

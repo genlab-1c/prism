@@ -168,3 +168,15 @@ def test_bad_route_parameters(override):
     entries = {"legacy": {"model_key": "m", "provider": "p"}}
     with pytest.raises(ValueError, match="параметры генерации"):
         release_params(data, entries, "test")
+
+
+def test_public_api_and_archived_routes():
+    models = load_generation().models
+    api = models["naparnik"]
+    assert api.model_type == "api"
+    assert api.access.adapter == "naparnik"
+    assert api.id == "1c-naparnik-public-api"
+    assert models["glm53_flash_coding"].model_key == models["glm53_flash"].model_key
+    assert models["deepseek_coding"].model_key == models["deepseek_flash_41_1017"].model_key
+    assert resolve_keys(models, ["glm-5.3-flash"], "taotoken") == ["glm53_flash_coding"]
+    assert load_generation().params["provider_concurrency"]["naparnik"] == 1

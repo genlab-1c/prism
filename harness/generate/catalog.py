@@ -27,7 +27,7 @@ def compile_catalog(models, providers, routes):
             not name.strip()
             or name != name.strip()
             or name.casefold() in seen
-            or model["type"] not in ("llm", "agent")
+            or model["type"] not in ("llm", "agent", "api")
         ):
             raise ValueError(f"Некорректная или повторная модель: {model_key}")
         seen.add(name.casefold())

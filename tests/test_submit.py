@@ -6,7 +6,9 @@ import json
 
 import pytest
 
+from harness.cli import build_parser
 from harness.evaluation import store
+from harness.generate.hashing import compute_hash
 from harness.report import submit
 
 
@@ -196,3 +198,98 @@ def test_cli_archive_reports_limits(tmp_path, capsys):
     path.write_text(json.dumps(package(tmp_path)))
     assert main(["submit", "--release", "prism-1.0-0626", "--verify", str(path)]) == 0
     assert "нет снимка" in capsys.readouterr().out
+
+
+@pytest.fixture
+def submission_pair(tmp_path, monkeypatch):
+    monkeypatch.setattr(submit, "PRISM", tmp_path)
+    result = _auto_result()
+    result["tasks"][1]["task_id"] = "A2"
+    response = "Описание\n```bsl\nВозврат 1;   \n```"
+    successful = {
+        **result["tasks"][0]["runs"][0],
+        "run_index": 0,
+        "response_hash": compute_hash(response),
+    }
+    failed = {
+        "scores": dict.fromkeys(["S", "M", "O", "Q"]),
+        "detail": {},
+        "run_index": 1,
+        "response_hash": "",
+    }
+    result["tasks"][0]["runs"] = [successful, failed]
+    result["tasks"][1]["runs"] = [successful]
+    generations = {
+        "experiment_name": result["experiment_id"],
+        "task_results": [
+            {**result["tasks"][1], "runs": [{**successful, "response": response}]},
+            {
+                **result["tasks"][0],
+                "runs": [
+                    {**failed, "response": "", "success": False},
+                    {**successful, "response": response},
+                ],
+            },
+        ],
+    }
+    auto_path = tmp_path / "auto.json"
+    auto_path.write_text(json.dumps(result), encoding="utf-8")
+    submission_path, submission = submit.build_submission(auto_path)
+    generations_path = tmp_path / "experiment.json"
+    generations_path.write_text(json.dumps(generations), encoding="utf-8")
+    return submission_path, submission, generations_path, generations
+
+
+def test_verify_matches_generations_regardless_of_order(submission_pair):
+    submission_path, _, generations_path, _ = submission_pair
+    info = submit.verify_submission(submission_path, generations_path)
+    assert info["compatible"] is True
+    assert info["verified_runs"] == 3
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("task_id", "A99", "состав задач и прогонов различается"),
+        ("runs", [{"run_index": 99}], "состав задач и прогонов различается"),
+        ("runs", [{"run_index": 0}, {"run_index": 0}], "повтор прогона"),
+        ("response", "Возврат 2;", "файл генераций: response_hash"),
+    ],
+)
+def test_verify_rejects_mismatched_generations(submission_pair, field, value, message):
+    submission_path, _, generations_path, generations = submission_pair
+    task = generations["task_results"][0]
+    if field == "response":
+        task["runs"][0][field] = value
+    else:
+        task[field] = value
+    generations_path.write_text(json.dumps(generations), encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        submit.verify_submission(submission_path, generations_path)
+
+
+def test_verify_rejects_other_experiment(submission_pair):
+    submission_path, _, generations_path, generations = submission_pair
+    generations["experiment_name"] = "experiment_A_20260102_000000"
+    generations_path.write_text(json.dumps(generations), encoding="utf-8")
+    with pytest.raises(ValueError, match="идентификаторы эксперимента"):
+        submit.verify_submission(submission_path, generations_path)
+
+
+def test_verify_blocks_apply_when_submission_hash_differs(submission_pair, tmp_path, capsys):
+    submission_path, submission, generations_path, _ = submission_pair
+    submission["result"]["tasks"][0]["runs"][0]["response_hash"] = "0" * 64
+    submission_path.write_text(json.dumps(submission), encoding="utf-8")
+    args = build_parser().parse_args(
+        [
+            "submit",
+            "--verify",
+            str(submission_path),
+            "--generations",
+            str(generations_path),
+            "--apply",
+        ]
+    )
+    assert args.func(args) == 1
+    assert "submission: response_hash не совпадает" in capsys.readouterr().out
+    assert not (tmp_path / "results" / "auto").exists()

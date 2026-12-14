@@ -1,6 +1,8 @@
 # Лимит относится к одному ответу API. Число попыток можно изменить через --runs.
 defaults:
   concurrency: 4
+  provider_concurrency:
+    naparnik: 1
   max_tokens: 65536
   temperature: 0.1
   runs: 1
@@ -9,6 +11,7 @@ defaults:
 releases:
   prism-1.0-0626:
     overrides:
+      naparnik-public-api@naparnik: {temperature: 0.0}  # API сам выбирает параметры ответа
       ergo-1.0@openrouter: {"temperature": 0.0}
       minimax-m4@openrouter: {"temperature": 0.0}
       claude-sonnet-5.5@aitunnel: {"max_tokens": 16384}

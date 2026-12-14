@@ -474,6 +474,14 @@ routes:
         supports_seed: false
         supports_tools: true
   glm-5.3-flash:
+    taotoken:
+      api_id: GLM-5.3-Flash
+      legacy_key: glm53_flash_coding
+      legacy_name: GLM 5.3 Flash (Coding)
+      capabilities:
+        context_window: 1000000
+        supports_seed: false
+        supports_tools: true
     aitunnel:
       # канал — AITUNNEL (openai_compat); id сверен по странице модели
       # reasoning-модель: для кат. B поднимать max_tokens
@@ -689,6 +697,14 @@ routes:
         supports_seed: false
         supports_tools: true
   deepseek-v4.1-flash-1017:
+    taotoken:
+      api_id: deepseek-flash
+      legacy_key: deepseek_coding
+      legacy_name: DeepSeek Flash (Coding)
+      capabilities:
+        context_window: 131072
+        supports_seed: false
+        supports_tools: true
     aitunnel:
       # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
       # закреплённый снимок от 17.10; пара к deepseek_flash_41 для дрейфа версий
@@ -708,5 +724,14 @@ routes:
       legacy_key: mistral_large4
       capabilities:
         context_window: 1048576
+        supports_seed: false
+        supports_tools: true
+  naparnik-public-api:
+    naparnik:
+      api_id: 1c-naparnik-public-api
+      legacy_key: naparnik
+      legacy_name: 1С:Напарник (public API)
+      capabilities:
+        context_window: 128000
         supports_seed: false
         supports_tools: true

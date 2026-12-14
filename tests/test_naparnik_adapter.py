@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from harness.generate.adapters import NaparnikAdapter, build_adapter
-from harness.generate.transport import HttpResponse
+from harness.generate.adapters.transport import HttpResponse
 from harness.generate.types import ChatMessage
 
 

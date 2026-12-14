@@ -18,7 +18,7 @@ from pathlib import Path
 PRISM = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PRISM))
 
-from harness import orchestrate  # noqa: E402
+from harness.evaluation import orchestrate  # noqa: E402
 from harness.execute import measure_cache  # noqa: E402
 from harness.execute.runner import get_runner  # noqa: E402
 

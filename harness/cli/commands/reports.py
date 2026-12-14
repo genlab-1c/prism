@@ -56,6 +56,8 @@ def _submit(args: argparse.Namespace) -> int:
     from harness import PRISM
     from harness.report import submit
 
+    if args.generations and not args.verify:
+        raise ValueError("--generations требует --verify")
     if args.apply and not args.verify:
         raise ValueError("--apply требует --verify")
     if args.verify and args.experiment:
@@ -75,7 +77,13 @@ def _submit(args: argparse.Namespace) -> int:
                     console.print(f"    [dim]{s.name}[/dim]", highlight=False)
             console.print()
             return 1
-        info = submit.verify_submission(path, release=args.release)
+        try:
+            info = submit.verify_submission(path, args.generations, release=args.release)
+        except (OSError, ValueError) as exc:
+            console.print(f"Ошибка проверки: {exc}", markup=False)
+            return 1
+        if info["verified_runs"] is not None:
+            console.print(f"Состав задач и хеши ответов совпали · прогонов {info['verified_runs']}")
         sub = info["submission"]
         if not info["compatible"]:
             console.print(
