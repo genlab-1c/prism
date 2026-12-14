@@ -4,7 +4,25 @@ import pilot from '../../data/pilot.json';
 import '../../styles/edition-notice.css';
 import '../../styles/pilot.css';
 
-// Срез пилота на общей выборке. В клиент передаются только агрегаты.
+// Открытая часть выборки на дату пилота. Закрытые задачи учитываются только в агрегатах.
+const openTasks = [
+  'Сопоставление прайса поставщика с номенклатурой',
+  'Комиссия менеджеров по продажам',
+  'Многоуровневое разузлование спецификации',
+  'Пени при изменении задолженности и ставки',
+  'Стоимость доставки по объёмному весу',
+  'Расхождения инвентаризации',
+  'Обновление настроек обмена без порчи чужих записей',
+  'Резервирование заказа по складам',
+  'Списание товара при проведении документа',
+  'Пометка неиспользуемой номенклатуры на удаление',
+  'Поиск контрагентов по фрагменту наименования',
+  'Реестр исходящих платежей с ИНН получателя',
+  'Акт сверки взаиморасчётов',
+  'Переоценка валютных остатков',
+  'Проводки по реализации',
+  'Выгрузка заказа в JSON',
+];
 const total = pilot.reduce((sum, model) => sum + model.attempts, 0);
 const generationWord = { one: 'генерация', few: 'генерации', many: 'генераций' }[new Intl.PluralRules('ru').select(total)];
 const tokens = pilot.reduce((sum, model) => sum + model.tokens, 0);
@@ -33,21 +51,27 @@ function PilotRow({ model }) {
 }
 
 export function PilotNotice() {
-  const [expanded, setExpanded] = React.useState(false);
+  const [panel, setPanel] = React.useState(null);
+  const expanded = panel === 'details';
   return (
     <section className="edition-notice pilot" aria-labelledby="pilot-title">
       <div className="pilot-layout">
         <div>
           <div className="pilot-meta">PRISM-1.1 · ПИЛОТ <time dateTime="2026-12-13">13 декабря 2026</time></div>
           <h2 id="pilot-title">Первые результаты PRISM-1.1</h2>
-          <p>26 задач · {pilot.length} моделей · {total}&nbsp;{generationWord} · {decimal.format(tokens / 1e6)}&nbsp;млн&nbsp;токенов</p>
-          <p className="pilot-note">Все 26 задач прошли проверку. Банк пополняется. Процент показывает долю решений, прошедших все функциональные тесты.</p>
-          <button type="button" aria-expanded={expanded} aria-controls="pilot-details" onClick={() => setExpanded(!expanded)}>
-            {expanded ? 'Свернуть результаты' : 'Результаты SMOP и Q'}
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+          <p>{sampleSize} задач · {pilot.length} моделей · {total}&nbsp;{generationWord} · {decimal.format(tokens / 1e6)}&nbsp;млн&nbsp;токенов</p>
+          <p className="pilot-note">Модели самостоятельно исследовали метаданные информационной базы и решали прикладные задачи на платформе 1С. Процент показывает долю решений, прошедших все функциональные тесты.</p>
+          <div className="pilot-actions">
+            {['details', 'tasks'].map(id => (
+              <button key={id} type="button" aria-expanded={panel === id} aria-controls={'pilot-' + id}
+                onClick={() => setPanel(panel === id ? null : id)}>
+                {id === 'details' ? 'Результаты SMOP и Q' : 'Задачи пилота'}
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            ))}
+          </div>
         </div>
         <div className="pilot-plot">
           <div className="pilot-heading"><span>1 ячейка = 1 задача</span><span>Прошли все тесты</span></div>
@@ -55,6 +79,11 @@ export function PilotNotice() {
           <div className="pilot-legend">{legend.map((label, i) =>
             <span key={label}><i className={'pilot-mark mark-' + i} />{label}</span>)}</div>
         </div>
+      </div>
+      <div className="edition-notice__evidence" id="pilot-tasks" hidden={panel !== 'tasks'}>
+        <h3>Задачи пилота · {openTasks.length} открытых и {sampleSize - openTasks.length} закрытых</h3>
+        <ul>{openTasks.map(title => <li key={title}>{title}</li>)}</ul>
+        <p className="pilot-note">Названия закрытых задач не публикуются. Их результаты входят в общую оценку.</p>
       </div>
       <div className="edition-notice__evidence" id="pilot-details" hidden={!expanded}>
         <div className="pilot-scroll" role="region" aria-label="Баллы пилота" tabIndex={0}>
@@ -74,7 +103,7 @@ export function PilotNotice() {
             </tr>)}</tbody>
           </table>
         </div>
-        <p className="pilot-note">Для сравнения взяли общую выборку из {sampleSize} задач. Задача считается решённой, если хотя бы одно решение прошло все тесты (M = 10). Ячейки в каждой строке сгруппированы по числу таких решений.</p>
+        <p className="pilot-note">Задача считается решённой, если хотя бы одно решение прошло все тесты (M = 10). Ячейки в каждой строке сгруппированы по числу таких решений.</p>
         <p className="pilot-note">S — синтаксис, M — семантика, O — оптимальность, P — платформа. Под средним баллом указано покрытие, если ось измерена не для всех решений. Прочерк означает отсутствие замеров. Q — среднее итоговых оценок решений по шкале от 0 до 10.</p>
         <p className="pilot-note">В расход включены входные и выходные токены сохранённых решений и поиска метаданных. Повторные запросы учтены не полностью. Результаты предварительные.</p>
       </div>

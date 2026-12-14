@@ -75,6 +75,20 @@
 .pilot h2 { font-size: 21px; line-height: 1.3; margin: 10px 0 6px; font-weight: 600; letter-spacing: -.025em; color: var(--ink-100); }
 .pilot p { margin: 6px 0; color: var(--ink-200); font-size: 14px; }
 .pilot .pilot-note { font-size: 13px; color: var(--ink-300); line-height: 1.55; }
+.pilot-actions { display: flex; flex-wrap: wrap; gap: 0 20px; }
+#pilot-tasks h3 { margin: 0; font-size: 15px; color: var(--ink-100); }
+#pilot-tasks ul {
+  columns: 2 360px;
+  column-gap: 32px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: disc;
+  color: var(--ink-200);
+  font-size: 13px;
+  line-height: 1.5;
+}
+#pilot-tasks li { margin-left: 18px; padding: 3px 0; break-inside: avoid; }
+#pilot-tasks li::marker { color: var(--brand); }
 .pilot button {
   display: inline-flex; gap: 6px; align-items: center;
   color: var(--brand); font: 500 13px var(--font-sans);
