@@ -1,0 +1,780 @@
+{
+  "experiment_name": "experiment_A_20261207_002026",
+  "category": "A",
+  "timestamp": "2026-12-07T00:20:26.996673",
+  "models_used": [
+    "DeepSeek Flash (Coding)"
+  ],
+  "tasks_count": 15,
+  "runs_per_task": 1,
+  "task_results": [
+    {
+      "task_id": "A10",
+      "task_name": "Вставка в отсортированный массив",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```\nФункция ОбъединитьИСортировать(Массив1, Массив2)\n    Результат = Новый Массив;\n    \n    // Добавляем элементы первого массива\n    Для Каждого Элемент Из Массив1 Цикл\n        Результат.Добавить(Элемент);\n    КонецЦикла;\n    \n    // Добавляем элементы второго массива\n    Для Каждого Элемент Из Массив2 Цикл\n        Результат.Добавить(Элемент);\n    КонецЦикла;\n    \n    // Сортируем по возрастанию\n    Результат.Сортировать();\n    \n    Возврат Результат;\nКонецФункции\n```",
+          "response_hash": "c433150329b3959d5fd7471c5285a8c21b41ea9e9d1245e688b3cd4d830a0118",
+          "tokens_input": 202,
+          "tokens_output": 1002,
+          "tokens_total": 1204,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 18.925524473190308,
+          "cost_input": 6.0599999999999996e-05,
+          "cost_output": 0.0012024,
+          "cost_total": 0.001263,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:20:45",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "c433150329b3959d5fd7471c5285a8c21b41ea9e9d1245e688b3cd4d830a0118",
+        "most_common_count": 1,
+        "hashes": [
+          "c433150329b3959d5fd7471c5285a8c21b41ea9e9d1245e688b3cd4d830a0118"
+        ]
+      },
+      "total_tokens": 1204,
+      "total_cost": 0.001263,
+      "avg_time": 18.926
+    },
+    {
+      "task_id": "A11",
+      "task_name": "Рабочие дни между датами",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ЧислоРабочихДнейВПериоде(НачалоПериода, КонецПериода, МассивПраздников)\n    Если КонецПериода < НачалоПериода Тогда\n        Возврат 0;\n    КонецЕсли;\n    \n    Счетчик = 0;\n    ТекущаяДата = НачалоПериода;\n    \n    Пока ТекущаяДата <= КонецПериода Цикл\n        ДеньНедели = ДеньНедели(ТекущаяДата);\n        Если ДеньНедели >= 1 И ДеньНедели <= 5 Тогда\n            ЕстьПраздник = Ложь;\n            Для каждого Праздник Из МассивПраздников Цикл\n                Если НачалоДня(Праздник) = НачалоДня(ТекущаяДата) Тогда\n                    ЕстьПраздник = Истина;\n                    Прервать;\n                КонецЕсли;\n            КонецЦикла;\n            Если Не ЕстьПраздник Тогда\n                Счетчик = Счетчик + 1;\n            КонецЕсли;\n        КонецЕсли;\n        ТекущаяДата = ДобавитьКДате(ТекущаяДата, Период.День, 1);\n    КонецЦикла;\n    \n    Возврат Счетчик;\nКонецФункции",
+          "response_hash": "646651e7124eec347bb83228a8b872345c9e84e4cd6ddebcf80f026d742fc6a7",
+          "tokens_input": 196,
+          "tokens_output": 1598,
+          "tokens_total": 1794,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 28.790868997573853,
+          "cost_input": 5.879999999999999e-05,
+          "cost_output": 0.0019176,
+          "cost_total": 0.0019764,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:20:55",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "646651e7124eec347bb83228a8b872345c9e84e4cd6ddebcf80f026d742fc6a7",
+        "most_common_count": 1,
+        "hashes": [
+          "646651e7124eec347bb83228a8b872345c9e84e4cd6ddebcf80f026d742fc6a7"
+        ]
+      },
+      "total_tokens": 1794,
+      "total_cost": 0.0019764,
+      "avg_time": 28.791
+    },
+    {
+      "task_id": "A12",
+      "task_name": "Убрать все вхождения значения",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция УдалитьЭлементыИзМассива(Массив, Значение)\n    Результат = Новый Массив;\n    Для Каждого Элемент Из Массив Цикл\n        Если Элемент <> Значение Тогда\n            Результат.Добавить(Элемент);\n        КонецЕсли;\n    КонецЦикла;\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "af8b8f78720deb6305c1a77dfb99165ea36e8392100ac91c738af06d838c219d",
+          "tokens_input": 163,
+          "tokens_output": 587,
+          "tokens_total": 750,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 13.400710105895996,
+          "cost_input": 4.89e-05,
+          "cost_output": 0.0007043999999999999,
+          "cost_total": 0.0007532999999999999,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:20:40",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "af8b8f78720deb6305c1a77dfb99165ea36e8392100ac91c738af06d838c219d",
+        "most_common_count": 1,
+        "hashes": [
+          "af8b8f78720deb6305c1a77dfb99165ea36e8392100ac91c738af06d838c219d"
+        ]
+      },
+      "total_tokens": 750,
+      "total_cost": 0.0007532999999999999,
+      "avg_time": 13.401
+    },
+    {
+      "task_id": "A13",
+      "task_name": "Максимальная сумма подмассива",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция МаксимальнаяСуммаПодмассива(Массив)\n    Если Массив.Количество() = 0 Тогда\n        Возврат 0;\n    КонецЕсли;\n    \n    ТекущаяСумма = Массив[0];\n    МаксимальнаяСумма = Массив[0];\n    \n    Для Индекс = 1 По Массив.ВГраница() Цикл\n        Элемент = Массив[Индекс];\n        ТекущаяСумма = Макс(Элемент, ТекущаяСумма + Элемент);\n        МаксимальнаяСумма = Макс(МаксимальнаяСумма, ТекущаяСумма);\n    КонецЦикла;\n    \n    Возврат МаксимальнаяСумма;\nКонецФункции",
+          "response_hash": "bb75e3b6ce72c6137207e31f052bb1042dcea5244de38631977e898c9c15208b",
+          "tokens_input": 194,
+          "tokens_output": 703,
+          "tokens_total": 897,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 14.957644701004028,
+          "cost_input": 5.82e-05,
+          "cost_output": 0.0008435999999999999,
+          "cost_total": 0.0009017999999999999,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:20:41",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "bb75e3b6ce72c6137207e31f052bb1042dcea5244de38631977e898c9c15208b",
+        "most_common_count": 1,
+        "hashes": [
+          "bb75e3b6ce72c6137207e31f052bb1042dcea5244de38631977e898c9c15208b"
+        ]
+      },
+      "total_tokens": 897,
+      "total_cost": 0.0009017999999999999,
+      "avg_time": 14.958
+    },
+    {
+      "task_id": "A14",
+      "task_name": "Развернуть порядок слов",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ОбратныйПорядокСлов(Строка)\n    Если ПустаяСтрока(Строка) Тогда\n        Возврат \"\";\n    КонецЕсли;\n    \n    МассивСлов = СтрРазделить(Строка, \" \", Ложь);\n    Если МассивСлов.Количество() = 0 Тогда\n        Возврат \"\";\n    КонецЕсли;\n    \n    ОбратныйМассив = Новый Массив;\n    Для Индекс = МассивСлов.ВГраница() По 0 Цикл\n        ОбратныйМассив.Добавить(МассивСлов[Индекс]);\n    КонецЦикла;\n    \n    Возврат СтрСоединить(ОбратныйМассив, \" \");\nКонецФункции",
+          "response_hash": "5512c03255a3b8a34668f993e95c505192322d42b3683fc14d3f8cfacef00a84",
+          "tokens_input": 205,
+          "tokens_output": 1261,
+          "tokens_total": 1466,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 27.880956649780273,
+          "cost_input": 6.149999999999999e-05,
+          "cost_output": 0.0015132,
+          "cost_total": 0.0015746999999999998,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:21:08",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "5512c03255a3b8a34668f993e95c505192322d42b3683fc14d3f8cfacef00a84",
+        "most_common_count": 1,
+        "hashes": [
+          "5512c03255a3b8a34668f993e95c505192322d42b3683fc14d3f8cfacef00a84"
+        ]
+      },
+      "total_tokens": 1466,
+      "total_cost": 0.0015746999999999998,
+      "avg_time": 27.881
+    },
+    {
+      "task_id": "A15",
+      "task_name": "Возведение в степень по модулю",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СтепеньПоМодулю(Основание, Показатель, Модуль)\n    Если Модуль = 1 Тогда\n        Возврат 0;\n    КонецЕсли;\n    Результат = 1;\n    Основание = Основание % Модуль;\n    Пока Показатель > 0 Цикл\n        Если Показатель % 2 = 1 Тогда\n            Результат = (Результат * Основание) % Модуль;\n        КонецЕсли;\n        Основание = (Основание * Основание) % Модуль;\n        Показатель = Цел(Показатель / 2);\n    КонецЦикла;\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "ae6df9490cd891883190920d2ef6c7b97870cf6140db0cbc65481082460f571b",
+          "tokens_input": 227,
+          "tokens_output": 2220,
+          "tokens_total": 2447,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 46.611207723617554,
+          "cost_input": 6.809999999999999e-05,
+          "cost_output": 0.002664,
+          "cost_total": 0.0027321000000000003,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:21:28",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "ae6df9490cd891883190920d2ef6c7b97870cf6140db0cbc65481082460f571b",
+        "most_common_count": 1,
+        "hashes": [
+          "ae6df9490cd891883190920d2ef6c7b97870cf6140db0cbc65481082460f571b"
+        ]
+      },
+      "total_tokens": 2447,
+      "total_cost": 0.0027321000000000003,
+      "avg_time": 46.611
+    },
+    {
+      "task_id": "A1",
+      "task_name": "Группировка таблицы значений",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СгруппироватьТаблицу(Таблица, КолонкаГруппировки, КолонкаСуммирования) Экспорт\n    НоваяТаблица = Новый ТаблицаЗначений;\n    НоваяТаблица.Колонки.Добавить(\"Значение\");\n    НоваяТаблица.Колонки.Добавить(\"Сумма\");\n    \n    Для Каждого Строка Из Таблица Цикл\n        ЗначениеГруппы = Строка[КолонкаГруппировки];\n        Сумма = Строка[КолонкаСуммирования];\n        \n        НайденныеСтроки = НоваяТаблица.НайтиСтроки(Новый Структура(\"Значение\", ЗначениеГруппы));\n        Если НайденныеСтроки.Количество() = 0 Тогда\n            НоваяСтрока = НоваяТаблица.Добавить();\n            НоваяСтрока.Значение = ЗначениеГруппы;\n            НоваяСтрока.Сумма = Сумма;\n        Иначе\n            НайденныеСтроки[0].Сумма = НайденныеСтроки[0].Сумма + Сумма;\n        КонецЕсли;\n    КонецЦикла;\n    \n    Возврат НоваяТаблица;\nКонецФункции",
+          "response_hash": "c5a1beef34988c79322bd6170f2189ce18090afc574368dcaf7683bd4ea6f275",
+          "tokens_input": 157,
+          "tokens_output": 1127,
+          "tokens_total": 1284,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 19.534583568572998,
+          "cost_input": 4.71e-05,
+          "cost_output": 0.0013524,
+          "cost_total": 0.0013995,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:21:05",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "c5a1beef34988c79322bd6170f2189ce18090afc574368dcaf7683bd4ea6f275",
+        "most_common_count": 1,
+        "hashes": [
+          "c5a1beef34988c79322bd6170f2189ce18090afc574368dcaf7683bd4ea6f275"
+        ]
+      },
+      "total_tokens": 1284,
+      "total_cost": 0.0013995,
+      "avg_time": 19.535
+    },
+    {
+      "task_id": "A2",
+      "task_name": "Уникальные элементы массива",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```\nФункция УникальныеЭлементы(Массив)\n    Результат = Новый Массив;\n    Для Каждого Элемент Из Массив Цикл\n        Если НайтиВМассиве(Результат, Элемент) = -1 Тогда\n            Результат.Добавить(Элемент);\n        КонецЕсли;\n    КонецЦикла;\n    Возврат Результат;\nКонецФункции\n```",
+          "response_hash": "c06ef4b2bce383daa3667927889274fea9352d831ba07f8af025687700d25080",
+          "tokens_input": 143,
+          "tokens_output": 733,
+          "tokens_total": 876,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 16.69192886352539,
+          "cost_input": 4.29e-05,
+          "cost_output": 0.0008796,
+          "cost_total": 0.0009225,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:21:12",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "c06ef4b2bce383daa3667927889274fea9352d831ba07f8af025687700d25080",
+        "most_common_count": 1,
+        "hashes": [
+          "c06ef4b2bce383daa3667927889274fea9352d831ba07f8af025687700d25080"
+        ]
+      },
+      "total_tokens": 876,
+      "total_cost": 0.0009225,
+      "avg_time": 16.692
+    },
+    {
+      "task_id": "A3",
+      "task_name": "Объединение пересекающихся интервалов",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```\nФункция ОбъединитьИнтервалы(Интервалы)\n\t\n\t// Копируем массив, чтобы не менять исходный\n\tСкопированныеИнтервалы = Новый Массив;\n\tДля Каждого Интервал Из Интервалы Цикл\n\t\tСкопированныеИнтервалы.Добавить(Новый Массив(Интервал));\n\tКонецЦикла;\n\t\n\t// Сортируем по началу интервала\n\tСкопированныеИнтервалы.СортироватьПо(\"Значение[0]\");\n\t\n\tРезультат = Новый Массив;\n\t\n\tЕсли СкопированныеИнтервалы.Количество() = 0 Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\t\n\t// Начинаем с первого интервала\n\tТекущийНачало = СкопированныеИнтервалы[0][0];\n\tТекущийКонец = СкопированныеИнтервалы[0][1];\n\t\n\tДля Индекс = 1 По СкопированныеИнтервалы.Количество() - 1 Цикл\n\t\tСледующийНачало = СкопированныеИнтервалы[Индекс][0];\n\t\tСледующийКонец = СкопированныеИнтервалы[Индекс][1];\n\t\t\n\t\t// Если следующий интервал начинается раньше или равен концу текущего, объединяем\n\t\tЕсли СледующийНачало <= ТекущийКонец Тогда\n\t\t\t// Обновляем конец, если следующий заканчивается позже\n\t\t\tЕсли СледующийКонец > ТекущийКонец Тогда\n\t\t\t\tТекущийКонец = СледующийКонец;\n\t\t\tКонецЕсли;\n\t\tИначе\n\t\t\t// Добавляем текущий объединенный интервал в результат\n\t\t\tРезультат.Добавить(Новый Массив(ТекущийНачало, ТекущийКонец));\n\t\t\t// Переходим к следующему интервалу\n\t\t\tТекущийНачало = СледующийНачало;\n\t\t\tТекущийКонец = СледующийКонец;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\t// Добавляем последний интервал\n\tРезультат.Добавить(Новый Массив(ТекущийНачало, ТекущийКонец));\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "dc461c876dbe2fff4993ff60295e808e9a646280fddebf70f9719db905081f16",
+          "tokens_input": 210,
+          "tokens_output": 794,
+          "tokens_total": 1004,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 17.06504511833191,
+          "cost_input": 6.3e-05,
+          "cost_output": 0.0009528,
+          "cost_total": 0.0010157999999999999,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:21:22",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "dc461c876dbe2fff4993ff60295e808e9a646280fddebf70f9719db905081f16",
+        "most_common_count": 1,
+        "hashes": [
+          "dc461c876dbe2fff4993ff60295e808e9a646280fddebf70f9719db905081f16"
+        ]
+      },
+      "total_tokens": 1004,
+      "total_cost": 0.0010157999999999999,
+      "avg_time": 17.065
+    },
+    {
+      "task_id": "A4",
+      "task_name": "Скользящее среднее",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СкользящиеСредние(Массив, Окно)\n    Если Окно <= 0 ИЛИ Окно > Массив.Количество() Тогда\n        Возврат Новый Массив;\n    КонецЕсли;\n    Результат = Новый Массив;\n    Для Индекс = 0 По Массив.Количество() - Окно Цикл\n        Сумма = 0;\n        Для Сдвиг = 0 По Окно - 1 Цикл\n            Сумма = Сумма + Массив[Индекс + Сдвиг];\n        КонецЦикла;\n        Результат.Добавить(Сумма / Окно);\n    КонецЦикла;\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "5bc36c316bdd9c41c70bb172c092b5ba4a3d35de0b30570855b8e4af53529a8f",
+          "tokens_input": 169,
+          "tokens_output": 592,
+          "tokens_total": 761,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 12.777753829956055,
+          "cost_input": 5.069999999999999e-05,
+          "cost_output": 0.0007103999999999999,
+          "cost_total": 0.0007610999999999999,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:21:21",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "5bc36c316bdd9c41c70bb172c092b5ba4a3d35de0b30570855b8e4af53529a8f",
+        "most_common_count": 1,
+        "hashes": [
+          "5bc36c316bdd9c41c70bb172c092b5ba4a3d35de0b30570855b8e4af53529a8f"
+        ]
+      },
+      "total_tokens": 761,
+      "total_cost": 0.0007610999999999999,
+      "avg_time": 12.778
+    },
+    {
+      "task_id": "A5",
+      "task_name": "Частота слов",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```\nФункция ПодсчитатьСлова(Текст)\n    Текст = НРег(Текст);\n    Результат = \"\";\n    Для Индекс = 1 По СтрДлина(Текст) Цикл\n        Символ = Сред(Текст, Индекс, 1);\n        Код = КодСимвола(Символ);\n        Если (Код >= 48 И Код <= 57) ИЛИ (Код >= 65 И Код <= 90) ИЛИ (Код >= 97 И Код <= 122) ИЛИ (Код >= 1040 И Код <= 1103) Тогда\n            Результат = Результат + Символ;\n        Иначе\n            Результат = Результат + \" \";\n        КонецЕсли;\n    КонецЦикла;\n    МассивСлов = СтрРазделить(Результат, \" \", Ложь);\n    Счетчик = Новый Структура;\n    Для Каждого Слово Из МассивСлов Цикл\n        Если Счетчик.Свойство(Слово) Тогда\n            Счетчик.Установить(Слово, Счетчик[Слово] + 1);\n        Иначе\n            Счетчик.Вставить(Слово, 1);\n        КонецЕсли;\n    КонецЦикла;\n    Возврат Счетчик;\nКонецФункции\n```",
+          "response_hash": "c1a16e7f211a1795994ee87a969c4127242fda5d9148017c3f1b58adfe89669b",
+          "tokens_input": 158,
+          "tokens_output": 2462,
+          "tokens_total": 2620,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 53.04531955718994,
+          "cost_input": 4.7399999999999993e-05,
+          "cost_output": 0.0029544000000000003,
+          "cost_total": 0.0030018,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:22:05",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "c1a16e7f211a1795994ee87a969c4127242fda5d9148017c3f1b58adfe89669b",
+        "most_common_count": 1,
+        "hashes": [
+          "c1a16e7f211a1795994ee87a969c4127242fda5d9148017c3f1b58adfe89669b"
+        ]
+      },
+      "total_tokens": 2620,
+      "total_cost": 0.0030018,
+      "avg_time": 53.045
+    },
+    {
+      "task_id": "A6",
+      "task_name": "Расстояние Левенштейна",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция Левенштейн(Строка1, Строка2)\n    Длина1 = СтрДлина(Строка1)\n    Длина2 = СтрДлина(Строка2)\n    Матрица = Новый Массив(Длина1 + 1, Длина2 + 1)\n    Для Индекс1 = 0 По Длина1 Цикл\n        Матрица[Индекс1][0] = Индекс1\n    КонецЦикла\n    Для Индекс2 = 0 По Длина2 Цикл\n        Матрица[0][Индекс2] = Индекс2\n    КонецЦикла\n    Для Индекс1 = 1 По Длина1 Цикл\n        Для Индекс2 = 1 По Длина2 Цикл\n            Символ1 = Сред(Строка1, Индекс1, 1)\n            Символ2 = Сред(Строка2, Индекс2, 1)\n            Если Символ1 = Символ2 Тогда\n                СтоимостьЗамены = 0\n            Иначе\n                СтоимостьЗамены = 1\n            КонецЕсли\n            Удаление = Матрица[Индекс1 - 1][Индекс2] + 1\n            Вставка = Матрица[Индекс1][Индекс2 - 1] + 1\n            Замена = Матрица[Индекс1 - 1][Индекс2 - 1] + СтоимостьЗамены\n            Минимум = Удаление\n            Если Вставка < Минимум Тогда\n                Минимум = Вставка\n            КонецЕсли\n            Если Замена < Минимум Тогда\n                Минимум = Замена\n            КонецЕсли\n            Матрица[Индекс1][Индекс2] = Минимум\n        КонецЦикла\n    КонецЦикла\n    Возврат Матрица[Длина1][Длина2]\nКонецФункции",
+          "response_hash": "63281164dcf65f2c4805e99291d1bb71ef6f332cc44e5214a0b76ae27b11eb0f",
+          "tokens_input": 136,
+          "tokens_output": 1313,
+          "tokens_total": 1449,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 30.44178867340088,
+          "cost_input": 4.0799999999999996e-05,
+          "cost_output": 0.0015756,
+          "cost_total": 0.0016163999999999998,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:21:51",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "63281164dcf65f2c4805e99291d1bb71ef6f332cc44e5214a0b76ae27b11eb0f",
+        "most_common_count": 1,
+        "hashes": [
+          "63281164dcf65f2c4805e99291d1bb71ef6f332cc44e5214a0b76ae27b11eb0f"
+        ]
+      },
+      "total_tokens": 1449,
+      "total_cost": 0.0016163999999999998,
+      "avg_time": 30.442
+    },
+    {
+      "task_id": "A7",
+      "task_name": "RLE-сжатие строки",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СжатьRLE(Строка)\n    Если Строка = \"\" Тогда\n        Возврат \"\";\n    КонецЕсли;\n    \n    Результат = \"\";\n    ТекущийСимвол = Сред(Строка, 1, 1);\n    Счетчик = 1;\n    \n    Для Индекс = 2 По СтрДлина(Строка) Цикл\n        Символ = Сред(Строка, Индекс, 1);\n        Если Символ = ТекущийСимвол Тогда\n            Счетчик = Счетчик + 1;\n        Иначе\n            Результат = Результат + ТекущийСимвол + Строка(Счетчик);\n            ТекущийСимвол = Символ;\n            Счетчик = 1;\n        КонецЕсли;\n    КонецЦикла;\n    \n    Результат = Результат + ТекущийСимвол + Строка(Счетчик);\n    \n    Возврат Результат;\nКонецФункции",
+          "response_hash": "40da89fe9c041472b411f855d5632a0ffef7f73834039042525636d3fc6d5575",
+          "tokens_input": 184,
+          "tokens_output": 704,
+          "tokens_total": 888,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 12.224103927612305,
+          "cost_input": 5.52e-05,
+          "cost_output": 0.0008447999999999999,
+          "cost_total": 0.0009,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:21:34",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "40da89fe9c041472b411f855d5632a0ffef7f73834039042525636d3fc6d5575",
+        "most_common_count": 1,
+        "hashes": [
+          "40da89fe9c041472b411f855d5632a0ffef7f73834039042525636d3fc6d5575"
+        ]
+      },
+      "total_tokens": 888,
+      "total_cost": 0.0009,
+      "avg_time": 12.224
+    },
+    {
+      "task_id": "A8",
+      "task_name": "Проверка анаграмм",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция Анаграмма(Строка1, Строка2) Экспорт\n    Строка1 = СтрЗаменить(НРег(Строка1), \" \", \"\");\n    Строка2 = СтрЗаменить(НРег(Строка2), \" \", \"\");\n    \n    Если СтрДлина(Строка1) <> СтрДлина(Строка2) Тогда\n        Возврат Ложь;\n    КонецЕсли;\n    \n    Массив1 = Новый Массив;\n    Массив2 = Новый Массив;\n    \n    Для Индекс = 1 По СтрДлина(Строка1) Цикл\n        Массив1.Добавить(Сред(Строка1, Индекс, 1));\n        Массив2.Добавить(Сред(Строка2, Индекс, 1));\n    КонецЦикла;\n    \n    Массив1.Сортировать();\n    Массив2.Сортировать();\n    \n    Строка1Сорт = СтрСоединить(Массив1, \"\");\n    Строка2Сорт = СтрСоединить(Массив2, \"\");\n    \n    Возврат Строка1Сорт = Строка2Сорт;\nКонецФункции",
+          "response_hash": "17dc849576049f0ddf5da8a297c3b5435e79a71b81016e0ae8420eec873d0228",
+          "tokens_input": 146,
+          "tokens_output": 1258,
+          "tokens_total": 1404,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 36.04361891746521,
+          "cost_input": 4.38e-05,
+          "cost_output": 0.0015096,
+          "cost_total": 0.0015534000000000001,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:22:04",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "17dc849576049f0ddf5da8a297c3b5435e79a71b81016e0ae8420eec873d0228",
+        "most_common_count": 1,
+        "hashes": [
+          "17dc849576049f0ddf5da8a297c3b5435e79a71b81016e0ae8420eec873d0228"
+        ]
+      },
+      "total_tokens": 1404,
+      "total_cost": 0.0015534000000000001,
+      "avg_time": 36.044
+    },
+    {
+      "task_id": "A9",
+      "task_name": "Простые числа до границы",
+      "model_id": "deepseek-flash",
+      "model_name": "DeepSeek Flash (Coding)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция Решето_Эратосфена(Граница) Экспорт\n    Если Граница < 2 Тогда\n        Возврат Новый Массив;\n    КонецЕсли;\n    \n    Составное = Новый Массив(Граница + 1);\n    Для Инд = 0 По Граница Цикл\n        Составное[Инд] = Ложь;\n    КонецЦикла;\n    \n    Для i = 2 По Цел(Граница ^ 0.5) Цикл\n        Если НЕ Составное[i] Тогда\n            Для j = i * i По Граница Шаг i Цикл\n                Составное[j] = Истина;\n            КонецЦикла;\n        КонецЕсли;\n    КонецЦикла;\n    \n    Результат = Новый Массив;\n    Для i = 2 По Граница Цикл\n        Если НЕ Составное[i] Тогда\n            Результат.Добавить(i);\n        КонецЕсли;\n    КонецЦикла;\n    \n    Возврат Результат;\nКонецФункции",
+          "response_hash": "672b2fac38c15eb5c003850919731b2197e6a42cd5af61723a0de6ca830b2455",
+          "tokens_input": 151,
+          "tokens_output": 1152,
+          "tokens_total": 1303,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 34.37862515449524,
+          "cost_input": 4.53e-05,
+          "cost_output": 0.0013824,
+          "cost_total": 0.0014277,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-07T00:22:09",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "672b2fac38c15eb5c003850919731b2197e6a42cd5af61723a0de6ca830b2455",
+        "most_common_count": 1,
+        "hashes": [
+          "672b2fac38c15eb5c003850919731b2197e6a42cd5af61723a0de6ca830b2455"
+        ]
+      },
+      "total_tokens": 1303,
+      "total_cost": 0.0014277,
+      "avg_time": 34.379
+    }
+  ],
+  "total_tokens": 20147,
+  "total_cost": 0.0217995,
+  "total_time": 0.0
+}

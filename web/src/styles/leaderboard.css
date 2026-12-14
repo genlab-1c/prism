@@ -24,3 +24,16 @@
 @media (prefers-reduced-motion: reduce) {
   .lb-name, .lb-arrow { transition: none; }
 }
+
+.lb-research-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--brand);
+  font-size: 0.875rem;
+  text-underline-offset: 3px;
+}
+
+.lb-research-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

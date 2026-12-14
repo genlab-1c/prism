@@ -3,6 +3,7 @@
    Виды собраны из примитивов DS (RankBadge, QScore, Badge, Tag) — не транскрипция таблиц. */
 import React from 'react';
 import { Icon } from '../chrome/Chrome.jsx';
+import { FilterDropdown } from '../chrome/FilterDropdown.jsx';
 import { Avatar } from '../core/Avatar.jsx';
 import { Badge } from '../core/Badge.jsx';
 import { Tag } from '../core/Tag.jsx';
@@ -12,7 +13,7 @@ import { EconomyView } from './Economy.jsx';
 import { LeaderChart, TableExport, SummaryTableSvg, ScoresTableSvg } from '../prism/LeaderChart.jsx';
 import { useIsMobile } from '../../lib/useMediaQuery.js';
 import { DONATE_URL } from '../../lib/links.js';
-import { EditionNotice } from '../prism/EditionNotice.jsx';
+import { PilotNotice } from '../prism/PilotNotice.jsx';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -289,19 +290,21 @@ function Tooltip({ x, y, text }) {
       boxShadow: '0 6px 18px rgba(0,0,0,0.22)' }}>{text}</span>
   );
 }
-// Кнопка поддержки. Адрес общий с подвалом, поэтому живёт в src/lib/links.js.
-function DonateButton({ compact }) {
+function SupportCard() {
   return (
-    <Hint text="Поддержать развитие проекта">
-    <a href={DONATE_URL} target="_blank" rel="noopener noreferrer"
-      className={`donate-button${compact ? ' donate-button--compact' : ''}`}>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <aside className="support-card" aria-labelledby="support-title">
+      <h2 id="support-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 20.5 4.2 12.9a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l1.1 1.1 1.1-1.1a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7L12 20.5Z"
           stroke="var(--brand)" strokeWidth="1.8" strokeLinejoin="round" />
       </svg>
-      <span className="donate-label">Поддержать</span>
-    </a>
-    </Hint>
+        Поддержать PRISM
+      </h2>
+      <p>PRISM развивается силами автора и сообщества. Ваша поддержка поможет протестировать больше языковых моделей в новом выпуске PRISM‑1.1.</p>
+      <a href={DONATE_URL} target="_blank" rel="noopener noreferrer">
+        Поддержать проект <span aria-hidden="true">↗</span>
+      </a>
+    </aside>
   );
 }
 
@@ -503,39 +506,6 @@ const inAgeBand = (band, released) => {
   if (a == null) return false; // дата неизвестна → в конкретный диапазон не попадает
   return band.months != null ? a <= band.months : a > 6;
 };
-
-// выпадашка фильтра в идиоме проекта (как MobileTaskPicker/MobileComparePicker в ModelDetail):
-// триггер выглядит как select, открытый список стилизован в палитре — нативный оверлей не в теме.
-// grow — мобильный вариант: контрол на всю строку, подписи фиксированной ширины (одна вертикаль)
-function FilterDropdown({ label, value, onChange, options, grow }) {
-  const [open, setOpen] = React.useState(false);
-  const cur = options.find((o) => o.key === value) || options[0];
-  const isDefault = value === options[0].key;
-  const rowStyle = (active) => ({ width: '100%', display: 'flex', alignItems: 'center', padding: '8px 11px', cursor: 'pointer', border: 'none', textAlign: 'left', whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)', fontSize: 12, color: active ? 'var(--ink-100)' : 'var(--ink-300)', background: active ? 'var(--surface-raised)' : 'transparent', borderLeft: `2px solid ${active ? 'var(--brand)' : 'transparent'}` });
-  return (
-    <div style={{ position: 'relative', width: grow ? '100%' : undefined }}>
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        style={{ width: grow ? '100%' : undefined, display: 'flex', alignItems: 'center', gap: 8, height: grow ? 32 : 30, padding: '0 10px', cursor: 'pointer', textAlign: 'left',
-          background: 'var(--surface-sunken)', border: `1px solid ${open ? 'var(--brand)' : 'var(--line)'}`, borderRadius: 'var(--radius-sm)',
-          fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>
-        <span style={{ flex: 'none', width: grow ? 48 : undefined }}>{label}</span>
-        <span style={{ flex: grow ? 1 : 'none', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: 12, color: isDefault ? 'var(--ink-200)' : 'var(--ink-100)', fontWeight: isDefault ? 400 : 600 }}>{cur.label}</span>
-        <span style={{ flex: 'none', fontSize: 10, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform var(--dur-fast) var(--ease)' }}>▾</span>
-      </button>
-      {open && (
-        <>
-          <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 19 }} />
-          <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 20, minWidth: '100%', width: grow ? '100%' : 'max-content', maxHeight: 300, overflowY: 'auto',
-            background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', boxShadow: '0 12px 32px rgba(0,0,0,0.4)' }}>
-            {options.map((o) => (
-              <button key={o.key} onClick={() => { onChange(o.key); setOpen(false); }} style={rowStyle(o.key === value)}>{o.label}</button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
 
 // пустой результат фильтрации — один вид на все таблицы
 const EmptyNote = () => (
@@ -972,7 +942,7 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
   return (
     <main style={{ maxWidth: 'var(--container)', margin: '0 auto', padding: '0 24px' }}>
       <section style={{ paddingTop: isMobile ? 22 : 40, paddingBottom: isMobile ? 14 : 24 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 24 }}>
+        <div className="leader-intro">
         <div style={{ minWidth: 0 }}>
         <h1 style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: isMobile ? 18 : 22, fontWeight: 600, color: 'var(--ink-100)', letterSpacing: '-0.01em', lineHeight: 1.25 }}>
           <span className="brand-wordmark">prism</span> <span style={{ color: 'var(--ink-400)', fontWeight: 400 }}>— многомерная оценка генерации кода 1С</span>
@@ -983,11 +953,9 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
         <p style={{ margin: isMobile ? '7px 0 0' : '9px 0 0', fontSize: isMobile ? 13.5 : 14.5, color: 'var(--ink-300)', maxWidth: 720, lineHeight: isMobile ? 1.5 : 1.6, textAlign: isMobile ? 'justify' : 'left', hyphens: isMobile ? 'auto' : 'manual' }}>
           Каждое решение проходит скрытые функциональные и нагрузочные тесты и получает <span style={{ color: 'var(--ink-100)' }}>оценку по четырём осям SMOP</span>: синтаксис, семантика, оптимальность, платформа. Баллы по осям сводятся в итоговый рейтинг моделей.
         </p>
+        <a className="lb-research-link" href={`${BASE}research/`}>Исследования и внешние работы</a>
         </div>
-        {/* Справа от текста пусто по всей высоте блока — место для кнопки. Выбор места
-            через CSS, а не через isMobile: хук до монтирования отдаёт false, поэтому первый
-            рендер приходит десктопным и вёрстка прыгает после гидратации. */}
-        <span className="hide-mobile"><DonateButton /></span>
+        <SupportCard />
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: isMobile ? 14 : 20, alignItems: 'center' }}>
@@ -1007,16 +975,11 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
           <a href={`${meta.repo?.url || 'https://github.com/genlab-1c/prism'}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--brand)', textDecoration: 'none', fontWeight: 600 }}>Как поучаствовать</a>
           <span style={{ color: 'var(--ink-400)' }}> · </span>
           <a href="https://huggingface.co/datasets/genlab-1c/prism-smop" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--brand)', textDecoration: 'none', fontWeight: 600 }}>Датасет на Hugging Face</a>
-          {/* На узком экране кнопки в шапке нет: она отбирала ширину у заголовка. Отдельной
-              пилюлей внизу она смотрелась случайной и упиралась в таб-бар, поэтому здесь
-              это третья ссылка той же строки, рядом с остальными способами помочь. */}
-          <span className="show-mobile-inline" style={{ color: 'var(--ink-400)' }}> · </span>
-          <a className="show-mobile-inline" href={DONATE_URL} target="_blank" rel="noopener noreferrer"
-            style={{ color: 'var(--brand)', textDecoration: 'none', fontWeight: 600 }}>Поддержать проект</a>
+
         </p>
       </section>
 
-      <EditionNotice models={models} />
+      <PilotNotice />
 
       <div style={{ display: 'flex', gap: isMobile ? 4 : 28, borderBottom: '1px solid var(--line)', marginBottom: isMobile ? 18 : 24 }}>
         <Tab label="Сводка" short="Сводка" sub="кто лучше в целом" compact={isMobile} active={view === 'summary'} onClick={() => setView('summary')} />

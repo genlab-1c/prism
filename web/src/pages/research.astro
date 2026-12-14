@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import DocsSidebar from '../components/DocsSidebar.astro';
+import { ResearchLibrary } from '../components/ResearchLibrary.jsx';
+
+const base = import.meta.env.BASE_URL;
+const title = 'Исследования ИИ для 1С — библиотека PRISM';
+const description = 'Научные публикации и независимые эксперименты по ИИ для 1С. Генерация и поиск кода, оценка моделей, исследования с PRISM и методикой SMOP.';
+const breadcrumbs = [
+  { name: 'Документация', href: `${base}docs/` },
+  { name: 'Библиотека исследований' },
+];
+---
+
+<Base title={title} description={description} active="docs">
+  <main class="doc-shell">
+    <DocsSidebar current="research" />
+    <article class="doc-content">
+      <Breadcrumbs items={breadcrumbs} />
+      <div class="prose">
+        <h1>Исследования ИИ для 1С</h1>
+        <p>Курируемая коллекция научных публикаций, независимых экспериментов и практических исследований в области искусственного интеллекта для разработки на 1С, включая работы с использованием PRISM и методологии SMOP.</p>
+        <ResearchLibrary client:load />
+      </div>
+    </article>
+  </main>
+</Base>

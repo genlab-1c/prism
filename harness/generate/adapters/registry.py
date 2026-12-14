@@ -7,6 +7,8 @@ harness/settings.py):
   gigachat      GIGACHAT_AUTH_KEY [+ GIGACHAT_SCOPE]
   yandexgpt     YANDEX_API_KEY + YANDEX_FOLDER_ID
   yandex_responses  YANDEX_API_KEY + YANDEX_FOLDER_ID (Responses API: gpt-oss и др.)
+  naparnik      ONEC_NAPARNIK_API_KEY (публичный API code.1c.ai)
+  taotoken_coding  TAOTOKEN_CODING_API_KEY (TaoToken Coding, api.taotoken.net/coding/v1)
 """
 
 from __future__ import annotations
@@ -17,12 +19,21 @@ from harness.settings import credentials_env
 
 from .base import Adapter
 from .gigachat import GigaChatAdapter
+from .naparnik import NaparnikAdapter
 from .openai_compat import OpenAICompatAdapter
 from .transport import RequestsTransport, Transport
 from .yandex_responses import YandexResponsesAdapter
 from .yandexgpt import YandexGPTAdapter
 
-ADAPTERS = ("openrouter", "openai_compat", "gigachat", "yandexgpt", "yandex_responses")
+ADAPTERS = (
+    "openrouter",
+    "openai_compat",
+    "gigachat",
+    "yandexgpt",
+    "yandex_responses",
+    "naparnik",
+    "taotoken_coding",
+)
 
 # Какие переменные окружения требует каждый адаптер, чтобы вообще построиться.
 # Единый источник для предполётных проверок (prism doctor / ping): пусто — кред
@@ -33,6 +44,8 @@ ADAPTER_REQUIRED_KEYS: dict[str, list[str]] = {
     "gigachat": ["GIGACHAT_AUTH_KEY"],
     "yandexgpt": ["YANDEX_API_KEY", "YANDEX_FOLDER_ID"],
     "yandex_responses": ["YANDEX_API_KEY", "YANDEX_FOLDER_ID"],
+    "naparnik": ["ONEC_NAPARNIK_API_KEY"],
+    "taotoken_coding": ["TAOTOKEN_CODING_API_KEY"],
 }
 
 _OPENROUTER_BASE = "https://openrouter.ai/api/v1"
@@ -47,6 +60,7 @@ _PROXY_ENV = {
     "yandexgpt": "PRISM_PROXY_RU",
     "yandex_responses": "PRISM_PROXY_RU",
     "gigachat": "PRISM_PROXY_RU",
+    "naparnik": "PRISM_PROXY_RU",
     "openrouter": "PRISM_PROXY_INTL",
 }
 
@@ -143,6 +157,27 @@ def build_adapter(
             reasoning_effort=reasoning_effort,
             transport=transport,
             timeout=max(timeout, 300),  # reasoning может быть долгим → даём время
+        )
+
+    if adapter_name == "naparnik":
+        return NaparnikAdapter(
+            api_key=_require(env, "ONEC_NAPARNIK_API_KEY", adapter_name),
+            base_url=endpoint or "https://code.1c.ai",
+            transport=transport,
+            timeout=max(timeout, 300),  # агент может выполнять серверные инструменты
+        )
+
+    if adapter_name == "taotoken_coding":
+        # TaoToken Coding — OpenAI-совместимый канал (api.taotoken.net/coding/v1),
+        # ключ из TAOTOKEN_CODING_API_KEY. Отдельный адаптер, а не openai_compat,
+        # потому что у канала своя переменная кред (AITUNNEL/Strata используют
+        # OPENAI_COMPAT_API_KEY).
+        return OpenAICompatAdapter(
+            base_url=endpoint or "https://api.taotoken.net/coding/v1",
+            api_key=_require(env, "TAOTOKEN_CODING_API_KEY", adapter_name),
+            transport=transport,
+            timeout=timeout,
+            reasoning_effort=reasoning_effort,
         )
 
     raise AdapterConfigError(f"неизвестный адаптер {adapter_name!r}; есть: {ADAPTERS}")

@@ -15,6 +15,7 @@
   --cell-min: 9px;
   --label: 200px;
   display: grid;
+  grid-template-columns: var(--label) repeat(var(--columns), minmax(var(--cell-min), 1fr));
   gap: 2px;
   padding: 14px 18px 18px;
   width: 100%;
@@ -60,11 +61,15 @@
 .hm-cell:hover { outline: 2px solid var(--ink-100); outline-offset: 1px; }
 .hm-sep { grid-column: 1 / -1; height: 1px; background: var(--line); margin: 5px 0; }
 
-/* свёрнутый режим: столбцы — семейства моделей, клетка крупнее (палец) */
-.hm.is-narrow { --cell-min: 13px; --label: 96px; }
-.hm.is-narrow .hm-colhead { height: 44px; font-size: 9px; }
-.hm.is-narrow .hm-rowlab { font-size: 11px; }
-.hm.is-narrow .hm-cell { border-radius: 3px; }
+.hm-family-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px 0;
+  color: var(--ink-300);
+  font: 11.5px var(--font-mono);
+}
 
 /* всплывашка (мышь) */
 .hm-tip {
@@ -127,7 +132,27 @@
   .hm-rowlab { gap: 5px; padding-right: 8px; font-size: 10.5px; }
   .hm-rowlab .tid { width: 22px; font-size: 9.5px; }
   .hm-rowlab .pc { font-size: 9.5px; }
-  .hm-colhead { font-size: 8.5px; }
+  .hm-colhead { font-size: 9px; }
+  .hm-families { --cell-min: 13px; padding-top: 6px; }
+  .hm-families .hm-colhead { height: auto; padding-block: 2px; }
+  .hm-models {
+    grid-template-columns: minmax(var(--label), 1fr) repeat(var(--columns), clamp(46px, 14vw, 72px));
+    padding-top: 6px;
+  }
+  .hm-models .hm-colhead {
+    writing-mode: horizontal-tb;
+    transform: none;
+    height: auto;
+    justify-self: stretch;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+    padding-bottom: 4px;
+  }
+  .hm-models .hm-cell { aspect-ratio: auto; min-height: 22px; }
+  .hm-families .hm-cell { aspect-ratio: auto; min-height: 16px; }
+
 
   /* легенда: две ровные колонки по левому краю вместо рваного центрирования */
   .hm-legend {
@@ -144,9 +169,8 @@
 .hm-seg-label { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-400); white-space: nowrap; }
 
 @media (max-width: 720px) {
-  .hm-toolbar { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 14px; }
-  .hm-seg { flex-direction: column; align-items: stretch; gap: 6px; width: 100%; }
-  .hm-seg-label { width: auto; }
+  .hm-toolbar { flex-direction: column; align-items: stretch; gap: 6px; margin-top: 8px; }
+  .hm-seg { display: grid; grid-template-columns: 7ch minmax(0, 1fr); gap: 6px; }
   .hm-seg > div { display: flex; }
   .hm-seg > div button { flex: 1; padding: 8px 4px; }
 }

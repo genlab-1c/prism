@@ -1,0 +1,780 @@
+{
+  "experiment_name": "experiment_A_20261204_233752",
+  "category": "A",
+  "timestamp": "2026-12-04T23:37:52.214781",
+  "models_used": [
+    "1С:Напарник (public API)"
+  ],
+  "tasks_count": 15,
+  "runs_per_task": 1,
+  "task_results": [
+    {
+      "task_id": "A10",
+      "task_name": "Вставка в отсортированный массив",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция ОбъединитьИОтсортировать(ИсходныйМассив, НовыеЗначения)\n\t\n\tРезультат = Новый Массив;\n\t\n\t// Копируем новые значения, чтобы не изменять исходный массив\n\tКопияНовых = Новый Массив;\n\tДля Каждого Значение Из НовыеЗначения Цикл\n\t\tКопияНовых.Добавить(Значение);\n\tКонецЦикла;\n\t\n\t// Сортировка копии новых значений (сортировка вставками)\n\tДля Индекс = 1 По КопияНовых.Количество() - 1 Цикл\n\t\tТекущее = КопияНовых[Индекс];\n\t\tПозиция = Индекс - 1;\n\t\tПока Позиция >= 0 И КопияНовых[Позиция] > Текущее Цикл\n\t\t\tКопияНовых[Позиция + 1] = КопияНовых[Позиция];\n\t\t\tПозиция = Позиция - 1;\n\t\tКонецЦикла;\n\t\tКопияНовых[Позиция + 1] = Текущее;\n\tКонецЦикла;\n\t\n\t// Слияние двух отсортированных массивов с сохранением дубликатов\n\tИндексА = 0;\n\tИндексБ = 0;\n\tПока ИндексА < ИсходныйМассив.Количество() И ИндексБ < КопияНовых.Количество() Цикл\n\t\tЕсли ИсходныйМассив[ИндексА] <= КопияНовых[ИндексБ] Тогда\n\t\t\tРезультат.Добавить(ИсходныйМассив[ИндексА]);\n\t\t\tИндексА = ИндексА + 1;\n\t\tИначе\n\t\t\tРезультат.Добавить(КопияНовых[ИндексБ]);\n\t\t\tИндексБ = ИндексБ + 1;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tПока ИндексА < ИсходныйМассив.Количество() Цикл\n\t\tРезультат.Добавить(ИсходныйМассив[ИндексА]);\n\t\tИндексА = ИндексА + 1;\n\tКонецЦикла;\n\t\n\tПока ИндексБ < КопияНовых.Количество() Цикл\n\t\tРезультат.Добавить(КопияНовых[ИндексБ]);\n\t\tИндексБ = ИндексБ + 1;\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "c1ccf9c74b3d6c9aa9a35fcac06026445e09e1c9926207c7fcf3adb446a13b81",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants 1C code only, no explanations. Need to implement merging of sorted array and unsorted new values, returning new sorted array, preserving duplicates, not modifying originals.\n\nI'll write a function that sorts the new values and merges with the sorted source array. Need to be careful: 1C arrays are 1-indexed. Let me write clean code.\n\nShould I use syntax checker? Probably fine. Let me write code.\n\nImplement merge sort approach: copy new values into array, sort it (using a simple insertion sort or built-in? There's no built-in sort for arrays). Use merge sort or insertion sort.\n\nCode:\n\nФункция ОбъединитьМассивы(ИсходныйМассив, НовыеЗначения)\n\t\n\tРезультат = Новый Массив;\n\t\n\t// Копируем новые значения, чтобы не менять исходный массив\n\tКопияНовых = Новый Массив;\n\tДля Каждого Значение Из НовыеЗначения Цикл\n\t\tКопияНовых.Добавить(Значение);\n\tКонецЦикла;\n\t\n\t// Сортировка копии новых значений (сортировка вставками)\n\tДля Индекс = 1 По КопияНовых.Количество() - 1 Цикл\n\t\tТекущее = КопияНовых[Индекс];\n\t\tПозиция = Индекс - 1;\n\t\tПока Позиция >= 0 И КопияНовых[Позиция] > Текущее Цикл\n\t\t\tКопияНовых[Позиция + 1] = КопияНовых[Позиция];\n\t\t\tПозиция = Позиция - 1;\n\t\tКонецЦикла;\n\t\tКопияНовых[Позиция + 1] = Текущее;\n\tКонецЦикла;\n\t\n\t// Слияние двух отсортированных массивов\n\tИндексА = 0;\n\tИндексБ = 0;\n\tПока ИндексА < ИсходныйМассив.Количество() И ИндексБ < КопияНовых.Количество() Цикл\n\t\tЕсли ИсходныйМассив[ИндексА] <= КопияНовых[ИндексБ] Тогда\n\t\t\tРезультат.Добавить(ИсходныйМассив[ИндексА]);\n\t\t\tИндексА = ИндексА + 1;\n\t\tИначе\n\t\t\tРезультат.Добавить(КопияНовых[ИндексБ]);\n\t\t\tИндексБ = ИндексБ + 1;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tПока ИндексА < ИсходныйМассив.Количество() Цикл\n\t\tРезультат.Добавить(ИсходныйМассив[ИндексА]);\n\t\tИндексА = ИндексА + 1;\n\tКонецЦикла;\n\t\n\tПока ИндексБ < КопияНовых.Количество() Цикл\n\t\tРезультат.Добавить(КопияНовых[ИндексБ]);\n\t\tИндексБ = ИндексБ + 1;\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n\nNote: 1C arrays index from 0. Actually yes, 1C arrays are 0-indexed. Correct.\n\nWait, insertion sort: for Индекс = 1, accessing КопияНовых[Индекс]. That's fine since arrays 0-indexed. Пока Позиция >= 0 — fine.\n\nOutput only code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 7.75,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:37:59",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "c1ccf9c74b3d6c9aa9a35fcac06026445e09e1c9926207c7fcf3adb446a13b81",
+        "most_common_count": 1,
+        "hashes": [
+          "c1ccf9c74b3d6c9aa9a35fcac06026445e09e1c9926207c7fcf3adb446a13b81"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 7.75
+    },
+    {
+      "task_id": "A11",
+      "task_name": "Рабочие дни между датами",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция КоличествоРабочихДней(НачалоПериода, КонецПериода, Праздники)\n\n\tЕсли НачалоПериода > КонецПериода Тогда\n\t\tВозврат 0;\n\tКонецЕсли;\n\n\t// Множество праздников, попавших в период и являющихся будними днями\n\tПраздникиВПериоде = Новый Соответствие;\n\tДля Каждого ДатаПраздника Из Праздники Цикл\n\t\tЕсли ДатаПраздника >= НачалоПериода И ДатаПраздника <= КонецПериода Тогда\n\t\t\tДеньНедели = ДеньНедели(ДатаПраздника);\n\t\t\tЕсли ДеньНедели <> 6 И ДеньНедели <> 7 Тогда\n\t\t\t\tПраздникиВПериоде.Вставить(НачалоДня(ДатаПраздника), Истина);\n\t\t\tКонецЕсли;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\n\tРабочихДней = 0;\n\tТекущаяДата = НачалоДня(НачалоПериода);\n\tДатаКонца = НачалоДня(КонецПериода);\n\n\tПока ТекущаяДата <= ДатаКонца Цикл\n\t\tДеньНедели = ДеньНедели(ТекущаяДата);\n\t\tЕсли ДеньНедели <> 6 И ДеньНедели <> 7 Тогда\n\t\t\tЕсли ПраздникиВПериоде.Получить(ТекущаяДата) = Неопределено Тогда\n\t\t\t\tРабочихДней = РабочихДней + 1;\n\t\t\tКонецЕсли;\n\t\tКонецЕсли;\n\t\tТекущаяДата = ДобавитьМесяц(ТекущаяДата, 0);\n\t\tТекущаяДата = ТекущаяДата + 86400;\n\tКонецЦикла;\n\n\tВозврат РабочихДней;\n\nКонецФункции\n```",
+          "response_hash": "96da0a1658abdc65d4aa0175a016ed153a2f548786b04a31808cebf235d48458",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants 1C code only, no explanations. Let me write a function.\n\nFunction: count working days between start and end inclusive, weekdays Mon-Fri, excluding holidays that fall in period on weekdays.\n\nReturn only code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 3.0,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:38:02",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "96da0a1658abdc65d4aa0175a016ed153a2f548786b04a31808cebf235d48458",
+        "most_common_count": 1,
+        "hashes": [
+          "96da0a1658abdc65d4aa0175a016ed153a2f548786b04a31808cebf235d48458"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 3.0
+    },
+    {
+      "task_id": "A12",
+      "task_name": "Убрать все вхождения значения",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция УдалитьЭлементыМассива(ИсходныйМассив, Значение) Экспорт\n\n\tРезультат = Новый Массив;\n\n\tДля Каждого Элемент Из ИсходныйМассив Цикл\n\t\tЕсли Элемент <> Значение Тогда\n\t\t\tРезультат.Добавить(Элемент);\n\t\tКонецЕсли;\n\tКонецЦикла;\n\n\tВозврат Результат;\n\nКонецФункции\n```",
+          "response_hash": "435e17f2dd98bd04da68761b1b9871fc788e82fb6485f74db63edc3a45171950",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "User wants only code, no explanations. Write a function in 1C.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 1.0,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:38:03",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "435e17f2dd98bd04da68761b1b9871fc788e82fb6485f74db63edc3a45171950",
+        "most_common_count": 1,
+        "hashes": [
+          "435e17f2dd98bd04da68761b1b9871fc788e82fb6485f74db63edc3a45171950"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 1.0
+    },
+    {
+      "task_id": "A13",
+      "task_name": "Максимальная сумма подмассива",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция МаксимальнаяСуммаПодмассива(Числа) Экспорт\n\tЕсли Числа = Неопределено Или Числа.Количество() = 0 Тогда\n\t\tВозврат 0;\n\tКонецЕсли;\n\t\n\tТекущаяСумма = Числа[0];\n\tМаксимум = Числа[0];\n\t\n\tДля Индекс = 1 По Числа.Количество() - 1 Цикл\n\t\tТекущаяСумма = Макс(Числа[Индекс], ТекущаяСумма + Числа[Индекс]);\n\t\tЕсли ТекущаяСумма > Максимум Тогда\n\t\t\tМаксимум = ТекущаяСумма;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tВозврат Максимум;\nКонецФункции\n```",
+          "response_hash": "0bdd6fe426df597f5c24162cb664df2ac2c6c859a301f9d248860d626f42177a",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 3.9530000000377186,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:38:07",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "0bdd6fe426df597f5c24162cb664df2ac2c6c859a301f9d248860d626f42177a",
+        "most_common_count": 1,
+        "hashes": [
+          "0bdd6fe426df597f5c24162cb664df2ac2c6c859a301f9d248860d626f42177a"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 3.953
+    },
+    {
+      "task_id": "A14",
+      "task_name": "Развернуть порядок слов",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```1c\nФункция ПеревернутьСлова(Строка)\n\t\n\tМассив = СтрРазделить(Строка, \" \", Ложь);\n\tЕсли Массив.Количество() = 0 Тогда\n\t\tВозврат \"\";\n\tКонецЕсли;\n\t\n\tРезультат = Новый Массив;\n\tДля Индекс = Массив.Количество() - 1 По 0 Цикл\n\t\tРезультат.Добавить(Массив[Индекс]);\n\tКонецЦикла;\n\t\n\tВозврат СтрСоединить(Результат, \" \");\n\t\nКонецФункции\n```",
+          "response_hash": "be7915c42ddf67ad449f2352d9a01b0dc70df82d441d08dfc7fbe842680d38e7",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants only code, no explanations. Simple task. Let me write a 1C function.\n\nNeed to handle multiple spaces. Use СтрРазделить(Строка, \" \", Ложь) - third parameter ВключатьПустые = Ложь by default, which skips empty strings. Then reverse.\n\nLet me write function.\n\nNote: СтрРазделить(str, \" \", Ложь) returns array without empty elements. Then reverse and join with \" \".\n\nLet me write:\n\n```1c\nФункция ПеревернутьСлова(Строка)\n    Массив = СтрРазделить(Строка, \" \", Ложь);\n    Результат = Новый Массив;\n    Для Индекс = Массив.Количество() - 1 По 0 Цикл\n        Результат.Добавить(Массив[Индекс]);\n    КонецЦикла;\n    Возврат СтрСоединить(Результат, \" \");\nКонецФункции\n```\n\nWait, loop from Количество()-1 По 0 — if array is empty, Количество()-1 = -1, loop from -1 to 0 won't execute (since -1 > 0 is false... actually По 0, -1 По 0, start > end, doesn't execute). Good.\n\nBut careful: \"Для Индекс = -1 По 0\" — start=-1, end=0, step +1, so it would iterate -1, 0! That's wrong because 0 <= -1 is false, condition start <= end: -1 <= 0 true! It would execute. Bad.\n\nBetter use Размер = Массив.Количество(); Если Размер = 0 Тогда Возврат \"\"; КонецЕсли;\n\nOr loop with step down. Let me use:\n\n```1c\nФункция ПеревернутьСлова(Строка)\n    Массив = СтрРазделить(Строка, \" \", Ложь);\n    Если Массив.Количество() = 0 Тогда\n        Возврат \"\";\n    КонецЕсли;\n    Результат = Новый Массив;\n    Для Индекс = Массив.Количество() - 1 По 0 Цикл\n        Результат.Добавить(Массив[Индекс]);\n    КонецЦикла;\n    Возврат СтрСоединить(Результат, \" \");\nКонецФункции\n```\n\nNow if array count >=1, Количество()-1 >= 0, loop down from that to 0 works. Good.\n\nReturn only code. Should I include the function only? Yes. Maybe add call example? User says return only code. I'll return function. Maybe demonstrate with a small test? Keep just function.\n\nActually the instruction \"Возвращайте ТОЛЬКО код без пояснений\". So just code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 3.827999999979511,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:38:11",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "be7915c42ddf67ad449f2352d9a01b0dc70df82d441d08dfc7fbe842680d38e7",
+        "most_common_count": 1,
+        "hashes": [
+          "be7915c42ddf67ad449f2352d9a01b0dc70df82d441d08dfc7fbe842680d38e7"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 3.828
+    },
+    {
+      "task_id": "A15",
+      "task_name": "Возведение в степень по модулю",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция СтепеньПоМодулю(Основание, Показатель, Модуль)\n\t\n\tЕсли Модуль = 1 Тогда\n\t\tВозврат 0;\n\tКонецЕсли;\n\t\n\tРезультат = 1;\n\tБаза = Основание % Модуль;\n\tТекПоказатель = Показатель;\n\t\n\tПока ТекПоказатель > 0 Цикл\n\t\t\n\t\tЕсли ТекПоказатель % 2 = 1 Тогда\n\t\t\tРезультат = (Результат * База) % Модуль;\n\t\tКонецЕсли;\n\t\t\n\t\tБаза = (База * База) % Модуль;\n\t\tТекПоказатель = Цел(ТекПоказатель / 2);\n\t\t\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "84f3ff1ff62fb05cada337071a6264180610114f4da0962930da1ed811e5f197",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "User wants code only, in 1C language, ready to execute. Modular exponentiation.\n\nLet me write a function using binary exponentiation with modulo at each step.\n\nNote 1C: % operator works for numbers. Let me write:\n\nФункция СтепеньПоМодулю(Основание, Показатель, Модуль)\n    Если Модуль = 1 Тогда\n        Возврат 0;\n    КонецЕсли;\n    Результат = 1;\n    База = Основание % Модуль;\n    ПоказательТек = Показатель;\n    Пока ПоказательТек > 0 Цикл\n        Если ПоказательТек % 2 = 1 Тогда\n            Результат = (Результат * База) % Модуль;\n        КонецЕсли;\n        База = (База * База) % Модуль;\n        ПоказательТек = Цел(ПоказательТек / 2);\n    КонецЦикла;\n    Возврат Результат;\nКонецФункции\n\nCheck: 2^10 mod 1000. Base=2, exp=10.\n- exp=10 even, base=4, exp=5\n- exp=5 odd: res=4, base=16, exp=2\n- exp=2 even, base=256, exp=1\n- exp=1 odd: res=4*256=1024%1000=24, base=256*256=65536%1000=536, exp=0\nres=24. Correct.\n\nReturn only code. I'll validate maybe. Just return code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 3.5939999999827705,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:38:15",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "84f3ff1ff62fb05cada337071a6264180610114f4da0962930da1ed811e5f197",
+        "most_common_count": 1,
+        "hashes": [
+          "84f3ff1ff62fb05cada337071a6264180610114f4da0962930da1ed811e5f197"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 3.594
+    },
+    {
+      "task_id": "A1",
+      "task_name": "Группировка таблицы значений",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция СгруппироватьТаблицуЗначений(ТаблицаЗначений, ИмяКолонкиГруппировки, ИмяЧисловойКолонки) Экспорт\n\n\tРезультат = Новый ТаблицаЗначений;\n\tРезультат.Колонки.Добавить(\"Значение\");\n\tРезультат.Колонки.Добавить(\"Сумма\");\n\n\tСтрокиПоЗначению = Новый Соответствие;\n\n\tДля Каждого СтрокаИсходная Из ТаблицаЗначений Цикл\n\t\tЗначениеГруппировки = СтрокаИсходная[ИмяКолонкиГруппировки];\n\t\tСуммируемоеЗначение = СтрокаИсходная[ИмяЧисловойКолонки];\n\n\t\tСтрокаРезультата = СтрокиПоЗначению.Получить(ЗначениеГруппировки);\n\t\tЕсли СтрокаРезультата = Неопределено Тогда\n\t\t\tСтрокаРезультата = Результат.Добавить();\n\t\t\tСтрокаРезультата.Значение = ЗначениеГруппировки;\n\t\t\tСтрокаРезультата.Сумма = 0;\n\t\t\tСтрокиПоЗначению.Вставить(ЗначениеГруппировки, СтрокаРезультата);\n\t\tКонецЕсли;\n\n\t\tСтрокаРезультата.Сумма = СтрокаРезультата.Сумма + СуммируемоеЗначение;\n\tКонецЦикла;\n\n\tВозврат Результат;\n\nКонецФункции\n```",
+          "response_hash": "4091c97ce0f2ea1d107703e6785e4de475751525b5c3eaac95c0c56eedbf3591",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 11.297000000020489,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:38:26",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "4091c97ce0f2ea1d107703e6785e4de475751525b5c3eaac95c0c56eedbf3591",
+        "most_common_count": 1,
+        "hashes": [
+          "4091c97ce0f2ea1d107703e6785e4de475751525b5c3eaac95c0c56eedbf3591"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 11.297
+    },
+    {
+      "task_id": "A2",
+      "task_name": "Уникальные элементы массива",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция УникальныеЭлементы(Массив)\n\n\tРезультат = Новый Массив;\n\tЕсли Массив = Неопределено Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\n\tКлючи = Новый Соответствие;\n\tЕстьНеопределено = Ложь;\n\n\tДля Каждого Элемент Из Массив Цикл\n\n\t\tЕсли Элемент = Неопределено Тогда\n\t\t\tЕсли Не ЕстьНеопределено Тогда\n\t\t\t\tЕстьНеопределено = Истина;\n\t\t\t\tРезультат.Добавить(Элемент);\n\t\t\tКонецЕсли;\n\t\t\tПродолжить;\n\t\tКонецЕсли;\n\n\t\tЕсли Ключи.Получить(Элемент) = Неопределено Тогда\n\t\t\tКлючи.Вставить(Элемент, Истина);\n\t\t\tРезультат.Добавить(Элемент);\n\t\tКонецЕсли;\n\n\tКонецЦикла;\n\n\tВозврат Результат;\n\nКонецФункции\n```",
+          "response_hash": "9e995530b5afc3d9253b9b9debe9314fca485b7328fcfd4561062b16df72563c",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 8.327999999979511,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:38:34",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "9e995530b5afc3d9253b9b9debe9314fca485b7328fcfd4561062b16df72563c",
+        "most_common_count": 1,
+        "hashes": [
+          "9e995530b5afc3d9253b9b9debe9314fca485b7328fcfd4561062b16df72563c"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 8.328
+    },
+    {
+      "task_id": "A3",
+      "task_name": "Объединение пересекающихся интервалов",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\n// Объединяет пересекающиеся и соприкасающиеся интервалы.\n// Параметры:\n//   Интервалы - Массив - массив интервалов, каждый интервал - массив из двух чисел [начало, конец].\n// Возвращаемое значение:\n//   Массив - массив непересекающихся интервалов, отсортированных по возрастанию начала.\nФункция ОбъединитьИнтервалы(Интервалы) Экспорт\n\t\n\tРезультат = Новый Массив;\n\tЕсли Интервалы.Количество() = 0 Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\t\n\t// Сортируем интервалы по началу (и концу) через таблицу значений\n\tТаблица = Новый ТаблицаЗначений;\n\tТаблица.Колонки.Добавить(\"Начало\");\n\tТаблица.Колонки.Добавить(\"Конец\");\n\t\n\tДля Каждого Интервал Из Интервалы Цикл\n\t\tСтрока = Таблица.Добавить();\n\t\tСтрока.Начало = Интервал[0];\n\t\tСтрока.Конец  = Интервал[1];\n\tКонецЦикла;\n\t\n\tТаблица.Сортировать(\"Начало, Конец\");\n\t\n\tТекНачало = Таблица[0].Начало;\n\tТекКонец  = Таблица[0].Конец;\n\t\n\tДля Индекс = 1 По Таблица.Количество() - 1 Цикл\n\t\tСтрока = Таблица[Индекс];\n\t\t\n\t\t// Пересекаются или соприкасаются\n\t\tЕсли Строка.Начало <= ТекКонец Тогда\n\t\t\tЕсли Строка.Конец > ТекКонец Тогда\n\t\t\t\tТекКонец = Строка.Конец;\n\t\t\tКонецЕсли;\n\t\tИначе\n\t\t\t// Разрыв - сохраняем текущий интервал\n\t\t\tЭлемент = Новый Массив;\n\t\t\tЭлемент.Добавить(ТекНачало);\n\t\t\tЭлемент.Добавить(ТекКонец);\n\t\t\tРезультат.Добавить(Элемент);\n\t\t\t\n\t\t\tТекНачало = Строка.Начало;\n\t\t\tТекКонец  = Строка.Конец;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\t// Сохраняем последний интервал\n\tЭлемент = Новый Массив;\n\tЭлемент.Добавить(ТекНачало);\n\tЭлемент.Добавить(ТекКонец);\n\tРезультат.Добавить(Элемент);\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "45631a7f2e6d0556567f8fa67af2c3b5c61bab02447b96848df5600c513bb0cf",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants only code. Let me write a function in 1C that merges intervals.\n\nNeed to sort intervals by start, then merge if next start <= current end.\n\nLet me write it.\n\nSince 1C doesn't have easy sort with comparator on arrays of arrays... Actually 1C has Сортировать? There's no built-in sort with comparator for arrays. We can build a value table? Or use a structure and sort via a table of values with Упорядочить. Actually ТаблицаЗначений has Сортировать(имяКолонки). Or use Массив.Сортировать() but that sorts by default comparison which for arrays... Arrays don't compare well.\n\nBetter: build array of pairs, sort manually (insertion sort) or use ТаблицаЗначений.\n\nLet me use ТаблицаЗначений for sorting:\n\n```\nФункция ОбъединитьИнтервалы(Интервалы)\n    Результат = Новый Массив;\n    Если Интервалы.Количество() = 0 Тогда\n        Возврат Результат;\n    КонецЕсли;\n    \n    Таблица = Новый ТаблицаЗначений;\n    Таблица.Колонки.Добавить(\"Начало\");\n    Таблица.Колонки.Добавить(\"Конец\");\n    Для Каждого Интервал Из Интервалы Цикл\n        Строка = Таблица.Добавить();\n        Строка.Начало = Интервал[0];\n        Строка.Конец = Интервал[1];\n    КонецЦикла;\n    Таблица.Сортировать(\"Начало, Конец\");\n    \n    ТекНачало = Таблица[0].Начало;\n    ТекКонец = Таблица[0].Конец;\n    Для Индекс = 1 По Таблица.Количество() - 1 Цикл\n        Строка = Таблица[Индекс];\n        Если Строка.Начало <= ТекКонец Тогда\n            Если Строка.Конец > ТекКонец Тогда\n                ТекКонец = Строка.Конец;\n            КонецЕсли;\n        Иначе\n            Результат.Добавить(МассивИзДвух(ТекНачало, ТекКонец));\n            ТекНачало = Строка.Начало;\n            ТекКонец = Строка.Конец;\n        КонецЕсли;\n    КонецЦикла;\n    Результат.Добавить(МассивИзДвух(ТекНачало, ТекКонец));\n    \n    Возврат Результат;\nКонецФункции\n```\n\nNeed helper to create array of two. Could inline: Новый Массив; М = Новый Массив; М.Добавить(ТекНачало); М.Добавить(ТекКонец);\n\nActually in 1C there's no array literal. Let me inline it.\n\nLet me write clean code. User wants only code, no explanations.\n\nLet me write a helper function or inline. I'll inline to keep simple, or add small helper.\n\nLet me produce final code.\n\nSorting \"Начало, Конец\" works in ТаблицаЗначений.Сортировать.\n\nFinal answer only code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 7.51600000000326,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:38:42",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "45631a7f2e6d0556567f8fa67af2c3b5c61bab02447b96848df5600c513bb0cf",
+        "most_common_count": 1,
+        "hashes": [
+          "45631a7f2e6d0556567f8fa67af2c3b5c61bab02447b96848df5600c513bb0cf"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 7.516
+    },
+    {
+      "task_id": "A4",
+      "task_name": "Скользящее среднее",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```1c\nФункция СкользящиеСредние(МассивЧисел, Окно) Экспорт\n\n\tРезультат = Новый Массив;\n\n\tЕсли Окно > МассивЧисел.Количество() Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\n\tСумма = 0;\n\tДля Смещение = 0 По Окно - 1 Цикл\n\t\tСумма = Сумма + МассивЧисел[Смещение];\n\tКонецЦикла;\n\tРезультат.Добавить(Сумма / Окно);\n\n\tДля Индекс = Окно По МассивЧисел.Количество() - 1 Цикл\n\t\tСумма = Сумма - МассивЧисел[Индекс - Окно] + МассивЧисел[Индекс];\n\t\tРезультат.Добавить(Сумма / Окно);\n\tКонецЦикла;\n\n\tВозврат Результат;\n\nКонецФункции\n```",
+          "response_hash": "8cfbe8f55342c77727d0394e006cf000a57f7ade38164f3561d4330187474540",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants 1C code only, no explanations. Sliding window average function.\n\nLet me write it.\n\nFunction should take array of numbers and window size, return array of averages.\n\nLet me write clean 1C code.\n\n```1c\nФункция СкользящиеСредние(МассивЧисел, Окно) Экспорт\n\n    Результат = Новый Массив;\n\n    Если Окно > МассивЧисел.Количество() Тогда\n        Возврат Результат;\n    КонецЕсли;\n\n    Для Индекс = 0 По МассивЧисел.Количество() - Окно Цикл\n        Сумма = 0;\n        Для Смещение = 0 По Окно - 1 Цикл\n            Сумма = Сумма + МассивЧисел[Индекс + Смещение];\n        КонецЦикла;\n        Результат.Добавить(Сумма / Окно);\n    КонецЦикла;\n\n    Возврат Результат;\n\nКонецФункции\n```\n\nNeed to handle window >= 1 (guaranteed). Empty array handled: if window > count return empty. Good.\n\nI could optimize with running sum, but simple is fine. Let me provide only code.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 2.7030000000377186,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:38:45",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "8cfbe8f55342c77727d0394e006cf000a57f7ade38164f3561d4330187474540",
+        "most_common_count": 1,
+        "hashes": [
+          "8cfbe8f55342c77727d0394e006cf000a57f7ade38164f3561d4330187474540"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 2.703
+    },
+    {
+      "task_id": "A5",
+      "task_name": "Частота слов",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция ПодсчитатьСлова(Текст) Экспорт\n\n\tРезультат = Новый Структура;\n\tЕсли ПустаяСтрока(Текст) Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\n\tЗнакиПрепинания = \".,;:!?()[]{}<>\"\"'/\\|@#$%^&*+=~`-\";\n\tОчищенный = Текст;\n\tДля Индекс = 1 По СтрДлина(ЗнакиПрепинания) Цикл\n\t\tОчищенный = СтрЗаменить(Очищенный, Сред(ЗнакиПрепинания, Индекс, 1), \" \");\n\tКонецЦикла;\n\tОчищенный = СтрЗаменить(Очищенный, Символы.ПС, \" \");\n\tОчищенный = СтрЗаменить(Очищенный, Символы.ВК, \" \");\n\tОчищенный = СтрЗаменить(Очищенный, Символы.Таб, \" \");\n\tОчищенный = СтрЗаменить(Очищенный, Символы.НПП, \" \");\n\n\tСлова = СтрРазделить(Очищенный, \" \", Ложь);\n\n\tДля Каждого Элемент Из Слова Цикл\n\t\tСлово = НРег(СокрЛП(Элемент));\n\t\tЕсли ПустаяСтрока(Слово) Тогда\n\t\t\tПродолжить;\n\t\tКонецЕсли;\n\t\tЕсли Результат.Свойство(Слово) Тогда\n\t\t\tРезультат[Слово] = Результат[Слово] + 1;\n\t\tИначе\n\t\t\tРезультат.Вставить(Слово, 1);\n\t\tКонецЕсли;\n\tКонецЦикла;\n\n\tВозврат Результат;\n\nКонецФункции\n```",
+          "response_hash": "14bc76d5835946e78b5964acb75127eec37811fef663d5f132ebd0899b5761c4",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 18.92199999996228,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:39:04",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "14bc76d5835946e78b5964acb75127eec37811fef663d5f132ebd0899b5761c4",
+        "most_common_count": 1,
+        "hashes": [
+          "14bc76d5835946e78b5964acb75127eec37811fef663d5f132ebd0899b5761c4"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 18.922
+    },
+    {
+      "task_id": "A6",
+      "task_name": "Расстояние Левенштейна",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция РасстояниеЛевенштейна(Строка1, Строка2) Экспорт\n\t\n\tДлина1 = СтрДлина(Строка1);\n\tДлина2 = СтрДлина(Строка2);\n\t\n\tЕсли Длина1 = 0 Тогда\n\t\tВозврат Длина2;\n\tКонецЕсли;\n\tЕсли Длина2 = 0 Тогда\n\t\tВозврат Длина1;\n\tКонецЕсли;\n\t\n\t// Предыдущая строка матрицы расстояний\n\tПредыдущая = Новый Массив(Длина2 + 1);\n\tДля j = 0 По Длина2 Цикл\n\t\tПредыдущая[j] = j;\n\tКонецЦикла;\n\t\n\tТекущая = Новый Массив(Длина2 + 1);\n\t\n\tДля i = 1 По Длина1 Цикл\n\t\t\n\t\tТекущая[0] = i;\n\t\tСимвол1 = Сред(Строка1, i, 1);\n\t\t\n\t\tДля j = 1 По Длина2 Цикл\n\t\t\tСимвол2 = Сред(Строка2, j, 1);\n\t\t\t\n\t\t\tЕсли Символ1 = Символ2 Тогда\n\t\t\t\tСтоимость = 0;\n\t\t\tИначе\n\t\t\t\tСтоимость = 1;\n\t\t\tКонецЕсли;\n\t\t\t\n\t\t\tУдаление   = Предыдущая[j] + 1;\n\t\t\tВставка    = Текущая[j - 1] + 1;\n\t\t\tЗамена     = Предыдущая[j - 1] + Стоимость;\n\t\t\t\n\t\t\tМинимум = Удаление;\n\t\t\tЕсли Вставка < Минимум Тогда\n\t\t\t\tМинимум = Вставка;\n\t\t\tКонецЕсли;\n\t\t\tЕсли Замена < Минимум Тогда\n\t\t\t\tМинимум = Замена;\n\t\t\tКонецЕсли;\n\t\t\t\n\t\t\tТекущая[j] = Минимум;\n\t\tКонецЦикла;\n\t\t\n\t\t// Перестановка строк\n\t\tДля j = 0 По Длина2 Цикл\n\t\t\tПредыдущая[j] = Текущая[j];\n\t\tКонецЦикла;\n\t\t\n\tКонецЦикла;\n\t\n\tВозврат Предыдущая[Длина2];\n\t\nКонецФункции\n```",
+          "response_hash": "737eb9e4815fe66a3a8b789a9441b741ddf9003d9387dcd9480bd92b90fa0386",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants a 1C function for Levenshtein distance. Return only code. Let me write it properly.\n\nNeed to handle strings as characters. In 1C, use StrLen, StrGet? Actually 1C has СтрДлина, Сред (Сред). Use СтрДлина and Сред(Строка, i, 1). Note 1C strings indexing is 1-based.\n\nImplement dynamic programming with two rows.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 3.625,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:39:07",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "737eb9e4815fe66a3a8b789a9441b741ddf9003d9387dcd9480bd92b90fa0386",
+        "most_common_count": 1,
+        "hashes": [
+          "737eb9e4815fe66a3a8b789a9441b741ddf9003d9387dcd9480bd92b90fa0386"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 3.625
+    },
+    {
+      "task_id": "A7",
+      "task_name": "RLE-сжатие строки",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```1c\nФункция RLEСжать(ИсходнаяСтрока) Экспорт\n    Результат = \"\";\n    ДлинаСтроки = СтрДлина(ИсходнаяСтрока);\n    Если ДлинаСтроки = 0 Тогда\n        Возврат Результат;\n    КонецЕсли;\n    \n    ТекущийСимвол = Сред(ИсходнаяСтрока, 1, 1);\n    Счетчик = 1;\n    \n    Для Индекс = 2 По ДлинаСтроки Цикл\n        Символ = Сред(ИсходнаяСтрока, Индекс, 1);\n        Если Символ = ТекущийСимвол Тогда\n            Счетчик = Счетчик + 1;\n        Иначе\n            Результат = Результат + ТекущийСимвол + Формат(Счетчик, \"ЧГ=0\");\n            ТекущийСимвол = Символ;\n            Счетчик = 1;\n        КонецЕсли;\n    КонецЦикла;\n    \n    Результат = Результат + ТекущийСимвол + Формат(Счетчик, \"ЧГ=0\");\n    \n    Возврат Результат;\nКонецФункции\n```",
+          "response_hash": "fc6ab1b0a410744f5c4c17f50c7871a46ec065c2fd845368114fb972a3fb3ea6",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "Simple task, just output code. No tools needed.\n\nRLE compression in 1C. Return only code.\n\nLet me write a function.\n\n```1c\nФункция RLEСжать(ИсходнаяСтрока) Экспорт\n    Результат = \"\";\n    ДлинаСтроки = СтрДлина(ИсходнаяСтрока);\n    Если ДлинаСтроки = 0 Тогда\n        Возврат Результат;\n    КонецЕсли;\n    \n    ТекущийСимвол = Сред(ИсходнаяСтрока, 1, 1);\n    Счетчик = 1;\n    \n    Для Индекс = 2 По ДлинаСтроки Цикл\n        Символ = Сред(ИсходнаяСтрока, Индекс, 1);\n        Если Символ = ТекущийСимвол Тогда\n            Счетчик = Счетчик + 1;\n        Иначе\n            Результат = Результат + ТекущийСимвол + Формат(Счетчик, \"ЧГ=0\");\n            ТекущийСимвол = Символ;\n            Счетчик = 1;\n        КонецЕсли;\n    КонецЦикла;\n    \n    Результат = Результат + ТекущийСимвол + Формат(Счетчик, \"ЧГ=0\");\n    \n    Возврат Результат;\nКонецФункции\n```\n\nNote: Формат with \"ЧГ=0\" to avoid thousand separators. Good.\n\nOutput only code per requirement.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 3.39000000001397,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:39:11",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "fc6ab1b0a410744f5c4c17f50c7871a46ec065c2fd845368114fb972a3fb3ea6",
+        "most_common_count": 1,
+        "hashes": [
+          "fc6ab1b0a410744f5c4c17f50c7871a46ec065c2fd845368114fb972a3fb3ea6"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 3.39
+    },
+    {
+      "task_id": "A8",
+      "task_name": "Проверка анаграмм",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция ЯвляютсяАнаграммами(Строка1, Строка2) Экспорт\n\t\n\tВозврат ПодготовитьСтроку(Строка1) = ПодготовитьСтроку(Строка2);\n\t\nКонецФункции\n\nФункция ПодготовитьСтроку(Знач Строка)\n\t\n\tСтрока = СтрЗаменить(Строка, \" \", \"\");\n\tСтрока = СтрЗаменить(Строка, Символ(9), \"\");\n\tСтрока = СтрЗаменить(Строка, Символ(10), \"\");\n\tСтрока = СтрЗаменить(Строка, Символ(13), \"\");\n\tСтрока = СтрЗаменить(Строка, Символ(160), \"\");\n\tСтрока = НРег(Строка);\n\t\n\tСимволы = Новый Массив;\n\tДля Индекс = 1 По СтрДлина(Строка) Цикл\n\t\tСимволы.Добавить(Сред(Строка, Индекс, 1));\n\tКонецЦикла;\n\t\n\tСимволы.Сортировать();\n\t\n\tВозврат СтрСоединить(Символы, \"\");\n\t\nКонецФункции\n```",
+          "response_hash": "f8d46e8734bf400a36c43349e668cbeb27427365dd5118b4e96c448e11a062a7",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants only code, no explanations. Let me write a function in 1C.\n\nNeed to normalize: remove spaces, lowercase. Compare sorted characters. Simplest: sort characters via array and compare.\n\nLet me write:\n\nФункция ЯвляютсяАнаграммами(Строка1, Строка2)\n    С1 = ПодготовитьСтроку(Строка1);\n    С2 = ПодготовитьСтроку(Строка2);\n    Возврат С1 = С2;\nКонецФункции\n\nФункция ПодготовитьСтроку(Знач Строка)\n    Строка = СтрЗаменить(Строка, \" \", \"\");\n    Строка = НРег(Строка);\n    Массив = Новый Массив;\n    Для Индекс = 1 По СтрДлина(Строка) Цикл\n        Массив.Добавить(Сред(Строка, Индекс, 1));\n    КонецЦикла;\n    Массив.Сортировать();\n    Возврат СтрСоединить(Массив, \"\");\nКонецФункции\n\nWait, \"пробелы не учитывать\" — only spaces or all whitespace? Let's handle spaces and also tabs/newlines maybe. Use СтрЗаменить for space, tab, line breaks. I'll remove common whitespace.\n\nActually better to remove all whitespace characters. Could iterate and skip characters that are whitespace. In 1C there's no easy isWhitespace. Use replacement of \" \", Символ(9), Символ(10), Символ(13), Символ(160) (nbsp).\n\nLet me keep simple but robust.\n\nReturn only code. The instruction says return only code without explanations. But I can put it in a code block? \"Возвращайте ТОЛЬКО код без пояснений\". I'll output code block.\n\nLet me validate with syntax checker? Not necessary but could. I'll just produce.\n\nСтрСоединить exists. Массив.Сортировать() exists. Good.\n\nNote Сортировать() sorts strings fine.\n\nLet me produce final.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 4.625,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:39:15",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "f8d46e8734bf400a36c43349e668cbeb27427365dd5118b4e96c448e11a062a7",
+        "most_common_count": 1,
+        "hashes": [
+          "f8d46e8734bf400a36c43349e668cbeb27427365dd5118b4e96c448e11a062a7"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 4.625
+    },
+    {
+      "task_id": "A9",
+      "task_name": "Простые числа до границы",
+      "model_id": "1c-naparnik-public-api",
+      "model_name": "1С:Напарник (public API)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.0,
+          "response": "```bsl\nФункция ПростыеЧислаДоГраницы(Граница) Экспорт\n\t\n\tРезультат = Новый Массив;\n\t\n\tЕсли Граница < 2 Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\t\n\t// Составное[Число] = Истина, если число составное\n\tСоставное = Новый Массив(Граница + 1);\n\tДля Инд = 0 По Граница Цикл\n\t\tСоставное[Инд] = Ложь;\n\tКонецЦикла;\n\t\n\tСоставное[0] = Истина;\n\tСоставное[1] = Истина;\n\t\n\tПредел = Цел(Корень(Граница));\n\t\n\tДля Число = 2 По Предел Цикл\n\t\tЕсли НЕ Составное[Число] Тогда\n\t\t\tКратное = Число * Число;\n\t\t\tПока Кратное <= Граница Цикл\n\t\t\t\tСоставное[Кратное] = Истина;\n\t\t\t\tКратное = Кратное + Число;\n\t\t\tКонецЦикла;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tДля Число = 2 По Граница Цикл\n\t\tЕсли НЕ Составное[Число] Тогда\n\t\t\tРезультат.Добавить(Число);\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```",
+          "response_hash": "f90fdf3ba15820bc746342c353b4b8e985609074afbdc34d7c7680cb0d9a579c",
+          "tokens_input": 0,
+          "tokens_output": 0,
+          "tokens_total": 0,
+          "tokens_reasoning": 0,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "The user wants 1C code implementing sieve of Eratosthenes returning array of primes up to bound. Return only code, no explanations.\n\nLet me write a function.\n\n```1c\nФункция ПростыеЧислаДоГраницы(Граница) Экспорт\n\t\n\tРезультат = Новый Массив;\n\tЕсли Граница < 2 Тогда\n\t\tВозврат Результат;\n\tКонецЕсли;\n\t\n\t// Массив-флаг: Индекс = число, значение = Истина если простое (кандидат)\n\tСоставное = Новый Массив(Граница + 1);\n\tДля i = 0 По Граница Цикл\n\t\tСоставное[i] = Ложь;\n\tКонецЦикла;\n\t\n\tСоставное[0] = Истина;\n\tСоставное[1] = Истина;\n\t\n\tДля i = 2 По Цел(Корень(Граница)) Цикл\n\t\tЕсли НЕ Составное[i] Тогда\n\t\t\tДля j = i * i По Граница Цикл\n\t\t\t\t... шаг i\n\t\t\tКонецЦикла;\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tДля i = 2 По Граница Цикл\n\t\tЕсли НЕ Составное[i] Тогда\n\t\t\tРезультат.Добавить(i);\n\t\tКонецЕсли;\n\tКонецЦикла;\n\t\n\tВозврат Результат;\n\t\nКонецФункции\n```\n\n1C Для doesn't support step directly. Need manual loop with j = i*i; Пока j <= Граница Цикл ... j = j + i.\n\nLet me write:\n\n```\n\tj = i * i;\n\tПока j <= Граница Цикл\n\t\tСоставное[j] = Истина;\n\t\tj = j + i;\n\tКонецЦикла;\n```\n\nNote: array indexing in 1C starts at 0. Новый Массив(Граница+1) gives indices 0..Граница. Good.\n\nКорень returns number, Цел rounds toward zero. Fine.\n\nLet me produce only code. Maybe wrap as function. The requirement \"Возвращайте ТОЛЬКО код без пояснений\". So just code block.\n\nLet me double-check \"Для i = 2 По Цел(Корень(Граница)) Цикл\" — if bound is 2, Корень(2)=1.41, Цел=1, loop doesn't execute, good.\n\nI'll output code only.",
+          "finish_reason": "stop",
+          "system_fingerprint": "public_api",
+          "cost_reported": null,
+          "elapsed_time": 5.782000000006519,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "",
+          "generated_at": "2026-12-04T23:39:21",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "f90fdf3ba15820bc746342c353b4b8e985609074afbdc34d7c7680cb0d9a579c",
+        "most_common_count": 1,
+        "hashes": [
+          "f90fdf3ba15820bc746342c353b4b8e985609074afbdc34d7c7680cb0d9a579c"
+        ]
+      },
+      "total_tokens": 0,
+      "total_cost": 0.0,
+      "avg_time": 5.782
+    }
+  ],
+  "total_tokens": 0,
+  "total_cost": 0.0,
+  "total_time": 0.0
+}

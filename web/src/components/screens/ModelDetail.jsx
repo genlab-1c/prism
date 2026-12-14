@@ -343,7 +343,7 @@ function Val({ v }) {
   return <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink-200)' }}>{typeof v === 'string' ? `"${v}"` : JSON.stringify(v)}</span>;
 }
 // Тест — одной строкой: статус · номер · аргументы → ожидание. Упавшие (из diag.failedIdx) подсвечены.
-function TestCases({ cases = [], failed = [], passed = null, total = null }) {
+export function TestCases({ cases = [], failed = [], passed = null, total = null }) {
   const fset = new Set(failed);
   const allPass = passed != null && total != null && passed === total;
   // «pass» уверенно, если failedIdx покрывает ВСЕ провалы (прошло + упало = всего) — тогда остальные точно зелёные

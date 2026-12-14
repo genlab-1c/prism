@@ -48,7 +48,10 @@ export default defineConfig({
   // дублировала архитектуру и лидерборд, а уникальное (таблица способностей и роадмап)
   // отвечает на тот же вопрос, что и границы. Старый адрес проиндексирован, поэтому
   // остаётся редиректом, а не 404.
-  redirects: { '/docs/status': '/docs/validity', '/docs/status/': '/docs/validity' },
+  redirects: {
+    '/docs/status': '/docs/validity',
+    '/docs/status/': '/docs/validity',
+  },
   integrations: [react(), sitemap()],
   markdown: { rehypePlugins: [rehypeTableScroll] },
   // Серверный рендер React берём из браузерной сборки, а не из Node-сборки. В Node-сборке

@@ -1,21 +1,49 @@
 ---
-// Документация — хаб: список разделов.
 import Base from '../../layouts/Base.astro';
+import { ResearchLibrary } from '../../components/ResearchLibrary.jsx';
+
 const base = import.meta.env.BASE_URL;
 const mods = import.meta.glob('../../content/md/*.md', { eager: true });
 const docs = Object.values(mods)
   .filter((m) => m.frontmatter.section === 'docs')
   .map((m) => ({ slug: m.frontmatter.slug, title: m.frontmatter.title }));
+
 ---
 
-<Base title="Документация" active="docs">
-  <main class="doc-main">
+<Base
+  title="Документация PRISM — запуск бенчмарка 1С и методика SMOP"
+  description="Установка и команды PRISM, оценка генерации кода 1С по SMOP, архитектура стенда, глоссарий и ограничения бенчмарка."
+  active="docs"
+>
+  <main class="doc-main doc-main--wide">
     <article class="prose">
-      <h1>Документация</h1>
-      <p>Как устроен PRISM — методика оценки, запуск, текущий статус и честные границы.</p>
-      <ul>
-        {docs.map((d) => <li><a href={`${base}docs/${d.slug}`}>{d.title}</a></li>)}
-      </ul>
+      <h1>Документация проекта</h1>
+      <p>Как устроен PRISM, как запустить бенчмарк и читать его результаты. Здесь же собраны независимые исследования по оценке ИИ в 1С и отчёты проекта.</p>
+
+      <nav aria-label="Содержание документации">
+        <ul class="doc-links">
+          {docs.map((d) => <li><a href={`${base}docs/${d.slug}/`}>{d.title}</a></li>)}
+          <li><a href={`${base}about/`}>О проекте</a></li>
+        </ul>
+      </nav>
+
+      <section id="research" aria-labelledby="docs-research-title">
+        <h2 id="docs-research-title">Исследования ИИ для 1С</h2>
+        <p>Курируемая коллекция научных публикаций, независимых экспериментов и практических исследований в области искусственного интеллекта для разработки на 1С, включая работы с использованием PRISM и методологии SMOP.</p>
+        <p class="research-permalink"><a href={`${base}research/`}>Открыть библиотеку исследований ИИ для 1С</a></p>
+        <ResearchLibrary client:only="react" embedded />
+      </section>
     </article>
   </main>
 </Base>
+
+<style>
+  .doc-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+  }
+
+  #research { scroll-margin-top: 110px; }
+  .research-permalink { font-size: var(--text-sm); }
+</style>

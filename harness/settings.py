@@ -59,6 +59,8 @@ class Credentials(BaseSettings):
     gigachat_scope: str | None = None
     yandex_api_key: str | None = None
     yandex_folder_id: str | None = None
+    onec_naparnik_api_key: str | None = None
+    taotoken_coding_api_key: str | None = None
     # Прокси по группам каналов (см. build_adapter): RU — отечественный (Yandex, GigaChat),
     # INTL — зарубежный (OpenRouter). Формат: http(s)://[user:pass@]host:port. Пусто — напрямую.
     prism_proxy_ru: str | None = None
