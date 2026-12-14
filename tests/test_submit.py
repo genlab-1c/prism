@@ -172,6 +172,10 @@ def test_submit_release_and_snapshot(tmp_path):
     data["audit"] = submit.snapshot(submit.load_tasks(release=data["release"]), data["release"])
     data["audit"]["generation_pinned"] = True
     auto.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="Версии протокола"):
+        submit.build_submission(auto, release=data["release"])
+    data["protocol_version"] = "1.5.0"
+    auto.write_text(json.dumps(data))
     path, sub = submit.build_submission(auto, release=data["release"])
     assert submit.verify_submission(path)["compatible"]
     sub["result"]["audit"]["scoring"] = {}

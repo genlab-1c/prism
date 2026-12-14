@@ -169,6 +169,8 @@ class L1Axis(BaseModel):
     )
     pre_check: dict | None = None  # сразу 0 в обход таблицы баллов (оси S, P)
     compile_check: dict | None = None  # S кат. A: вердикт «собирается» от движка исполнения
+    execution_only: bool = Field(default=False, strict=True)
+    min_sizes: int = Field(default=2, ge=2, strict=True)
     correctness_gate: CorrectnessGate | None = None  # O: ниже какого M оптимальность не меряем
     cpu_limit_s: int | None = Field(default=None, gt=0, strict=True)
     cluster_gap: int = Field(

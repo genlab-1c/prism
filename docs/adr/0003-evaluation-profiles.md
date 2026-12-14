@@ -64,7 +64,7 @@ generation:
 evaluation:
   environment_profile: atomic-2
   methodology: SMOP
-  protocol_version: "1.4.0"
+  protocol_version: "1.5.0"
   constitution_version: "1.3.0"
   hidden_tests: true
   audit: true

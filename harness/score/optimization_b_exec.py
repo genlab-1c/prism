@@ -53,8 +53,11 @@ def score_o_b_exec(
         perf = perf.model_dump()  # TaskPerf (из конвейера) → dict
     sizes = list(perf.get("sizes") or [])
     p_opt = float(perf.get("p_opt", 0.0))
-    if len(sizes) < 2:
-        return OptBExecResult(score=None, p_opt=p_opt, note="perf.sizes: нужно ≥2 размеров базы")
+    minimum = protocol.axes["O"].min_sizes
+    if len(sizes) < minimum:
+        return OptBExecResult(
+            score=None, p_opt=p_opt, note=f"perf.sizes: нужно ≥{minimum} размеров базы"
+        )
 
     count_mode = perf.get("count", "sdbl")
     scale = protocol.o_b_scoring_for(count_mode)

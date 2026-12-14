@@ -114,3 +114,34 @@ def test_profile_scope_for_worker_and_version_switch(monkeypatch):
             )
         assert runner.image_ref() == "old-id"
     assert current() is None
+
+
+def test_l1_versions_and_missing_measurement():
+    from types import SimpleNamespace
+
+    from harness.evaluation.orchestrate import Instruments, _score_optimization
+    from harness.score.metrics import evaluation_for
+    from harness.score.optimization_b_exec import score_o_b_exec
+
+    legacy, old = evaluation_for("prism-1.0-0626")
+    current, new = evaluation_for(RELEASE)
+    assert legacy == current
+    assert (old.version, old.axes["O"].min_sizes, old.axes["O"].execution_only) == (
+        "1.4.0",
+        2,
+        False,
+    )
+    assert (new.version, new.axes["O"].min_sizes, new.axes["O"].execution_only) == (
+        "1.5.0",
+        3,
+        True,
+    )
+    result = score_o_b_exec("", PRISM, {"sizes": [1, 2]}, new, PRISM, [])
+    assert result.score is None and "≥3" in result.note
+    for applicable, reason in [(False, "no_execution_profile"), (True, "missing_profile")]:
+        task = SimpleNamespace(category="B", perf=None, optimization_applicable=applicable)
+        score, detail = _score_optimization(task, "", new, PRISM, Instruments())
+        assert score is None and detail["unmeasured"] == reason
+    files = snapshot([], RELEASE)["scoring"]
+    assert "metrics/l1/1.5.0.yaml" in files
+    assert "metrics/smop_l1_auto.yaml" not in files

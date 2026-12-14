@@ -165,6 +165,16 @@ def _engine_check(code: str, work_dir: Path, instr: Instruments) -> str | None:
 def _score_optimization(
     task: Task, code: str, protocol: ProtocolL1, work_dir: Path, instr: Instruments
 ) -> tuple[int | None, dict]:
+    if task.category == "B" and protocol.axes["O"].execution_only and task.perf is None:
+        return None, {
+            "unmeasured": "missing_profile"
+            if task.optimization_applicable
+            else "no_execution_profile",
+            "leg": "O-исп-B",
+            "reason": "Нет обязательного профиля"
+            if task.optimization_applicable
+            else "O неприменима по условию задачи",
+        }
     if not task.optimization_applicable:
         diagnostic = {}
         if instr.diagnostics is not None:
