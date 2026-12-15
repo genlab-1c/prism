@@ -92,7 +92,10 @@ def test_doctor_selected_release(monkeypatch):
         raise ValueError(f"{profile.id}: неверная сборка")
 
     monkeypatch.setattr(preflight.onec, "verify_platform", verify)
+    monkeypatch.setenv("PRISM_CHECK_CONCURRENCY", "7")
     sections, verdict = preflight.doctor_sections("prism-1.1-1226")
+    assert verdict["execution"]["validation"] == {"value": 7, "source": "PRISM_CHECK_CONCURRENCY"}
+    assert verdict["execution"]["providers"]["naparnik"] == 1
     assert isinstance(verdict["logging"]["writable"], bool)
     assert "score_a" not in verdict
     assert not verdict["score_b"]

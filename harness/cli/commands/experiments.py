@@ -11,6 +11,7 @@ from harness.experiments import registry as reg
 from harness.experiments.lifecycle import execute, stop
 from harness.generate.usage.pricing import RUB_PER_USD
 from harness.schemas.logging import COMPONENTS, LEVELS
+from harness.settings import execution_settings, worker_limit
 from harness.utils import diagnostics as diag
 from harness.utils.diagnostic_files import read_records
 
@@ -35,8 +36,7 @@ def install(sub, ge):
     run.add_argument(
         "--score-concurrency",
         type=int,
-        default=2,
-        help="число параллельных проверок (по умолчанию 2)",
+        help="параллельность оценки из config/execution.yaml или окружения",
     )
     run.add_argument(
         "--runner",
@@ -76,6 +76,8 @@ def install(sub, ge):
         if name in ("experiments", "status"):
             p.add_argument("--release", help="фильтр по ID выпуска из prism releases")
         if name == "resume":
+            p.add_argument("--concurrency", type=int, help="потоки генерации при продолжении")
+            p.add_argument("--score-concurrency", type=int, help="потоки оценки при продолжении")
             p.add_argument(
                 "--yes", action="store_true", help="подтвердить продолжение эксперимента"
             )
@@ -103,7 +105,7 @@ def install(sub, ge):
         p.add_argument("--split", choices=holdout.SPLITS, default="open")
         p.set_defaults(func=dispatch)
     ge.add_argument("--yes", action="store_true", help="подтвердить запросы к API")
-    ge.set_defaults(score="later", score_concurrency=1, runner="docker")
+    ge.set_defaults(score="later", score_concurrency=None, runner="docker")
 
 
 def prepare(a):
@@ -115,11 +117,10 @@ def prepare(a):
         raise ValueError("Укажите --models или --mock")
     if a.mock and (a.models or a.openrouter_provider or a.metadata_max_tokens is not None):
         raise ValueError("--mock использует только модель mock/echo")
-    if (
-        a.score_concurrency < 1
-        or (a.concurrency is not None and a.concurrency < 1)
-        or a.retries < 0
-    ):
+    execution = execution_settings()
+    a.concurrency = worker_limit(execution, "generation", a.concurrency)[0]
+    a.score_concurrency = worker_limit(execution, "scoring", a.score_concurrency)[0]
+    if a.retries is not None and a.retries < 0:
         raise ValueError("Неверное число потоков или повторов запроса")
     if a.max_cost is not None and (not math.isfinite(a.max_cost) or a.max_cost <= 0):
         raise ValueError("--max-cost должен быть положительным числом в USD")
@@ -133,11 +134,11 @@ def prepare(a):
             a.mock,
             release=a.release,
             verbose=display,
+            concurrency=a.concurrency,
             progress_factory=GenerationProgress if display else None,
             log=_log if display else None,
         )
         generator.max_cost = a.max_cost
-        generator.concurrency = a.concurrency or 1
     else:
         generator = configured_runner(a, display=display)
     generator.show_details = getattr(a, "details", False)
@@ -184,6 +185,9 @@ def run(a):
             raise ValueError("Эксперимент уже запущен")
         if a.score:
             saved["score"] = a.score
+        # План хранит первоначальные лимиты. Ресурсы текущего запуска выбираем заново.
+        for key in ("concurrency", "score_concurrency"):
+            saved.pop(key)
         vars(a).update(saved)
         diag.bind(release=a.release)
         resume = path.stem

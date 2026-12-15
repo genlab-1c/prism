@@ -63,7 +63,7 @@ def _add_runtime_flags(parser: argparse.ArgumentParser) -> None:
         type=int,
         default=None,
         metavar="N",
-        help="параллельных прогонов (поверх env PRISM_CONCURRENCY; по умолчанию ≤4)",
+        help="параллельных прогонов (поверх ENV и config/execution.yaml)",
     )
     parser.add_argument(
         "--runner",
@@ -135,7 +135,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--concurrency",
         type=int,
         default=None,
-        help="параллельных пар задача×модель (по умолчанию из params.yaml)",
+        help="параллельных пар задача×модель (по умолчанию из config/execution.yaml или ENV)",
     )
     ge.add_argument(
         "--max-cost",

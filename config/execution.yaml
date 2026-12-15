@@ -1,0 +1,10 @@
+# Лимиты на один процесс PRISM. Не входят в условия генерации.
+concurrency:
+  generation: 4
+  scoring: 2
+  validation: 2
+
+# Дополнительный предел внутри общего пула генерации по адаптеру.
+providers:
+  naparnik:
+    concurrency: 1

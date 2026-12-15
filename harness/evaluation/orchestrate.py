@@ -359,7 +359,9 @@ def run(
     task_ids: set[str] | None = None,
     event_path: Path | None = None,
     progress_factory=None,
+    concurrency: int | None = None,
 ) -> dict:
+    workers = evaluation_workers(concurrency)
     if event_path and holdout.current() != "open":
         holdout.inside(holdout.storage(PRISM) / "results", event_path)
     if event_path and event_path.exists() and event_path.samefile(experiment_path):
@@ -533,7 +535,6 @@ def run(
                 }
         if progress:
             progress.set_phase("Оценивание решений")
-        workers = evaluation_workers()
         if workers > 1 and len(records) > 1:
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 scored = list(pool.map(in_worker(evaluate), records))

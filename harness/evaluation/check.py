@@ -42,7 +42,7 @@ from harness.score.optimization_exec import score_o_exec
 from harness.score.platform import score_p_onec
 from harness.score.quality import SCORER_TO_AXIS
 from harness.score.syntax import score_s, score_s_onec
-from harness.settings import evaluation_workers
+from harness.settings import execution_settings, worker_limit
 from harness.utils.diagnostics import log
 
 # Якорная проверка оси O (кат. A): baseline мерится лишь на «медленный», точное число не нужно —
@@ -61,10 +61,12 @@ def run_checks(
     *,
     static: bool = False,
     controls: bool = False,
+    concurrency: int | None = None,
     progress=None,
 ) -> tuple[list[Section], bool]:
     """Сначала контракты и пакеты. К исполнению переходим только после успешной проверки."""
-    log.debug("check_controls" if controls else "check_packages")
+    workers = worker_limit(execution_settings(), "validation", concurrency)[0]
+    log.debug("check_controls" if controls else "check_packages", extra={"check_workers": workers})
     if static and controls:
         raise ValueError("Нельзя запускать контроли при статической проверке")
     try:
@@ -105,11 +107,11 @@ def run_checks(
                         section["items"].append(("ok", f"{environment.id}: 1С {facts['build']}"))
             with activate(environment, facts["image_id"] if facts else None):
                 if controls:
-                    sections.append(_check_controls(chosen))
+                    sections.append(_check_controls(chosen, workers))
                 else:
                     sections.extend(
                         [
-                            _check_canonicals(chosen, proto, progress),
+                            _check_canonicals(chosen, proto, progress, workers),
                             _check_instruments(categories),
                         ]
                     )
@@ -124,7 +126,7 @@ def _lock_label(value: bool | None) -> str:
     return {True: "да", False: "нет", None: "нет данных"}[value]
 
 
-def _check_controls(tasks) -> Section:
+def _check_controls(tasks, workers=None) -> Section:
     items: list[Item] = []
     section = {"title": "Контрольные решения", "items": items}
     plans = []
@@ -141,36 +143,48 @@ def _check_controls(tasks) -> Section:
         items.append(("fail", onec.unavailable_reason()))
         return section
     with tempfile.TemporaryDirectory(prefix="prism_controls_", ignore_cleanup_errors=True) as work:
-        for task, plan in plans:
-            for name, expected in plan.passed.items():
-                source = task.dir / "controls" / name
-                run = onec.run_candidate(
-                    source.read_text(encoding="utf-8-sig"),
-                    task.dir,
-                    Path(work) / task.id / source.stem,
-                    task.entry_point_patterns,
+
+        def evaluate(job):
+            task, plan, name, expected = job
+            source = task.dir / "controls" / name
+            run = onec.run_candidate(
+                source.read_text(encoding="utf-8-sig"),
+                task.dir,
+                Path(work) / task.id / source.stem,
+                task.entry_point_patterns,
+            )
+            faults = plan.platform_error_tests.get(name, 0)
+            valid = (
+                run.status == "ok"
+                and not run.compile_error_lines
+                and (faults > 0 or not run.platform_errors)
+                and run.platform_error_tests == faults
+                and (run.passed, run.total) == (expected, plan.total)
+            )
+            text = (
+                f"{task.id} · {name} · {run.passed}/{run.total}, ожидалось {expected}/{plan.total}"
+            )
+            if name in plan.lock_before_read:
+                expected_lock = plan.lock_before_read[name]
+                valid = valid and run.lock_before_read is expected_lock
+                text += (
+                    f" · блокировка до чтения: {_lock_label(run.lock_before_read)},"
+                    f" ожидалось {_lock_label(expected_lock)}"
                 )
-                faults = plan.platform_error_tests.get(name, 0)
-                valid = (
-                    run.status == "ok"
-                    and not run.compile_error_lines
-                    and (faults > 0 or not run.platform_errors)
-                    and run.platform_error_tests == faults
-                    and (run.passed, run.total) == (expected, plan.total)
-                )
-                text = f"{task.id} · {name} · {run.passed}/{run.total}, ожидалось {expected}/{plan.total}"
-                if name in plan.lock_before_read:
-                    expected_lock = plan.lock_before_read[name]
-                    valid = valid and run.lock_before_read is expected_lock
-                    text += (
-                        f" · блокировка до чтения: {_lock_label(run.lock_before_read)},"
-                        f" ожидалось {_lock_label(expected_lock)}"
-                    )
-                if faults or run.platform_error_tests:
-                    text += f" · ошибок платформы {run.platform_error_tests}, ожидалось {faults}"
-                if not valid:
-                    text += f" · {run.status} · {(run.infra_detail or run.log or str(run.platform_errors))[:160]}"
-                items.append(("ok" if valid else "fail", text))
+            if faults or run.platform_error_tests:
+                text += f" · ошибок платформы {run.platform_error_tests}, ожидалось {faults}"
+            if not valid:
+                text += f" · {run.status} · {(run.infra_detail or run.log or str(run.platform_errors))[:160]}"
+            return ("ok" if valid else "fail", text)
+
+        jobs = (
+            (task, plan, name, expected)
+            for task, plan in plans
+            for name, expected in plan.passed.items()
+        )
+        workers = workers or worker_limit(execution_settings(), "validation")[0]
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            items.extend(pool.map(in_worker(evaluate), jobs))
     return section
 
 
@@ -334,9 +348,9 @@ def _check_task_b(t) -> list[Item]:
 # ── 3. когерентность эталонов (эталон проходит свои тесты) ────────────────────
 
 
-def _check_canonicals(selected, proto: ProtocolL1, progress=None) -> Section:
+def _check_canonicals(selected, proto: ProtocolL1, progress=None, workers=None) -> Section:
     with tempfile.TemporaryDirectory(prefix="prism_check_", ignore_cleanup_errors=True) as work:
-        return _run_canonicals(selected, proto, Path(work), progress)
+        return _run_canonicals(selected, proto, Path(work), progress, workers)
 
 
 def _anchor_limit(proto: ProtocolL1, count: str) -> int:
@@ -345,12 +359,14 @@ def _anchor_limit(proto: ProtocolL1, count: str) -> int:
     return 4 if limit is None else limit
 
 
-def _run_canonicals(selected, proto: ProtocolL1, work: Path, progress=None) -> Section:
+def _run_canonicals(
+    selected, proto: ProtocolL1, work: Path, progress=None, workers=None
+) -> Section:
     tasks = [t for t in selected if t.canonical and t.testable]
     tasks_a = [t for t in tasks if t.category == "A"]
     tasks_b = [t for t in tasks if t.category == "B"]
     items: list[Item] = []
-    workers = evaluation_workers()
+    workers = workers or worker_limit(execution_settings(), "validation")[0]
     runner = get_runner() if tasks_a else None
     if runner is not None and not runner.available():
         items.append(("skip", f"кат. A: пропуск (M — гейт): {runner.unavailable_reason()}"))

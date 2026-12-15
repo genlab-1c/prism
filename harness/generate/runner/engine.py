@@ -116,9 +116,14 @@ class GenerationRunner:
         self.models = models if models is not None else gen.models
         self.params = params if params is not None else gen.params
         self.prompts = gen.prompts
-        self.concurrency = concurrency or int(self.params.get("concurrency", 4))
+        from harness.settings import execution_settings, worker_limit
+
+        execution = execution_settings()
+        self.concurrency = worker_limit(execution, "generation", concurrency)[0]
         # лимиты параллелизма на канал доступа (GigaChat/Yandex строже облака)
-        self._provider_limits: dict[str, int] = dict(self.params.get("provider_concurrency", {}))
+        self._provider_limits: dict[str, int] = {
+            key: provider.concurrency for key, provider in execution.providers.items()
+        }
         self._sems: dict[str, threading.Semaphore] = {
             name: threading.Semaphore(n) for name, n in self._provider_limits.items()
         }
@@ -394,7 +399,7 @@ class GenerationRunner:
             self._observer = observer
             try:
                 with events if events is not None else nullcontext():
-                    with ThreadPoolExecutor(max_workers=max(1, self.concurrency)) as pool:
+                    with ThreadPoolExecutor(max_workers=self.concurrency) as pool:
                         for pkey, tr in pool.map(lambda p: work(*p), pending):
                             if tr is not None:
                                 results[pkey] = tr

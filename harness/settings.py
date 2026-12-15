@@ -20,12 +20,24 @@ from pydantic import ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from harness import PRISM
+from harness.schemas.execution import Execution
 from harness.schemas.logging import LoggingSettings
 from harness.utils.yaml import read_yaml, validation_issues
 
 # .env ищем рядом с репозиторием (harness/ → корень), а не от CWD — чтобы подхват
 # работал из любого рабочего каталога.
 _ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+
+
+_VARIABLES = {
+    "generation": "PRISM_GENERATION_CONCURRENCY",
+    "scoring": "PRISM_SCORE_CONCURRENCY",
+    "validation": "PRISM_CHECK_CONCURRENCY",
+}
+
+
+def execution_settings(root: Path = PRISM) -> Execution:
+    return _load_config(root / "config/execution.yaml", Execution)
 
 
 def logging_settings(root: Path = PRISM) -> LoggingSettings:
@@ -45,12 +57,26 @@ def _load_config(path: Path, schema, *, level=""):
         raise ValueError(f"{path}: {exc}") from None
 
 
-def evaluation_workers() -> int:
-    """Общий лимит для оценивания и проверки эталонов. По умолчанию до четырёх."""
-    value = os.environ.get("PRISM_CONCURRENCY", "")
-    if value.isdecimal() and int(value) > 0:
-        return int(value)
-    return min(4, os.cpu_count() or 1)
+def worker_limit(config: Execution, stage: str, override: int | None = None) -> tuple[int, str]:
+    """Приоритет CLI, профильная ENV, прежняя ENV оценки и проверки, затем YAML."""
+    if override is not None:
+        if type(override) is not int or override < 1:
+            raise ValueError(f"{stage}: ожидается положительное число потоков")
+        return override, "CLI"
+    keys = [_VARIABLES[stage]]
+    if stage != "generation":
+        keys.append("PRISM_CONCURRENCY")
+    for key in keys:
+        raw = os.getenv(key, "").strip()
+        if raw:
+            if not raw.isdecimal() or int(raw) < 1:
+                raise ValueError(f"{key}: ожидается целое число больше нуля")
+            return int(raw), key
+    return getattr(config.concurrency, stage), "config/execution.yaml"
+
+
+def evaluation_workers(override: int | None = None) -> int:
+    return worker_limit(execution_settings(), "scoring", override)[0]
 
 
 def load_runtime_env() -> None:

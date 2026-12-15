@@ -38,6 +38,7 @@ def build_mock_runner(
     mode: str = "canonical",
     *,
     verbose: bool = True,
+    concurrency: int | None = None,
     release: str | None = None,
     progress_factory=None,
     log=None,
@@ -61,6 +62,7 @@ def build_mock_runner(
         params=params,
         pricing=pricing,
         verbose=verbose,
+        concurrency=concurrency,
         progress_factory=progress_factory,
         log=log,
     )

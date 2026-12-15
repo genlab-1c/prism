@@ -182,6 +182,13 @@ def inspect_run(path, *, details=False):
             cost_rub=round(cost * data.get("rub_per_usd", RUB_PER_USD), 5),
         ),
     )
+    execution = folder / "execution"
+    if managed and execution.is_file() and not execution.is_symlink():
+        settings = read(execution)
+        summary["execution"] = {
+            key: settings[key]
+            for key in ("generation_concurrency", "score_concurrency", "score_mode")
+        }
     if details:
         summary.update(attempts=attempts, ranking=ranking(result))
     return summary
