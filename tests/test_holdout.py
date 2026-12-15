@@ -239,7 +239,17 @@ def test_public_projection_and_equal_task_weights():
         tid: SimpleNamespace(id=tid, category="B", optimization_applicable=True)
         for tid in sections["all"]
     }
+    experiment["task_results"][0]["runs"][0]["api_requests"] = [
+        {"status": 200, "quantization": "FP8"},
+        {"status": 200, "quantization": "private-id"},
+        {"status": 503, "quantization": "fp4"},
+    ]
+    experiment["task_results"][0]["runs"][0]["reasoning_effort"] = "medium"
+    experiment["task_results"][-1]["runs"][1]["reasoning_effort"] = "private-id"
     (row,) = aggregate(experiment, result, models, sections, tasks, const)
+    assert row["reasoning_efforts"] == {"medium": 1, "unknown": 5}
+    assert row["requested_quantization"] is None
+    assert row["quantization_by_request"] == {"fp8": 1, "unknown": 1}
     assert row["all"]["scores"]["Q"] == 5
     assert row["open"]["scores"]["Q"] == 7.5
     assert row["all"]["cost_usd"] == 0.3
@@ -331,17 +341,37 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
     with holdout.session("all"):
         audit.update(publish.snapshot(tasks, RELEASE))
     assert audit["holdout_sha256"] == digest
-    monkeypatch.setattr(
-        publish,
-        "load_generation",
-        lambda: SimpleNamespace(models={"example": SimpleNamespace(id="fake/provider")}),
-    )
-    audit["planned_runs"] = {"example": 1}
+
+    def select_model(key, mid):
+        params = dict(temperature=0.1, max_tokens=65536)
+        identity = dict(provider="direct", id=mid)
+        entry = SimpleNamespace(
+            **identity, model_key=key, capabilities=["tools"], route_snapshot=lambda: identity
+        )
+        config = SimpleNamespace(
+            models={key: entry}, profiles={RELEASE: {"model_params": {key: params}}}
+        )
+        monkeypatch.setattr(publish, "load_generation", lambda: config)
+        audit["planned_runs"] = {key: 2}
+        audit["generation_routes"] = {
+            key: dict(**identity, **params, capabilities=entry.capabilities)
+        }
+
+    select_model("example", "fake/provider")
     scores[0]["runs"][0]["response_hash"] = raw[0]["runs"][0]["response_hash"]
     for row in raw + scores:
         row["model_id"] = "fake/provider"
+        row["runs"][0]["outcome"] = "solution"
+        row["runs"].append(dict(row["runs"][0], run_index=1))
     source.write_text(json.dumps(dict(**record, experiment_name="demo", task_results=raw)))
     path.write_text(json.dumps(result))
+    route = audit["generation_routes"]["example"]
+    route["temperature"] = 1
+    source.write_text(json.dumps(dict(**record, experiment_name="demo", task_results=raw)))
+    with pytest.raises(ValueError, match="маршрут"):
+        publish.publish(path, dry_run=False)
+    route["temperature"] = 0.1
+    source.write_text(json.dumps(dict(**record, experiment_name="demo", task_results=raw)))
     run = scores[-1]["runs"][0]
     for field in ("constitution_version", "protocol_version"):
         path.write_text(json.dumps(result | {field: "0.0.0"}))
@@ -369,8 +399,23 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
     assert not any(
         token in out.read_text() for token in ("hidden", "fake/provider", "prompt", "response_hash")
     )
-    with pytest.raises(FileExistsError):
+    assert publish.publish(path, dry_run=False) == payload
+    audit["planned_runs"] = {"example": 1}
+    source.write_text(json.dumps(dict(**record, experiment_name="demo", task_results=raw)))
+    with pytest.raises(ValueError, match="два испытания"):
         publish.publish(path, dry_run=False)
+    assert json.loads(out.read_text()) == payload
+    select_model("second", "another/provider")
+    for row in raw + scores:
+        row["model_id"] = "another/provider"
+    source2 = base / "second.json"
+    path2 = base / "auto" / "second_auto_l1.json"
+    source2.write_text(json.dumps(dict(**record, experiment_name="second", task_results=raw)))
+    path2.write_text(json.dumps(result | {"experiment_id": "second"}))
+    updated = publish.publish(path2, dry_run=False)
+    assert [row["model"] for row in updated["models"]] == ["example", "second"]
+    assert updated["revision"] != payload["revision"]
+    assert "another/provider" not in out.read_text()
 
 
 @pytest.mark.parametrize("split", ["holdout", "all"])

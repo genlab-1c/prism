@@ -203,11 +203,24 @@ def _report_details(result, experiment_path, full):
 
 def _print_one_leaderboard(board, full: bool) -> None:
     console.print(f"  {board.name} · {board.info}", style="bold", markup=False)
+    if board.publication:
+        data = board.publication
+        console.print(
+            f"  SMOP {data['constitution_version']} · L1 {data['protocol_version']}", markup=False
+        )
     if board.path:
         console.print(f"  {board.path.name}", style="dim", markup=False)
     table = ranked_table(board.ranking, pilot=board.pilot)
     if table is not None:
         output(console, table)
+    if board.publication:
+        for item in board.publication["models"]:
+            values = item["all"]
+            if "solutions" in values:
+                console.print(
+                    f"  {item['model']} · испытаний {values['attempts']} · ответов {values['solutions']} · отказов {values['refused']} · лимит без кода {values['token_limit']} · решено {values['solved']} · принято {values['accepted']}",
+                    markup=False,
+                )
     if board.record is not None:
         result = board.record
         path = generation_path(
@@ -238,6 +251,8 @@ def leaderboard_report(
                 pilot=board.pilot,
                 ranking=[dict(model=m, scores=s, attempts=n) for m, s, n in board.ranking],
             )
+            if board.publication:
+                row["publication"] = board.publication
             if board.path:
                 row["source"] = board.path.name
             if full and board.record is not None:

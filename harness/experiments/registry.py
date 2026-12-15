@@ -187,6 +187,9 @@ def inspect_run(path, *, details=False):
             cost_rub=round(cost * data.get("rub_per_usd", RUB_PER_USD), 5),
         ),
     )
+    from harness.evaluation.inference import audit_routes
+
+    routes = audit_routes({**data, "task_results": list(pairs.values())})
     execution = folder / "execution"
     if managed and execution.is_file() and not execution.is_symlink():
         settings = read(execution)
@@ -194,6 +197,8 @@ def inspect_run(path, *, details=False):
             key: settings[key]
             for key in ("generation_concurrency", "score_concurrency", "score_mode")
         }
+    if routes:
+        summary["inference_audit"] = routes
     if details:
         summary.update(attempts=attempts, ranking=ranking(result))
     return summary

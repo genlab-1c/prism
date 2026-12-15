@@ -561,6 +561,8 @@ def run(
             progress.start(rec)
         result = _score_rec(rec)
         result["run"]["runtime"] = runtime
+        if outcome := rec["r"].get("outcome"):
+            result["run"]["outcome"] = outcome
         for axis in "SMOP":
             if axis in result["run"]["scores"] and result["run"]["scores"][axis] is None:
                 detail = result["run"].get("detail", {}).get(axis, {})
