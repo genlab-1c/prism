@@ -24,6 +24,7 @@ from harness import PRISM
 from harness.bank import holdout, releases
 from harness.bank.tasks import load_tasks
 from harness.evaluation.results import latest_auto
+from harness.experiments.paths import generation_path
 from harness.stats.leaderboard import (
     combined_summaries,
     display_score,
@@ -362,7 +363,9 @@ def render_badges(results=None) -> str:
     for r in (res_a, res_b):
         if not r:
             continue
-        exp = PRISM / "results" / f"{r['experiment_id']}.json"
+        exp = generation_path(
+            PRISM / "results", releases.defaults().legacy_release, r["experiment_id"]
+        )
         if exp.exists():
             data = json.loads(exp.read_text(encoding="utf-8"))
             gens += sum(len(group["runs"]) for group in data["task_results"])

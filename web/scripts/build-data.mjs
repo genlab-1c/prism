@@ -2,7 +2,7 @@
    PRISM web — сборка данных лидерборда + генераций.
    Источник правды — results/ бенчмарка. Здесь только проекция:
      · results/auto/<release>/*_auto_l1.json    → оценки S/M/O/P/Q
-     · results/experiment_*.json      → код, который писали модели
+     · results/archive/<release>/experiment_*.json      → код, который писали модели
      · generation/{models,pricing}.yaml → имя, вендор, цена
    На выходе (всё статическое, бэкенда нет):
      · src/data/leaderboard.json          — таблица (грузится сразу)
@@ -56,7 +56,11 @@ const vendorName = (v) => VENDOR[v] || (v ? v[0].toUpperCase() + v.slice(1) : ''
 const findFile = (dir, prefix, suffix) =>
   fs.readdirSync(dir).find((f) => f.startsWith(prefix) && f.endsWith(suffix));
 const autoFile = (cat) => findFile(AUTO, `experiment_${cat}_`, '_auto_l1.json');
-const expFile = (cat) => autoFile(cat).replace('_auto_l1.json', '.json');
+const expFile = (cat) => {
+  const name = autoFile(cat).replace('_auto_l1.json', '.json');
+  const archived = path.join('archive', legacy, name);
+  return fs.existsSync(path.join(RESULTS, archived)) ? archived : name;
+};
 
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);

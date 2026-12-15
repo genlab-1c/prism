@@ -273,7 +273,7 @@ def build_parser() -> argparse.ArgumentParser:
             "пары последнего --models, а .parts хранят полный набор. Команда приводит json\n"
             "к полному составу с диска (источник правды — .parts).\n\n"
             "Пример:\n"
-            "  prism rebuild experiment_A_20260617_031633"
+            "  prism rebuild ИМЯ_ЭКСПЕРИМЕНТА"
         ),
     )
     rb.add_argument("experiment", help="имя эксперимента или путь к experiment_*.json / *.parts")
@@ -615,6 +615,17 @@ def main(argv: list[str] | None = None) -> int:
             if not args.category:
                 raise ValueError("Для этого выпуска укажите --category A или B")
         with holdout.session(split):
+            if split == "open" and args.command in ("score", "audit", "submit"):
+                from harness.experiments.paths import archived_input
+
+                field = "generations" if args.command == "submit" else "experiment"
+                if original := getattr(args, field, None):
+                    resolved = archived_input(
+                        holdout.storage() / "results",
+                        Path(original),
+                        releases.defaults().legacy_release,
+                    )
+                    setattr(args, field, resolved)
             source = getattr(args, "experiment", None)
             if (
                 args.command == "score"

@@ -20,6 +20,7 @@ from harness.evaluation.protocol import summarize
 from harness.evaluation.results import auto_directory
 from harness.evaluation.store import save_result
 from harness.execute.runner import get_runner
+from harness.experiments.paths import generation_path
 from harness.generate.config import load_generation
 from harness.stats.leaderboard import display_score, groups_by_model, ranked_models
 
@@ -209,7 +210,9 @@ def _print_one_leaderboard(board, full: bool) -> None:
         output(console, table)
     if board.record is not None:
         result = board.record
-        path = holdout.storage(PRISM) / "results" / f"{result['experiment_id']}.json"
+        path = generation_path(
+            holdout.storage(PRISM) / "results", release_of(result), result["experiment_id"]
+        )
         _report_details(result, path, full)
 
 

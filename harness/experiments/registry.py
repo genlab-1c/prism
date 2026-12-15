@@ -7,6 +7,7 @@ from hashlib import sha256
 from harness.bank import holdout
 from harness.evaluation.orchestrate import release_of
 from harness.evaluation.results import auto_path
+from harness.experiments import paths
 from harness.generate.usage.pricing import RUB_PER_USD
 from harness.stats.leaderboard import ranked_models
 
@@ -24,7 +25,9 @@ def short(name):
 
 
 def summaries():
-    return sorted((p for p in root().glob("experiment_*.json") if p.is_file()), reverse=True)
+    return sorted(
+        (p for p in paths.summaries(root()) if p.is_file()), key=lambda p: p.name, reverse=True
+    )
 
 
 def find(key):

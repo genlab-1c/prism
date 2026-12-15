@@ -3,6 +3,7 @@
 import json
 
 from harness import PRISM
+from harness.experiments.paths import generation_path
 
 
 def published_usage(release, root=PRISM):
@@ -13,7 +14,7 @@ def published_usage(release, root=PRISM):
     data = json.loads(path.read_text(encoding="utf-8"))
     totals = dict(tokens=0, measured=0, attempts=0)
     for experiment in data["experiments"]:
-        source = directory / f"{experiment}.json"
+        source = generation_path(directory, release, experiment)
         if not source.is_file():
             return dict(billing=data["billing"], saved=None)
         raw = json.loads(source.read_text(encoding="utf-8"))

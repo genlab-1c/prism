@@ -5,6 +5,8 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
+from harness.experiments.paths import summaries
+
 
 def record_release(record: dict, legacy: str) -> str:
     """Выпуск записи; архивные эксперименты A/B созданы до появления манифестов."""
@@ -69,7 +71,11 @@ def latest_experiment(
     directory: Path, category: str, release: str, legacy: str, *, split: str = "open"
 ) -> Path | None:
     """Время генерации зафиксировано в имени файла. Дозапись не меняет порядок."""
-    paths = sorted(directory.glob(f"experiment_{category}_*.json"), reverse=True)
+    paths = sorted(
+        (p for p in summaries(directory, release) if p.name.startswith(f"experiment_{category}_")),
+        key=lambda p: p.name,
+        reverse=True,
+    )
     return _latest(paths, release, legacy, "task_results", split, category)
 
 

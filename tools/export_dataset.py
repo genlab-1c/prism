@@ -7,7 +7,7 @@
   sft — пары prompt→completion (открытые модели, прошедшие все скрытые тесты; число — EXPECT_SFT).
 
 Джойн: auto-оценки (results/auto/<release>/*_auto_l1.json) ⋈ ответы моделей
-(results/experiment_*.parts/*.json) по ключу (task_id, model_id, response_hash), 1:1.
+(results/archive/<release>/experiment_*.parts/*.json) по ключу (task_id, model_id, response_hash), 1:1.
 Промпт реконструируется как в харнессе (system[категория] + условие; для B —
 плюс схема config_spec.yaml). Класс модели (open/proprietary) берётся из
 generation/models.yaml (поле weights) — код классы не хардкодит.
@@ -31,6 +31,7 @@ from harness.bank import releases  # noqa: E402
 from harness.bank.conditions import load_conditions  # noqa: E402
 from harness.bank.tasks import load_tasks  # noqa: E402
 from harness.evaluation.results import auto_files, record_release  # noqa: E402
+from harness.experiments.paths import legacy_files  # noqa: E402
 from harness.generate.config import load_generation  # noqa: E402
 from harness.utils.bsl import extract_code  # noqa: E402
 
@@ -144,7 +145,9 @@ def build_rows(results: Path) -> tuple[list[dict], list[dict]]:
     auto = load_auto(results)
     raw, sft, unmatched = [], [], []
 
-    for parts in sorted(results.glob("experiment_*.parts")):
+    for parts in sorted(
+        legacy_files(results, "experiment_*.parts", releases.defaults().legacy_release)
+    ):
         for shard in sorted(parts.glob("*.json")):
             d = json.loads(shard.read_text(encoding="utf-8"))
             task_id = d["task_id"]
