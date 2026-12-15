@@ -278,10 +278,12 @@ def test_publish_ranks_before_rounding():
 
 
 def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
+    from harness.evaluation import protocol
     from harness.report import publish
 
     public, _ = banks
     monkeypatch.setattr(publish, "PRISM", public)
+    monkeypatch.setattr(protocol, "PRISM", public)
     monkeypatch.setattr(publish, "load_tasks", lambda **kw: load_tasks(public, **kw))
     with holdout.session("all"):
         base = holdout.storage() / "results"
@@ -323,10 +325,8 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
         publish.publish(path, dry_run=True)
 
     # Имитируем завершённый выпуск на двух синтетических задачах в tmp_path.
-    from harness.evaluation import protocol
 
     digest = holdout.freeze(RELEASE, public)
-    monkeypatch.setattr(protocol, "PRISM", public)
     with holdout.session("all"):
         audit.update(publish.snapshot(tasks, RELEASE))
     assert audit["holdout_sha256"] == digest

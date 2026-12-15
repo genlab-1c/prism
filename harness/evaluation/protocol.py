@@ -5,7 +5,8 @@ from pathlib import Path
 
 from harness import PRISM
 from harness.bank import holdout, releases
-from harness.score.metrics import evaluation_for, load_protocol_l1, metric_path
+from harness.score import acceptance
+from harness.score.metrics import evaluation_for, metric_path
 
 # Общие входы загрузки банка. Статические проверки не участвуют в прогонах.
 _BANK_INPUTS = (
@@ -36,13 +37,19 @@ def _hashes(root: Path, patterns):
 
 def snapshot(tasks, release, *, protocol=None):
     manifest = releases.manifest(PRISM, release or releases.defaults().default_release)
-    if not manifest["evaluation"]["audit"]:
-        return {}
     release = manifest["id"]
+    evaluation = manifest["evaluation"]
+    profile = evaluation.get("smop_profile", "atomic")
     if protocol is None:
         _, protocol = evaluation_for(release, PRISM)
-    constitution_version = manifest["evaluation"]["constitution_version"]
+    if protocol.profile != profile or protocol.version != evaluation["protocol_version"]:
+        raise ValueError(f"{release}: протокол не соответствует профилю выпуска")
+    if not evaluation["audit"]:
+        return {}
+    constitution_version = evaluation["constitution_version"]
     return {
+        "smop_profile": profile,
+        "scorer": protocol.scorer,
         "split": holdout.current(),
         "integrity": manifest.get("integrity"),
         "holdout_sha256": (manifest.get("integrity") or {}).get("holdout_digest")
@@ -67,8 +74,10 @@ def snapshot(tasks, release, *, protocol=None):
         "scoring": _hashes(
             PRISM,
             (
-                metric_path(PRISM, "l1", protocol.version).relative_to(PRISM).as_posix(),
-                metric_path(PRISM, "constitution", constitution_version)
+                metric_path(PRISM, "l1", protocol.version, profile=profile)
+                .relative_to(PRISM)
+                .as_posix(),
+                metric_path(PRISM, "constitution", constitution_version, profile=profile)
                 .relative_to(PRISM)
                 .as_posix(),
                 "metrics/error_taxonomy.yaml",
@@ -123,30 +132,20 @@ def scoring_snapshot(experiment, tasks, release, protocol):
     return audit
 
 
-def stages(run, *, min_o=None):
-    if min_o is None:
-        min_o = load_protocol_l1().acceptance.min_o
+def stages(run, *, min_o: int):
     s = run["scores"]
     d = run["detail"]
     m = d.get("M", {})
-    solved = s.get("M") == 10
-    # Исключение O допускается только при её неприменимости по дизайну.
-    exempt = d.get("O", {}).get("unmeasured") == "no_execution_profile"
-    accepted = (
-        solved and s.get("P") == 10 and (exempt or (s.get("O") is not None and s["O"] >= min_o))
-    )
     return dict(
         compiled=d.get("S", {}).get("engine_parsed", s.get("S") == 10) is True,
         executed=m.get("status") == "ok" and m.get("total", 0) > 0,
         db=m.get("db_touched") is True,
-        solved=solved,
-        accepted=accepted,
+        solved=acceptance.solved(s),
+        accepted=acceptance.accepted(run, min_o=min_o),
     )
 
 
-def summarize(groups, *, min_o=None):
-    if min_o is None:
-        min_o = load_protocol_l1().acceptance.min_o
+def summarize(groups, *, min_o: int):
     result = {}
     for group in groups:
         row = result.setdefault(

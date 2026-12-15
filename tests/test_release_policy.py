@@ -90,11 +90,10 @@ def test_guard_and_protocol_use_new_manifest(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("release", ["prism-1.0-0626", "prism-1.1-1226"])
 def test_scoring_versions_match_current_metrics(release):
-    from harness.score.metrics import load_constitution
 
     constitution, protocol = evaluation_for(release)
     assert protocol.version == {"prism-1.0-0626": "1.4.0", "prism-1.1-1226": "1.5.0"}[release]
-    assert constitution.version == load_constitution().version
+    assert constitution.version == {"prism-1.0-0626": "1.3.0", "prism-1.1-1226": "1.4.0"}[release]
 
 
 @pytest.mark.parametrize("key", ["protocol_version", "constitution_version"])

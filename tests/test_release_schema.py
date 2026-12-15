@@ -166,13 +166,13 @@ def test_parallel_protocols(bank, monkeypatch):
     data = releases.manifest(bank, NEW)
     data["evaluation"]["protocol_version"] = "1.5.0"
     save(bank, data)
-    target = bank / "metrics/l1/1.5.0.yaml"
+    target = bank / "metrics/smop/atomic/l1/1.5.0.yaml"
     target.parent.mkdir(exist_ok=True)
-    spec = yaml.safe_load((bank / "metrics/smop_l1_auto.yaml").read_text())
+    spec = yaml.safe_load((bank / "metrics/smop/atomic/l1/1.4.0.yaml").read_text())
     target.write_text(yaml.safe_dump(spec))
     with pytest.raises(ValueError, match="1.5.0"):
         evaluation_for(NEW, bank)
-    spec["meta"]["version"] = "1.5.0"
+    spec["meta"].update(version="1.5.0", scorer="atomic", compatible_constitutions=["1.3.0"])
     spec["acceptance"]["min_o"] = 7
     spec["axes"]["O"]["correctness_gate"]["m_below"] = 8
     target.write_text(yaml.safe_dump(spec))
@@ -185,8 +185,8 @@ def test_parallel_protocols(bank, monkeypatch):
     assert not protocol.stages(run, min_o=new.acceptance.min_o)["accepted"]
     audit = protocol.snapshot([], NEW)
     assert audit["accepted_min_o"] == 7
-    assert "metrics/l1/1.5.0.yaml" in audit["scoring"]
-    assert "metrics/smop_l1_auto.yaml" not in audit["scoring"]
+    assert "metrics/smop/atomic/l1/1.5.0.yaml" in audit["scoring"]
+    assert "metrics/smop/atomic/l1/1.4.0.yaml" not in audit["scoring"]
     assert evaluation_for(OLD, bank)[1].version == "1.4.0"
 
 
@@ -194,7 +194,9 @@ def test_two_files_for_same_version_are_ambiguous(bank):
     copytree(PRISM / "metrics", bank / "metrics")
     directory = bank / "metrics/l1"
     directory.mkdir(exist_ok=True)
-    (directory / "1.4.0.yaml").write_bytes((bank / "metrics/smop_l1_auto.yaml").read_bytes())
+    (directory / "1.4.0.yaml").write_bytes(
+        (bank / "metrics/smop/atomic/l1/1.4.0.yaml").read_bytes()
+    )
     with pytest.raises(ValueError, match="Две редакции"):
         evaluation_for(OLD, bank)
 
@@ -240,7 +242,7 @@ def test_fixed_width_task_number(tmp_path, number):
 )
 def test_invalid_release_scoring_rejected(bank, change, error):
     copytree(PRISM / "metrics", bank / "metrics")
-    path = bank / "metrics/smop_l1_auto.yaml"
+    path = bank / "metrics/smop/atomic/l1/1.4.0.yaml"
     spec = yaml.safe_load(path.read_text())
     spec["axes"]["O"]["b_rows_scoring"].update(change)
     path.write_text(yaml.safe_dump(spec))
@@ -251,9 +253,98 @@ def test_invalid_release_scoring_rejected(bank, change, error):
 @pytest.mark.parametrize("gate", [{"m_belwo": 5}, {"m_below": 11}, {"m_below": -1}])
 def test_bad_gate_does_not_silently_disable_optimization_check(bank, gate):
     copytree(PRISM / "metrics", bank / "metrics")
-    path = bank / "metrics/smop_l1_auto.yaml"
+    path = bank / "metrics/smop/atomic/l1/1.4.0.yaml"
     spec = yaml.safe_load(path.read_text())
     spec["axes"]["O"]["correctness_gate"] = gate
     path.write_text(yaml.safe_dump(spec))
     with pytest.raises(ValueError, match="correctness_gate"):
         evaluation_for(NEW, bank)
+
+
+def test_profiles_isolate_equal_versions(bank, monkeypatch):
+    from harness.evaluation.validation import check_versions
+    from harness.score.metrics import load_protocol_l1
+
+    monkeypatch.setattr(protocol, "PRISM", bank)
+    copytree(PRISM / "metrics", bank / "metrics")
+    data = releases.manifest(bank, NEW)
+    data["evaluation"]["smop_profile"] = "alternative"
+    save(bank, data)
+    directory = bank / "metrics/smop/alternative"
+    with pytest.raises(ValueError, match="alternative"):
+        protocol.snapshot([], NEW)
+    for kind, version, original in [
+        ("l1", "1.4.0", "smop/atomic/l1/1.4.0.yaml"),
+        ("constitution", "1.3.0", "smop/atomic/constitution/1.3.0.yaml"),
+    ]:
+        path = directory / kind / f"{version}.yaml"
+        path.parent.mkdir(parents=True)
+        spec = yaml.safe_load((bank / "metrics" / original).read_text())
+        if kind == "l1":
+            spec["meta"].update(scorer="atomic", compatible_constitutions=["1.3.0"])
+            spec["acceptance"]["min_o"] = 9
+        else:
+            spec["quality_thresholds"]["high"] = 9
+        path.write_text(yaml.safe_dump(spec, allow_unicode=True))
+    const, proto = evaluation_for(NEW, bank)
+    legacy, old = evaluation_for(OLD, bank)
+    assert proto.version == old.version and legacy.version == const.version
+    assert proto.acceptance.min_o == 9 != old.acceptance.min_o
+    assert const.thresholds["high"] == 9 != legacy.thresholds["high"]
+    assert load_protocol_l1(bank, profile="alternative", version="1.4.0") == proto
+    audit = protocol.snapshot([], NEW)
+    assert {p for p in audit["scoring"] if p.startswith("metrics/smop")} == {
+        "metrics/smop/alternative/l1/1.4.0.yaml",
+        "metrics/smop/alternative/constitution/1.3.0.yaml",
+    }
+    result = dict(protocol_version=proto.version, constitution_version=const.version)
+    check_versions(result, legacy, old)
+    with pytest.raises(ValueError):
+        check_versions(result, const, proto)
+    check_versions(dict(result, smop_profile="alternative"), const, proto)
+    path.unlink()
+    with pytest.raises(ValueError, match="alternative"):
+        evaluation_for(NEW, bank)
+    assert evaluation_for(OLD, bank) == (legacy, old)
+
+
+def test_incompatible_constitution_stops_planning(bank, monkeypatch):
+    monkeypatch.setattr(protocol, "PRISM", bank)
+    copytree(PRISM / "metrics", bank / "metrics")
+    data = releases.manifest(bank, NEW)
+    data["evaluation"]["protocol_version"] = "1.5.0"
+    save(bank, data)
+    with pytest.raises(ValueError, match="несовместим"):
+        protocol.snapshot([], NEW)
+    data["evaluation"]["constitution_version"] = "1.4.0"
+    save(bank, data)
+    assert evaluation_for(NEW, bank)[0].version == "1.4.0"
+    path = bank / "metrics/smop/atomic/l1/1.5.0.yaml"
+    spec = yaml.safe_load(path.read_text())
+    spec["meta"]["scorer"] = "unimplemented"
+    path.write_text(yaml.safe_dump(spec))
+    with pytest.raises(ValueError, match="исполнитель"):
+        protocol.snapshot([], NEW)
+
+
+@pytest.mark.parametrize(
+    "keys,value,error",
+    [
+        (("protocol", "level"), 2, "протокол L1"),
+        (("protocol", "name"), "expert", "протокол L1"),
+        (("axes", "S", "compile_check", "ceiling"), 11, "ceiling"),
+        (("axes", "P", "applies_to"), ["A", "B"], "applies_to"),
+        (("axes", "O", "b_rows_scoring", "table", -1, "score"), 10, "Балл не может расти"),
+    ],
+)
+def test_inconsistent_l1_rules_rejected(bank, keys, value, error):
+    copytree(PRISM / "metrics", bank / "metrics")
+    path = bank / "metrics/smop/atomic/l1/1.4.0.yaml"
+    spec = yaml.safe_load(path.read_text())
+    target = spec
+    for key in keys[:-1]:
+        target = target[key]
+    target[keys[-1]] = value
+    path.write_text(yaml.safe_dump(spec))
+    with pytest.raises(ValueError, match=error):
+        evaluation_for(OLD, bank)

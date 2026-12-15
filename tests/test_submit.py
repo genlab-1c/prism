@@ -177,6 +177,7 @@ def test_submit_release_and_snapshot(tmp_path):
     with pytest.raises(ValueError, match="Версии протокола"):
         submit.build_submission(auto, release=data["release"])
     data["protocol_version"] = "1.5.0"
+    data["constitution_version"] = "1.4.0"
     auto.write_text(json.dumps(data))
     path, sub = submit.build_submission(auto, release=data["release"])
     assert submit.verify_submission(path)["compatible"]

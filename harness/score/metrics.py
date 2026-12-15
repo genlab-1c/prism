@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 from pathlib import Path
 from typing import Literal
 
@@ -11,22 +12,26 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from harness import PRISM
 from harness.bank import releases
 from harness.schemas.profiles import COUNT_MODES, ROWS_COUNT_MODES
+from harness.schemas.releases import Version
+from harness.score.registry import resolve_scorer
 from harness.utils.yaml import read_yaml
 
 
 class AxisSpec(BaseModel):
-    """Блок одной оси в metrics/smop.yaml."""
+    """Блок одной оси в конституции профиля SMOP."""
 
     model_config = ConfigDict(extra="allow")
 
     name: str
     name_en: str
     applies_to: list[str]
+    applicability: Literal["category", "task"] = "task"
 
 
 class Constitution(BaseModel):
-    """metrics/smop.yaml — определения осей, шкала, правило Q."""
+    """конституция профиля SMOP — определения осей, шкала, правило Q."""
 
+    profile: str = "atomic"
     valid_scores: list[int]
     axes: dict[str, AxisSpec]
     q_formula: Literal["mean_of_applicable"]
@@ -39,44 +44,69 @@ class Constitution(BaseModel):
         return [
             axis
             for axis, spec in self.axes.items()
-            if category in spec.applies_to and (axis != "O" or optimization_applicable)
+            if category in spec.applies_to
+            and (axis != "O" or spec.applicability == "category" or optimization_applicable)
         ]
 
 
-def metric_path(root: Path, kind: Literal["l1", "constitution"], version: str) -> Path:
-    """Версии выбираются точно. Исходные файлы PRISM-1.0 остаются по прежним путям."""
-    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+def metric_path(
+    root: Path, kind: Literal["l1", "constitution"], version: str, *, profile: str = "atomic"
+) -> Path:
+    """Один документ на адрес SMOP / профиль / вид / версия."""
+    if not isinstance(profile, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", profile):
+        raise ValueError(f"Недопустимый профиль SMOP: {profile!r}")
+    if (
+        kind not in ("l1", "constitution")
+        or not isinstance(version, str)
+        or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+    ):
         raise ValueError(f"Недопустимая версия {kind}: {version!r}")
     metrics = root / "metrics"
-    base = metrics / {"l1": "smop_l1_auto.yaml", "constitution": "smop.yaml"}[kind]
-    path = metrics / kind / f"{version}.yaml"
-    if path.exists() or path.is_symlink():
+    candidates = [metrics / "smop" / profile / kind / f"{version}.yaml"]
+    if profile == "atomic":
+        candidates.append(metrics / kind / f"{version}.yaml")
+    matches = []
+    for path in candidates:
+        if not path.exists() and not path.is_symlink():
+            continue
         if not path.is_file() or path.resolve() != root.resolve() / path.relative_to(root):
             raise ValueError(f"Недопустимая ссылка на версию {kind} {version}")
-        if base.is_file() and read_yaml(base)["meta"]["version"] == version:
-            raise ValueError(f"Две редакции {kind} с одной версией {version}: {base} и {path}")
-        return path
-    return base
+        matches.append(path)
+    if not matches:
+        raise ValueError(
+            f"Нет файла {kind} для версии {version} профиля {profile}: {candidates[0].relative_to(root)}"
+        )
+    if len(matches) > 1:
+        raise ValueError(f"Две редакции {kind} с одной версией {version}: {matches}")
+    return matches[0]
 
 
-def _metric(root: Path, kind: Literal["l1", "constitution"], version: str | None) -> dict:
+def _metric(root, kind, version, profile):
     if version is None:
         selected = releases.defaults(root).default_release
         settings = releases.manifest(root, selected)["evaluation"]
+        default_profile = settings.get("smop_profile", "atomic")
+        if profile is not None and profile != default_profile:
+            raise ValueError(f"Укажите версию {kind} для профиля {profile}")
+        profile = default_profile
         version = settings["protocol_version" if kind == "l1" else "constitution_version"]
-    path = metric_path(root, kind, version)
-    if not path.is_file():
-        raise ValueError(f"Нет файла {kind} для версии {version}")
+    elif profile is None:
+        profile = "atomic"
+    path = metric_path(root, kind, version, profile=profile)
     doc = read_yaml(path)
-    actual = doc.get("meta", {}).get("version") if isinstance(doc, dict) else None
+    meta = doc.get("meta") if isinstance(doc, dict) else None
+    actual = meta.get("version") if isinstance(meta, dict) else None
     if actual != version:
         raise ValueError(f"требуется {version}, в {path.relative_to(root)} указана версия {actual}")
-    return doc
+    return doc, profile, path
 
 
-def load_constitution(root: Path = PRISM, *, version: str | None = None) -> Constitution:
-    doc = _metric(root, "constitution", version)
+def load_constitution(
+    root: Path = PRISM, *, version: str | None = None, profile: str | None = None
+) -> Constitution:
+    doc, profile, _ = _metric(root, "constitution", version, profile)
     return Constitution(
+        profile=profile,
         valid_scores=doc["scale"]["valid_scores"],
         axes=doc["smop"],
         q_formula=doc["quality_score"]["formula"],
@@ -90,7 +120,7 @@ def load_constitution(root: Path = PRISM, *, version: str | None = None) -> Cons
 
 
 class ScoringRule(BaseModel):
-    """Строка таблицы scoring.table: порог → балл (см. шапку smop_l1_auto.yaml)."""
+    """Строка таблицы scoring.table: порог → балл (см. шапку протоколе L1)."""
 
     model_config = ConfigDict(
         populate_by_name=True, extra="forbid", strict=True, allow_inf_nan=False
@@ -118,6 +148,8 @@ class Scoring(BaseModel):
             raise ValueError("Последняя строка таблицы должна содержать else: true")
         if self.table[-1].bound is not None or self.table[-1].exclusive:
             raise ValueError("Для else нельзя задавать границу")
+        if any(a.score < b.score for a, b in pairwise(self.table)):
+            raise ValueError("Балл не может расти при ухудшении результата")
         previous = None
         for rule in self.table[:-1]:
             if rule.is_else or rule.bound is None:
@@ -153,7 +185,7 @@ class CorrectnessGate(BaseModel):
 
 
 class L1Axis(BaseModel):
-    """Блок оси в metrics/smop_l1_auto.yaml: таблица балла + параметры инструмента."""
+    """Блок оси в протоколе L1: таблица балла + параметры инструмента."""
 
     model_config = ConfigDict(extra="allow")  # instrument/signal/measures — справочные
 
@@ -189,8 +221,11 @@ class Acceptance(BaseModel):
 
 
 class ProtocolL1(BaseModel):
-    """metrics/smop_l1_auto.yaml — как машина выводит балл."""
+    """протокол L1 — как машина выводит балл."""
 
+    profile: str = "atomic"
+    scorer: str
+    compatible_constitutions: list[Version] = Field(default_factory=list)
     axes: dict[str, L1Axis]
     acceptance: Acceptance
     version: str
@@ -236,10 +271,30 @@ class ProtocolL1(BaseModel):
         return self.o_b_exec_scoring()
 
 
-def load_protocol_l1(root: Path = PRISM, *, version: str | None = None) -> ProtocolL1:
-    doc = _metric(root, "l1", version)
+def load_protocol_l1(
+    root: Path = PRISM, *, version: str | None = None, profile: str | None = None
+) -> ProtocolL1:
+    doc, profile, path = _metric(root, "l1", version, profile)
+    descriptor = doc.get("protocol")
+    if (
+        not isinstance(descriptor, dict)
+        or type(descriptor.get("level")) is not int
+        or descriptor["level"] != 1
+        or descriptor.get("name") != "auto"
+    ):
+        raise ValueError(f"{path}: ожидается автоматический протокол L1")
+    meta = doc["meta"]
+    resolve_scorer(meta.get("scorer"))
+    compatible = meta.get("compatible_constitutions")
+    if not compatible:
+        raise ValueError(f"Не указаны совместимые конституции для {profile}")
     return ProtocolL1(
-        axes=doc["axes"], acceptance=doc.get("acceptance"), version=doc["meta"]["version"]
+        profile=profile,
+        scorer=meta["scorer"],
+        compatible_constitutions=compatible,
+        axes=doc["axes"],
+        acceptance=doc.get("acceptance"),
+        version=doc["meta"]["version"],
     )
 
 
@@ -252,25 +307,38 @@ def evaluation_for(release: str, root: Path = PRISM) -> tuple[Constitution, Prot
     """Конкретные правила выбранного банка, независимо от выпуска по умолчанию."""
     data = releases.manifest(root, release)
     evaluation = data["evaluation"]
+    profile = evaluation.get("smop_profile", "atomic")
     try:
         version = evaluation.get("protocol_version")
         if not version:
             raise ValueError("версия не указана")
-        protocol = load_protocol_l1(root, version=version)
+        protocol = load_protocol_l1(root, version=version, profile=profile)
     except ValueError as exc:
         raise ValueError(f"{release}: evaluation.protocol_version — {exc}") from exc
     try:
         version = evaluation.get("constitution_version")
         if not version:
             raise ValueError("версия не указана")
-        constitution = load_constitution(root, version=version)
+        constitution = load_constitution(root, version=version, profile=profile)
     except ValueError as exc:
         raise ValueError(f"{release}: evaluation.constitution_version — {exc}") from exc
-    if set(protocol.axes) != set(constitution.axes):
+    if constitution.version not in protocol.compatible_constitutions:
+        raise ValueError(
+            f"{release}: {profile} L1 {protocol.version} несовместим с конституцией {constitution.version}"
+        )
+    if set(protocol.axes) != set(constitution.axes) or set(protocol.axes) != set("SMOP"):
         raise ValueError(f"{release}: оси протокола и конституции не совпадают")
     allowed = set(constitution.valid_scores)
     for name, axis in protocol.axes.items():
+        if axis.applies_to is not None and set(axis.applies_to) != set(
+            constitution.axes[name].applies_to
+        ):
+            raise ValueError(f"{release}: {name}.applies_to противоречит конституции")
         tables = {"scoring": set(protocol.reachable(name))}
+        if name == "S" and axis.compile_check and "ceiling" in axis.compile_check:
+            ceiling = axis.compile_check["ceiling"]
+            if type(ceiling) is not int or ceiling not in allowed:
+                raise ValueError(f"{release}: S.compile_check.ceiling вне шкалы SMOP")
         for key in ("exec_scoring", "b_exec_scoring", "b_rows_scoring"):
             scale = getattr(axis, key)
             if scale is not None:

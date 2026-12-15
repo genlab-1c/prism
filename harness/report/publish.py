@@ -152,6 +152,10 @@ def publish(path: Path, dry_run: bool) -> dict:
         sections = {"open": opened, "holdout": full - opened, "all": full}
         payload = {
             "release": release,
+            "smop_profile": const.profile,
+            "scorer": proto.scorer,
+            "constitution_version": const.version,
+            "protocol_version": proto.version,
             "sha256": digest,
             "integrity": data.get("integrity"),
             "models": aggregate(experiment, result, models, sections, by_id, const),

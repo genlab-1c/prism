@@ -36,6 +36,7 @@ from harness.score.optimization_b_exec import aggregate_b_profiles, score_o_b_ex
 from harness.score.optimization_exec import score_o_exec
 from harness.score.platform import score_p_onec
 from harness.score.quality import SCORER_TO_AXIS, compute_q, coverage
+from harness.score.registry import resolve_scorer
 from harness.score.syntax import score_s, score_s_onec
 from harness.settings import evaluation_workers
 from harness.utils import diagnostics as diag
@@ -281,6 +282,26 @@ BSL_AXES = {"S", "O"}
 
 
 def score_candidate(
+    task: Task,
+    code: str,
+    requested: set[str],
+    constitution: Constitution,
+    protocol: ProtocolL1,
+    work_dir: Path,
+    instr: Instruments,
+) -> tuple[dict, dict]:
+    """Диспетчеризация по исполнителю, закреплённому в L1 выбранного выпуска."""
+    if (
+        constitution.profile != protocol.profile
+        or constitution.version not in protocol.compatible_constitutions
+    ):
+        raise ValueError("Несовместимые профиль SMOP, конституция и протокол L1")
+    return resolve_scorer(protocol.scorer)(
+        task, code, requested, constitution, protocol, work_dir, instr
+    )
+
+
+def score_atomic(
     task: Task,
     code: str,
     requested: set[str],
@@ -575,6 +596,8 @@ def run(
         "syntax_analyzer": f"bsl-ls {target.tools.bsl_ls.version}"
         if diags_by_file is not None
         else None,
+        "smop_profile": protocol.profile,
+        "scorer": protocol.scorer,
         "protocol_version": protocol.version,
         "constitution_version": constitution.version,
         "tasks": list(groups.values()),

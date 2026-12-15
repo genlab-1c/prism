@@ -64,8 +64,9 @@ generation:
 evaluation:
   environment_profile: atomic-2
   methodology: SMOP
+  smop_profile: atomic
   protocol_version: "1.5.0"
-  constitution_version: "1.3.0"
+  constitution_version: "1.4.0"
   hidden_tests: true
   audit: true
   environments:
@@ -77,7 +78,7 @@ evaluation:
 - В `evaluation.environments` указана среда для каждой категории. Поле `evaluation.environment_profile` выбирает требования к инструментам. Для этого примера сборка 1С и тег Docker заданы в `environments/atomic-2.yaml`.
 - Флаг `evaluation.audit` включает сохранение сведений об условиях прогона. Для допуска в рейтинг эти сведения ещё предстоит сверить с требованиями выпуска.
 
-Правила L1 и конституцию загружает `harness/score/metrics.py`. Для указанной версии он проверяет соответственно `metrics/l1/<версия>.yaml` и `metrics/constitution/<версия>.yaml`. Сохраняется поддержка исходных файлов `metrics/smop_l1_auto.yaml` и `metrics/smop.yaml`, если совпадает их внутренняя версия. Два определения одной версии недопустимы.
+Правила L1 и конституцию загружает `harness/score/metrics.py`. Для каждого выпуска он выбирает профиль и две версии независимо. Новые документы находятся в `metrics/smop/<профиль>/<constitution или l1>/<версия>.yaml`. Протокол объявляет совместимые конституции в `meta.compatible_constitutions` и выбирает реализацию оценки через `meta.scorer`. Сейчас доступен исполнитель `atomic`. Для профиля `atomic` также поддерживаются каталоги `metrics/l1/`, `metrics/constitution/`. Два определения одной версии недопустимы.
 
 ### Как проверить сопоставимость прогонов
 

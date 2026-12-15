@@ -74,7 +74,7 @@ def _rules(corpus: dict, field: str, loader, items: list[Item]):
     version = corpus["meta"].get(field)
     if version:
         try:
-            return loader(version=version)
+            return loader(version=version, profile=corpus["meta"].get("smop_profile", "atomic"))
         except ValueError as exc:
             items.append(("warn", f"{corpus['category']}: {field}={version} — {exc}"))
     else:
@@ -179,6 +179,17 @@ def _section_linkage(corpora: list[dict]) -> Section:
         meta = corpus["meta"]
         release = meta.get("release") or releases.defaults().legacy_release
         expected = releases.manifest(PRISM, release)["evaluation"]
+        profile = meta.get("smop_profile", "atomic")
+        required = expected.get("smop_profile", "atomic")
+        stale |= profile != required
+        rules = _rules(corpus, "protocol_version", load_protocol_l1, items)
+        if rules is not None:
+            actual_scorer = meta.get("scorer", "atomic")
+            stale |= actual_scorer != rules.scorer
+            versions.append(
+                f"{corpus['category']} scorer={actual_scorer} (ожидается {rules.scorer})"
+            )
+        versions.append(f"{corpus['category']} smop_profile={profile} (ожидается {required})")
         for key in ("protocol_version", "constitution_version"):
             actual = meta.get(key)
             stale |= actual != expected[key]

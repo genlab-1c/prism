@@ -5,6 +5,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
 from statistics import mean
 
+from harness.score.acceptance import solved as is_solved
+
 AXES = ("S", "M", "O", "P", "Q")
 
 
@@ -41,7 +43,7 @@ def summarize_runs(runs):
     coverage = [(r.get("detail") or {}).get("coverage") or {} for r in runs]
     done = sum(c.get("measured", 0) for c in coverage)
     total = sum(c.get("applicable", 0) for c in coverage)
-    solved = sum(r["scores"].get("M") == 10 for r in eligible)
+    solved = sum(is_solved(r["scores"]) for r in eligible)
     return {
         "scores": scores,
         "measured": counts,
@@ -110,7 +112,7 @@ def stability(tasks):
         runs = [r for r in task["runs"] if r["scores"].get("Q") is not None]
         if not runs:
             continue
-        solved = sum(r["scores"].get("M") == 10 for r in runs)
+        solved = sum(is_solved(r["scores"]) for r in runs)
         group = 2 if not solved else 0 if solved == len(runs) else 1
         outcomes[group] += 1
         if len(runs) > 1:

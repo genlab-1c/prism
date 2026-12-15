@@ -13,7 +13,7 @@ SCORER_TO_AXIS = {"syntax": "S", "meaning": "M", "optimization": "O", "platform"
 
 
 def compute_q(
-    scores: dict[str, int | None],
+    scores: dict[str, float | None],
     category: str,
     constitution: Constitution,
     *,
@@ -35,7 +35,7 @@ def compute_q(
 
 
 def coverage(
-    scores: dict[str, int | None],
+    scores: dict[str, float | None],
     category: str,
     constitution: Constitution,
     *,

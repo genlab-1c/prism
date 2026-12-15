@@ -49,6 +49,7 @@ class Generation(Contract):
 class Evaluation(Contract):
     environment_profile: Identifier
     methodology: Literal["SMOP"]
+    smop_profile: FamilyID = "atomic"
     protocol_version: Version
     constitution_version: Version
     hidden_tests: bool

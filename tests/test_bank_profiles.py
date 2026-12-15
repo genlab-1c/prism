@@ -35,6 +35,7 @@ def package(tmp_path, monkeypatch):
     (profiles / "rows_baseline.bsl").write_text("baseline")
     (profiles / "diagnostic.yaml").write_text("invalid: [")
     manifest = {
+        "id": "example",
         "category": "B",
         "evaluation": {"environments": {"B": "1c-enterprise"}},
         "generation": {},

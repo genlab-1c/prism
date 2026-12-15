@@ -125,7 +125,8 @@ def test_l1_versions_and_missing_measurement():
 
     legacy, old = evaluation_for("prism-1.0-0626")
     current, new = evaluation_for(RELEASE)
-    assert legacy == current
+    assert (legacy.version, current.version) == ("1.3.0", "1.4.0")
+    assert legacy.profile == current.profile == "atomic"
     assert (old.version, old.axes["O"].min_sizes, old.axes["O"].execution_only) == (
         "1.4.0",
         2,
@@ -143,5 +144,5 @@ def test_l1_versions_and_missing_measurement():
         score, detail = _score_optimization(task, "", new, PRISM, Instruments())
         assert score is None and detail["unmeasured"] == reason
     files = snapshot([], RELEASE)["scoring"]
-    assert "metrics/l1/1.5.0.yaml" in files
-    assert "metrics/smop_l1_auto.yaml" not in files
+    assert "metrics/smop/atomic/l1/1.5.0.yaml" in files
+    assert "metrics/smop/atomic/l1/1.4.0.yaml" not in files
