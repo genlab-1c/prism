@@ -38,6 +38,8 @@ def result(*groups):
         ("release", "prism-1.1-1226"),
         ("experiment_id", "other"),
         ("protocol_version", "1.5.0"),
+        ("smop_profile", "other"),
+        ("scorer", "other"),
         ("constitution_version", "1.4.0"),
         ("runner", "local"),
         ("edition", "other"),

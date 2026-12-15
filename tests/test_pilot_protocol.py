@@ -13,7 +13,7 @@ from harness.evaluation.protocol import stages
 from harness.generate.adapters.openai_compat import OpenAICompatAdapter
 from harness.generate.adapters.transport import HttpResponse
 from harness.generate.runner.engine import GenerationRunner
-from harness.score.metrics import load_protocol_l1
+from harness.score.metrics import evaluation_for
 
 RELEASE = "prism-1.1-1226"
 
@@ -79,20 +79,22 @@ def test_openrouter_request_and_trace(tmp_path):
         )
 
 
-def test_json_static_diagnostic_and_acceptance(tmp_path):
+def test_json_execution_only_and_acceptance(tmp_path):
     task = next(t for t in load_tasks(release=RELEASE) if t.id == "P1-1-026")
+    _, protocol = evaluation_for(RELEASE)
     score, detail = _score_optimization(
-        task, "", load_protocol_l1(), tmp_path, SimpleNamespace(diagnostics=[])
+        task, "", protocol, tmp_path, SimpleNamespace(diagnostics=[])
     )
-    assert score is None and detail["diagnostic"]["static_score"] == 10
+    assert score is None and detail["unmeasured"] == "no_execution_profile"
+    assert "diagnostic" not in detail
     run = {"scores": dict(S=10, M=10, O=None, P=10), "detail": {"O": detail}}
-    assert stages(run)["accepted"]
+    assert stages(run, min_o=protocol.acceptance.min_o)["accepted"]
     run["detail"]["O"] = {}
-    assert not stages(run)["accepted"]
+    assert not stages(run, min_o=protocol.acceptance.min_o)["accepted"]
     run["scores"]["O"] = 6
-    assert stages(run)["accepted"]
+    assert stages(run, min_o=protocol.acceptance.min_o)["accepted"]
     run["scores"]["M"] = 7.5
-    assert not stages(run)["accepted"]
+    assert not stages(run, min_o=protocol.acceptance.min_o)["accepted"]
 
 
 def test_release_identity_and_search_limits():
@@ -117,8 +119,9 @@ def test_release_identity_and_search_limits():
 def test_o_policy_independent_of_task_id(tmp_path):
     task = next(t for t in load_tasks(release=RELEASE) if not t.optimization_applicable)
     task = task.model_copy(update={"id": "renamed"})
+    _, protocol = evaluation_for(RELEASE)
     score, detail = _score_optimization(
-        task, "", load_protocol_l1(), tmp_path, SimpleNamespace(diagnostics=[])
+        task, "", protocol, tmp_path, SimpleNamespace(diagnostics=[])
     )
     assert score is None
     assert detail["unmeasured"] == "no_execution_profile"

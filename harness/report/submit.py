@@ -44,6 +44,8 @@ def benchmark_fingerprint(release: str | None = None) -> str:
     release = release or releases.defaults().legacy_release
     const, proto = evaluation_for(release)
     parts = [f"constitution={const.version}", f"protocol={proto.version}"]
+    if const.profile != "atomic":
+        parts.append(f"smop_profile={const.profile}")
     for t in sorted(load_tasks(release=release), key=lambda t: t.id):
         digests = []
         for fname in dict.fromkeys(
@@ -67,6 +69,8 @@ def _models_in(result: dict) -> list[str]:
 
 def _versions(result):
     return {
+        **({"smop_profile": result["smop_profile"]} if "smop_profile" in result else {}),
+        **({"scorer": result["scorer"]} if "scorer" in result else {}),
         "constitution": result.get("constitution_version"),
         "protocol": result.get("protocol_version"),
         "runner": result.get("runner"),

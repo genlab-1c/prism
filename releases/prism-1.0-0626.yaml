@@ -26,8 +26,9 @@ generation:
 evaluation:
   environment_profile: atomic-1
   methodology: SMOP
-  protocol_version: "1.4.0"      # Правила автоматической оценки L1 (metrics/smop_l1_auto.yaml)
-  constitution_version: "1.3.0"  # Определения осей и формула Q (metrics/smop.yaml)
+  smop_profile: atomic
+  protocol_version: "1.4.0"      # Правила автоматической оценки L1 (metrics/smop/atomic/l1/1.4.0.yaml)
+  constitution_version: "1.3.0"  # Определения осей и формула Q (metrics/smop/atomic/constitution/1.3.0.yaml)
   hidden_tests: true
   # Сохранять снимок версий пакетов и настроек для проверки совместимости прогонов.
   audit: false

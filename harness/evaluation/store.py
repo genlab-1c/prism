@@ -38,6 +38,10 @@ def _check_compatible(previous, current, *, partial):
     # Полный пересчёт может менять методику, так как старые оценки не подмешиваются.
     if not partial:
         return
+    if previous.get("scorer", "atomic") != current.get("scorer", "atomic"):
+        raise ValueError("Несовместимые оценки (scorer). Выберите новый --out")
+    if previous.get("smop_profile", "atomic") != current.get("smop_profile", "atomic"):
+        raise ValueError("Несовместимые оценки (smop_profile). Выберите новый --out")
     for field in (
         "protocol_version",
         "constitution_version",

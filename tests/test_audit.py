@@ -652,7 +652,8 @@ def test_archive_uses_recorded_syntax_ceiling_and_gate(tmp_path, monkeypatch):
         update={"m_below": 8}
     )
 
-    def archived(*, version):
+    def archived(*, version, profile):
+        assert profile == "atomic"
         assert version == "1.5.0"
         return proto
 

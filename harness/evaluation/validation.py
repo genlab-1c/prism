@@ -16,7 +16,10 @@ def infra_failed(rec: dict) -> bool:
 
 def check_versions(result, const, proto):
     if (
-        result.get("protocol_version") != proto.version
+        result.get("smop_profile", "atomic") != const.profile
+        or result.get("scorer", "atomic") != proto.scorer
+        or const.profile != proto.profile
+        or result.get("protocol_version") != proto.version
         or result.get("constitution_version") != const.version
     ):
         raise ValueError("Версии протокола или конституции не совпадают с выпуском")

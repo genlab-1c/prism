@@ -23,6 +23,8 @@ from __future__ import annotations
 import re
 from collections import Counter
 
+from harness.score.acceptance import solved as is_solved
+
 STAGES = ("разбор", "запуск", "верно")
 
 # Чем закончилась попытка — человеческое слово вместо «дожил до этапа N». Делим по
@@ -215,7 +217,7 @@ def run_outcome(run: dict, taxonomy: dict) -> dict | None:
     # В старых отчётах встречаются только счётчики самих тестов.
     total = m.get("meaning_total", m.get("total")) or 0
     passed = m.get("meaning_passed", m.get("passed")) or 0
-    solved = scores["M"] == 10 if "M" in scores else total > 0 and passed == total
+    solved = is_solved(scores) if "M" in scores else total > 0 and passed == total
     if not solved:
         # Платформенная причина (кат. B) — только если тест упал ИМЕННО на метаданных.
         # Сырого `platform_errors` мало: список маркеров включает общий «(Выполнить)», под

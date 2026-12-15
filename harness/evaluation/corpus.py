@@ -169,6 +169,8 @@ def _join(
         "records": records,
         "meta": {
             "release": release,
+            "smop_profile": au.get("smop_profile", "atomic"),
+            "scorer": au.get("scorer", "atomic"),
             **{
                 k: au.get(k)
                 for k in ("protocol_version", "constitution_version", "edition", "runner")
