@@ -38,6 +38,7 @@ from harness.score.platform import score_p_onec
 from harness.score.quality import SCORER_TO_AXIS, compute_q, coverage
 from harness.score.syntax import score_s, score_s_onec
 from harness.settings import evaluation_workers
+from harness.utils import diagnostics as diag
 from harness.utils.bsl import extract_code as extract_code
 from harness.utils.runtime import runtime_snapshot
 
@@ -366,6 +367,7 @@ def run(
     edition = load_edition(edition_name)
     experiment = json.loads(experiment_path.read_text(encoding="utf-8"))
     holdout.check_record(experiment)
+    diag.bind(release=release_of(experiment))
     release = release_of(experiment) or releases.defaults().default_release
     constitution, protocol = evaluation_for(release)
     tasks = {t.id: t for t in load_tasks(release=release)}
@@ -491,10 +493,29 @@ def run(
     runtime = runtime_snapshot()
 
     def evaluate(rec):
+        with diag.scope(
+            task_id=rec["tr"]["task_id"],
+            model_id=rec["tr"]["model_id"],
+            attempt=rec["r"]["run_index"] + 1,
+        ):
+            return evaluate_attempt(rec)
+
+    def evaluate_attempt(rec):
         if progress:
             progress.start(rec)
         result = _score_rec(rec)
         result["run"]["runtime"] = runtime
+        for axis in "SMOP":
+            if axis in result["run"]["scores"] and result["run"]["scores"][axis] is None:
+                detail = result["run"].get("detail", {}).get(axis, {})
+                reason = (
+                    detail.get("unmeasured", "unmeasured")
+                    if isinstance(detail, dict)
+                    else "unmeasured"
+                )
+                if rec["r"].get("success") is False:
+                    reason = "generation_failed"
+                diag.log.debug("missing_axis", extra={"axis": axis, "reason": reason})
         if progress:
             progress.finish(rec["fname"], result["run"])
         return result

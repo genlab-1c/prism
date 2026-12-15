@@ -528,6 +528,28 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
+def _dispatch(args):
+    """Журнал открывается для запуска после проверки раздела и путей."""
+    from harness.utils.diagnostics import bind, log, session
+
+    if args.command not in {"generate", "run", "resume", "score", "check", "audit"} or (
+        getattr(args, "dry_run", False)
+        or getattr(args, "static", False)
+        or (
+            args.command in {"generate", "run", "resume"}
+            and not getattr(args, "yes", False)
+            and not (args.command == "generate" and args.mock)
+        )
+    ):
+        return args.func(args)
+    with session(args.command):
+        bind(release=getattr(args, "release", None))
+        code = args.func(args)
+        report = log.warning if code else log.info
+        report("command_finished", extra={"exit_code": code})
+        return code
+
+
 def main(argv: list[str] | None = None) -> int:
     from harness.settings import load_runtime_env
 
@@ -615,7 +637,7 @@ def main(argv: list[str] | None = None) -> int:
                     chosen = getattr(args, "tasks", None) or getattr(args, "task", None) or []
                     if set(chosen) - {t.id for t in tasks}:
                         raise ValueError("Запрошенные задачи отсутствуют в выбранном разделе")
-            return args.func(args)
+            return _dispatch(args)
     except SystemExit as exc:
         if getattr(args, "json", False) and isinstance(exc.code, str):
             emit({"ok": False, "error": exc.code}, True)

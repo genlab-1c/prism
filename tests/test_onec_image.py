@@ -93,6 +93,7 @@ def test_doctor_selected_release(monkeypatch):
 
     monkeypatch.setattr(preflight.onec, "verify_platform", verify)
     sections, verdict = preflight.doctor_sections("prism-1.1-1226")
+    assert isinstance(verdict["logging"]["writable"], bool)
     assert "score_a" not in verdict
     assert not verdict["score_b"]
     assert sections[1]["items"][-1] == ("fail", "atomic-2: неверная сборка")

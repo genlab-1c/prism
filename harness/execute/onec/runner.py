@@ -33,6 +33,7 @@ from harness.execute.onec.assemble import CAND_CONTEXT, module_marker
 from harness.execute.onec.cache import assembly_inputs
 from harness.execute.onec.lock_trace import lock_before_balance_read
 from harness.execute.onec.techlog import database_evidence
+from harness.utils import diagnostics as diag
 from harness.utils.bsl import select_entry_point
 
 # Путь к бинарю учебного клиента — версия НЕ зашита: находим его глобом в рантайме внутри
@@ -344,6 +345,8 @@ def run_candidate(
 ) -> OneCRunResult:
     """Полный прогон одного кандидата B: сборка → база → исполнение → результат."""
     from .assemble import assemble_run_config
+
+    diag.log.debug("onec_started")
 
     task_meta = read_task_yaml(task_dir / "task.yaml")
     object_document = task_meta.get("candidate_object_document")

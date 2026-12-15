@@ -1,6 +1,7 @@
 """Вывод результатов команд и поток событий JSON Lines."""
 
 import json
+from datetime import datetime
 
 STATES = {
     "running": "Выполняется",
@@ -12,10 +13,16 @@ STATES = {
 }
 
 
-def emit(data, machine):
+def emit(data, machine, *, pretty=False):
     if machine:
         print(
-            json.dumps({"schema_version": 1, **data}, ensure_ascii=False, default=str), flush=True
+            json.dumps(
+                {"schema_version": 1, **data},
+                ensure_ascii=False,
+                default=str,
+                indent=2 if pretty else None,
+            ),
+            flush=True,
         )
         return
     from harness.cli.ui import console
@@ -75,7 +82,44 @@ def emit(data, machine):
         if not data["events"]:
             console.print("  В журнале нет событий")
         for event in data["events"]:
-            console.print("  " + " · ".join(map(str, event.values())), markup=False)
+            if data.get("diagnostics"):
+                try:
+                    stamp = (
+                        datetime.fromisoformat(str(event.get("at")))
+                        .astimezone()
+                        .strftime("%H:%M:%S")
+                    )
+                except (ValueError, OverflowError, OSError):
+                    stamp = "--:--:--"
+                level = str(event.get("level", ""))
+                color = {"ERROR": "red", "WARNING": "yellow", "INFO": "cyan"}.get(level, "dim")
+                console.print(
+                    f"  {stamp}  {level:7}  {str(event.get('component', '')):<10}  {event.get('event', '')}",
+                    style=color,
+                    markup=False,
+                    highlight=False,
+                )
+                fields = [
+                    f"{k}={v}"
+                    for k, v in event.items()
+                    if k
+                    not in {
+                        "format",
+                        "at",
+                        "level",
+                        "component",
+                        "event",
+                        "run_id",
+                        "split",
+                        "command",
+                    }
+                ]
+                if fields:
+                    console.print(
+                        "    " + "  ".join(fields), style="dim", markup=False, highlight=False
+                    )
+            else:
+                console.print("  " + " · ".join(map(str, event.values())), markup=False)
     elif "estimate_rub" in data:
         console.print(
             f"  План · пар {data['pairs']} · попыток {data['attempts']} · ≈ {data['estimate_rub']} ₽\n  {data['note']}"

@@ -43,6 +43,7 @@ from harness.score.platform import score_p_onec
 from harness.score.quality import SCORER_TO_AXIS
 from harness.score.syntax import score_s, score_s_onec
 from harness.settings import evaluation_workers
+from harness.utils.diagnostics import log
 
 # Якорная проверка оси O (кат. A): baseline мерится лишь на «медленный», точное число не нужно —
 # короткий лимит на размер, иначе патологический O(n²)-якорь ждёт полные 60с на большом входе.
@@ -63,6 +64,7 @@ def run_checks(
     progress=None,
 ) -> tuple[list[Section], bool]:
     """Сначала контракты и пакеты. К исполнению переходим только после успешной проверки."""
+    log.debug("check_controls" if controls else "check_packages")
     if static and controls:
         raise ValueError("Нельзя запускать контроли при статической проверке")
     try:

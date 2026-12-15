@@ -14,6 +14,7 @@ from harness.cli.ui import (
     progress_bar,
 )
 from harness.evaluation import check, orchestrate
+from harness.utils import diagnostics as diag
 
 
 def _apply_runtime_flags(args: argparse.Namespace) -> None:
@@ -77,6 +78,10 @@ def _score(args):
     for i, path in enumerate(paths):
         if i:
             console.print()
+        from harness.experiments.registry import short
+
+        diag.bind(run_id=short(path.stem))
+        diag.log.info("score_started")
         saved = reports.score_report(
             path,
             args.edition,
@@ -87,6 +92,7 @@ def _score(args):
             machine=getattr(args, "json", False),
         )
 
+        diag.log.info("score_saved")
         written.append(saved)
     return written
 
@@ -109,6 +115,12 @@ def cmd_check(args: argparse.Namespace) -> int:
         controls=args.controls,
         progress=None if args.json else progress_bar,
     )
+    fails = sum(st == "fail" for s in sections for st, _ in s["items"])
+    report = diag.log.info if ok else diag.log.warning
+    report(
+        "check_finished" if ok else "validation_failed",
+        extra={"count": sum(len(s["items"]) for s in sections), "failed": fails},
+    )
     if args.json:
         emit(dict(sections=sections, ok=ok), True)
         return int(not ok)
@@ -120,7 +132,6 @@ def cmd_check(args: argparse.Namespace) -> int:
         else "проверка целостности"
     )
     print_status_sections(sections)
-    fails = sum(st == "fail" for s in sections for st, _ in s["items"])
     warns = sum(st == "warn" for s in sections for st, _ in s["items"])
     warn_tail = f"   [yellow]предупреждений: {warns}[/yellow]" if warns else ""
     if ok:
@@ -133,6 +144,10 @@ def cmd_check(args: argparse.Namespace) -> int:
 def cmd_audit(args: argparse.Namespace) -> int:
     from harness.evaluation import audit
 
+    if args.experiment:
+        from harness.experiments.registry import short
+
+        diag.bind(run_id=short(Path(args.experiment).stem))
     sections, ok = audit.run_audit(
         release=args.release,
         category=args.category,
@@ -140,6 +155,9 @@ def cmd_audit(args: argparse.Namespace) -> int:
         auto=Path(args.auto) if args.auto else None,
         baseline=Path(args.baseline) if args.baseline else None,
     )
+    failures = sum(status == "fail" for section in sections for status, _ in section["items"])
+    report = diag.log.info if ok else diag.log.warning
+    report("audit_completed" if ok else "audit_failed", extra={"failed": failures})
     if args.json:
         emit(dict(sections=sections, ok=ok), True)
     else:
