@@ -24,9 +24,10 @@ def rebuild(
 ) -> ExperimentResult:
     if not files.parts.is_dir():
         raise FileNotFoundError(f"нет каталога чекпойнтов: {files.parts}")
-    if files.summary.exists():
+    header = files.summary if files.summary.exists() else files.manifest
+    if header:
         try:
-            exp = ExperimentResult.model_validate_json(files.summary.read_bytes())
+            exp = ExperimentResult.model_validate_json(header.read_bytes())
         except (ValueError, OSError):
             raise ValueError("Не удалось прочитать манифест эксперимента") from None
         if exp.experiment_name != files.name or (category and category != exp.category):

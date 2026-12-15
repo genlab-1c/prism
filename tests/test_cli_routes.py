@@ -24,7 +24,8 @@ def test_help_covers_every_command_once():
 
 
 @pytest.mark.parametrize("name", COMMANDS)
-def test_route_and_help(name, monkeypatch, capsys):
+def test_route_and_help(name, monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(holdout, "storage", lambda *_: tmp_path)
     parser = app.build_parser()
     sub = parser.commands.choices[name]
     assert callable(sub.get_default("func"))
@@ -162,7 +163,7 @@ def test_demo_generation_can_be_followed_and_resumed(tmp_path, monkeypatch, caps
     state = json.loads(capsys.readouterr().out)
     assert state["generation"]["completed"] == 2
     assert state["managed"]
-    monkeypatch.setattr(experiments.time, "sleep", lambda *_: pytest.fail("лишнее ожидание"))
+    monkeypatch.setattr(experiments, "sleep", lambda *_: pytest.fail("лишнее ожидание"))
     assert app.main(["logs", state["id"], "--follow", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["events"]
     assert app.main(["resume", state["id"], "--yes", "--json"]) == 0

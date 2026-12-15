@@ -13,7 +13,10 @@ RELEASE = "prism-1.0-0626"
 def test_score_explicit_release_keeps_matching_categories(tmp_path, monkeypatch, tasks, expected):
     from types import SimpleNamespace
 
+    from harness.bank import holdout
     from harness.cli.commands import evaluation
+
+    monkeypatch.setattr(holdout, "storage", lambda *_: tmp_path)
 
     paths = {cat: tmp_path / f"{cat}.json" for cat in ("A", "B")}
     for cat, path in paths.items():

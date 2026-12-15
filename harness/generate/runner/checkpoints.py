@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from harness.experiments.paths import run_dir
 from harness.utils.json_io import write_json_atomic
 
 from ..hashing import compute_hash
@@ -21,13 +22,31 @@ class Checkpoints:
             raise ValueError("Некорректное имя эксперимента")
         self.name = name
         self.summary = _child(root, f"{name}.json")
+        self.manifest = (
+            _child(root, "manifest.json")
+            if root.name == name and root.parent.parent.name == "runs"
+            else None
+        )
         self.parts = _child(root, f"{name}.parts")
 
     @classmethod
-    def reserve(cls, root: Path, name: str) -> "Checkpoints":
+    def reserve(cls, root: Path, name: str, *, release: str | None = None) -> "Checkpoints":
         """Атомарно занять имя нового прогона, даже если два процесса стартовали в одну секунду."""
         for index in range(10000):
-            candidate = cls(root, name if not index else f"{name}_{index:04d}")
+            key = name if not index else f"{name}_{index:04d}"
+            candidate = cls(root, key)
+            if release:
+                if candidate.summary.exists() or candidate.parts.exists():
+                    continue
+                folder = run_dir(root, release, key)
+                try:
+                    folder.mkdir(parents=True)
+                except FileExistsError:
+                    continue
+                candidate = cls(folder, key)
+                (folder / "logs").mkdir()
+                candidate.parts.mkdir()
+                return candidate
             if candidate.summary.exists() or any(
                 (root / f"{candidate.name}.{kind}.jsonl").exists()
                 for kind in ("events", "openrouter")

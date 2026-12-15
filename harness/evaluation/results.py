@@ -5,7 +5,7 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
-from harness.experiments.paths import summaries
+from harness.experiments.paths import generation_path, is_run, local, summaries
 
 
 def record_release(record: dict, legacy: str) -> str:
@@ -88,13 +88,23 @@ def auto_directory(directory: Path, release: str) -> Path:
 def auto_path(directory: Path, release: str, experiment: str) -> Path:
     if not experiment or Path(experiment).name != experiment:
         raise ValueError(f"Недопустимый ID эксперимента: {experiment!r}")
-    return auto_directory(directory, release) / f"{experiment}_auto_l1.json"
+    target = auto_directory(directory, release)
+    source = generation_path(directory.parent, release, experiment)
+    if is_run(source):
+        target = local(source.parent, Path("scores"))
+    return target / f"{experiment}_auto_l1.json"
 
 
 def auto_files(directory: Path, release: str, pattern: str):
     """Файлы выпуска и старого плоского каталога без повторов после миграции."""
     nested = auto_directory(directory, release)
     files = {p.name: p for base in (directory, nested) for p in base.glob(pattern) if p.is_file()}
+    for source in summaries(directory.parent, release):
+        if not is_run(source):
+            continue
+        path = auto_path(directory, release, source.stem)
+        if path.match(pattern) and path.is_file():
+            files[path.name] = path
     return files.values()
 
 
