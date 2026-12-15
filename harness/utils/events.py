@@ -4,6 +4,7 @@ from contextlib import AbstractContextManager
 from datetime import datetime
 from threading import RLock
 
+from harness.utils.diagnostics import observe_progress
 from harness.utils.json_io import append_jsonl, validate_journal
 
 
@@ -32,5 +33,6 @@ class Events(AbstractContextManager):
             if self.path:
                 row = dict(at=datetime.now().astimezone().isoformat(), event=event, **fields)
                 append_jsonl(self.path, row)
+            observe_progress(event, fields)
             if self.observer is not None:
                 self.observer.on_event(event, **fields)

@@ -26,6 +26,7 @@ import os
 from typing import Any
 
 from harness import PRISM
+from harness.utils import diagnostics as diag
 from harness.utils.json_io import atomic_output, write_json_atomic
 
 CACHE_DIR = PRISM / "results" / ".measure_cache"
@@ -56,8 +57,14 @@ def get(k: str) -> dict[str, Any] | None:
         return None
     path = CACHE_DIR / k[:2] / f"{k}.json"
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        value = json.loads(path.read_text(encoding="utf-8"))
+        diag.log.debug("cache_hit")
+        return value
+    except FileNotFoundError:
+        diag.log.debug("cache_miss")
+        return None
+    except (OSError, ValueError) as exc:
+        diag.log.warning("cache_invalid", extra={"error_type": type(exc).__name__})
         return None
 
 
@@ -114,7 +121,7 @@ def put(k: str, value: dict[str, Any]) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         write_json_atomic(path, value, indent=None)
     except OSError:
-        pass  # кэш — ускорение, а не источник правды: не смог записать, просто считаем заново
+        diag.log.warning("cache_write_failed")
 
 
 def stats() -> dict[str, int]:

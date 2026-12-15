@@ -12,6 +12,7 @@ ping — наоборот, живой минимальный запрос к к�
 
 from __future__ import annotations
 
+import os
 import platform
 import shutil
 
@@ -32,7 +33,7 @@ from harness.generate.adapters.registry import (
 )
 from harness.generate.config import load_generation
 from harness.generate.types import ChatMessage
-from harness.settings import credentials_env
+from harness.settings import credentials_env, logging_settings
 
 # Короткий запрос пинга: минимум токенов, детерминированно.
 _PING_PROMPT = "Ответь одним символом: 1"
@@ -99,7 +100,30 @@ def doctor_sections(release=None) -> tuple[list[Section], dict]:
             items.extend(checks)
             verdict[f"score_{category.lower()}"] = all(status == "ok" for status, _ in checks)
     tools = {"title": f"Инструменты · {selected} · {profile.id}", "items": items}
-    return [_env_section(), tools, keys_section], verdict
+    diagnostics = logging_settings()
+    from harness.bank import holdout
+    from harness.utils.diagnostic_files import directory
+
+    verdict["logging"] = diagnostics.model_dump()
+    writable = False
+    try:
+        folder = directory(holdout.storage())
+        while not folder.exists():
+            folder = folder.parent
+        writable = folder.is_dir() and os.access(folder, os.W_OK | os.X_OK)
+    except (ValueError, RuntimeError, OSError):
+        pass
+    verdict["logging"]["writable"] = writable
+    status = f"{diagnostics.level} · results/diagnostics/" if diagnostics.enabled else "отключён"
+    warning = diagnostics.enabled and not writable
+    if warning:
+        status += " · каталог недоступен для записи"
+    return [
+        _env_section(),
+        tools,
+        keys_section,
+        {"title": "Технический журнал", "items": [("warn" if warning else "ok", status)]},
+    ], verdict
 
 
 def render_doctor(sections: list[Section], verdict: dict) -> None:

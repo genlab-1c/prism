@@ -10,6 +10,9 @@ from harness.cli.output import emit
 from harness.experiments import registry as reg
 from harness.experiments.lifecycle import execute, stop
 from harness.generate.usage.pricing import RUB_PER_USD
+from harness.schemas.logging import COMPONENTS, LEVELS
+from harness.utils import diagnostics as diag
+from harness.utils.diagnostic_files import read_records
 
 FIELDS = "release category tasks models runs edition concurrency max_cost retries mock score score_concurrency runner openrouter_provider metadata_max_tokens repeat_reason".split()
 
@@ -81,6 +84,16 @@ def install(sub, ge):
                 choices=("after", "parallel", "later"),
                 help="изменить момент проверки при продолжении",
             )
+        if name == "logs":
+            p.add_argument(
+                "--diagnostics",
+                action="store_true",
+                help="технический журнал вместо событий прогресса",
+            )
+            p.add_argument(
+                "--level", type=str.upper, choices=LEVELS, help="минимальный уровень диагностики"
+            )
+            p.add_argument("--component", choices=COMPONENTS, help="компонент технического журнала")
         if name in ("status", "logs"):
             p.add_argument(
                 "--follow",
@@ -153,6 +166,7 @@ def run(a):
     resume = None
     if a.command == "resume":
         path = reg.find(a.id)
+        diag.bind(run_id=reg.short(path.stem))
         if path.is_symlink():
             raise ValueError("Нельзя продолжить архивную ссылку")
         holdout.check_record(reg.read(path))
@@ -171,9 +185,11 @@ def run(a):
         if a.score:
             saved["score"] = a.score
         vars(a).update(saved)
+        diag.bind(release=a.release)
         resume = path.stem
     elif getattr(a, "resume", None):
         legacy = reg.find(a.resume)
+        diag.bind(run_id=reg.short(legacy.stem))
         if legacy.is_symlink() or (reg.parts(legacy) / "plan").exists():
             raise ValueError("Для управляемого запуска используйте prism resume ID")
         record = reg.read(legacy)
@@ -229,6 +245,14 @@ def run(a):
         )
     if a.command == "generate":
         summary["path"] = str(reg.root() / (summary["experiment"] + ".json"))
+    diag.log.info(
+        "run_summary",
+        extra={
+            **summary.get("generation", {}),
+            "scored": summary.get("evaluation", {}).get("completed"),
+            "tokens": summary.get("usage", {}).get("tokens"),
+        },
+    )
     return summary
 
 
@@ -244,6 +268,15 @@ def lookup(a):
             raise ValueError("Нет экспериментов")
         a.id = rows[0]["id"]
     path = reg.find(a.id)
+    if key == "logs" and a.diagnostics:
+        # Диагностику читаем даже при повреждении результатов или чекпойнта.
+        return dict(
+            status="running" if reg.active(reg.parts(path)) else "inactive",
+            diagnostics=True,
+            events=read_records(
+                holdout.storage(), reg.short(path.stem), a.offsets, a.level, a.component
+            ),
+        )
     data = reg.inspect_run(path, details=key in ("errors", "results"))
     if getattr(a, "release", None) and a.release != data["release"]:
         raise ValueError("Другой выпуск")
@@ -268,12 +301,14 @@ def lookup(a):
 
 
 def dispatch(a):
+    if a.command == "logs" and (a.level or a.component) and not a.diagnostics:
+        raise ValueError("--level и --component требуют --diagnostics")
     a.offsets = {}
     try:
         while True:
             data = lookup(a)
             if not (a.command == "logs" and not data["events"] and a.follow):
-                emit(data, a.json)
+                emit(data, a.json, pretty=bool(data.get("diagnostics") and not a.follow))
             if not getattr(a, "follow", False) or (
                 a.command in ("status", "logs") and data["status"] not in ("running", "stopping")
             ):

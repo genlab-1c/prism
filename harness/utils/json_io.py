@@ -42,7 +42,11 @@ def validate_journal(path: Path) -> None:
 
 def append_jsonl(path: Path, row: object) -> None:
     """Дописывает событие только в обычный файл без ссылок. Блокировку держит журнал."""
-    line = json.dumps(row, ensure_ascii=False) + "\n"
+    append_record(path, json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def append_record(path: Path, line: str) -> None:
+    """Дописывает готовую запись под внешней блокировкой."""
     validate_journal(path)
     flags = os.O_APPEND | os.O_CREAT | os.O_WRONLY
     flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)

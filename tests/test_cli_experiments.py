@@ -28,6 +28,7 @@ def test_cycle(isolated, monkeypatch, capsys, mode):
         runner, "get_runner", lambda: SimpleNamespace(available=lambda: True, name="docker")
     )
     monkeypatch.setattr(orchestrate, "_batch_diagnostics", lambda *a: None)
+    monkeypatch.setenv("PRISM_LOG_LEVEL", "DEBUG")
     scored = []
 
     def candidate(*a):
@@ -59,6 +60,11 @@ def test_cycle(isolated, monkeypatch, capsys, mode):
     assert invoke(capsys, "logs", key)["events"]
     assert invoke(capsys, "resume", key, "--score", "after", "--yes")["status"] == "completed"
     assert len(scored) == 6
+    logs = invoke(capsys, "logs", key, "--diagnostics", "--component", "scoring")
+    missing = [row for row in logs["events"] if row["event"] == "missing_axis"]
+    assert {(r["task_id"], r["attempt"]) for r in missing} == {
+        (t, i) for t in ("A1", "A2") for i in (1, 2, 3)
+    }
     assert len(invoke(capsys, "results", key)["attempts"]) == 6
     assert not invoke(capsys, "errors", key)["errors"]
     assert invoke(capsys, "usage", key)["cost_rub"] == 0

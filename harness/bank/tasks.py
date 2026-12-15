@@ -14,6 +14,7 @@ from harness.bank.task_yaml import read_task_yaml
 from harness.schemas.profiles import TaskPerf, TaskTests
 from harness.schemas.releases import MetadataSearch
 from harness.schemas.tasks import TaskAuthor, TaskId
+from harness.utils import diagnostics as diag
 from harness.utils.yaml import read_yaml
 
 
@@ -218,4 +219,5 @@ def load_tasks(
         except ValueError as exc:
             raise ValueError(f"{task.id}: {exc}") from exc
         task.additional_profiles()
+    diag.log.debug("bank_loaded", extra={"release": data["id"], "count": len(tasks)})
     return tasks

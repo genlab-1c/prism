@@ -36,6 +36,7 @@ from harness.bank.conditions import load_conditions
 from harness.bank.tasks import Task, load_tasks
 from harness.generate.config import load_edition, load_generation
 from harness.schemas.generation import ModelEntry
+from harness.utils import diagnostics as diag
 from harness.utils.json_io import validate_journal
 from harness.utils.runtime import runtime_snapshot
 from harness.utils.yaml import read_yaml
@@ -308,8 +309,14 @@ class GenerationRunner:
 
         runtime = runtime_snapshot()
 
-        def work(task: Task, key: str) -> tuple[tuple[str, str], TaskResult | None]:
+        def work(task: Task, key: str):
+            entry = self.models[key]
+            with diag.scope(task_id=task.id, model_id=entry.id, provider=entry.access.adapter):
+                return work_pair(task, key)
+
+        def work_pair(task: Task, key: str) -> tuple[tuple[str, str], TaskResult | None]:
             if meter.exceeded():  # кап исчерпан → новые пары не запускаем
+                diag.log.warning("budget_reached")
                 self._progress(
                     f"  ○ пропуск {task.name} · {self.models[key].name}: "
                     f"бюджет ≈ {rubles(self.max_cost)} исчерпан",
@@ -346,6 +353,7 @@ class GenerationRunner:
                         events.pair_done(task.id, key, False)
                     return (task.id, key), None
             except Exception as e:  # noqa: BLE001 — пара упала жёстко: не роняем прогон
+                diag.log.error("generation_exception", extra={"error_type": type(e).__name__})
                 if events is not None:
                     events.stage(task.id, key, 0, f"ошибка: {str(e)[:55]}")
                     events.pair_done(task.id, key, False)
@@ -483,6 +491,7 @@ class GenerationRunner:
             if meter.exceeded():
                 break
             context.run = i + 1
+            diag.attempt(i + 1)
             if progress is not None:
                 progress.stage(
                     task.id, key, i + 1, "исследует метаданные" if category == "B" else "пишет код"

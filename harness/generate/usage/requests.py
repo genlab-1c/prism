@@ -64,6 +64,8 @@ class TrialTransport:
         # В частности, не регистрируем обмен ключа на OAuth-токен GigaChat.
         if not isinstance(json, dict):
             return self.transport.request(method, url, json=json, **kwargs)
+        from harness.utils.diagnostics import log
+
         stage = "metadata" if json.get("tools") or json.get("functions") else "code"
         row = dict(channel=self.channel, stage=stage, session_id=self.session_id)
         if self.session_id:
@@ -74,11 +76,22 @@ class TrialTransport:
             response = self.transport.request(method, url, json=json, **kwargs)
         except Exception as exc:
             row["error_type"] = type(exc).__name__
+            log.warning(
+                "transport_failed", extra={"error_type": type(exc).__name__, "stage": stage}
+            )
             row.update(response_usage(None, self.channel))
             raise
         finally:
             row["elapsed_s"] = round(time.monotonic() - start, 3)
         row.update(response_usage(response, self.channel))
+        log.debug(
+            "api_response",
+            extra={
+                "stage": stage,
+                "http_status": row.get("status"),
+                "elapsed_ms": round(row["elapsed_s"] * 1000),
+            },
+        )
         return response
 
 

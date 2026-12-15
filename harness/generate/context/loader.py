@@ -16,6 +16,8 @@ from collections.abc import Callable
 
 from pydantic import BaseModel, Field
 
+from harness.utils import diagnostics as diag
+
 from ..adapters.base import Adapter
 from ..adapters.retry import with_retry
 from ..types import ChatMessage
@@ -100,10 +102,22 @@ class AgenticContextLoader:
             ChatMessage.user(self.user_template.format(task=task_prompt)),
         ]
         res = ContextResult(success=True)
+
+        def finish():
+            if res.stop_reason in {"round_limit", "character_limit", "object_limit"}:
+                diag.log.info(
+                    "metadata_limit", extra={"round": res.iterations, "reason": res.stop_reason}
+                )
+            diag.log.debug(
+                "metadata_finished", extra={"round": res.iterations, "count": res.tool_calls}
+            )
+            return res
+
         collected: list[str] = []
 
         for it in range(self.max_iterations):
             res.iterations = it + 1
+            diag.log.debug("metadata_round", extra={"round": it + 1})
             self._emit("model_start", iteration=it + 1, max_iterations=self.max_iterations)
 
             def call_model(iteration: int = it + 1):
@@ -148,6 +162,7 @@ class AgenticContextLoader:
                 success=out.success,
             )
             if not out.success:
+                diag.log.warning("metadata_failed", extra={"round": it + 1})
                 return ContextResult(
                     success=False,
                     error=out.error,
@@ -174,7 +189,7 @@ class AgenticContextLoader:
                     res.summary = args.get("summary", "")
                     res.context_text = "\n\n---\n\n".join(collected)
                     res.objects_loaded = list(res.objects_loaded)
-                    return res
+                    return finish()
                 started = time.monotonic()
                 result_text = self.provider.call(tc.name, args)
                 duration = time.monotonic() - started
@@ -205,11 +220,11 @@ class AgenticContextLoader:
                     if len(res.objects_loaded) >= self.max_objects:
                         res.stop_reason = "object_limit"
                         res.context_text = "\n\n---\n\n".join(collected)
-                        return res
+                        return finish()
                     if sum(len(c) for c in collected) >= self.max_context_chars:
                         res.stop_reason = "character_limit"
                         res.context_text = "\n\n---\n\n".join(collected)
-                        return res
+                        return finish()
 
         res.context_text = "\n\n---\n\n".join(collected)
-        return res
+        return finish()

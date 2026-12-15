@@ -14,12 +14,35 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
+import yaml
 from dotenv import load_dotenv
+from pydantic import ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from harness import PRISM
+from harness.schemas.logging import LoggingSettings
+from harness.utils.yaml import read_yaml, validation_issues
 
 # .env ищем рядом с репозиторием (harness/ → корень), а не от CWD — чтобы подхват
 # работал из любого рабочего каталога.
 _ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+
+
+def logging_settings(root: Path = PRISM) -> LoggingSettings:
+    level = os.getenv("PRISM_LOG_LEVEL", "").strip().upper()
+    return _load_config(root / "config/logging.yaml", LoggingSettings, level=level)
+
+
+def _load_config(path: Path, schema, *, level=""):
+    try:
+        data = read_yaml(path)
+        if level and isinstance(data, dict):
+            data["level"] = level
+        return schema.model_validate(data)
+    except ValidationError as exc:
+        raise ValueError(f"{path}: {validation_issues(exc)}") from None
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        raise ValueError(f"{path}: {exc}") from None
 
 
 def evaluation_workers() -> int:

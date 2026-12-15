@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from harness.evaluation import orchestrate, store
 from harness.experiments import registry
+from harness.utils.diagnostics import bind, log, scope
 from harness.utils.json_io import write_json_atomic
 
 
@@ -74,7 +75,18 @@ class Lifecycle:
         if not files.summary.exists():
             files.save(exp)
         self.pool = self.stack.enter_context(ThreadPoolExecutor(max_workers=1))
-        self.notice(registry.short(files.name))
+        key = registry.short(files.name)
+        bind(run_id=key, release=exp.release)
+        log.info(
+            "run_ready",
+            extra={
+                "run_id": key,
+                "generation_workers": self.plan["concurrency"],
+                "score_workers": self.plan["score_concurrency"],
+                "score_mode": self.plan["score"],
+            },
+        )
+        self.notice(key)
 
     def stopped(self):
         return self.signal.exists() or any(f.done() and f.exception() for f in self.pending)
@@ -92,6 +104,11 @@ class Lifecycle:
         ]
         if not pairs or self.signal.exists():
             return
+        with scope(stage="scoring"):
+            self._score_batch(pairs)
+
+    def _score_batch(self, pairs):
+        log.info("score_batch_started", extra={"pairs": len(pairs)})
         snapshot = {**self.header, "task_results": [p.model_dump() for p in pairs]}
         with TemporaryDirectory(dir=self.files.parts) as tmp:
             path = Path(tmp) / self.files.summary.name
@@ -103,6 +120,10 @@ class Lifecycle:
                 event_path=registry.journals(self.files.summary, self.header["release"])[1],
             )
             store.save_result(result, task_id_set={p.task_id for p in pairs})
+            log.info(
+                "score_batch_saved",
+                extra={"pairs": len(pairs), "count": sum(len(p.runs) for p in pairs)},
+            )
 
     def finish(self, exp):
         for f in self.pending:

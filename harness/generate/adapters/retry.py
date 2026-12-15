@@ -11,8 +11,11 @@
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable
+
+from harness.utils import diagnostics as diag
 
 from ..types import LLMResult
 from ..usage.tokens import combined_tokens
@@ -81,13 +84,21 @@ def with_retry(
         answer = call()
         last = answer.model_copy(update=combined_tokens(answer, last))
         if last.success and not is_empty_response(last):
+            diag.log.debug("request_succeeded", extra={"retry_number": attempt})
             return last
         # повторяем: сетевой транзиент ИЛИ успех-но-пусто (флаки reasoning, см. is_empty_response)
         empty = is_empty_response(last)
         retriable = empty or (not last.success and is_transient(last.error))
+        status = re.match(r"HTTP ([1-5][0-9]{2})\b", last.error or "")
+        fields = {"http_status": int(status[1]) if status else None, "retry_number": attempt}
         if attempt >= retries or not retriable:
+            diag.log.warning("request_failed", extra=fields)
             break
         delay = base_delay * (2**attempt)
+        diag.log.warning(
+            "request_retry",
+            extra={**fields, "retry_number": attempt + 1, "delay_ms": round(delay * 1000)},
+        )
         if on_retry:
             on_retry(attempt + 1, last.error or "пустой ответ модели", delay)
         sleep(delay)

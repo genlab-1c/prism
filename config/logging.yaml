@@ -1,0 +1,9 @@
+# Техническая диагностика. События прогона и телеметрия независимы.
+enabled: true
+level: INFO
+file:
+  rotation_mb: 50
+  retention_days: 30
+# Укажите только исключения из общего уровня.
+components:
+  cache: WARNING
