@@ -71,6 +71,14 @@ class Lifecycle:
                 ]
                 for g in old["tasks"]
             }
+        write_json_atomic(
+            files.parts / "execution",
+            {
+                "generation_concurrency": self.plan["concurrency"],
+                "score_concurrency": self.plan["score_concurrency"],
+                "score_mode": self.plan["score"],
+            },
+        )
         self.signal.unlink(missing_ok=True)
         if not files.summary.exists():
             files.save(exp)
@@ -117,6 +125,7 @@ class Lifecycle:
                 path,
                 self.plan["edition"],
                 self.runner,
+                concurrency=self.plan["score_concurrency"],
                 event_path=registry.journals(self.files.summary, self.header["release"])[1],
             )
             store.save_result(result, task_id_set={p.task_id for p in pairs})
@@ -146,7 +155,7 @@ def stop(path):
 def execute(plan, generator, notice, resume=None):
     from harness.execute.runner import get_runner
 
-    env = {"PRISM_CONCURRENCY": str(plan["score_concurrency"]), "PRISM_RUNNER": plan["runner"]}
+    env = {"PRISM_RUNNER": plan["runner"]}
     with runtime(env):
         runner = None
         if plan["score"] != "later":

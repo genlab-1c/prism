@@ -257,6 +257,7 @@ def score_report(
     task_ids: list[str] | None = None,
     *,
     machine: bool = False,
+    concurrency: int | None = None,
 ) -> Path:
     """Прогнать издание по эксперименту (пересчёт в 1С), записать L1 и напечатать сводку.
 
@@ -312,6 +313,7 @@ def score_report(
         task_ids=task_id_set,
         event_path=events,
         progress_factory=None if machine else ScoreProgress,
+        concurrency=concurrency,
     )
     n_new = len(result["tasks"])
     out_path, previous_count = save_result(

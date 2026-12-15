@@ -33,7 +33,7 @@ from harness.generate.adapters.registry import (
 )
 from harness.generate.config import load_generation
 from harness.generate.types import ChatMessage
-from harness.settings import credentials_env, logging_settings
+from harness.settings import credentials_env, execution_settings, logging_settings, worker_limit
 
 # Короткий запрос пинга: минимум токенов, детерминированно.
 _PING_PROMPT = "Ответь одним символом: 1"
@@ -100,6 +100,30 @@ def doctor_sections(release=None) -> tuple[list[Section], dict]:
             items.extend(checks)
             verdict[f"score_{category.lower()}"] = all(status == "ok" for status, _ in checks)
     tools = {"title": f"Инструменты · {selected} · {profile.id}", "items": items}
+    config = execution_settings()
+    execution = {}
+    limits = []
+    for stage, label in (
+        ("generation", "Генерация"),
+        ("scoring", "Оценка"),
+        ("validation", "Проверка задач"),
+    ):
+        value, source = worker_limit(config, stage)
+        execution[stage] = {"value": value, "source": source}
+        limits.append(("ok", f"{label} · {value} · {source}"))
+    execution["providers"] = {name: p.concurrency for name, p in config.providers.items()}
+    for name, limit in execution["providers"].items():
+        limits.append(("ok", f"Лимит канала {name} · {limit}"))
+    container = {
+        "cpus": os.getenv("PRISM_ONEC_CPUS") or None,
+        "memory": os.getenv("PRISM_ONEC_MEMORY") or None,
+    }
+    execution["onec_functional"] = container
+    for name, value in container.items():
+        limits.append(
+            ("ok", f"Контейнер функциональной проверки 1С · {name} · {value or 'не задано'}")
+        )
+    verdict["execution"] = execution
     diagnostics = logging_settings()
     from harness.bank import holdout
     from harness.utils.diagnostic_files import directory
@@ -122,6 +146,7 @@ def doctor_sections(release=None) -> tuple[list[Section], dict]:
         _env_section(),
         tools,
         keys_section,
+        {"title": "Параллельность", "items": limits},
         {"title": "Технический журнал", "items": [("warn" if warning else "ok", status)]},
     ], verdict
 

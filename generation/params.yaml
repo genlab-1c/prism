@@ -1,8 +1,5 @@
 # Лимит относится к одному ответу API. Число попыток можно изменить через --runs.
 defaults:
-  concurrency: 4
-  provider_concurrency:
-    naparnik: 1
   max_tokens: 65536
   temperature: 0.1
   runs: 1

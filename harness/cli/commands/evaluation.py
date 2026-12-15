@@ -18,13 +18,6 @@ from harness.utils import diagnostics as diag
 
 
 def _apply_runtime_flags(args: argparse.Namespace) -> None:
-    """CLI-флаги исполнения → переменные окружения (флаг приоритетнее env).
-
-    Параллелизм и выбор песочниц управляются через env (PRISM_CONCURRENCY/RUNNER/BSL);
-    флаг просто выставляет соответствующий env, поэтому механизм исполнения остаётся один.
-    """
-    if getattr(args, "concurrency", None):
-        os.environ["PRISM_CONCURRENCY"] = str(args.concurrency)
     if getattr(args, "runner", None):
         os.environ["PRISM_RUNNER"] = args.runner
     if getattr(args, "bsl", None):
@@ -87,6 +80,7 @@ def _score(args):
             args.edition,
             args.out,
             full=args.full,
+            concurrency=getattr(args, "concurrency", None),
             model_keys=args.models,
             task_ids=args.task,
             machine=getattr(args, "json", False),
@@ -109,6 +103,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     only = set(args.task) if args.task else None
     sections, ok = check.run_checks(
         only=only,
+        concurrency=getattr(args, "concurrency", None),
         category=args.category,
         release=args.release,
         static=args.static,

@@ -93,10 +93,21 @@ def test_stop_resume(isolated, monkeypatch, capsys):
         "A2",
         "--score",
         "later",
+        "--concurrency",
+        "1",  # Остановить после первой пары до старта второй.
         "--yes",
         code=1,
     )
     assert first["generation"]["completed"] == 1
     monkeypatch.setattr(Lifecycle, "ready", original)
-    last = invoke(capsys, "resume", first["id"], "--yes")
+    assert first["execution"]["generation_concurrency"] == 1
+    last = invoke(
+        capsys, "resume", first["id"], "--concurrency", "3", "--score-concurrency", "1", "--yes"
+    )
+    assert last["execution"] == {
+        "generation_concurrency": 3,
+        "score_concurrency": 1,
+        "score_mode": "later",
+    }
+    assert invoke(capsys, "status", first["id"])["execution"] == last["execution"]
     assert last["generation"]["completed"] == 2
