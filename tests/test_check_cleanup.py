@@ -9,7 +9,7 @@ from harness.evaluation import check
 def test_canonical_workdir_removed(monkeypatch, tmp_path, fail):
     monkeypatch.setattr(check.tempfile, "tempdir", str(tmp_path))
 
-    def run(selected, proto, work, progress):
+    def run(selected, proto, work, progress, workers):
         assert work.parent == tmp_path
         (work / "ib").mkdir()
         (work / "ib" / "data").write_bytes(b"fixture")
