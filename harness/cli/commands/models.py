@@ -10,7 +10,7 @@ from harness.cli.ui import brand_title, console
 def cmd_doctor(args: argparse.Namespace) -> int:
     from harness.cli import preflight
 
-    sections, verdict = preflight.doctor_sections()
+    sections, verdict = preflight.doctor_sections(args.release)
     if args.json:
         emit(dict(sections=sections, verdict=verdict), True)
     else:
