@@ -10,6 +10,9 @@ ADR (Architecture Decision Record) объясняет, почему проект
 | 0002 | [Идентификаторы задач и имена каталогов](0002-task-identifiers.md) | Accepted | PRISM-1.0 и последующие выпуски PRISM-1 |
 | 0003 | [Банк задач, протокол генерации и официальный выпуск](0003-evaluation-profiles.md) | Accepted | Начиная с PRISM-1.1 |
 | 0004 | [Открытые и закрытые задачи](0004-holdout.md) | Accepted | Выпуски с закрытыми задачами |
+| 0005 | [Протокол PRISM-1.1 Core](0005-core-protocol.md) | Proposed | PRISM-1.1 Core |
+| 0006 | [Независимые испытания и повторные запросы](0006-trial-semantics.md) | Accepted | Новые профили начиная с PRISM-1.1 |
+| 0007 | [Агрегация Q и отсутствие результата](0007-score-aggregation.md) | Accepted | Официальный рейтинг PRISM-1.1 Core |
 | 0008 | [Версии SMOP и повторное оценивание](0008-scoring-versions.md) | Accepted | Выпуски с автоматической оценкой |
 | 0009 | [Исполнительная оценка оптимальности](0009-execution-profiles.md) | Accepted | Платформенные задачи пилота PRISM-1.1 |
 | 0015 | [Независимые профили методологии SMOP](0015-smop-profiles.md) | Accepted | Семейства PRISM, использующие SMOP |
