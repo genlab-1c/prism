@@ -7,6 +7,7 @@ from pathlib import Path
 from harness import PRISM
 from harness.bank import holdout, releases
 from harness.evaluation.orchestrate import newest_autos, release_of
+from harness.report.publications import read_public
 from harness.stats.leaderboard import ranked_models
 
 
@@ -18,6 +19,7 @@ class Board:
     pilot: bool = False
     path: Path | None = None
     record: dict | None = None
+    publication: dict | None = None
 
     @property
     def info(self):
@@ -61,6 +63,22 @@ def boards(selected_release=None, *, experiment=None):
         if selected_release and key != selected_release:
             continue
         title = release["title"]
+        if holdout.current() == "open" and release["status"] != "draft":
+            public = read_public(PRISM / "results", key)
+            if public:
+                ranking = []
+                for item in public["models"]:
+                    row = item["all"]
+                    metrics = {**row["scores"], "cov": row.get("coverage")}
+                    ranking.append((item["model"], metrics, row["attempts"]))
+                result.append(
+                    Board(
+                        title + " · Официальный рейтинг", row["tasks"], ranking, publication=public
+                    )
+                )
+                continue
+            if key != releases.defaults().legacy_release:
+                continue
         pilot = PRISM / "results" / "auto" / key / "pilot_summary.json"
         if holdout.current() == "open" and release["status"] == "draft" and pilot.is_file():
             result.append(_pilot(pilot, release))

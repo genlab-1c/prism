@@ -510,6 +510,7 @@ def build_parser() -> argparse.ArgumentParser:
     mode = pub.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true", help="предпросмотр без записи")
     mode.add_argument("--write", action="store_true", help="сохранить в results/public/")
+    pub.add_argument("--replace-reason", help="основание замены ранее принятой оценки модели")
     pub.set_defaults(func=reports.cmd_publish)
     ho = sub.add_parser("holdout", help="сверка состава или фиксация закрытого банка")
     ho.add_argument("action", choices=("status", "verify", "freeze"))

@@ -230,6 +230,18 @@ def _section_provenance(corpora: list[dict]) -> Section:
     details: dict[str, list[str]] = {}
     recs = [r for c in corpora for r in c["records"]]
 
+    routes = Counter()
+    for corpus in corpora:
+        routes.update(corpus.get("inference_audit", {}))
+    if routes:
+        status = "fail" if routes["mismatch"] else "warn" if routes["unverified"] else "ok"
+        items.append(
+            (
+                status,
+                f"маршрут инференса · подтверждено {routes['verified']}, без подтверждения {routes['unverified']}, расхождений {routes['mismatch']}",
+            )
+        )
+
     unknown = [r for r in recs if not r["max_tokens"]]
     items.append(
         (

@@ -9,7 +9,7 @@ from pathlib import Path
 from harness import PRISM
 from harness.bank import holdout, releases
 from harness.evaluation import results
-from harness.experiments.paths import generation_path
+from harness.evaluation.inference import audit_routes
 from harness.utils.bsl import extract_code
 
 
@@ -48,7 +48,7 @@ def load_corpus(
     name = au.get("experiment_id")
     if not isinstance(name, str) or not name or Path(name).name != name:
         raise ValueError("Некорректный experiment_id в оценках")
-    exp_path = experiment or generation_path(root, results.record_release(au, legacy), name)
+    exp_path = experiment or results.generation_path(root, results.record_release(au, legacy), name)
     auto_path = auto
     if not experiment:
         exp = _read(exp_path, "task_results")
@@ -166,6 +166,7 @@ def _join(
 
     return {
         "experiment_id": name,
+        "inference_audit": audit_routes(exp),
         "category": category,
         "records": records,
         "meta": {

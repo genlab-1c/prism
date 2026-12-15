@@ -25,6 +25,7 @@ from harness.bank import holdout, releases
 from harness.bank.tasks import load_tasks
 from harness.evaluation.results import latest_auto
 from harness.experiments.paths import generation_path
+from harness.report.publications import read_public
 from harness.stats.leaderboard import (
     combined_summaries,
     display_score,
@@ -477,6 +478,36 @@ def render_platform(manifest: dict, result: dict) -> str:
     )
 
 
+def render_official(manifest, public):
+    lines = [
+        f"# Лидерборд {manifest['title']}",
+        "",
+        f"Официальный рейтинг · SMOP {public['constitution_version']} · L1 {public['protocol_version']}",
+        "",
+        "| № | Модель | Задачи | Испытания | Решения | Отказы | Лимит без кода | Решено | Принято | S | M | O | P | Q | Охват |",
+        "|---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for rank, item in enumerate(public["models"], 1):
+        row = item["all"]
+        cells = [rank, item["model"], row["tasks"], row["attempts"]]
+        cells.extend(
+            row.get(k, "—") for k in ("solutions", "refused", "token_limit", "solved", "accepted")
+        )
+        cells.extend(
+            f"{v:.2f}" if v is not None else "—" for v in (row["scores"][a] for a in "SMOPQ")
+        )
+        cells.append(f"{row['axes_done']}/{row['axes_total']}" if "axes_total" in row else "—")
+        lines.append("| " + " | ".join(map(str, cells)) + " |")
+    lines.extend(
+        [
+            "",
+            "Q учитывает две попытки на задачу с равными весами задач. Отказ и исчерпание лимита без кода дают нулевой вклад. Охват показывает измеренные оси SMOP из всех применимых.",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 def render_pilot(manifest: dict, snapshot: dict) -> str:
     """Закреплённая сводка содержит только публичные показатели моделей."""
     if snapshot["release"] != manifest["id"] or manifest["status"] != "draft":
@@ -578,7 +609,14 @@ def write(release: str | None = None, *, all_releases: bool = False) -> list[Pat
         if manifest.get("category") != "B":
             raise ValueError(f"Нет шаблона лидерборда для {key}")
         pilot = AUTO / key / "pilot_summary.json"
-        if pilot.is_file() and manifest["status"] == "draft":
+        public = read_public(PRISM / "results", key) if manifest["status"] != "draft" else None
+        if public:
+            page = render_official(manifest, public)
+        elif manifest["status"] != "draft":
+            page = (
+                f"# Лидерборд {manifest['title']}\n\nОфициальные результаты пока не опубликованы.\n"
+            )
+        elif pilot.is_file():
             page = render_pilot(manifest, json.loads(pilot.read_text(encoding="utf-8")))
         else:
             source = latest_auto(AUTO, "B", key, config.legacy_release)

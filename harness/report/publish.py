@@ -4,16 +4,31 @@ from __future__ import annotations
 
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 from harness import PRISM
 from harness.bank import holdout, releases
 from harness.bank.tasks import load_tasks
+from harness.evaluation.inference import require_verified_routes
 from harness.evaluation.protocol import snapshot
-from harness.evaluation.validation import check_scores, check_versions, infra_failed
+from harness.evaluation.validation import (
+    check_scores,
+    check_versions,
+    infra_failed,
+    missing_measurements,
+    profile_issues,
+)
+from harness.experiments.paths import generation_path, local
+from harness.generate.adapters.registry import REASONING_EFFORTS
 from harness.generate.config import load_generation
 from harness.generate.hashing import compute_hash
+from harness.report.publications import admit
+from harness.schemas.inference import reported_quantization
+from harness.score.acceptance import accepted
 from harness.score.metrics import evaluation_for
+from harness.score.optimization import o_correctness_gate
+from harness.score.quality import coverage
 from harness.stats.leaderboard import AXES, display_score, model_ranks, summarize_runs
 
 
@@ -41,11 +56,35 @@ def _attempts(row, n):
     return attempts
 
 
-def _verified_runs(pair, scored, n, task, const):
+def _verified_runs(pair, scored, n, task, const, gate):
     answers = _attempts(pair, n)
     runs = _attempts(scored, n)
     for i, run in runs.items():
         answer = answers[i]
+        outcome = answer.get("outcome")
+        if outcome != run.get("outcome") or outcome not in (
+            None,
+            "solution",
+            "refused",
+            "token_limit",
+        ):
+            raise ValueError("Исход испытания не подтверждён")
+        if outcome in ("refused", "token_limit"):
+            if (
+                answer.get("success") is not False
+                or not isinstance(answer.get("response"), str)
+                or answer["response"].strip()
+                or answer.get("response_hash")
+                or run.get("response_hash")
+                or any(run["scores"].get(axis) is not None for axis in AXES)
+                or (
+                    outcome == "token_limit"
+                    and answer.get("finish_reason") not in ("length", "max_tokens")
+                )
+            ):
+                raise ValueError("Противоречивый исход испытания без решения")
+            check_scores(run, task, const)
+            continue
         if (
             answer["success"] is not True
             or not isinstance(answer["response"], str)
@@ -55,12 +94,27 @@ def _verified_runs(pair, scored, n, task, const):
         ):
             raise ValueError("Нет подтверждённого ответа для оценки")
         check_scores(run, task, const)
-        if infra_failed(run) or run["scores"]["Q"] is None:
+        scores = run["scores"]
+        if (
+            infra_failed(run)
+            or scores["Q"] is None
+            or missing_measurements(run, task.category)
+            or profile_issues(run)
+            or scores.get("S") is None
+            or scores.get("M") is None
+            or any(
+                (run["detail"].get(a) or {}).get("unmeasured")
+                in ("not_requested", "generation_failed")
+                for a in "SMP"
+            )
+            or (not task.optimization_applicable and scores.get("O") is not None)
+            or (task.optimization_applicable and scores["M"] >= gate and scores.get("O") is None)
+        ):
             raise ValueError("Не все попытки оценены")
     return list(runs.values())
 
 
-def aggregate(experiment, result, models, sections, tasks, const):
+def aggregate(experiment, result, models, sections, tasks, const, *, gate=5, min_o=6, precise=None):
     expected = {(mid, tid) for mid in models for tid in sections["all"]}
     raw = _index(experiment["task_results"], expected)
     scored = _index(result["tasks"], expected)
@@ -70,19 +124,47 @@ def aggregate(experiment, result, models, sections, tasks, const):
         if type(n) is not int or n < 1:
             raise ValueError("Нет плана генераций")
         verified = {
-            tid: _verified_runs(raw[mid, tid], scored[mid, tid], n, tasks[tid], const)
+            tid: _verified_runs(raw[mid, tid], scored[mid, tid], n, tasks[tid], const, gate)
             for tid in sections["all"]
         }
         summary = {}
         for section, ids in sections.items():
-            totals = summarize_runs([run for tid in sorted(ids) for run in verified[tid]])
+            runs = [run for tid in sorted(ids) for run in verified[tid]]
+            totals = summarize_runs(runs)
+            counts = Counter(run.get("outcome") for run in runs)
+            # ADR-0007. Нулевой вклад не превращается в измерение оси или Q.
+            task_q = [
+                math.fsum(r["scores"]["Q"] or 0 for r in verified[tid]) / n for tid in sorted(ids)
+            ]
+            totals["scores"]["Q"] = math.fsum(task_q) / len(ids) if ids else None
+            axes = [
+                coverage(
+                    run["scores"],
+                    tasks[tid].category,
+                    const,
+                    optimization_applicable=tasks[tid].optimization_applicable,
+                )
+                for tid in ids
+                for run in verified[tid]
+            ]
+            done = sum(x for x, _ in axes)
+            total = sum(y for _, y in axes)
             if section == "all":
                 ranking[mid] = totals
+                if precise is not None:
+                    precise[key] = totals["scores"]["Q"]
             cost = math.fsum(_cost(raw[mid, tid]["total_cost"]) for tid in ids)
             summary[section] = {
                 "tasks": len(ids),
                 "attempts": totals["attempts"],
+                "solutions": totals["measured"]["Q"],
+                "refused": counts["refused"],
+                "token_limit": counts["token_limit"],
+                "axes_done": done,
+                "axes_total": total,
+                "coverage": display_score(done / total, 6) if total else None,
                 "solved": totals["solved"],
+                "accepted": sum(accepted(run, min_o=min_o) for run in runs),
                 "cost_usd": round(cost, 6),
                 "scores": {a: display_score(v, 4) for a, v in totals["scores"].items()},
                 "measured_tasks": {
@@ -92,19 +174,44 @@ def aggregate(experiment, result, models, sections, tasks, const):
                     for a in AXES
                 },
             }
-        rows[mid] = {"model": key, **summary}
+        # В публичном файле только известные уровни и количество попыток.
+        efforts = Counter(
+            level if (level := run.get("reasoning_effort")) in REASONING_EFFORTS else "unknown"
+            for tid in sorted(sections["all"])
+            for run in raw[mid, tid]["runs"]
+        )
+        observations = Counter(
+            reported_quantization(call.get("quantization")) or "unknown"
+            for tid in sorted(sections["all"])
+            for run in raw[mid, tid]["runs"]
+            for call in run.get("api_requests") or []
+            if call.get("status") == 200
+        )
+        plan = ((experiment.get("audit") or {}).get("generation_routes") or {}).get(key) or {}
+        profile = plan.get("inference_profile") or {}
+        rows[mid] = {
+            "model": key,
+            "reasoning_efforts": dict(efforts),
+            "requested_quantization": reported_quantization(profile.get("quantization")),
+            "quantization_by_request": dict(observations),
+            **summary,
+        }
     return [rows[mid] for mid in model_ranks(ranking)]
 
 
-def publish(path: Path, dry_run: bool) -> dict:
+def publish(path: Path, dry_run: bool, *, replace_reason: str | None = None) -> dict:
     with holdout.session("all"):
         base = holdout.storage() / "results"
-        holdout.inside(base / "auto", path)
+        path = holdout.inside(base, path.resolve())
+        if not (path.is_relative_to(base / "auto") or path.is_relative_to(base / "runs")):
+            raise ValueError("Ожидается файл оценки полного прогона")
         result = json.loads(path.read_text(encoding="utf-8"))
         exp_id = result["experiment_id"]
         if Path(exp_id).name != exp_id:
             raise ValueError("Некорректный идентификатор эксперимента")
-        source = holdout.inside(base, base / f"{exp_id}.json")
+        source = generation_path(base, result["release"], exp_id)
+        if path.is_relative_to(base / "runs") and not path.is_relative_to(source.parent / "scores"):
+            raise ValueError("Чужой каталог оценок")
         experiment = json.loads(source.read_text(encoding="utf-8"))
         for record in (result, experiment):
             holdout.check_record(record)
@@ -136,7 +243,8 @@ def publish(path: Path, dry_run: bool) -> dict:
         for record in (result, experiment):
             if any(record["audit"].get(k) != v for k, v in current.items()):
                 raise ValueError("Состав или версия протокола не совпадает с текущей")
-        catalog = load_generation().models
+        config = load_generation()
+        catalog = config.models
         plan = experiment["audit"]["planned_runs"]
         models = {}
         for key, n in plan.items():
@@ -149,6 +257,33 @@ def publish(path: Path, dry_run: bool) -> dict:
             models[mid] = (key, n)
         if not models or len(models) != len(plan) or experiment["audit"].get("missing"):
             raise ValueError("Проверьте план и полноту эксперимента")
+        if not dry_run and any(type(n) is not int or n != 2 for n in plan.values()):
+            raise ValueError("Для Core нужны два испытания на задачу")
+        if not dry_run:
+            if experiment["audit"].get("distractors"):
+                raise ValueError("Дополнительные объекты не входят в условия Core")
+            routes = experiment["audit"].get("generation_routes", {})
+            for mid, (key, _) in models.items():
+                entry = catalog[key]
+                route = routes.get(key) or {}
+                params = config.profiles[release]["model_params"][key]
+                if any(
+                    route.get(k) != v
+                    for k, v in entry.route_snapshot().items()
+                    if k != "reasoning_effort"
+                ) or (
+                    route.get("capabilities") != entry.capabilities
+                    or any(route.get(k) != params[k] for k in ("temperature", "max_tokens"))
+                ):
+                    raise ValueError(f"{key}: изменился маршрут или параметры Core")
+                for pair in experiment["task_results"]:
+                    if pair["model_id"] == mid and any(
+                        run.get("context_stop") == "no_tools" or not run.get("outcome")
+                        for run in pair["runs"]
+                    ):
+                        raise ValueError("Не подтверждены поиск или исход испытания Core")
+        require_verified_routes(experiment, catalog)
+        precise = {}
         sections = {"open": opened, "holdout": full - opened, "all": full}
         payload = {
             "release": release,
@@ -158,12 +293,26 @@ def publish(path: Path, dry_run: bool) -> dict:
             "protocol_version": proto.version,
             "sha256": digest,
             "integrity": data.get("integrity"),
-            "models": aggregate(experiment, result, models, sections, by_id, const),
+            "models": aggregate(
+                experiment,
+                result,
+                models,
+                sections,
+                by_id,
+                const,
+                gate=o_correctness_gate(proto),
+                min_o=proto.acceptance.min_o,
+                precise=precise,
+            ),
         }
-        if not dry_run:
-            out = holdout.inside(PRISM, PRISM / "results/public" / f"{release}.json")
-            out.parent.mkdir(parents=True, exist_ok=True)
-            with out.open("x", encoding="utf-8") as f:
-                json.dump(payload, f, ensure_ascii=False, indent=2, allow_nan=False)
-                f.write("\n")
-        return payload
+        if dry_run:
+            return payload
+        return admit(
+            local(PRISM, Path("results")),
+            base,
+            payload,
+            experiment,
+            result,
+            precise,
+            reason=replace_reason,
+        )

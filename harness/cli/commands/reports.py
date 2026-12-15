@@ -17,7 +17,7 @@ def cmd_docs(args: argparse.Namespace) -> int:
     changed = leaderboard_md.write(args.release, all_releases=args.all_releases)
     for p in changed:
         console.print(f"→ {p.name} обновлён", style="green", highlight=False)
-    console.print("  таблицы лидерборда пересобраны из results/auto/", style="dim")
+    console.print("  таблицы лидерборда обновлены", style="dim")
     return 0
 
 
@@ -140,7 +140,7 @@ def cmd_publish(args: argparse.Namespace) -> int:
     from harness.report.publish import publish
 
     try:
-        payload = publish(args.experiment, dry_run=args.dry_run)
+        payload = publish(args.experiment, dry_run=args.dry_run, replace_reason=args.replace_reason)
     except (KeyError, TypeError, FileExistsError) as exc:
         raise ValueError(f"Проверьте исходные данные и путь экспорта. {exc}") from exc
     print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
