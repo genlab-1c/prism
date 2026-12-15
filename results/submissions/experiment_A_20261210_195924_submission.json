@@ -1,0 +1,993 @@
+{
+  "schema_version": 1,
+  "prism_version": "1.10.0",
+  "created": "2026-12-11T13:10:51.603431",
+  "experiment_id": "experiment_A_20261210_195924",
+  "compat_hash": "81a97669b66f7318e1fe0ea7a5f2423cc38a704401b1b7573868b1a9157e98e2",
+  "versions": {
+    "constitution": "1.3.0",
+    "protocol": "1.4.0",
+    "runner": "local",
+    "syntax_analyzer": "bsl-ls 0.29.0"
+  },
+  "models": [
+    "Qwen3.8 Flash Next IQ4_XS-v31 (локально)"
+  ],
+  "result": {
+    "experiment_id": "experiment_A_20261210_195924",
+    "evaluator_id": "auto_l1",
+    "edition": "core",
+    "leaderboard_view": "quality",
+    "runner": "local",
+    "onec_executor": null,
+    "syntax_analyzer": "bsl-ls 0.29.0",
+    "protocol_version": "1.4.0",
+    "constitution_version": "1.3.0",
+    "tasks": [
+      {
+        "task_id": "A10",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "9607f367aab5d71febb08cf97187d0844cf09728f26c9dea2047db396d4e5e87",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 0,
+                "total": 10,
+                "entry_point": "ОбъединитьМассивы",
+                "errors": [
+                  "PRISM_ERR 0 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A10\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 16 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 1 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A10\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 16 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 2 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A10\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 16 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 3 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A10\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 16 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 4 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A10\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 16 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 5 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A10\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 16 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 6 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A10\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 16 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 7 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A10\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 16 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 8 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A10\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 16 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 9 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A10\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 16 / Метод объекта не обнаружен (Сортировать)}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ОбъединитьМассивы",
+                "note": "не исполнился на размере 400: место не определилось · Метод объекта не обнаружен (Сортировать)",
+                "fail_size": 400,
+                "fail_line": null,
+                "fail_message": "Метод объекта не обнаружен (Сортировать)",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A11",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "0c83f1ac8fba91d708573d064daef9b5ef37c8a7d1844843c21c9cce0b1b22cd",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 12,
+                "total": 12,
+                "entry_point": "КоличествоРабочихДней",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "ops": [
+                  105,
+                  70,
+                  120,
+                  105
+                ],
+                "sizes": [
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "entry_point": "КоличествоРабочихДней",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A12",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c6654b93c48ab8555899dc84d43a8a31c0b98e3086b2c6b7c063c69bc0dc4cd6",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 10,
+                "total": 10,
+                "entry_point": "УдалитьЗначенияИзМассива",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  2006,
+                  4006,
+                  8006,
+                  16006
+                ],
+                "sizes": [
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "entry_point": "УдалитьЗначенияИзМассива",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A13",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "ee8ebb38b458f16eecfbe1227ec7d83a0c3711a4fde1069f7ea7f936ffce60d2",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 11,
+                "total": 11,
+                "entry_point": "МаксимальнаяСуммаНепрерывногоПодмассива",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  2421,
+                  4817,
+                  9628,
+                  19246
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "МаксимальнаяСуммаНепрерывногоПодмассива",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A14",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "8d5f0762ecc74a2b0bc125fa4d4a1bfe1b1ac3c9d99cf6ad48349f74a993b20f",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 1,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [
+                  "ParseError"
+                ],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A14\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.check.os / Ошибка в строке: 8,46 / Ожидается символ: Цикл}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 9,
+                "entry_point": "ПеревернутьСлова",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A14\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 8,46 / Ожидается символ: Цикл}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ПеревернутьСлова",
+                "note": "не исполнился на размере 200: место не определилось · Ожидается символ: Цикл",
+                "fail_size": 200,
+                "fail_line": null,
+                "fail_message": "Ожидается символ: Цикл",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A15",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "1eb45d1ade2346b3118e262e5636bdbf9c82a56244235f399a2c8d8b65d1c383",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 11,
+                "entry_point": "СтепеньПоМодулю",
+                "errors": [
+                  "исчерпан бюджет процессорного времени — код слишком медленный"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "СтепеньПоМодулю",
+                "note": "бюджет процессорного времени исчерпан уже на размере 1000",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A1",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "d6181696d7be40e08c3e98b9550cd80744ac95c2db5d5c6450c3e052b45664de",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 0,
+                "total": 3,
+                "entry_point": "ГруппироватьТаблицуЗначений",
+                "errors": [
+                  "PRISM_ERR 0 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A1\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 5 / Тип не определен. Конструктор не найден (Запрос)",
+                  "PRISM_ERR 1 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A1\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 5 / Тип не определен. Конструктор не найден (Запрос)",
+                  "PRISM_ERR 2 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A1\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 5 / Тип не определен. Конструктор не найден (Запрос)"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ГруппироватьТаблицуЗначений",
+                "note": "не исполнился на размере 200: место не определилось · Тип не определен. Конструктор не найден (Запрос)",
+                "fail_size": 200,
+                "fail_line": null,
+                "fail_message": "Тип не определен. Конструктор не найден (Запрос)",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A2",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "7fb723a0925f2847f4c92041170252d6dcecddad8ef73f7817929165a8ed5158",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 0,
+                "total": 5,
+                "entry_point": "ВыделитьУникальныеЭлементы",
+                "errors": [
+                  "PRISM_ERR 0 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A2\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 6 / Тип не определен. Конструктор не найден (Справоч",
+                  "PRISM_ERR 1 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A2\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 6 / Тип не определен. Конструктор не найден (Справоч",
+                  "PRISM_ERR 2 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A2\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 6 / Тип не определен. Конструктор не найден (Справоч",
+                  "PRISM_ERR 3 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A2\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 6 / Тип не определен. Конструктор не найден (Справоч",
+                  "PRISM_ERR 4 {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A2\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 6 / Тип не определен. Конструктор не найден (Справоч"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ВыделитьУникальныеЭлементы",
+                "note": "не исполнился на размере 200: место не определилось · Тип не определен. Конструктор не найден (Справочник)",
+                "fail_size": 200,
+                "fail_line": null,
+                "fail_message": "Тип не определен. Конструктор не найден (Справочник)",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A3",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "0aafd5d48097a8e35379ab727dfbe4714cdabae734a3c803a67d1fa96726e415",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A3\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.check.os / Ошибка в строке: 42,50 / Неизвестный символ \\}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 6,
+                "entry_point": "ОбъединитьИнтервалы",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A3\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 42,50 / Неизвестный символ \\}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.1,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ОбъединитьИнтервалы",
+                "note": "не исполнился на размере 200: место не определилось · Неизвестный символ \\",
+                "fail_size": 200,
+                "fail_line": null,
+                "fail_message": "Неизвестный символ \\",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A4",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "1e446f96f788fbe9fcd198c95db93485129fd442cb692cd22d84c0c4a5a73393",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "СкользящиеСредние",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  1565,
+                  3115,
+                  6215,
+                  12415
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "СкользящиеСредние",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A5",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "82257b4f73e3016cd72b1cc432ed83c1a3957beddefa36ab48c4f0e2be4d64dd",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 4,
+                "total": 4,
+                "entry_point": "ПодсчитатьСлова",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  526,
+                  1093,
+                  2199,
+                  4222
+                ],
+                "sizes": [
+                  300,
+                  600,
+                  1200,
+                  2400
+                ],
+                "entry_point": "ПодсчитатьСлова",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A6",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "39d8fd18c99de0ec639ac6ba5629750c15d0c8f63916cb3fb994687ed3fb2acb",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 7,
+                "total": 7,
+                "entry_point": "РедакционноеРасстояниеЛевенштейна",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.89,
+                "p_opt": 2.0,
+                "ops": [
+                  542,
+                  1016,
+                  1631,
+                  2404
+                ],
+                "sizes": [
+                  5,
+                  7,
+                  9,
+                  11
+                ],
+                "entry_point": "РедакционноеРасстояниеЛевенштейна",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A7",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "d1d972b6b4a300fd35683c2e0ca54ad064cbfb8d9aab9bc9fd4b3eef324173a9",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "RLEСжатие",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.96,
+                "p_opt": 1.0,
+                "ops": [
+                  158043,
+                  606323,
+                  2336962,
+                  9362618
+                ],
+                "sizes": [
+                  300,
+                  600,
+                  1200,
+                  2400
+                ],
+                "entry_point": "RLEСжатие",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A8",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "9644cc3c5d68f9faec34f7e80786eb0d9b9fadda645ca4da9faf3b9061807797",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A8\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.check.os / Ошибка в строке: 6,24 / Неизвестный символ: РегистрСтроки}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 7,
+                "entry_point": "ЯвляетсяАнаграммой",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A8\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 6,24 / Неизвестный символ: РегистрСтроки}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ЯвляетсяАнаграммой",
+                "note": "не исполнился на размере 500: место не определилось · Неизвестный символ: РегистрСтроки",
+                "fail_size": 500,
+                "fail_line": null,
+                "fail_message": "Неизвестный символ: РегистрСтроки",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A9",
+        "model_id": "qwen3.8-flash-next-unsloth-ud-iq4_xs-v31",
+        "model_name": "Qwen3.8 Flash Next IQ4_XS-v31 (локально)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "cec78136b8fb37c99e3bc41483f8c161d21af4defbaf92f2611a17acfe316821",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 2,
+                "parse_error_clusters": 2,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [
+                  "ParseError"
+                ],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A9\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.check.os / Ошибка в строке: 5,20 / Ошибка в выражении}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 6,
+                "entry_point": "ПростыеЧисла",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261210_195924\\A9\\qwen3.8-flash-next-unsloth-ud-iq4_xs-v31\\run0\\cand.test.os / Ошибка в строке: 5,20 / Ошибка в выражении}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ПростыеЧисла",
+                "note": "не исполнился на размере 2000: место не определилось · Ошибка в выражении",
+                "fail_size": 2000,
+                "fail_line": null,
+                "fail_message": "Ошибка в выражении",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
