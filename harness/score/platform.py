@@ -28,7 +28,8 @@ def score_p(run: OneCRunResult, protocol: ProtocolL1) -> tuple[int | None, dict]
     """Балл P из результата исполнения кандидата против синтетической базы."""
     if run.status in ("infra_error", "no_result"):  # инфраструктура → «не измерено»
         return None, {
-            "reason": f"исполнение не состоялось ({run.status}): {run.infra_detail[:200]}"
+            "unmeasured": run.status,
+            "reason": f"исполнение не состоялось ({run.status}): {run.infra_detail[:200]}",
         }
     if run.status in ("no_entry", "candidate_error"):
         # Функции нет либо модуль не компилируется. Раньше здесь стоял ноль по правилу

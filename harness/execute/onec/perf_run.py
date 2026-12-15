@@ -27,6 +27,7 @@ from __future__ import annotations
 import copy
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 import yaml
@@ -77,6 +78,7 @@ class DbOpsResult(BaseModel):
     result: str = ""  # строка result.txt (маркер, что прогон состоялся)
     ok: bool = False
     note: str = ""
+    unmeasured: str | None = None
 
 
 def _subst_unit(value, ref: str):
@@ -217,7 +219,7 @@ def _parse_db_ops(work_dir: Path, size: int, candidate_marker: str = CAND_CONTEX
     res.ok = "PASSED=" in res.result
     logs = list((work_dir / "techlog").rglob("*.log"))
     if not logs:
-        return DbOpsResult(size=size, note=TECHLOG_EMPTY)
+        return DbOpsResult(size=size, unmeasured="techlog_missing", note=TECHLOG_EMPTY)
     reg_re = re.compile(r"FROM\s+(_AccumRg\w*|_InfoRg\w*|_AccRg\w*|_AccntRg\w*)")
     seen = False
     try:
@@ -248,7 +250,9 @@ def _parse_db_ops(work_dir: Path, size: int, candidate_marker: str = CAND_CONTEX
     except OSError:
         seen = False
     if not seen:
-        return DbOpsResult(size=size, note=TECHLOG_EMPTY)
+        return DbOpsResult(size=size, unmeasured="techlog_missing", note=TECHLOG_EMPTY)
+    if not res.ok:
+        res.unmeasured = "execution_failed" if res.result else "no_result"
     return res
 
 
@@ -260,7 +264,7 @@ def _parse_db_ops(work_dir: Path, size: int, candidate_marker: str = CAND_CONTEX
 # `Path(__file__).read_text()`, и кэш обнулялся от любой правки в файле, включая
 # запятую в комментарии: 948 сохранённых замеров пропадали ни за что.
 # Общие зависимости сборки учитывает assembly_inputs.
-# Единственный исход, который НЕ кэшируется: техжурнала нет вовсе — это отказ окружения.
+# Отсутствие техжурнала лишает замер свидетельств о работе с базой.
 TECHLOG_EMPTY = "техжурнал пуст"
 
 # ВЕРСИЮ ПОДНИМАТЬ, ТОЛЬКО ЕСЛИ СТАРЫЕ ЗАПИСИ СТАЛИ НЕВЕРНЫ. Расширение условия «что
@@ -317,36 +321,35 @@ def measure_db_ops(
     object_document = read_task_yaml(task_dir / "task.yaml").get("candidate_object_document")
     entry = detect_entry_point(candidate_code, entry_patterns, document=bool(object_document))
     if entry is None:
-        return DbOpsResult(size=n, note="не найдена точка входа кандидата")
+        return DbOpsResult(size=n, unmeasured="no_entry", note="не найдена точка входа кандидата")
 
     # Замер детерминирован по входу, а стоит он дороже всех прочих: поднимается база
     # растущего размера и пишется техжурнал. Без кэша каждый пересчёт правил (оси S, P, Q)
     # заново гонял 1С по всем 676 записям задач с perf.yaml — часы вместо минут.
     ckey = _perf_key(candidate_code, task_dir, perf, n, entry) if measure_cache.enabled() else None
     cached = measure_cache.get(ckey) if ckey else None
-    if cached is not None:
+    if cached is not None and cached.get("ok"):
         return DbOpsResult(**cached)
 
     work_dir.mkdir(parents=True, exist_ok=True)
     empty = work_dir / "empty-cfg"
     cache = _empty_cfg_cache()
     if cache is None:
-        return DbOpsResult(size=n, note="нет пустой конфы")
+        return DbOpsResult(size=n, unmeasured="tool_unavailable", note="нет пустой конфы")
     shutil.copytree(cache, empty, dirs_exist_ok=True)
     synth = _synth_perf_task(task_dir, perf, n, work_dir / "perf-task")
     assemble_run_config(
         synth, candidate_code, entry, empty, work_dir / "run-cfg", result_path="/work/result.txt"
     )
     (work_dir / "logcfg.xml").write_text(LOGCFG, encoding="utf-8")
-    _run_container(work_dir)
+    try:
+        _run_container(work_dir)
+    except subprocess.TimeoutExpired:
+        return DbOpsResult(size=n, unmeasured="timeout", note="истёк лимит времени контейнера")
     candidate_marker = module_marker(object_document)
     res = _parse_db_ops(work_dir, n, candidate_marker)
-    # Кэшируем всё, что дало ПРОЧИТАННЫЙ техжурнал, включая сорванный замер: если падает
-    # сам код кандидата, это свойство кода и повторяется один в один. Раньше условие было
-    # `res.ok` («в result.txt есть PASSED=»), и 358 записей корпуса поднимали 1С заново при
-    # каждом пересчёте — около часа впустую на прогон.
-    # Не кэшируем только пустой техжурнал: вот это действительно окружение (контейнер не
-    # дожил, права на лог root:640), и закреплять случайный сбой навсегда нельзя.
-    if ckey and res.note != TECHLOG_EMPTY:
+    # Без завершённого сценария причину сбоя нельзя надёжно установить.
+    # Повторный запуск должен заново получить недостающий замер.
+    if ckey and res.ok:
         measure_cache.put(ckey, res.model_dump())
     return res

@@ -64,7 +64,12 @@ def _failed_generation_run(r: dict, task: Task, constitution: Constitution) -> d
         reason = (r.get("error") or "генерация не удалась")[:200]
         scores: dict = {a: None for a in axes}
         scores["Q"] = None
-        detail: dict = {a: {"reason": f"генерация не удалась: {reason}"} for a in axes}
+        detail: dict = {
+            a: {"unmeasured": "generation_failed", "reason": f"генерация не удалась: {reason}"}
+            for a in axes
+        }
+        if not task.optimization_applicable:
+            detail["O"] = {"unmeasured": "no_execution_profile"}
         detail["coverage"] = _task_coverage(scores, task, constitution)
         return {"scores": scores, "bands": {"M": None, "P": None}, "detail": detail}
     return None
@@ -119,18 +124,21 @@ def _score_meaning(
     task: Task, code: str, protocol: ProtocolL1, work_dir: Path, instr: Instruments
 ) -> tuple[float | None, dict]:
     if not task.testable:
-        return None, {"reason": "нет скрытых тестов — ось M не исполнима"}
+        return None, {
+            "unmeasured": "missing_tests",
+            "reason": "нет скрытых тестов — ось M не исполнима",
+        }
     if task.category == "B":  # исполнение в 1С (синтетическая база)
         run = _onec_run_for(task, code, work_dir, instr)
         if run is None:
-            return None, {"reason": onec.unavailable_reason()}
+            return None, {"unmeasured": "tool_unavailable", "reason": onec.unavailable_reason()}
         return score_m_onec(run, protocol, lock_required=task.lock_order_check)
     res = score_m(code, task.tests, protocol, work_dir, name="cand", runner=instr.runner)
     if res.score is None:  # ось не измерена (нет раннера)
         return None, res.model_dump(exclude={"score"})
     return (
         fine_m(res.passed, res.total, res.executed),
-        {**res.model_dump(exclude={"score"}), "band": res.score},
+        {**res.model_dump(exclude={"score", "unmeasured"}), "band": res.score},
     )
 
 
@@ -140,10 +148,13 @@ def _score_syntax(
     if task.category == "B":  # S(B) — компилятор 1С (/CheckModules)
         run = _onec_run_for(task, code, work_dir, instr)
         if run is None:
-            return None, {"reason": onec.unavailable_reason()}
+            return None, {"unmeasured": "tool_unavailable", "reason": onec.unavailable_reason()}
         return score_s_onec(run, protocol)
     if instr.diagnostics is None:
-        return None, {"reason": f"BSL LS недоступен — {bsl_ls.unavailable_reason()}"}
+        return None, {
+            "unmeasured": "tool_unavailable",
+            "reason": f"BSL LS недоступен — {bsl_ls.unavailable_reason()}",
+        }
     # Вердикт «собирается ли» — у движка, который этот же код ИСПОЛНЯЕТ на оси M. BSL LS
     # остаётся мерой тяжести: он парсер, а не компилятор (см. compile_check в протоколе).
     return score_s(
@@ -195,7 +206,11 @@ def _score_optimization(
         if task.category == "B":
             # O-исп категории B: оптимальность обращений к СУБД (техжурнал), растущая база.
             if not instr.has_onec():
-                return None, {"reason": f"O-исп(B): {onec.unavailable_reason()}", "leg": "O-исп-B"}
+                return None, {
+                    "unmeasured": "tool_unavailable",
+                    "reason": f"O-исп(B): {onec.unavailable_reason()}",
+                    "leg": "O-исп-B",
+                }
 
             def measure(name, spec, directory):
                 def progress(index: int, total: int, size: int) -> None:
@@ -219,7 +234,11 @@ def _score_optimization(
             return aggregate_b_profiles(results)
         # Категория A: O-исп кодстатом (OneScript).
         if instr.runner is None or not instr.runner.available():
-            return None, {"reason": "O-исп: раннер OneScript недоступен", "leg": "O-исп"}
+            return None, {
+                "unmeasured": "tool_unavailable",
+                "reason": "O-исп: раннер OneScript недоступен",
+                "leg": "O-исп",
+            }
         patterns = task.tests.entry_point_patterns if task.tests else []
         res = score_o_exec(
             code,
@@ -241,17 +260,22 @@ def _score_optimization(
         run = _onec_run_for(task, code, work_dir, instr) if task.testable else None
         if run is None:
             return None, {
+                "unmeasured": "tool_unavailable",
                 "reason": f"O-авто(B): прогон недоступен — {onec.unavailable_reason()}",
                 "leg": "O-авто",
             }
         if run.status != "ok":
             return None, {
+                "unmeasured": run.status,
                 "reason": f"O-авто(B): код не исполнился (статус {run.status}) → N/A",
                 "leg": "O-авто",
                 "run_status": run.status,
             }
     if instr.diagnostics is None:
-        return None, {"reason": f"BSL LS недоступен — {bsl_ls.unavailable_reason()}"}
+        return None, {
+            "unmeasured": "tool_unavailable",
+            "reason": f"BSL LS недоступен — {bsl_ls.unavailable_reason()}",
+        }
     o, detail = score_o(instr.diagnostics, protocol)
     return o, {**detail, "leg": "O-авто"}
 
@@ -265,10 +289,13 @@ def _score_platform(
     (для сверки с экспертом) кладётся в detail["band"].
     """
     if not task.testable:
-        return None, {"reason": "нет комплекта исполнения — ось P не исполнима"}
+        return None, {
+            "unmeasured": "missing_tests",
+            "reason": "нет комплекта исполнения — ось P не исполнима",
+        }
     run = _onec_run_for(task, code, work_dir, instr)
     if run is None:
-        return None, {"reason": onec.unavailable_reason()}
+        return None, {"unmeasured": "tool_unavailable", "reason": onec.unavailable_reason()}
     return score_p_onec(run, protocol)
 
 
@@ -326,7 +353,11 @@ def score_atomic(
         order.insert(order.index("M") + 1, "O")
     for axis in order:
         if axis not in applicable or axis not in requested:
-            scores[axis] = None  # N/A для категории либо не просит издание
+            scores[axis] = None
+            if axis in applicable:
+                detail[axis] = {"unmeasured": "not_requested"}
+                if axis == "O" and not task.optimization_applicable:
+                    detail[axis] = {"unmeasured": "no_execution_profile"}
             continue
         gate = blocked_by_meaning(scores.get("M"), protocol) if axis == "O" else None
         if gate is not None and task.perf is not None:
@@ -335,6 +366,7 @@ def score_atomic(
             detail["O"] = {
                 "leg": "O-исп-B" if task.category == "B" else "O-исп",
                 "gated_by_m": True,
+                "unmeasured": "gated_by_m",
                 "skipped": True,
                 "note": f"Пропуск нагрузки при M < {gate:g}",
             }
@@ -342,7 +374,7 @@ def score_atomic(
                 instr.stage(f"O · пропуск при M < {gate:g}")
         elif axis not in SCORERS:
             scores[axis] = None
-            detail[axis] = {"reason": "скорер оси не реализован"}
+            detail[axis] = {"unmeasured": "missing_scorer", "reason": "скорер оси не реализован"}
         else:
             if instr.stage:
                 stages = {"S": "Синтаксис", "M": "Тесты", "O": "Оптимизация", "P": "Платформа"}
@@ -356,6 +388,7 @@ def score_atomic(
                 scores[axis] = None
                 detail[axis].update(
                     gated_by_m=True,
+                    unmeasured="gated_by_m",
                     note=f"оптимальность не оцениваем — задача не решена (M<{gate:g})",
                 )
         if instr.axis_done:

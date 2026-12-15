@@ -62,3 +62,40 @@ def test_platform_continuous_grade_preserves_expert_band():
     grade, detail = score_p_onec(run, protocol)
     assert grade == 6.7
     assert detail["band"] == score_p(run, protocol)[0]
+
+
+def test_lock_evidence_is_required_even_with_perfect_other_axes(tmp_path, monkeypatch):
+    from harness.bank.tasks import load_tasks
+    from harness.evaluation import orchestrate
+    from harness.score.metrics import evaluation_for
+
+    release = "prism-1.1-1226"
+    task = next(t for t in load_tasks(release=release) if t.lock_order_check)
+    run = OneCRunResult(status="ok", passed=5, total=5, db_touched=True)
+    monkeypatch.setattr(orchestrate, "score_o_b_exec", lambda *a, **k: OptBExecResult(score=10))
+    scores, detail = orchestrate.score_candidate(
+        task,
+        "",
+        set("SMOP"),
+        *evaluation_for(release),
+        tmp_path,
+        orchestrate.Instruments(onec_run=run),
+    )
+    assert scores == dict(S=10, M=None, O=10, P=10, Q=10)
+    assert detail["M"]["unmeasured"] == "lock_unverified"
+    assert detail["coverage"] == {"measured": 3, "applicable": 4}
+
+
+def test_missing_techlog_survives_load_measurement(tmp_path, monkeypatch):
+    from harness.execute.onec.perf_run import _parse_db_ops
+    from harness.score import optimization_b_exec
+
+    monkeypatch.setattr(
+        optimization_b_exec, "measure_db_ops", lambda *args: _parse_db_ops(tmp_path, args[3])
+    )
+    result = optimization_b_exec.score_o_b_exec(
+        "", tmp_path, {"sizes": [8, 16, 32]}, load_protocol_l1(), tmp_path, []
+    )
+    assert result.score is None
+    assert result.unmeasured == "techlog_missing"
+    assert result.fail_size == 8

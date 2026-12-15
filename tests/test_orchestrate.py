@@ -142,8 +142,12 @@ def test_coverage_independent_of_requested_axes_and_generation(
     )
     assert scores["Q"] == 10
     assert detail["coverage"] == {"measured": 3, "applicable": total}
+    assert detail["O"]["unmeasured"] == ("not_requested" if with_o else "no_execution_profile")
     failed = orchestrate._failed_generation_run({"success": False}, task, const)
     assert failed["detail"]["coverage"] == {"measured": 0, "applicable": total}
+    assert failed["detail"]["O"]["unmeasured"] == (
+        "generation_failed" if with_o else "no_execution_profile"
+    )
 
 
 def test_successful_or_legacy_run_scored_normally(const, tmp_path):
