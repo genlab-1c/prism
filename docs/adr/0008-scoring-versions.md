@@ -8,7 +8,7 @@
 | Автор | [Данила Андреев (@4dand)](https://github.com/4dand) |
 | Область | Методика и история оценок |
 | Применимость | Выпуски с автоматической оценкой |
-| Связанные ADR | [ADR-0003](0003-evaluation-profiles.md) |
+| Связанные ADR | [ADR-0003](0003-evaluation-profiles.md), [ADR-0007](0007-score-aggregation.md) |
 
 ## Контекст
 
