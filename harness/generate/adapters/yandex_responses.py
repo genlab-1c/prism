@@ -119,6 +119,7 @@ class YandexResponsesAdapter(YandexAdapter):
     def _parse(body: dict | None, model_id: str, elapsed: float) -> LLMResult:
         body = body or {}
         text_parts: list[str] = []
+        refused = False
         tool_calls: list[ToolCall] = []
         for o in body.get("output", []) or []:
             otype = o.get("type")
@@ -126,6 +127,8 @@ class YandexResponsesAdapter(YandexAdapter):
                 for c in o.get("content", []) or []:
                     if c.get("type") in ("output_text", "text") and c.get("text"):
                         text_parts.append(c["text"])
+                    elif c.get("type") == "refusal" and c.get("refusal"):
+                        refused = True
             elif otype == "function_call":
                 args = o.get("arguments")
                 if isinstance(args, dict | list):  # Responses может вернуть объект — в строку
@@ -140,6 +143,10 @@ class YandexResponsesAdapter(YandexAdapter):
             success=True,
             content="\n".join(text_parts),
             tool_calls=tool_calls or None,
+            refused=refused,
+            finish_reason="length"
+            if (body.get("incomplete_details") or {}).get("reason") == "max_output_tokens"
+            else "",
             **parse_tokens(body.get("usage")).result_fields(),
             elapsed=elapsed,
             model_used=body.get("model", model_id),

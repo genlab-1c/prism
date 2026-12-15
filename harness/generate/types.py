@@ -93,6 +93,8 @@ class LLMResult(BaseModel):
     tokens_cached: int = 0
     tokens_cache_write: int = 0
     reasoning: str = ""  # текст рассуждений, если провайдер его отдаёт
+    refused: bool = False
+    rate_limited_before_generation: bool = False
     finish_reason: str = ""  # stop | length (ответ обрезан потолком) | …
     system_fingerprint: str = ""  # отпечаток версии модели у провайдера
     # Стоимость ПО ДАННЫМ ПРОВАЙДЕРА (в отличие от расчётной по pricing.yaml).

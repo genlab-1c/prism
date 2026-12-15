@@ -128,7 +128,7 @@ def test_no_release_leakage():
     assert {
         tuple(p[k] for k in ("runs", "temperature", "max_tokens"))
         for p in profiles["prism-1.1-1226"]["model_params"].values()
-    } == {(1, 0.1, 65536)}
+    } == {(2, 0.1, 65536)}
 
 
 def test_legacy_rows_are_preserved():

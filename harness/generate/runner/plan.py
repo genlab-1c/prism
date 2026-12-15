@@ -75,8 +75,6 @@ def _check_resume(
     saved = json.loads(files.summary.read_text(encoding="utf-8"))
     if not isinstance(saved, dict) or saved.get("experiment_name") != files.name:
         raise ValueError("resume: неверный манифест эксперимента")
-    if saved.get("prompt_profile") and saved["prompt_profile"] != prompt_profile:
-        raise ValueError("resume: изменился протокол генерации или профиль промптов")
     if files.manifest:
         manifest = json.loads(files.manifest.read_text(encoding="utf-8"))
         if any(
@@ -94,13 +92,15 @@ def _check_resume(
         raise ValueError("resume: выпуск не совпадает с исходным экспериментом")
     holdout.check_record(saved)
     prior_audit = saved.get("audit") or {}
+    if audit and prior_audit.get("route") != audit.get("route"):
+        raise ValueError("resume: изменился маршрут или лимит поиска метаданных")
+    if (saved.get("prompt_profile") or (prompt_profile or {}).get("trial_policy")) and saved.get(
+        "prompt_profile"
+    ) != prompt_profile:
+        raise ValueError("resume: изменился протокол генерации или профиль промптов")
     if audit:
-        if "generation_routes" in prior_audit and prior_audit["generation_routes"] != audit.get(
-            "generation_routes"
-        ):
+        if prior_audit.get("generation_routes") != audit.get("generation_routes"):
             raise ValueError("resume: изменился маршрут или параметры генерации")
-        if prior_audit.get("route") != audit.get("route"):
-            raise ValueError("resume: изменился маршрут или лимит поиска метаданных")
         if any(
             prior_audit.get(k) != audit[k]
             for k in (
@@ -142,12 +142,19 @@ def _check_resume(
 
 def missing_attempts(audit: dict, results: dict[tuple[str, str], TaskResult]) -> list[dict]:
     """Полнота по исходному плану, включая пары без единого ответа."""
-    return [
-        {"task": task, "model": key, "run_index": i, "reason": "no_successful_response"}
-        for task in audit["packages"]
-        for key, count in audit["planned_runs"].items()
-        for i in range(count)
-        if (task, key) not in results
-        or i >= len(results[task, key].runs)
-        or not results[task, key].runs[i].completed
-    ]
+    missing = []
+    for task in audit["packages"]:
+        for key, count in audit["planned_runs"].items():
+            pair = results.get((task, key))
+            runs = pair.runs if pair else []
+            for i in range(count):
+                run = runs[i] if i < len(runs) else None
+                if run and run.completed:
+                    continue
+                reason = (
+                    "unresolved"
+                    if run and run.outcome == "unresolved"
+                    else "no_successful_response"
+                )
+                missing.append(dict(task=task, model=key, run_index=i, reason=reason))
+    return missing

@@ -13,6 +13,14 @@ STATES = {
 }
 
 
+def _no_solution(row):
+    return {
+        "refused": "отказ модели",
+        "token_limit": "лимит исчерпан без кода",
+        "unresolved": "требуется разбор исхода",
+    }.get(row.get("outcome"), "нет ответа")
+
+
 def emit(data, machine, *, pretty=False):
     if machine:
         print(
@@ -62,7 +70,7 @@ def emit(data, machine, *, pretty=False):
                     if q is not None
                     else "без оценки"
                     if row["success"]
-                    else "нет ответа"
+                    else _no_solution(row)
                 )
                 console.print(
                     f"  {row['task']}  {row['model']}  №{row['run']}  {score}", markup=False
@@ -71,7 +79,7 @@ def emit(data, machine, *, pretty=False):
         if not data["errors"]:
             console.print("  Ошибок не найдено")
         for row in data["errors"]:
-            reason = "нет ответа" if not row["success"] else "не все тесты пройдены"
+            reason = _no_solution(row) if not row["success"] else "не все тесты пройдены"
             console.print(f"  {row['task']}  {row['model']}  №{row['run']}  {reason}", markup=False)
     elif "tokens" in data:
         console.print(

@@ -146,6 +146,10 @@ def prepare(a):
         a.category, model_keys=a.models, task_ids=a.tasks, release=a.release, runs=a.runs
     )
     plan = {k: getattr(a, k) for k in FIELDS}
+    if plan["retries"] is None:
+        plan["retries"] = generator.params.get("retries", 3)
+    if a.mock:
+        generator.retries = plan["retries"]
     return (
         generator,
         plan,

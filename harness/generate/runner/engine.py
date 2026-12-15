@@ -89,7 +89,7 @@ class GenerationRunner:
         distractors: dict | None = None,
         concurrency: int | None = None,
         max_cost: float | None = None,
-        retries: int = 3,
+        retries: int | None = None,
         retry_base_delay: float = 2.0,
         sleep: Callable[[float], None] = time.sleep,
         verbose: bool = False,
@@ -133,7 +133,22 @@ class GenerationRunner:
         self._lock = threading.Lock()
         self._observer = None
         self.show_details = False
+        self.route_log_channel = "openrouter"
         self.route_settings: dict | None = None
+
+    def _code_retries(self):
+        return self.retries if self.retries is not None else self.params.get("retries", 3)
+
+    def _prompt_snapshot(self, category):
+        data = self.conditions.snapshot(category)
+        if self.conditions.independent_trials:
+            data["code_retries"] = self._code_retries()
+            if category == "B":
+                data["metadata_retries"] = AgenticContextLoader.DEFAULT_RETRIES
+                data["metadata_max_tokens"] = (self.route_settings or {}).get(
+                    "metadata_max_tokens"
+                ) or self.conditions.metadata_max_tokens
+        return data
 
     def _selection(
         self,
@@ -169,6 +184,12 @@ class GenerationRunner:
         ]
         if not tasks or (task_ids and set(task_ids) - {t.id for t in tasks}):
             raise ValueError("В выбранном разделе нет запрошенных задач")
+        if category == "B" and (self.route_settings or self.conditions.independent_trials):
+            for key in keys:
+                if self.models[key].access.adapter == "mock" and not self.route_settings:
+                    continue
+                if not self.models[key].capabilities.get("supports_tools"):
+                    raise ValueError(f"{key}: для контролируемого поиска нужны вызовы инструментов")
         return tasks, keys
 
     # ── публичный API ────────────────────────────────────────────────────────
@@ -216,7 +237,7 @@ class GenerationRunner:
             category=category,
             release=release,
             prompt=self.prompts.get(category, ""),
-            prompt_profile=self.conditions.snapshot(category),
+            prompt_profile=self._prompt_snapshot(category),
             planned_runs=planned_runs,
             repeat_reason=repeat_reason,
             distractors=self.distractors,
@@ -226,20 +247,19 @@ class GenerationRunner:
         )
         if write and not resume:
             nested = (
-                self.results_dir == self._default_storage
-                and release != releases.defaults().legacy_release
+                self.results_dir == self._default_storage and self.conditions.independent_trials
             )
             files = Checkpoints.reserve(
                 self.results_dir, exp_name, release=release if nested else None
             )
             exp_name = files.name
-        route_log = journal(files.summary, "openrouter") if write else None
+        route_log = journal(files.summary, self.route_log_channel) if write else None
         if route_log and self.route_settings:
             validate_journal(route_log)
         exp = ExperimentResult(
             experiment_name=exp_name,
             audit=audit,
-            prompt_profile=self.conditions.snapshot(category),
+            prompt_profile=self._prompt_snapshot(category),
             category=category,
             release=release or "",
             task_hashes=task_hashes,
@@ -267,7 +287,7 @@ class GenerationRunner:
                 if recorded is not None:
                     check_saved_attempts(recorded, tr)
                 if tr is not None:
-                    if tr.route and tr.route != self.models[key].route_snapshot():
+                    if tr.route and tr.route != self._pair_route(key):
                         raise ValueError(f"Изменился маршрут {key}, продолжение невозможно")
                     meter.add(tr.total_cost)
                     if len(tr.runs) >= planned_runs[key] and all(
@@ -376,10 +396,10 @@ class GenerationRunner:
             except Exception as e:  # noqa: BLE001 — пара упала жёстко: не роняем прогон
                 diag.log.error("generation_exception", extra={"error_type": type(e).__name__})
                 if events is not None:
-                    events.stage(task.id, key, 0, f"ошибка: {str(e)[:55]}")
+                    events.stage(task.id, key, 0, "ошибка генерации")
                     events.pair_done(task.id, key, False)
                 self._progress(
-                    f"  ● {task.name} · {self.models[key].name}: {e} — resume повторит",
+                    f"  ● {task.name} · {self.models[key].name}: {type(e).__name__} — проверьте контрольную точку",
                     style="red",
                 )
                 return (task.id, key), None
@@ -387,11 +407,10 @@ class GenerationRunner:
                 if sem:
                     sem.release()
             if not audit and not any(r.completed for r in tr.runs):
-                err = tr.runs[0].error if tr.runs else "нет прогонов"
                 if events is not None:
                     events.pair_done(task.id, key, False)
                 self._progress(
-                    f"  ● {task.name} · {self.models[key].name}: генерация не удалась ({err})",
+                    f"  ● {task.name} · {self.models[key].name}: генерация не удалась",
                     style="yellow",
                 )
                 # Сохраняем расходы даже при отсутствии успешного ответа.
@@ -407,7 +426,13 @@ class GenerationRunner:
                 and all(r.completed for r in tr.runs)
             ):
                 lifecycle.ready(tr)
-            self._progress(f"  ● {task.name} · {self.models[key].name}", style="green")
+            if any(r.outcome == "unresolved" for r in tr.runs):
+                self._progress(
+                    f"  ● {task.name} · {self.models[key].name}: требуется разбор исхода",
+                    style="yellow",
+                )
+            else:
+                self._progress(f"  ● {task.name} · {self.models[key].name}", style="green")
             return (task.id, key), tr
 
         results: dict[tuple[str, str], TaskResult] = {**done, **partial}
@@ -462,7 +487,7 @@ class GenerationRunner:
         limits = {self.models[k].id: self._output_limit(k) for k in keys}
         est = estimate_cost(self.pricing, pairs, max_tokens, output_limits=limits)
         est["routes"] = [self._route(key) for key in keys if self.models[key].model_key]
-        est["prompt_profile"] = self.conditions.snapshot(category)
+        est["prompt_profile"] = self._prompt_snapshot(category)
         est["pairs"] = len(pairs)
         est["attempts"] = sum(count for _, count in pairs)
         return est
@@ -493,7 +518,7 @@ class GenerationRunner:
             task_name=task.name,
             model_id=entry.id,
             model_name=entry.name,
-            route=entry.route_snapshot(),
+            route=self._pair_route(key),
         )
 
         # доставка метаданных для B задаётся изданием (edition.context)
@@ -513,7 +538,7 @@ class GenerationRunner:
 
         hashes: list[str] = []
         for i, seed in enumerate(seeds):
-            if i < len(tr.runs) and tr.runs[i].completed:
+            if i < len(tr.runs) and tr.runs[i].protected:
                 if tr.runs[i].response_hash:
                     hashes.append(tr.runs[i].response_hash)
                 continue
@@ -534,6 +559,25 @@ class GenerationRunner:
             ctx = None
             context_text = ""
             context_elapsed = 0.0
+            # После аварийного выхода нельзя считать отправленный запрос незапущенным.
+            # Сохраняем отдельную копию, не меняя результат до получения ответа.
+            trial = dict(
+                run_index=i,
+                runtime=runtime,
+                api_requests=calls,
+                seed=seed,
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
+            if checkpoint and self.conditions.independent_trials and category == "B":
+                guard = RunResult(
+                    **trial,
+                    success=False,
+                    outcome="unresolved",
+                    error="исход запроса поиска неизвестен",
+                    context_stop="interrupted",
+                )
+                checkpoint(tr.model_copy(update={"runs": [*tr.runs, guard]}))
             if category == "B":
                 context_started = time.monotonic()
 
@@ -585,7 +629,12 @@ class GenerationRunner:
                         run_index=i,
                         runtime=runtime,
                         api_requests=calls,
-                        context_stop="api_error",
+                        context_stop=ctx.stop_reason
+                        if ctx.stop_reason in ("refused", "unresolved")
+                        else "api_error",
+                        outcome=("refused" if ctx.stop_reason == "refused" else "unresolved")
+                        if self.conditions.independent_trials
+                        else None,
                         context_trace=ctx.trace,
                         context_objects=ctx.objects_loaded,
                         context_tokens_total=ctx.tokens,
@@ -601,20 +650,41 @@ class GenerationRunner:
                     )
                     record(failed)
                     if progress is not None:
-                        progress.run_done(task.id, key, i + 1, False)
+                        progress.run_done(task.id, key, i + 1, failed.completed)
                     continue
             if progress is not None:
                 progress.stage(task.id, key, i + 1, "пишет решение")
             messages = self._build_messages(category, task.prompt, context_text)
+
+            trial.update(
+                generation_messages=[m.to_openai() for m in messages],
+                context_stop=ctx.stop_reason if ctx else "",
+                context_trace=ctx.trace if ctx else [],
+                context_objects=ctx.objects_loaded if ctx else [],
+                context_tokens_total=ctx.tokens if ctx else 0,
+                context_tokens_input=ctx.tokens_input if ctx else 0,
+                context_tokens_output=ctx.tokens_output if ctx else 0,
+                context_elapsed_time=context_elapsed,
+                context_cost=ctx_cost if ctx else 0.0,
+            )
+            if checkpoint and self.conditions.independent_trials:
+                pending = tr.model_copy(update={"runs": list(tr.runs)})
+                pending.record_run(
+                    RunResult(
+                        **trial,
+                        success=False,
+                        outcome="unresolved",
+                        error="исход запроса генерации неизвестен",
+                    )
+                )
+                checkpoint(pending)
 
             def report_retry(n: int, err: str, delay: float, run_number: int = i + 1) -> None:
                 if progress is not None:
                     progress.stage(
                         task.id, key, run_number, f"повтор запроса {n} через {delay:.0f}с"
                     )
-                self._progress(
-                    f"  ↻ {task.id}×{key} попытка {n}: {err} — пауза {delay:.0f}с", style="dim"
-                )
+                self._progress(f"  ↻ {task.id}×{key} попытка {n} — пауза {delay:.0f}с", style="dim")
 
             def request_code(
                 seed=seed, current_messages=messages, run_number=i + 1, client=adapter
@@ -631,27 +701,30 @@ class GenerationRunner:
 
             out = with_retry(
                 request_code,
-                retries=self.retries,
+                independent_trials=self.conditions.independent_trials,
+                retries=self._code_retries(),
                 base_delay=self.retry_base_delay,
                 sleep=self._sleep,
                 on_retry=report_retry,
             )
             ci, co, ct = self._cost(entry.id, out.tokens_input, out.tokens_output)
+            outcome = None
+            if self.conditions.independent_trials:
+                if out.success and out.content.strip():
+                    outcome = "solution"
+                elif out.success and out.refused:
+                    outcome = "refused"
+                elif (
+                    out.success
+                    and out.finish_reason in ("length", "max_tokens")
+                    and not out.tool_calls
+                ):
+                    outcome = "token_limit"
+                else:
+                    outcome = "unresolved"
             run = RunResult(
-                run_index=i,
-                runtime=runtime,
-                api_requests=calls,
-                generation_messages=[m.to_openai() for m in messages],
-                context_stop=ctx.stop_reason if ctx else "",
-                context_trace=ctx.trace if ctx else [],
-                context_objects=ctx.objects_loaded if ctx else [],
-                context_tokens_total=ctx.tokens if ctx else 0,
-                context_tokens_input=ctx.tokens_input if ctx else 0,
-                context_tokens_output=ctx.tokens_output if ctx else 0,
-                context_elapsed_time=context_elapsed,
-                context_cost=ctx_cost if ctx else 0.0,
-                seed=seed,
-                temperature=temperature,
+                **trial,
+                outcome=outcome,
                 success=out.success and bool(out.content.strip()),
                 response=out.content,
                 tokens_input=out.tokens_input,
@@ -668,12 +741,13 @@ class GenerationRunner:
                 cost_input=ci,
                 cost_output=co,
                 cost_total=ct,
-                error=out.error if out.content.strip() else out.error or "пустой ответ модели",
-                max_tokens=max_tokens,
+                error=out.error
+                if out.content.strip() or outcome in ("refused", "token_limit")
+                else out.error or "пустой ответ модели",
                 reasoning_effort=entry.access.reasoning_effort or "",
                 generated_at=datetime.now().isoformat(timespec="seconds"),
             )
-            if run.completed:
+            if run.success:
                 run.response_hash = compute_hash(out.content)
                 hashes.append(run.response_hash)
             record(run)
@@ -734,6 +808,8 @@ class GenerationRunner:
             system_prompt=self.conditions.search,
             user_template=self.conditions.prompts.metadata_user,
             max_context_chars=budget,
+            max_tokens=self.conditions.metadata_max_tokens,
+            independent_trials=self.conditions.independent_trials,
             max_iterations=task.metadata_search.rounds,
             max_objects=task.metadata_search.structures,
             unique_structures=task.metadata_search.unique_structures,
@@ -751,9 +827,13 @@ class GenerationRunner:
             system = f"{system}\n\n# Метаданные конфигурации:\n{context_text}"
         return [ChatMessage.system(system), ChatMessage.user(task_prompt)]
 
+    def _pair_route(self, key):
+        return self._route(key) if self.route_settings else self.models[key].route_snapshot()
+
     def _route(self, key):
         return dict(
             **self.models[key].route_snapshot(),
+            capabilities=self.models[key].capabilities,
             max_tokens=self._output_limit(key),
             temperature=self.params.get("model_params", {}).get(key, {}).get("temperature", 0.0),
         )

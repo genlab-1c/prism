@@ -109,7 +109,13 @@ class Adapter(ABC):
             if self.name == "yandexgpt" and isinstance(nested, dict):
                 data = nested
             usage = parse_tokens(data.get("usage"))
-            return LLMResult.failure(message, elapsed).model_copy(update=usage.result_fields())
+            fields = usage.result_fields()
+            # Оплаченный ответ или частичная генерация не дают права на новый запрос.
+            if resp.status_code == 429 and not any(
+                data.get(k) for k in ("usage", "choices", "output", "alternatives")
+            ):
+                fields["rate_limited_before_generation"] = True
+            return LLMResult.failure(message, elapsed).model_copy(update=fields)
 
         if resp.status_code != 200:
             return failed(http_error(resp))

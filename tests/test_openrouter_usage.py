@@ -144,7 +144,7 @@ def test_retry_after_resume_keeps_trial_history():
 
 
 @pytest.mark.parametrize("failure,expected", [("empty", 660), ("http", 550)])
-def test_resume_accounts_for_failed_code_and_repeated_metadata(tmp_path, failure, expected):
+def test_resume_keeps_unresolved_cost_and_starts_only_the_next_task(tmp_path, failure, expected):
     from harness.generate.usage.pricing import PriceTable
 
     class Interrupted(Wire):
@@ -181,10 +181,16 @@ def test_resume_accounts_for_failed_code_and_repeated_metadata(tmp_path, failure
     assert blocked.total_tokens == first.total_tokens and len(wire.bodies) == 3
     runner.max_cost = 0.00054
     resumed = runner.run_experiment(**args)
-    assert len(wire.bodies) == 6 and len(resumed.task_results) == 1
-    run = resumed.task_results[0].runs[0]
-    assert run.completed and len(run.api_requests) == 6
-    assert run.context_tokens_input == 400
+    assert len(wire.bodies) == 6
+    unresolved, completed = resumed.task_results
+    assert unresolved.task_id == "P1-1-001" and completed.task_id == "P1-1-002"
+    assert unresolved.runs == first.task_results[0].runs
+    assert unresolved.runs[0].outcome == "unresolved"
+    assert completed.runs[0].completed
+    assert [item["task"] for item in resumed.audit["missing"]] == ["P1-1-001"]
+    for pair in (unresolved, completed):
+        assert len(pair.runs[0].api_requests) == 3
+        assert pair.runs[0].context_tokens_input == 200
     assert resumed.total_tokens == expected
     assert resumed.total_cost == pytest.approx(expected / 1e6)
     repeated = runner.run_experiment(**args)

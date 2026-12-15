@@ -4,7 +4,8 @@
 здесь — решение «повторять или нет» по тексту ошибки (адаптер остаётся «глупым»,
 статус-код уже зашит в error строкой http_error).
 
-Классификация по строке, а не по типу: транзиентное (429/5xx/таймаут/обрыв) —
+Для ADR-0006 автоматически повторяем только явное ограничение частоты без расхода.
+Историческая классификация по строке, а не по типу: транзиентное (429/5xx/таймаут/обрыв) —
 повторяем с экспоненциальной паузой; перманентное (401/403/нет кредитов/битый ключ) —
 сразу отдаём, повтор бессмыслен. sleep инъектируется → тесты без реального ожидания.
 """
@@ -70,6 +71,7 @@ def with_retry(
     call: Callable[[], LLMResult],
     *,
     retries: int = 3,
+    independent_trials: bool = False,
     base_delay: float = 2.0,
     sleep: Callable[[float], None] = time.sleep,
     on_retry: Callable[[int, str | None, float], None] | None = None,
@@ -83,13 +85,16 @@ def with_retry(
     for attempt in range(retries + 1):
         answer = call()
         last = answer.model_copy(update=combined_tokens(answer, last))
-        if last.success and not is_empty_response(last):
+        if last.success and (independent_trials or not is_empty_response(last)):
             diag.log.debug("request_succeeded", extra={"retry_number": attempt})
             return last
         # повторяем: сетевой транзиент ИЛИ успех-но-пусто (флаки reasoning, см. is_empty_response)
         empty = is_empty_response(last)
         retriable = empty or (not last.success and is_transient(last.error))
         status = re.match(r"HTTP ([1-5][0-9]{2})\b", last.error or "")
+        if independent_trials:
+            # Таймаут и 5xx не доказывают, что генерация не началась.
+            retriable = answer.rate_limited_before_generation and is_transient(answer.error)
         fields = {"http_status": int(status[1]) if status else None, "retry_number": attempt}
         if attempt >= retries or not retriable:
             diag.log.warning("request_failed", extra=fields)
