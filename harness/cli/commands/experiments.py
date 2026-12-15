@@ -2,7 +2,7 @@
 
 import math
 import sys
-import time
+from time import sleep
 
 from harness.bank import holdout
 from harness.cli.commands.generation import configured_runner
@@ -248,7 +248,7 @@ def run(a):
             unknown_price=generator.journal.unknown,
         )
     if a.command == "generate":
-        summary["path"] = str(reg.root() / (summary["experiment"] + ".json"))
+        summary["path"] = str(reg.find(summary["experiment"]))
     diag.log.info(
         "run_summary",
         extra={
@@ -317,7 +317,7 @@ def dispatch(a):
                 a.command in ("status", "logs") and data["status"] not in ("running", "stopping")
             ):
                 break
-            time.sleep(2)
+            sleep(2)
     except KeyboardInterrupt:
         return 130
     return int(

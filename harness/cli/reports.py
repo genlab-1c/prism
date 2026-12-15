@@ -17,10 +17,10 @@ from harness.cli.theme import ACCENT, AXES, DIM, GREEN, data_table, output
 from harness.cli.ui import brand_title, console
 from harness.evaluation.orchestrate import release_of, run
 from harness.evaluation.protocol import summarize
-from harness.evaluation.results import auto_directory
+from harness.evaluation.results import auto_directory, generation_path
 from harness.evaluation.store import save_result
 from harness.execute.runner import get_runner
-from harness.experiments.paths import generation_path
+from harness.experiments.paths import is_run, journal
 from harness.generate.config import load_generation
 from harness.stats.leaderboard import display_score, groups_by_model, ranked_models
 
@@ -308,6 +308,8 @@ def score_report(
         or auto_directory(holdout.storage(PRISM) / "results" / "auto", release_of(experiment))
         / experiment_path.name
     ).with_suffix(".score.events.jsonl")
+    if not out_path and is_run(experiment_path):
+        events = journal(experiment_path, "score.events")
     result = run(
         experiment_path,
         edition_name,

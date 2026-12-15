@@ -141,6 +141,17 @@ class Lifecycle:
             ready = [p for p in exp.task_results if p.runs and all(r.completed for r in p.runs)]
             if ready:
                 self.score(ready)
+        if self.files.manifest:
+            path = registry.auto_path(registry.root() / "auto", exp.release, self.files.name)
+            if path.is_file() and not exp.audit.get("missing"):
+                from harness.experiments.revisions import preserve
+
+                with store._write_lock(path.parent):
+                    current = registry.read(path)
+                    if sum(len(g["runs"]) for g in current["tasks"]) == sum(
+                        len(p.runs) for p in exp.task_results
+                    ):
+                        preserve(store.revisions(path), current, "evaluation.json")
         return self.files.summary
 
 

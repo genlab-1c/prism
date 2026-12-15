@@ -1,4 +1,4 @@
-"""Адреса локальных прогонов. Архив выпуска и прежняя плоская раскладка."""
+"""Адреса локальных прогонов. Новые запуски, архив выпуска и прежняя плоская раскладка."""
 
 import re
 from pathlib import Path
@@ -17,6 +17,10 @@ def local(root: Path, relative: Path) -> Path:
     ):
         raise ValueError("Недопустимая ссылка в хранилище результатов")
     return path
+
+
+def run_dir(root, release, name):
+    return local(root, Path("runs") / identifier(release) / identifier(name))
 
 
 def archive_dir(root, release):
@@ -39,14 +43,13 @@ def legacy_files(root, pattern, release=None):
             yield local(root, path.relative_to(root))
 
 
+def is_run(summary):
+    return summary.parent.name == summary.stem and summary.parent.parent.parent.name == "runs"
+
+
 def generation_path(root, release, name):
-    identifier(name)
-    flat = root / f"{name}.json"
-    archived = archive_dir(root, release) / flat.name
-    if archived.exists() and flat.exists():
-        raise ValueError("Неоднозначный ID эксперимента")
-    path = archived if archived.is_file() else flat
-    return local(root, path.relative_to(root))
+    folder = find_directory(root, name, release)
+    return local(root, (folder / f"{name}.json").relative_to(root))
 
 
 def archived_input(root: Path, source: Path, legacy: str) -> Path:
@@ -65,15 +68,31 @@ def archived_input(root: Path, source: Path, legacy: str) -> Path:
 
 def summaries(root, release=None):
     yield from legacy_files(root, "experiment_*.json", release)
+    pattern = f"{identifier(release) if release else '*'}/experiment_*/experiment_*.json"
+    for path in (root / "runs").glob(pattern):
+        if is_run(path):
+            yield local(root, path.relative_to(root))
 
 
-def find_directory(root, name):
+def find_directory(root, name, release=None):
     identifier(name)
-    matches = [
-        folder
-        for folder in (root, *(root / "archive").glob("*"))
-        if (folder / f"{name}.json").exists() or (folder / f"{name}.parts").exists()
-    ]
+    if release:
+        runs = [run_dir(root, release, name)]
+        archives = [archive_dir(root, release)]
+    else:
+        runs = (root / "runs").glob(f"*/{name}")
+        archives = (root / "archive").glob("*")
+    matches = [p for p in runs if p.is_dir()]
+    for folder in (root, *archives):
+        if (folder / f"{name}.json").exists() or (folder / f"{name}.parts").exists():
+            matches.append(folder)
     if len(matches) > 1:
         raise ValueError("Неоднозначный ID эксперимента")
     return local(root, matches[0].relative_to(root)) if matches else root
+
+
+def journal(summary, stage):
+    folder = summary.parent
+    if is_run(summary):
+        folder = local(folder, Path("logs"))
+    return folder / f"{summary.stem}.{stage}.jsonl"

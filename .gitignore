@@ -68,8 +68,10 @@ results/.measure_cache/
 # журналы режима grasp (локальные)
 .grasp/
 
-# Сырые прогоны новых выпусков, логи и локальная диагностика
+# Локальные прогоны с ID выпуска. Архивные A и B без ID остаются в Git.
+/results/experiment_*_prism-1.0-*
 /results/experiment_*_prism-1.1-*
+/results/**/.revisions/
 /results/**/*.log
 /results/diagnostics/
 /.playwright-cli/
@@ -77,3 +79,7 @@ results/.measure_cache/
 # Локальные данные закрытого банка на случай ошибочного копирования в проект.
 /.secrets
 /runs
+
+# Локальные запуски и закрытый реестр не публикуются из Git.
+/results/runs/
+/results/registry/

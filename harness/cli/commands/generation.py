@@ -20,6 +20,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
 
 
 def cmd_rebuild(args: argparse.Namespace) -> int:
+    from harness.experiments.paths import find_directory
     from harness.generate.runner.engine import GenerationRunner
 
     name = args.experiment  # принимаем имя, путь к json или к .parts
@@ -32,7 +33,7 @@ def cmd_rebuild(args: argparse.Namespace) -> int:
     exp = GenerationRunner().rebuild_from_parts(name)
     brand_title("пересборка рулона из чекпойнтов")
     console.print(
-        f"  [green]→ {holdout.storage() / 'results' / exp.experiment_name}.json[/green]  "
+        f"  [green]→ {find_directory(holdout.storage() / 'results', name) / exp.experiment_name}.json[/green]  "
         f"[dim]({exp.tasks_count} задач × {len(exp.models_used)} моделей · "
         f"пар {len(exp.task_results)} · токенов {exp.total_tokens})[/dim]",
         highlight=False,

@@ -3,11 +3,14 @@
 import json
 import os
 from contextlib import contextmanager
+from pathlib import Path
 
 from harness import PRISM
 from harness.bank import holdout, releases
 from harness.evaluation.protocol import summarize
 from harness.evaluation.results import auto_path, record_release
+from harness.experiments.paths import local
+from harness.experiments.revisions import preserve
 from harness.utils.json_io import write_json_atomic
 
 
@@ -75,7 +78,7 @@ def _check_attempts(groups, incoming, *, partial):
     if not partial and groups.keys() - incoming.keys():
         raise ValueError("Пересчёт потеряет группы решений. Выберите новый --out")
     for key in groups.keys() & incoming.keys():
-        new = {run["run_index"]: run.get("response_hash") for run in incoming[key]["runs"]}
+        new = {run["run_index"]: run for run in incoming[key]["runs"]}
         for run in groups[key]["runs"]:
             index = run["run_index"]
             if index not in new:
@@ -83,7 +86,9 @@ def _check_attempts(groups, incoming, *, partial):
                     f"Пересчёт потеряет попытку {index} для {key}. Выберите новый --out"
                 )
             # Для архивных попыток без хеша возможна только проверка номера.
-            if run.get("response_hash") and run["response_hash"] != new[index]:
+            if run.get("outcome") and run["outcome"] != new[index].get("outcome"):
+                raise ValueError(f"Изменился исход испытания для {key}. Выберите новый --out")
+            if run.get("response_hash") and run["response_hash"] != new[index].get("response_hash"):
                 raise ValueError(
                     f"Изменился ответ для {key}, попытка {index}. Выберите новый --out"
                 )
@@ -104,6 +109,8 @@ def save_result(result, out_path=None, *, model_names=None, task_id_set=None, im
     if (result.get("audit") or {}).get("split", "open") != holdout.current():
         raise ValueError("Раздел оценки не совпадает с --split")
     previous_path = out_path
+    if out_path and out_path.name == "evaluation.json" and len(out_path.parent.name) == 64:
+        raise ValueError("Путь указывает на неизменяемую редакцию оценки")
     if out_path is None:
         directory = holdout.storage(PRISM) / "results" / "auto"
         release = record_release(result, releases.defaults().legacy_release)
@@ -126,6 +133,7 @@ def save_result(result, out_path=None, *, model_names=None, task_id_set=None, im
         # При первой дозаписи читаем прежний плоский файл. Пишем только в новый.
         if not partial or out_path.exists():
             previous_path = out_path
+        previous = None
         if previous_path.exists():
             if holdout.current() != "open":
                 holdout.inside(holdout.storage(PRISM) / "results", previous_path)
@@ -140,7 +148,20 @@ def save_result(result, out_path=None, *, model_names=None, task_id_set=None, im
             merged["comparison"] = summarize(
                 merged["tasks"], min_o=merged["audit"]["accepted_min_o"]
             )
+        # Дозапись новых пар не плодит полные копии промежуточного отчёта.
+        # Перед заменой уже оценённой пары сохраняем исходную редакцию.
+        if previous and previous != merged and (not partial or groups.keys() & incoming.keys()):
+            preserve(revisions(out_path), previous, "evaluation.json")
+        archive = revisions(out_path)
+        if not partial and (previous or archive == out_path.parent):
+            preserve(archive, merged, "evaluation.json")
         write_json_atomic(out_path, merged)
         result.update(merged)
 
     return out_path, previous_count
+
+
+def revisions(path):
+    if path.parent.name == "scores" and path.parent.parent.parent.parent.name == "runs":
+        return path.parent
+    return local(path.parent, Path(".revisions") / path.name)

@@ -145,9 +145,10 @@ def test_cli_mock_private_without_real_pack(tmp_path, monkeypatch):
         exp = runner.run_experiment("B", release=RELEASE, runs=1)
         assert exp.audit["split"] == "holdout"
         assert {t.task_id for t in exp.task_results} == set(names)
-        path = runner.results_dir / (exp.experiment_name + ".json")
+        folder = runner.results_dir / "runs" / RELEASE / exp.experiment_name
+        path = folder / (exp.experiment_name + ".json")
         assert path.is_relative_to(private) and path.exists()
-        assert list(runner.results_dir.glob("*.parts"))
+        assert list(folder.glob("*.parts"))
         with pytest.raises(ValueError):
             runner.run_experiment("B", release=RELEASE, resume="../escape")
     with pytest.raises(SystemExit):

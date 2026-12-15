@@ -77,6 +77,17 @@ def _check_resume(
         raise ValueError("resume: неверный манифест эксперимента")
     if saved.get("prompt_profile") and saved["prompt_profile"] != prompt_profile:
         raise ValueError("resume: изменился протокол генерации или профиль промптов")
+    if files.manifest:
+        manifest = json.loads(files.manifest.read_text(encoding="utf-8"))
+        if any(
+            saved.get(field) != manifest.get(field)
+            for field in ("experiment_name", "release", "category", "task_hashes", "prompt_profile")
+        ) or any(
+            saved.get("audit", {}).get(k) != v
+            for k, v in manifest["audit"].items()
+            if k != "repeat_reason"
+        ):
+            raise ValueError("resume: сводка расходится с манифестом запуска")
     if saved.get("category") != category:
         raise ValueError("resume: категория не совпадает с исходным экспериментом")
     if saved.get("release", "") != (release or ""):

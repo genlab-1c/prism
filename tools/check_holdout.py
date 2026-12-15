@@ -102,7 +102,9 @@ def check(root: Path, paths: list[Path]) -> list[Path]:
         if rel.parts[0] in {"work", "runs", ".secrets"} or (
             rel.parts[0] == "results"
             and (
-                any(f"_{release}_" in str(rel) for release in protected)
+                rel.parts[1] in {"runs", "registry"}
+                or ".revisions" in rel.parts
+                or any(f"_{release}_" in str(rel) for release in protected)
                 or path.suffix.lower() in {".log", ".jsonl"}
             )
         ):

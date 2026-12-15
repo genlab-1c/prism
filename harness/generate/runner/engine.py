@@ -1,4 +1,4 @@
-"""Оркестратор генерации: издание × модели → код кандидатов → results/experiment_*.json.
+"""Оркестратор генерации: издание × модели → код кандидатов → experiment_*.json.
 
 Поток на пару (задача, модель):
   кат. B — агент собирает контекст метаданных (AgenticContextLoader над синтетическим
@@ -34,7 +34,7 @@ from harness import PRISM
 from harness.bank import holdout, releases
 from harness.bank.conditions import load_conditions
 from harness.bank.tasks import Task, load_tasks
-from harness.experiments.paths import find_directory
+from harness.experiments.paths import find_directory, journal
 from harness.generate.config import load_edition, load_generation
 from harness.schemas.generation import ModelEntry
 from harness.utils import diagnostics as diag
@@ -101,6 +101,7 @@ class GenerationRunner:
     ):
         self.adapter_factory = adapter_factory
         self.results_dir = results_dir or (holdout.storage(PRISM) / "results")
+        self._default_storage = self.results_dir if results_dir is None else None
         self.distractors = (
             distractors  # {n_registers,...} | None — добавить шумовые объекты в схему
         )
@@ -224,9 +225,15 @@ class GenerationRunner:
             generation_routes={k: self._route(k) for k in keys if self.models[k].model_key},
         )
         if write and not resume:
-            files = Checkpoints.reserve(self.results_dir, exp_name)
+            nested = (
+                self.results_dir == self._default_storage
+                and release != releases.defaults().legacy_release
+            )
+            files = Checkpoints.reserve(
+                self.results_dir, exp_name, release=release if nested else None
+            )
             exp_name = files.name
-        route_log = self.results_dir / f"{exp_name}.openrouter.jsonl" if write else None
+        route_log = journal(files.summary, "openrouter") if write else None
         if route_log and self.route_settings:
             validate_journal(route_log)
         exp = ExperimentResult(
@@ -241,6 +248,11 @@ class GenerationRunner:
             tasks_count=len(tasks),
             runs_per_task=runs_per,
         )
+
+        if write and not resume and files.manifest:
+            from harness.utils.json_io import write_json_atomic
+
+            write_json_atomic(files.manifest, {**exp.model_dump(), "edition": edition_name})
 
         pairs = [(task, key) for task in tasks for key in keys]  # детерминированный порядок
 
@@ -307,7 +319,7 @@ class GenerationRunner:
         )
         events = (
             GenerationEvents(
-                self.results_dir / f"{exp_name}.events.jsonl" if write else None,
+                journal(files.summary, "events") if write else None,
                 observer,
                 len(done),
                 done_runs,

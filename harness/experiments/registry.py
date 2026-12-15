@@ -63,6 +63,8 @@ def journals(path, release):
     score = auto_path(root() / "auto", release, path.stem).with_name(
         path.stem + ".score.events.jsonl"
     )
+    if paths.is_run(path):
+        return paths.journal(path, "events"), paths.journal(path, "score.events")
     return path.with_suffix(".events.jsonl"), score
 
 
