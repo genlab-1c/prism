@@ -68,7 +68,10 @@ def _syntax_score(protocol: ProtocolL1, causes: int, parsed: bool) -> int:
 def score_s_onec(run: OneCRunResult, protocol: ProtocolL1) -> tuple[int | None, dict]:
     """Результат /CheckModules. Аварийный выход компилятора не даёт списка строк."""
     if run.status in ("infra_error", "no_result"):
-        return None, {"reason": f"исполнение не состоялось ({run.status})"}
+        return None, {
+            "unmeasured": run.status,
+            "reason": f"исполнение не состоялось ({run.status})",
+        }
     detail = {"instrument": "1С /CheckModules", "errors": run.compile_errors}
     if run.compiler_exit:
         return 0, dict(

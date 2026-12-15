@@ -743,3 +743,87 @@ def test_missing_metric_versions_do_not_fall_back_to_current_rules(tmp_path):
     c["meta"].update(protocol_version="99.99.99", constitution_version=None)
     assert "protocol_version=99.99.99" in texts(audit._section_optimization([c]))
     assert "не указан constitution_version" in texts(audit._section_quality([c]))
+
+
+@pytest.mark.parametrize("failed", [("main",), ("rows",), ("main", "rows")])
+def test_audit_identifies_every_failed_profile(tmp_path, failed):
+    from harness.score.optimization_b_exec import OptBExecResult, aggregate_b_profiles
+
+    results = {
+        name: OptBExecResult(score=None, unmeasured="techlog_missing", fail_size=256)
+        if name in failed
+        else OptBExecResult(score=10)
+        for name in ("main", "rows")
+    }
+    value, detail = aggregate_b_profiles(results)
+    assert value is None
+    data = dict(scores=dict(S=10, M=10, O=value, P=10, Q=10), detail={"O": detail})
+    c = corpus(tmp_path, [("B1", "m", "Model", data)], category="B")
+    sec = audit._section_optimization([c])
+    assert "fail" in statuses(sec)
+    assert "замер O не состоялся — 1" in texts(sec)
+    errors = sec["details"]["нарушения измерения O"]
+    assert len(errors) == len(failed)
+    for name in failed:
+        assert any(f"{name}: techlog_missing (N=256)" in line for line in errors)
+
+
+def test_archived_profile_failure_with_empty_main_note(tmp_path):
+    profiles = {"main": {"score": 10}, "rows": {"score": None, "note": "пустой журнал"}}
+    o = {"profiles": profiles, "note": "", "reason": "Нет замера: rows"}
+    data = dict(scores=dict(M=8, O=None), detail={"O": o})
+    c = corpus(tmp_path, [("B1", "m", "Model", data)], category="B")
+    sec = audit._section_optimization([c])
+    assert "fail" in statuses(sec)
+    assert "rows: пустой журнал" in sec["details"]["нарушения измерения O"][0]
+
+
+def test_profile_audit_checks_membership_and_minimum(tmp_path):
+    o = {"profiles": {"main": {"score": 10}}, "required_profiles": ["main", "rows"]}
+    data = dict(scores=dict(M=10, O=10), detail={"O": o})
+    c = corpus(tmp_path, [("B1", "m", "Model", data)], category="B")
+    sec = audit._section_optimization([c])
+    assert "rows" in sec["details"]["нарушения измерения O"][0]
+    run = c["records"][0]
+    run["detail"]["O"]["profiles"]["rows"] = {"score": 4}
+    assert "fail" in statuses(audit._section_optimization([c]))
+    run["scores"]["O"] = 4
+    assert "fail" not in statuses(audit._section_optimization([c]))
+
+
+def test_audit_separates_missing_lock_from_protocol_skips(tmp_path):
+    data = dict(
+        scores=dict(S=10, M=None, P=10, O=10, Q=10),
+        detail={"M": {"status": "ok", "unmeasured": "lock_unverified"}},
+    )
+    c = corpus(tmp_path, [("B1", "m", "Model", data)], category="B")
+    sec = audit._section_infra([c])
+    assert "fail" in statuses(sec)
+    assert "M: lock_unverified" in sec["details"]["незавершённые измерения"][0]
+    run = c["records"][0]
+    run["scores"].update(M=0, P=None, O=None, Q=5)
+    run["detail"] = {
+        "P": {"unmeasured": "no_db_access"},
+        "O": {"gated_by_m": True, "unmeasured": "gated_by_m"},
+    }
+    assert "fail" not in statuses(audit._section_infra([c]))
+    assert "fail" not in statuses(audit._section_optimization([c]))
+
+
+def test_audit_checks_recorded_coverage_and_applicability(tmp_path):
+    data = dict(
+        scores=dict(S=10, M=10, O=None, P=10, Q=10),
+        detail={
+            "O": {"unmeasured": "no_execution_profile"},
+            "coverage": {"measured": 3, "applicable": 3},
+        },
+    )
+    c = corpus(tmp_path, [("B1", "m", "Model", data)], category="B")
+    c["meta"]["constitution_version"] = "1.4.0"
+    assert "fail" not in statuses(audit._section_quality([c]))
+    run = c["records"][0]
+    run["detail"]["coverage"]["applicable"] = 4
+    assert "fail" in statuses(audit._section_quality([c]))
+    run["detail"]["coverage"]["applicable"] = 3
+    run["scores"]["O"] = 2
+    assert "fail" in statuses(audit._section_quality([c]))

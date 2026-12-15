@@ -189,3 +189,42 @@ def test_cached_run_restores_observations_without_local_logs(tmp_path, monkeypat
     assert result.db_touched is True
     assert result.db_write_observed is False
     assert result.lock_check_required and result.lock_before_read is False
+
+
+def test_perf_timeout_retries_incomplete_cache_only(tmp_path, monkeypatch):
+    import subprocess
+
+    from harness.execute.onec import perf_run
+
+    cache = {"key": {"size": 8, "ok": False}}
+    monkeypatch.setattr(perf_run.measure_cache, "enabled", lambda: True)
+    monkeypatch.setattr(perf_run.measure_cache, "get", cache.get)
+    monkeypatch.setattr(perf_run.measure_cache, "put", cache.__setitem__)
+    monkeypatch.setattr(perf_run, "_perf_key", lambda *a: "key")
+    monkeypatch.setattr(perf_run, "read_task_yaml", lambda *a: {})
+    monkeypatch.setattr(perf_run, "detect_entry_point", lambda *a, **k: "Ф")
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    monkeypatch.setattr(perf_run, "_empty_cfg_cache", lambda: empty)
+    monkeypatch.setattr(perf_run, "_synth_perf_task", lambda *a: tmp_path)
+    monkeypatch.setattr(perf_run, "assemble_run_config", lambda *a, **k: None)
+
+    calls = []
+
+    def execute(work):
+        calls.append(work)
+        if len(calls) == 1:
+            raise subprocess.TimeoutExpired("docker", 10)
+        _trace(work, READ)
+        (work / "result.txt").write_text("PASSED=1;TOTAL=1;perf")
+
+    monkeypatch.setattr(perf_run, "_run_container", execute)
+
+    def measure(folder):
+        return perf_run.measure_db_ops("", tmp_path, {}, 8, tmp_path / folder, [])
+
+    assert measure("first").unmeasured == "timeout"
+    assert cache["key"] == {"size": 8, "ok": False}
+    assert measure("second").ok
+    assert measure("third").ok
+    assert len(calls) == 2

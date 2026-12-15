@@ -45,6 +45,7 @@ class MeaningResult(BaseModel):
     """Итог оценки M одного кандидата."""
 
     score: int | None  # балл по протоколу; None = ось не измерена (нет инструмента)
+    unmeasured: str | None = None
     executed: bool = False  # модуль скомпилировался и исполнился
     passed: int = 0
     total: int = 0
@@ -101,7 +102,12 @@ def score_m(
     runner = runner or get_runner()
     total = len(tests.tests)
     if not runner.available():
-        return MeaningResult(score=None, total=total, errors=[runner.unavailable_reason()])
+        return MeaningResult(
+            score=None,
+            unmeasured="tool_unavailable",
+            total=total,
+            errors=[runner.unavailable_reason()],
+        )
 
     entry = detect_entry_point(candidate_code, tests.entry_point_patterns)
     if entry is None:
@@ -125,6 +131,7 @@ def score_m(
     if res.timed_out:  # сработал сторож по НАСТЕННЫМ часам — это окружение, а не код
         return MeaningResult(
             score=None,
+            unmeasured="timeout",
             total=total,
             entry_point=entry,
             errors=["прогон не уложился в сторожевой лимит окружения — ось не измерена"],
@@ -337,6 +344,7 @@ def score_m_onec(
     """Рассчитать M по готовому прогону 1С, сохранив исходные счётчики для P."""
     if run.status in ("infra_error", "no_result"):  # инфраструктура → «не измерено»
         return None, {
+            "unmeasured": run.status,
             "reason": f"исполнение не состоялось ({run.status})",
             "infra_detail": run.infra_detail[:300],
         }
@@ -350,6 +358,7 @@ def score_m_onec(
             if passed:
                 return None, {
                     **run.model_dump(),
+                    "unmeasured": "lock_unverified",
                     "reason": "порядок блокировки не подтверждён техжурналом",
                 }
         else:

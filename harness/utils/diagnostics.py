@@ -27,7 +27,12 @@ _IDS = {
     "score_mode": r"after|parallel|later",
     "axis": r"[SMOP]",
     "stage": r"metadata|code|scoring",
-    "reason": r"generation_failed|no_execution_profile|missing_profile|crashed_before_tests|query_never_parsed|no_db_access|timeout|infra_error|round_limit|character_limit|object_limit|unmeasured",
+    "reason": (
+        r"tool_unavailable|missing_tests|missing_scorer|not_requested|gated_by_m|lock_unverified|"
+        r"no_result|no_entry|candidate_error|execution_failed|invalid_profile|insufficient_counts|"
+        r"cpu_exhausted|techlog_missing|incomplete_profiles|"
+        r"generation_failed|no_execution_profile|missing_profile|crashed_before_tests|query_never_parsed|no_db_access|timeout|infra_error|round_limit|character_limit|object_limit|unmeasured"
+    ),
 }
 _context = ContextVar("diagnostic_fields", default=None)
 

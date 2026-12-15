@@ -25,12 +25,12 @@ from harness.bank import holdout, releases
 from harness.evaluation.corpus import load_corpus as load_corpus
 from harness.evaluation.corpus import select_corpora
 from harness.evaluation.results import record_release
-from harness.evaluation.validation import infra_failed
+from harness.evaluation.validation import infra_failed, missing_measurements, profile_issues
 from harness.execute.onec.runner import platform_subclass, platform_verdict
 from harness.generate.hashing import compute_hash
 from harness.score.metrics import load_constitution, load_protocol_l1
 from harness.score.optimization import o_correctness_gate
-from harness.score.quality import compute_q
+from harness.score.quality import compute_q, coverage
 from harness.score.syntax import syntax_ceiling
 
 Item = tuple[str, str]
@@ -202,7 +202,9 @@ def _section_linkage(corpora: list[dict]) -> Section:
         r
         for c in corpora
         for r in c["records"]
-        if "O" in r["detail"] and "leg" not in (r["detail"].get("O") or {})
+        if "O" in r["detail"]
+        and "leg" not in (r["detail"].get("O") or {})
+        and not (r["detail"].get("O") or {}).get("unmeasured")
     ]
     gated_legacy = [
         r for c in corpora for r in c["records"] if (r["detail"].get("O") or {}).get("gated")
@@ -393,16 +395,37 @@ def _section_optimization(corpora: list[dict]) -> Section:
     items.append(("ok", f"ось O неприменима по условию задачи — {len(all_records) - len(recs)}"))
 
     broke = []
+    failures = []
     for r in recs:
+        o = r["detail"].get("O") or {}
         note = _o_note(r)
         m = r["scores"].get("M")
+        issues = profile_issues(r)
+        code = o.get("unmeasured")
+        missing = r["scores"].get("O") is None
         if (
-            r["scores"].get("O") is None
-            and m is not None
-            and m > 0
-            and note.startswith(("не исполнился", "таймаут уже", "замер не состоялся"))
+            missing
+            and not issues
+            and code
+            and code not in {"not_requested", "generation_failed", "gated_by_m"}
         ):
+            issues.append(code)
+        if o.get("gated_by_m") or code == "gated_by_m":
+            gate = gates.get(r["cat"])
+            if not missing or m is None or (gate is not None and m >= gate):
+                issues.append("пропуск O противоречит M или порогу протокола")
+        if issues:
+            label = f"{r['cat']} {_key(r)} · попытка {r['run_index'] + 1}"
+            failures.extend(f"{label} · {issue}" for issue in issues)
+        # У одиночных замеров PRISM-1.0 только текст причины.
+        legacy_failure = not code and note.startswith(
+            ("не исполнился", "таймаут уже", "замер не состоялся")
+        )
+        if missing and m is not None and m > 0 and (issues or legacy_failure):
             broke.append(r)
+    if failures:
+        items.append(("fail", f"нарушения измерения O — {len(failures)}"))
+        details["нарушения измерения O"] = failures
     items.append(
         (
             _status(len(broke), warn_above=0),
@@ -426,7 +449,7 @@ def _section_optimization(corpora: list[dict]) -> Section:
     reasons = Counter()
     for r in na:
         o = r["detail"].get("O") or {}
-        if o.get("gated_by_m"):
+        if o.get("gated_by_m") or o.get("unmeasured") == "gated_by_m":
             gate = gates.get(r["cat"])
             if gate is None:
                 reasons["порог M неизвестен"] += 1
@@ -437,6 +460,8 @@ def _section_optimization(corpora: list[dict]) -> Section:
                 reasons[f"гейт по M < {gate:g}"] += 1
         elif o.get("gated"):
             reasons["легаси-гейт (старая схема)"] += 1
+        elif o.get("unmeasured"):
+            reasons[o["unmeasured"]] += 1
         else:
             note = _o_note(r)
             reasons[re.sub(r"\d+", "N", note).split(":")[0][:60] or "без причины"] += 1
@@ -641,6 +666,16 @@ def _section_infra(corpora: list[dict]) -> Section:
     details: dict[str, list[str]] = {}
     recs = [r for c in corpora for r in c["records"]]
 
+    missing = []
+    for r in recs:
+        if not r["success"]:
+            continue
+        for axis, reason in missing_measurements(r, r["cat"]).items():
+            missing.append(f"{_key(r)} · попытка {r['run_index'] + 1} · {axis}: {reason}")
+    if missing:
+        items.append(("fail", f"не завершены измерения S, M или P — {len(missing)}"))
+        details["незавершённые измерения"] = missing
+
     # Статус в detail сохраняется не всегда, поэтому смотрим и текст причины.
     infra = [r for r in recs if infra_failed(r)]
     items.append(
@@ -739,15 +774,32 @@ def _section_quality(corpora: list[dict]) -> Section:
         if constitution is None:
             continue
         lifted = []
+        inconsistent = []
         for r in recs:
             sc = r["scores"]
+            # Проверяем сохранённое измерение по его правилам, без подмены
+            # исторического пакета текущей версией задачи.
+            applicable = _has_profile(r)
+            measured, total = coverage(
+                sc, c["category"], constitution, optimization_applicable=applicable
+            )
+            stored = r["detail"].get("coverage")
+            label = f"{_key(r)} · попытка {r['run_index'] + 1}"
+            if stored is not None and stored != {"measured": measured, "applicable": total}:
+                inconsistent.append(f"{label} · ожидается охват {measured}/{total}")
+            if not applicable and sc.get("O") is not None:
+                inconsistent.append(f"{label} · балл по неприменимой O")
             if sc.get("O") is not None or sc.get("Q") is None:
                 continue
-            if not _has_profile(r):
+            if not applicable:
                 continue
             with_zero = compute_q({**sc, "O": 0}, c["category"], constitution)
             if with_zero is not None and sc["Q"] - with_zero > 0.01:
                 lifted.append((r, sc["Q"], with_zero))
+        if inconsistent:
+            title = f"{c['category']}: несоответствия применимости и охвата SMOP"
+            items.append(("fail", f"{title} — {len(inconsistent)}"))
+            details[title] = inconsistent
         share = len(lifted) / len(recs)
         items.append(
             (

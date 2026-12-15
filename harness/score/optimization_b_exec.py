@@ -37,6 +37,8 @@ class OptBExecResult(BaseModel):
     sizes: list[int] = []
     entry_point: str | None = None
     note: str = ""
+    unmeasured: str | None = None
+    fail_size: int | None = None
 
 
 def score_o_b_exec(
@@ -56,7 +58,10 @@ def score_o_b_exec(
     minimum = protocol.axes["O"].min_sizes
     if len(sizes) < minimum:
         return OptBExecResult(
-            score=None, p_opt=p_opt, note=f"perf.sizes: нужно ≥{minimum} размеров базы"
+            score=None,
+            unmeasured="invalid_profile",
+            p_opt=p_opt,
+            note=f"perf.sizes: нужно ≥{minimum} размеров базы",
         )
 
     count_mode = perf.get("count", "sdbl")
@@ -70,7 +75,8 @@ def score_o_b_exec(
             return OptBExecResult(
                 score=None,
                 p_opt=p_opt,
-                entry_point=None,
+                unmeasured=r.unmeasured or "execution_failed",
+                fail_size=n,
                 note=f"замер не состоялся на размере базы {n}: {r.note or r.result[:120]}",
             )
         measured.append(r)
@@ -101,6 +107,7 @@ def score_o_b_exec(
             metric=metric,
             counts=counts,
             sizes=sizes,
+            unmeasured="insufficient_counts",
             note=f"недостаточно данных для оценки роста счётчика {metric}",
         )
 
@@ -125,9 +132,11 @@ def aggregate_b_profiles(results: dict[str, OptBExecResult]) -> tuple[int | None
     detail.update(
         profiles={name: result.model_dump() for name, result in results.items()},
         aggregation="min",
+        required_profiles=list(results),
     )
     missing = [name for name, result in results.items() if result.score is None]
     if missing:
+        detail["unmeasured"] = "incomplete_profiles"
         detail["reason"] = "Нет замера: " + ", ".join(missing)
         return None, detail
     limiting = min(results, key=lambda name: results[name].score)
