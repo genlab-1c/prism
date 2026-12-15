@@ -28,7 +28,7 @@ from harness.bank.tags import load_tags_vocab
 from harness.bank.tasks import load_tasks
 from harness.bank.validation import load_controls, validate_platform_package
 from harness.execute import bsl_ls
-from harness.execute.environment import activate, in_worker
+from harness.execute.environment import activate, current, in_worker
 from harness.execute.onec import runner as onec
 from harness.execute.runner import get_runner
 from harness.generate.adapters.registry import REASONING_EFFORTS
@@ -549,6 +549,15 @@ def _check_instruments(categories: set[str] | None = None) -> Section:
         else:
             items.append(("warn", f"S кат. A: {bsl_ls.unavailable_reason()}"))
     if categories is None or "B" in categories:
+        if (
+            current()
+            and "B" in current().profile.diagnostics
+            and not (categories is None or "A" in categories)
+        ):
+            if bsl_ls.available():
+                items.append(("ok", f"Диагностика кат. B: {bsl_ls.describe()}"))
+            else:
+                items.append(("warn", f"Диагностика кат. B: {bsl_ls.unavailable_reason()}"))
         if onec.available():
             items.append(("ok", f"1С кат. B: docker-образ {onec.image_name()}"))
         else:

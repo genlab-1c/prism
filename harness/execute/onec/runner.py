@@ -35,7 +35,6 @@ from harness.execute.onec.lock_trace import lock_before_balance_read
 from harness.execute.onec.techlog import database_evidence
 from harness.utils.bsl import select_entry_point
 
-DOCKER_IMAGE = "prism-onec:latest"
 # Путь к бинарю учебного клиента — версия НЕ зашита: находим его глобом в рантайме внутри
 # контейнера (подставляется в bash -c). Работает с образом любой версии 1С и не зависит от
 # PATH (в части старых образов PATH к бинарю битый).
@@ -188,7 +187,11 @@ class OneCRunResult(BaseModel):
 
 def image_name() -> str:
     runtime = current()
-    return runtime.profile.platform.image if runtime else DOCKER_IMAGE
+    if runtime:
+        return runtime.profile.platform.image
+    from harness.bank.conditions import load_conditions
+
+    return load_conditions().environment.platform.image
 
 
 def _image_id() -> str:

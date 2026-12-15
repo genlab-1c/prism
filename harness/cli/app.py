@@ -435,6 +435,7 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="Не делает прогонов в 1С и сетевых вызовов — только смотрит, что установлено.",
     )
+    dr.add_argument("--release", help="проверить инструменты и сборку 1С выбранного выпуска")
     dr.set_defaults(func=models.cmd_doctor)
 
     pg = sub.add_parser(

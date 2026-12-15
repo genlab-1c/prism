@@ -18,11 +18,13 @@ import shutil
 from rich.text import Text
 
 from harness import __version__ as _VERSION
+from harness.bank.conditions import load_conditions
+from harness.bank.releases import defaults
 from harness.cli.theme import ACCENT, DIM, data_table, output
 from harness.cli.ui import STATUS_STYLE, brand_title, console, print_status_sections
 from harness.evaluation.check import Item, Section, _check_instruments
+from harness.execute.environment import activate
 from harness.execute.onec import runner as onec
-from harness.execute.runner import get_runner
 from harness.generate.adapters.registry import (
     ADAPTER_REQUIRED_KEYS,
     AdapterConfigError,
@@ -76,16 +78,28 @@ def _keys_section() -> tuple[Section, bool]:
     return {"title": "Ключи моделей (.env)", "items": items}, any_ready
 
 
-def doctor_sections() -> tuple[list[Section], dict]:
-    """Секции отчёта doctor + словарь готовности (для вердикта и тестов)."""
+def doctor_sections(release=None) -> tuple[list[Section], dict]:
+    selected = release or defaults().default_release
+    conditions = load_conditions(selected)
+    profile = conditions.environment
     keys_section, gen_ready = _keys_section()
-    sections = [_env_section(), _check_instruments(), keys_section]
-    verdict = {
-        "generation": gen_ready,
-        "score_a": get_runner().available(),
-        "score_b": onec.available(),
-    }
-    return sections, verdict
+    verdict = {"generation": gen_ready, "release": selected, "profile": profile.id}
+    items = []
+    with activate(profile):
+        for category in sorted(conditions.system):
+            checks = _check_instruments({category})["items"]
+            if category == "B":
+                try:
+                    facts = onec.verify_platform(profile)
+                except ValueError as exc:
+                    checks.append(("fail", str(exc)))
+                else:
+                    verdict["onec"] = facts
+                    checks.append(("ok", f"Сборка 1С {facts['build']} проверена"))
+            items.extend(checks)
+            verdict[f"score_{category.lower()}"] = all(status == "ok" for status, _ in checks)
+    tools = {"title": f"Инструменты · {selected} · {profile.id}", "items": items}
+    return [_env_section(), tools, keys_section], verdict
 
 
 def render_doctor(sections: list[Section], verdict: dict) -> None:
@@ -98,8 +112,12 @@ def render_doctor(sections: list[Section], verdict: dict) -> None:
     console.print(
         f"  [dim]готов[/dim]   "
         f"генерация {dot(verdict['generation'])}    "
-        f"оценка A {dot(verdict['score_a'])}    "
-        f"оценка B {dot(verdict['score_b'])}\n",
+        + "    ".join(
+            f"оценка {key[-1].upper()} {dot(value)}"
+            for key, value in verdict.items()
+            if key.startswith("score_")
+        )
+        + "\n",
         highlight=False,
     )
 
