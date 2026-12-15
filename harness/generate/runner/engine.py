@@ -34,6 +34,7 @@ from harness import PRISM
 from harness.bank import holdout, releases
 from harness.bank.conditions import load_conditions
 from harness.bank.tasks import Task, load_tasks
+from harness.experiments.paths import find_directory
 from harness.generate.config import load_edition, load_generation
 from harness.schemas.generation import ModelEntry
 from harness.utils import diagnostics as diag
@@ -203,7 +204,10 @@ class GenerationRunner:
             resume
             or f"experiment_{category}_{(release or 'legacy')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         )
-        files = Checkpoints(self.results_dir, exp_name)
+        folder = find_directory(self.results_dir, exp_name) if resume else self.results_dir
+        if resume and folder.parent == self.results_dir / "archive":
+            raise ValueError("Архив выпуска доступен только для чтения. Начните новый эксперимент")
+        files = Checkpoints(folder, exp_name)
         planned_runs = {k: runs or self._runs_for(k) for k in keys}
         runs_per = max(planned_runs.values(), default=0)
         task_hashes, audit, previous = prepare_plan(
@@ -421,7 +425,15 @@ class GenerationRunner:
         """Собрать накопленные пары всех моделей без вызова адаптеров."""
         if holdout.current() != "open":
             holdout.inside(holdout.storage(PRISM), self.results_dir)
-        return rebuild(Checkpoints(self.results_dir, exp_name), self.models, category, write=write)
+        folder = find_directory(self.results_dir, exp_name)
+        if write and folder.parent == self.results_dir / "archive":
+            raise ValueError("Нельзя перезаписать архив выпуска из неполных контрольных точек")
+        return rebuild(
+            Checkpoints(folder, exp_name),
+            self.models,
+            category,
+            write=write,
+        )
 
     def estimate(
         self,

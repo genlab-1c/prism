@@ -32,7 +32,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 RESULTS = REPO / "results"
-EXP_RE = re.compile(r"^results/experiment_[AB]_\d{8}_\d{6}\.json$")
+EXP_RE = re.compile(r"^results/(?:archive/[^/]+/)?experiment_[AB]_\d{8}_\d{6}\.json$")
 MARK = "восстановлено по истории репозитория"
 
 
@@ -106,7 +106,12 @@ def main() -> int:
     print(f"ответов в истории: {len(seen)}")
 
     total = touched = kept = missed = 0
-    for path in sorted(RESULTS.glob("experiment_[AB]_*.json")):
+    sys.path.insert(0, str(REPO))
+    from harness.experiments.paths import legacy_files
+
+    for path in sorted(legacy_files(RESULTS, "experiment_[AB]_*.json")):
+        if not EXP_RE.fullmatch(path.relative_to(REPO).as_posix()):
+            continue
         data = json.loads(path.read_text(encoding="utf-8"))
         changed = 0
         for tr in data.get("task_results", []):

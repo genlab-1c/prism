@@ -43,12 +43,13 @@ def main() -> int:
     billing = load_billing(csv_path)
 
     sys.path.insert(0, str(PRISM))
+    from harness.experiments.paths import legacy_files
     from harness.generate.config import load_catalog
 
     key_to_id = {k: m["api_id"] for k, m in load_catalog().items()}
 
     stats = defaultdict(int)
-    for parts in sorted(PRISM.glob("results/*.parts")):
+    for parts in sorted(legacy_files(PRISM / "results", "experiment_*.parts")):
         for chunk in sorted(parts.glob("*.json")):
             model_key = chunk.stem.split("__")[-1]
             model_id = key_to_id.get(model_key)

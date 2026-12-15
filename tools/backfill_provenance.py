@@ -6,7 +6,7 @@
 модели отдавали пустой ответ, и без этого поля условие прогона восстанавливается только по
 датам файлов. Значит условие надо перенести из файловой системы в данные.
 
-Источник даты — время записи чекпойнта пары (results/experiment_*.parts/<TASK>__<model>.json),
+Источник даты — время записи чекпойнта пары (results/archive/<release>/experiment_*.parts/<TASK>__<model>.json),
 зафиксированное в снимке results/auto/snapshots/*/parts_dates.json. Снимок нужен потому, что
 сама запись в чекпойнт затирает mtime; после записи время файла восстанавливается. Пары,
 появившиеся ПОСЛЕ снимка, берут дату прямо из времени файла — источник тот же.
@@ -87,7 +87,10 @@ def main() -> int:
     per_cap: Counter = Counter()
     skipped = violations = recovered_by_mtime = 0
 
-    for partdir in sorted((PRISM / "results").glob("experiment_*.parts")):
+    sys.path.insert(0, str(PRISM))
+    from harness.experiments.paths import legacy_files
+
+    for partdir in sorted(legacy_files(PRISM / "results", "experiment_*.parts")):
         category = partdir.name.split("_")[1]
         for chunk in sorted(partdir.glob("*.json")):
             task, _, key = chunk.stem.partition("__")
