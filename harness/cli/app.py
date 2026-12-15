@@ -154,8 +154,7 @@ def build_parser() -> argparse.ArgumentParser:
     ge.add_argument(
         "--retries",
         type=int,
-        default=3,
-        help="повторов при транзиентном сбое сети (по умолчанию 3)",
+        help="повторов запроса кода при временном сбое (по умолчанию из профиля выпуска)",
     )
     ge.add_argument(
         "--dry-run",

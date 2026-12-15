@@ -105,5 +105,9 @@ def check_saved_attempts(old: TaskResult, new: TaskResult | None) -> None:
     if new is None or len(new.runs) < len(old.runs):
         raise ValueError("Операция потеряет сохранённые попытки")
     for before, after in zip(old.runs, new.runs, strict=False):
-        if before.completed and (not after.completed or before.response != after.response):
+        if before.protected and (
+            before.outcome != after.outcome
+            or before.completed != after.completed
+            or before.response != after.response
+        ):
             raise ValueError("Изменился сохранённый ответ модели")

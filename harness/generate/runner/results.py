@@ -1,10 +1,12 @@
 """Схема результатов генерации — совпадает с тем, что читает скорер (orchestrate.run).
 
-Это шов между слоями: генерация пишет results/experiment_*.json в этой схеме, скорер
+Это шов между слоями: генерация пишет experiment_*.json в этой схеме, скорер
 её потребляет без изменений. Поэтому ключи и вложенность важны (см. существующие файлы).
 """
 
 from __future__ import annotations
+
+from typing import Literal
 
 from pydantic import AliasChoices, BaseModel, Field, computed_field, model_validator
 
@@ -18,6 +20,8 @@ class RunResult(BaseModel):
     """Один прогон генерации (task × model × run)."""
 
     run_index: int
+    # В архивных результатах исход определяется по success и response.
+    outcome: Literal["solution", "refused", "token_limit", "unresolved"] | None = None
     runtime: dict[str, str | None] | None = None
     api_requests: list[dict] = Field(
         default_factory=list, validation_alias=AliasChoices("api_requests", "openrouter_requests")
@@ -68,9 +72,26 @@ class RunResult(BaseModel):
     def session_id(self) -> str | None:
         return self.api_requests[-1].get("session_id") if self.api_requests else None
 
+    @model_validator(mode="after")
+    def check_outcome(self):
+        if self.outcome == "solution" and not (self.success and self.response.strip()):
+            raise ValueError("Для решения требуется ответ модели")
+        if self.outcome in ("refused", "token_limit", "unresolved") and (
+            self.success or self.response.strip()
+        ):
+            raise ValueError("Исход без решения несовместим с успешным ответом")
+        return self
+
     @property
     def completed(self) -> bool:
-        return self.success and bool(self.response.strip())
+        return self.outcome in ("refused", "token_limit") or (
+            self.success and bool(self.response.strip())
+        )
+
+    @property
+    def protected(self) -> bool:
+        """Спорный исход не завершает план, но повторять запрос автоматически нельзя."""
+        return self.completed or self.outcome == "unresolved"
 
     @property
     def context_total(self) -> int:
@@ -123,7 +144,7 @@ class TaskResult(BaseModel):
         index = run.run_index
         if not 0 <= index <= len(self.runs):
             raise ValueError("Нарушена последовательность попыток")
-        if index < len(self.runs) and self.runs[index].completed:
+        if index < len(self.runs) and self.runs[index].protected:
             raise ValueError("Попытка уже завершена")
         self.context_analysis_cost += run.context_cost
         if index == len(self.runs):
@@ -156,7 +177,7 @@ class TaskResult(BaseModel):
 
 
 class ExperimentResult(BaseModel):
-    """Эксперимент целиком — то, что пишется в results/experiment_*.json."""
+    """Эксперимент целиком — то, что пишется в experiment_*.json."""
 
     experiment_name: str
     category: str

@@ -52,6 +52,7 @@ def test_openrouter_request_and_trace(tmp_path):
     run = exp.task_results[0].runs[0]
     search, code = wire.requests
     system = exp.prompt_profile["system"]
+    assert search["max_tokens"] == 8192 and code["max_tokens"] == 65536
     assert "8.3.27" in system and "8.3.27.1508" not in system
     assert search["messages"][0]["content"] == exp.prompt_profile["metadata_search"]
     assert exp.prompt_profile["id"] == "atomic-v2"
@@ -75,7 +76,7 @@ def test_openrouter_request_and_trace(tmp_path):
     path.write_text(json.dumps(payload))
     with pytest.raises(ValueError, match="пакет"):
         runner.run_experiment(
-            "B", ["gemini38_or"], ["P1-1-001"], release=RELEASE, resume=exp.experiment_name
+            "B", ["gemini38_or"], ["P1-1-001"], release=RELEASE, runs=1, resume=exp.experiment_name
         )
 
 
@@ -137,6 +138,7 @@ def test_legacy_prompt_includes_one_block_with_repeated_structures(tmp_path):
     run = exp.task_results[0].runs[0]
     search, code = wire.requests
     assert "tools" in search and "tools" not in code
+    assert search["max_tokens"] == 4096
     assert len(run.context_objects) == 2
     structure = run.context_trace[1]["result"]
     first, second = code["messages"]

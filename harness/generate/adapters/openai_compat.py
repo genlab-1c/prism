@@ -36,6 +36,7 @@ def parse_openai_chat(body: dict | None, model_id: str, elapsed: float) -> LLMRe
         tool_calls=tool_calls,
         **parse_tokens(usage).result_fields(),
         reasoning=msg.get("reasoning") or "",
+        refused=isinstance(msg.get("refusal"), str) and bool(msg["refusal"].strip()),
         finish_reason=choice.get("finish_reason") or "",
         system_fingerprint=body.get("system_fingerprint") or "",
         cost_reported=usage.get("cost_rub"),

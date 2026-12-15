@@ -149,13 +149,14 @@ def inspect_run(path, *, details=False):
                     model=g["model_name"],
                     run=i + 1,
                     success=ok,
+                    outcome=r.get("outcome"),
                     scores=s.get("scores"),
                     tokens=r.get("tokens_total", 0) + context,
                     search_tokens=context,
                     trace=r.get("discovery", {}),
                 )
             )
-    done = sum(a["success"] for a in attempts)
+    done = sum(a["success"] or a["outcome"] in ("refused", "token_limit") for a in attempts)
     scored = sum(a["scores"] is not None for a in attempts)
     cost = sum(g.get("total_cost", 0) for g in pairs.values())
     state = (

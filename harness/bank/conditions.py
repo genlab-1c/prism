@@ -31,6 +31,8 @@ class Conditions:
     environment: EnvironmentProfile
     system: dict[str, str]
     search: str
+    metadata_max_tokens: int = 4096
+    independent_trials: bool = False
 
     def snapshot(self, category):
         prompt = self.system[category]
@@ -41,6 +43,8 @@ class Conditions:
             system=prompt,
             system_sha256=_digest(prompt),
         )
+        if self.independent_trials:
+            data["trial_policy"] = "independent-v1"
         if category == "B":
             data.update(
                 platform_version=self.environment.platform.version,
@@ -53,7 +57,8 @@ class Conditions:
 
 
 def load_conditions(release: str | None = None, root: Path = PRISM) -> Conditions:
-    manifest = releases.manifest(root, release or releases.defaults(root).default_release)
+    defaults = releases.defaults(root)
+    manifest = releases.manifest(root, release or defaults.default_release)
     p = manifest["generation"]["prompt_profile"]
     e = manifest["evaluation"]["environment_profile"]
 
@@ -82,4 +87,6 @@ def load_conditions(release: str | None = None, root: Path = PRISM) -> Condition
         environment,
         {k: render(v) for k, v in prompts.system.items() if k in categories},
         render(prompts.metadata_search) if "B" in categories else "",
+        metadata_max_tokens=4096 if manifest["id"] == defaults.legacy_release else 8192,
+        independent_trials=manifest["id"] != defaults.legacy_release,
     )
