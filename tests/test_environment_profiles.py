@@ -38,32 +38,76 @@ def test_selected_templates_only(monkeypatch):
     for text in (current.system["B"], current.search):
         assert current.environment.platform.version in text
         assert "{platform_version}" not in text
-    assert current.prompts.metadata_user.count("{task}") == 1
+    assert current.discovery.metadata_user.count("{task}") == 1
     files = snapshot([], RELEASE)["generation"]
-    assert "generation/prompts/atomic-v2.yaml" in files
+    assert "generation/prompts/code/atomic/2.0.0.yaml" in files
     assert "environments/atomic-2.yaml" in files
-    assert "generation/prompts/atomic-v1.yaml" not in files
+    assert "generation/prompts/code/atomic/1.0.0.yaml" not in files
     assert "environments/atomic-1.yaml" not in files
 
 
+@pytest.fixture
+def profile_root(tmp_path):
+    for folder in ("releases", "generation", "environments"):
+        shutil.copytree(PRISM / folder, tmp_path / folder)
+    family = tmp_path / "tasks/prism-1/family.yaml"
+    family.parent.mkdir(parents=True)
+    shutil.copyfile(PRISM / family.relative_to(tmp_path), family)
+    load_conditions(RELEASE, root=tmp_path)
+    return tmp_path
+
+
 @pytest.mark.parametrize("value", [None, "id: [", "id: wrong", "{unknown}", "{task}{task}"])
-def test_invalid_profile(tmp_path, value):
-    for relative in (
-        f"releases/{RELEASE}.yaml",
-        "tasks/prism-1/family.yaml",
-        "environments/atomic-2.yaml",
-        "generation/prompts/atomic-v2.yaml",
-    ):
-        path = tmp_path / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(PRISM / relative, path)
+def test_invalid_profile(profile_root, value):
+    path = profile_root / "generation/prompts/discovery/batch/2.0.0.yaml"
     if value is None:
         path.unlink()
     else:
-        key = "id: atomic-v2" if value.startswith("id:") else "{task}"
+        key = "id: batch" if value.startswith("id:") else "{task}"
         path.write_text(path.read_text().replace(key, value))
     with pytest.raises(ValueError):
-        load_conditions(RELEASE, root=tmp_path)
+        load_conditions(RELEASE, root=profile_root)
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("profile: batch", "profile: sequential"),
+        ('  version: "2.0.0"', '  version: "3.0.0"'),
+        ('version: "2.0.0"', 'version: "1.0.0"'),
+        ("rounds: 12", 'rounds: "12"'),
+        ("structures: 10", "structures: 0"),
+        ("unique_structures: true", "unique_structures: 1"),
+        ("unique_structures: true", "unique_structures: false"),
+    ],
+)
+def test_reject_incompatible_search(profile_root, key, value):
+    path = profile_root / "generation/context/metadata-discovery/2.0.0.yaml"
+    path.write_text(path.read_text().replace(key, value, 1))
+    with pytest.raises(ValueError):
+        load_conditions(RELEASE, root=profile_root)
+
+
+def test_wrong_params_version(profile_root):
+    from harness.generate.config import load_generation
+
+    path = profile_root / "generation/params/atomic/2.0.0.yaml"
+    path.write_text(path.read_text().replace("2.0.0", "1.0.0"))
+    with pytest.raises(ValueError, match="версия профиля"):
+        load_generation(profile_root)
+
+
+def test_split_preserves_request_text():
+    b = load_conditions(RELEASE).snapshot("B")
+    assert b["system_sha256"] == "b43e6409d8ed1b844a9c0ea588202f14f87af1b4b9295885310100f52ecb4d8e"
+    assert (
+        b["metadata_search_sha256"]
+        == "747c7ab7c931cb2cd52a7141f0937232f108ec8ecdf1df5e6b455fea11b5d6bd"
+    )
+    assert (
+        b["metadata_user_sha256"]
+        == "2dc1bdb81ed46cee0abc52d6dbfd6c69aefe8875069faa0477204899d591f069"
+    )
 
 
 def test_wrong_build(monkeypatch):
@@ -146,3 +190,56 @@ def test_l1_versions_and_missing_measurement():
     files = snapshot([], RELEASE)["scoring"]
     assert "metrics/smop/atomic/l1/1.5.0.yaml" in files
     assert "metrics/smop/atomic/l1/1.4.0.yaml" not in files
+
+
+def test_release_profiles_do_not_leak():
+    from harness.generate.config import load_generation
+    from harness.generate.context.registry import strategy_for
+
+    gen = load_generation()
+    legacy = "prism-1.0-0626"
+    old = load_conditions(legacy)
+    new = load_conditions(RELEASE)
+    assert old.context.strategy.id == "metadata-discovery-sequential"
+    assert new.context.strategy.id == "metadata-discovery-batch"
+    assert strategy_for(old.context.strategy)[0] is not strategy_for(new.context.strategy)[0]
+    assert new.environment.platform.build == "8.5.4.2072"
+    assert old.environment.platform.image == "prism-onec:8.3.27.1508"
+    assert gen.profiles[legacy]["runs"] == 1
+    assert gen.profiles[RELEASE]["runs"] == 2
+    inputs = snapshot([], RELEASE)["generation"]
+    assert {path for path in inputs if path.startswith("generation/")} == {
+        "generation/context/metadata-discovery/2.0.0.yaml",
+        "generation/params/atomic/2.0.0.yaml",
+        "generation/prompts/code/atomic/2.0.0.yaml",
+        "generation/prompts/discovery/batch/2.0.0.yaml",
+    }
+
+
+def test_independent_discovery_revision(profile_root):
+    root = profile_root / "generation"
+    release = profile_root / "releases" / f"{RELEASE}.yaml"
+    before = load_conditions(RELEASE, profile_root)
+    discovery = root / "prompts/discovery/batch/2.0.0.yaml"
+    context = root / "context/metadata-discovery/2.0.0.yaml"
+    discovery.with_name("2.1.0.yaml").write_text(
+        discovery.read_text()
+        .replace('version: "2.0.0"', 'version: "2.1.0"', 1)
+        .replace("Изучите", "Исследуйте")
+    )
+    context.with_name("2.1.0.yaml").write_text(
+        context.read_text()
+        .replace('version: "2.0.0"', 'version: "2.1.0"', 1)
+        .replace('profile: batch\n  version: "2.0.0"', 'profile: batch\n  version: "2.1.0"')
+    )
+    assert load_conditions(RELEASE, profile_root) == before
+    release.write_text(
+        release.read_text().replace(
+            'metadata-discovery, version: "2.0.0"', 'metadata-discovery, version: "2.1.0"'
+        )
+    )
+    after = load_conditions(RELEASE, profile_root)
+    assert before.search != after.search
+    assert before.system == after.system
+    assert before.params == after.params
+    assert before.context.strategy == after.context.strategy

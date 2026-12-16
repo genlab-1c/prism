@@ -54,7 +54,9 @@ def build_mock_runner(
     )
     responses = _responses(mode, release)
     factory = lambda key, e: MockAdapter(responses, stub=_STUB)  # noqa: E731 — короткая фабрика
-    params = {**gen.params, "model_params": {MOCK_KEY: {"runs": 1, "temperature": 0.0}}}
+    profile = gen.profiles[release] if release else gen.params
+    defaults = {k: profile[k] for k in ("runs", "temperature", "max_tokens")}
+    params = {**profile, "model_params": {MOCK_KEY: defaults}}
     pricing = PriceTable(prices={MOCK_ID: {"input": 0.0, "output": 0.0}})  # стоимость = 0, без warn
     return GenerationRunner(
         adapter_factory=factory,

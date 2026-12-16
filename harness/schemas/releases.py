@@ -41,9 +41,46 @@ class MetadataSearch(Contract):
     unique_structures: bool
 
 
+class ProfileRef(Contract):
+    profile: FamilyID
+    version: Version
+
+
+class Versioned(Contract):
+    id: FamilyID
+    version: Version
+
+
+class GenerationParams(Versioned):
+    max_tokens: int = Field(gt=0)
+    temperature: float = Field(ge=0, le=2)
+    runs: int = Field(gt=0)
+    retries: int = Field(ge=0)
+    overrides: dict[str, dict] = {}
+
+
+class SearchLimits(MetadataSearch):
+    max_tokens: int = Field(gt=0)
+    # Аудит инференса допускает только нулевую температуру поиска.
+    temperature: float = Field(ge=0, le=0)
+
+
+class ContextProfile(Versioned):
+    strategy: Versioned
+    prompt: ProfileRef
+    limits: SearchLimits
+
+    @model_validator(mode="after")
+    def check_strategy(self):
+        if self.strategy.id == "metadata-discovery-batch" and not self.limits.unique_structures:
+            raise ValueError("Пакетный поиск требует учёта уникальных структур")
+        return self
+
+
 class Generation(Contract):
-    prompt_profile: Identifier
-    metadata_search: MetadataSearch | None = None
+    prompts: ProfileRef
+    params: ProfileRef
+    context: ProfileRef | None = None
 
 
 class Evaluation(Contract):
@@ -121,8 +158,8 @@ class Release(PackageList):
             raise ValueError("Окружение не соответствует категории задачи")
         if self.category and set(envs) != {self.category}:
             raise ValueError("Категория выпуска расходится с evaluation.environments")
-        if "B" in envs and self.generation.metadata_search is None:
-            raise ValueError("Для категории B требуется generation.metadata_search")
+        if ("B" in envs) != bool(self.generation.context):
+            raise ValueError("generation.context требуется только для выпусков с категорией B")
         if self.open_target is not None and len(self.tasks) > self.open_target:
             raise ValueError("Число открытых пакетов превышает open_target")
         if self.holdout:

@@ -55,15 +55,15 @@ def cap_for(date: str) -> int:
 
 
 def overrides() -> dict[str, int]:
-    """Переопределения потолка на модель из generation/params.yaml."""
+    """Переопределения потолка на модель из профиля исторического выпуска."""
     sys.path.insert(0, str(PRISM))
-    from harness.bank.releases import defaults
+    from harness.bank.releases import defaults, manifest, read_profile
     from harness.generate.config import load_catalog
-    from harness.utils.yaml import read_yaml
+    from harness.schemas.releases import GenerationParams
 
-    params = read_yaml(PRISM / "generation/params.yaml")
     legacy = defaults(PRISM).legacy_release
-    settings = params["releases"][legacy].get("overrides", {})
+    profile = manifest(PRISM, legacy)["generation"]["params"]
+    settings = read_profile(PRISM, "params", profile, GenerationParams).overrides
     # Только явные исключения. Для остальных ответов потолок зависит от даты.
     return {
         key: settings[address]["max_tokens"]

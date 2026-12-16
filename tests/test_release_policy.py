@@ -46,8 +46,12 @@ def test_both_search_budgets_are_explicit():
         ("prism-1.1-1226", 12, 10, True),
     ):
         spec = releases.manifest(PRISM, release)
-        assert spec["generation"]["metadata_search"] == dict(
-            rounds=rounds, structures=structures, unique_structures=unique
+        assert releases.context_profile(PRISM, spec["generation"]).limits.model_dump() == dict(
+            rounds=rounds,
+            structures=structures,
+            unique_structures=unique,
+            temperature=0.0,
+            max_tokens=8192 if unique else 4096,
         )
 
 
@@ -57,6 +61,7 @@ def test_guard_and_protocol_use_new_manifest(tmp_path, monkeypatch):
     monkeypatch.setattr(protocol, "PRISM", tmp_path)
     monkeypatch.setenv("PRISM_HOLDOUT_ROOT", "")
     copytree(PRISM / "metrics", tmp_path / "metrics")
+    copytree(PRISM / "generation/context", tmp_path / "generation/context")
     (tmp_path / "releases").mkdir()
     family = tmp_path / "tasks/prism-9"
     family.mkdir(parents=True)

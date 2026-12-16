@@ -9,7 +9,7 @@ import yaml
 from pydantic import BaseModel, ValidationError
 
 from harness import PRISM
-from harness.schemas.releases import Family, PackageList, Release
+from harness.schemas.releases import ContextProfile, Family, PackageList, ProfileRef, Release
 from harness.schemas.releases import ReleaseDefaults as ReleaseDefaults
 from harness.utils.yaml import read_yaml, validation_issues
 
@@ -61,6 +61,33 @@ def manifest(root: Path, release: str) -> dict:
         raise ValueError(f"Выпуск {release} несовместим с семейством {data.family}")
     # Оставляем исходную структуру для фиксации состава без добавления полей.
     return data.model_dump(exclude_unset=True)
+
+
+def profile_path(folder: str, ref: dict) -> Path:
+    key = ProfileRef.model_validate(ref)
+    return Path("generation") / folder / key.profile / f"{key.version}.yaml"
+
+
+def read_profile(root: Path, folder: str, ref: dict, schema: type[BaseModel]):
+    path = profile_path(folder, ref)
+    profile = read_contract(root, path, schema)
+    if (profile.id, profile.version) != (ref["profile"], ref["version"]):
+        raise ValueError(f"{path}: ID или версия профиля не совпадает с манифестом")
+    return profile
+
+
+def context_profile(root: Path, generation: dict) -> ContextProfile | None:
+    if ref := generation.get("context"):
+        return read_profile(root, "context", ref, ContextProfile)
+    return None
+
+
+def generation_files(root: Path, generation: dict):
+    yield profile_path("prompts/code", generation["prompts"]).as_posix()
+    yield profile_path("params", generation["params"]).as_posix()
+    if context := context_profile(root, generation):
+        yield profile_path("context", generation["context"]).as_posix()
+        yield profile_path("prompts/discovery", context.prompt.model_dump()).as_posix()
 
 
 def private_manifest(root: Path, public: dict) -> dict:

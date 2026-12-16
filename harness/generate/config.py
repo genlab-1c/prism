@@ -30,18 +30,16 @@ def load_catalog(root: Path = PRISM):
     return catalog
 
 
-def release_params(data, entries, release):
-    profile = data["releases"].get(release, {})
-    common = data["defaults"] | profile
-    overrides = common.pop("overrides", {})
+def release_params(profile, entries, release):
+    overrides = profile.get("overrides", {})
     routes = {f"{m['model_key']}@{m['provider']}": key for key, m in entries.items()}
     unknown = set(overrides) - routes.keys()
     if unknown:
-        raise ValueError(f"Неизвестные маршруты в params.yaml: {sorted(unknown)}")
+        raise ValueError(f"{release}: неизвестные маршруты в профиле генерации: {sorted(unknown)}")
     fields = {"runs", "temperature", "max_tokens"}
-    if set(profile) - fields - {"overrides"}:
-        raise ValueError(f"{release}: неизвестные параметры выпуска в params.yaml")
-    base = {k: common[k] for k in ("runs", "temperature", "max_tokens")}
+    if set(profile) - fields - {"overrides", "retries"}:
+        raise ValueError(f"{release}: неизвестные параметры профиля генерации")
+    base = {k: profile[k] for k in ("runs", "temperature", "max_tokens")}
     per_model = {key: base | overrides.get(route, {}) for route, key in routes.items()}
     for key, p in per_model.items():
         if (
@@ -51,20 +49,27 @@ def release_params(data, entries, release):
             or not 0 <= p["temperature"] <= 2
         ):
             raise ValueError(f"Некорректные параметры генерации: {key}")
-    return {**common, "model_params": per_model}
+    return {**base, "retries": profile["retries"], "model_params": per_model}
 
 
 def load_generation(root: Path = PRISM) -> Generation:
     entries = load_catalog(root)
-    data = read_yaml(root / "generation" / "params.yaml")
-    profiles = {release: release_params(data, entries, release) for release in data["releases"]}
-    from harness.bank.releases import defaults
+    from harness.bank import releases
+    from harness.schemas.releases import GenerationParams
 
-    default = defaults(root).default_release
-    common = release_params(data, entries, None)
+    profiles = {}
+    for manifest in releases.registered(root):
+        release = manifest["id"]
+        config = releases.read_profile(
+            root, "params", manifest["generation"]["params"], GenerationParams
+        )
+        settings = config.model_dump(exclude={"id", "version"})
+        profiles[release] = release_params(settings, entries, release)
+    default = releases.defaults(root).default_release
+    common = profiles[default]
     return Generation(
         models=entries,
-        params=profiles.get(default, common),
+        params=profiles[default],
         profiles=profiles,
         common=common,
         prompts=load_conditions(default, root).system,

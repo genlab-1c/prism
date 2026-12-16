@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from harness.schemas.releases import Category, Identifier, Version
+from harness.schemas.releases import Category, Identifier, Version, Versioned
 
 
 class Platform(BaseModel):
@@ -65,5 +65,13 @@ class PromptProfile(BaseModel):
     id: Identifier
     version: Version
     system: dict[Category, str]
+
+
+class DiscoveryPrompt(BaseModel):
+    # Не обрезаем завершающие переводы строк при загрузке шаблонов.
+    model_config = ConfigDict(extra="forbid")
+    id: Identifier
+    version: Version
+    interface: Versioned
     metadata_search: str
     metadata_user: str

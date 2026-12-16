@@ -162,8 +162,11 @@ def test_bad_route_parameters(override):
     from harness.generate.config import release_params
 
     data = {
-        "defaults": {"runs": 1, "temperature": 0.1, "max_tokens": 100},
-        "releases": {"test": {"overrides": {"m@p": override}}},
+        "runs": 1,
+        "temperature": 0.1,
+        "max_tokens": 100,
+        "retries": 3,
+        "overrides": {"m@p": override},
     }
     entries = {"legacy": {"model_key": "m", "provider": "p"}}
     with pytest.raises(ValueError, match="параметры генерации"):

@@ -173,7 +173,8 @@ def load_tasks(
     data = releases.manifest(root, release or releases.defaults(root).default_release)
     paths = releases.package_paths(root, data)
     integrity.verify_open(root, data, paths)
-    search = data["generation"].get("metadata_search")
+    context = releases.context_profile(root, data["generation"])
+    search = context.limits.model_dump(exclude={"temperature", "max_tokens"}) if context else None
     if split != "open":
         extra = holdout.private_paths(root, data)
         private = set(extra)

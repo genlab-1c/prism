@@ -29,6 +29,7 @@ def _bank(base, names, **more):
     spec = {"id": RELEASE, "tasks": []}
     if "holdout" in more:
         copytree(PRISM / "metrics", base / "metrics")
+        copytree(PRISM / "generation/context", base / "generation/context")
         family = base / "tasks/prism-1"
         family.mkdir(parents=True)
         (family / "family.yaml").write_bytes((PRISM / "tasks/prism-1/family.yaml").read_bytes())

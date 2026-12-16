@@ -36,3 +36,16 @@ def test_mock_stub_run_returns_stub_for_all():
     assert exp.task_results
     for tr in exp.task_results:
         assert "не реализовано" in tr.runs[0].response
+
+
+def test_mock_uses_release_defaults_for_estimate_and_run():
+    for release, task, expected in [
+        ("prism-1.0-0626", "B1", 1),
+        ("prism-1.1-1226", "P1-1-001", 2),
+    ]:
+        runner = build_mock_runner("stub", release=release, verbose=False)
+        selection = dict(category="B", release=release, task_ids=[task])
+        assert runner.estimate(**selection)["attempts"] == expected
+        result = runner.run_experiment(**selection, write=False)
+        assert len(result.task_results[0].runs) == expected
+        assert runner.estimate(**selection, runs=3)["attempts"] == 3

@@ -44,7 +44,8 @@ from harness.utils.yaml import read_yaml
 
 from ..adapters.base import Adapter
 from ..adapters.retry import with_retry
-from ..context import AgenticContextLoader, ContextResult, SpecMetadataProvider
+from ..context import ContextResult
+from ..context.loader import AgenticContextLoader
 from ..hashing import compare_hashes, compute_hash
 from ..types import ChatMessage
 from ..usage.budget import CostMeter, estimate_cost
@@ -167,7 +168,7 @@ class GenerationRunner:
             raise ValueError(f"Нет промпта категории {category} в выпуске {release}")
         if self._profiles is not None:
             gen = self._profiles
-            self.params = gen.profiles.get(release, gen.common) if release else gen.params
+            self.params = gen.profiles[release] if release else gen.params
         keys = list(self.models) if model_keys is None else list(model_keys)
         if not keys or set(keys) - self.models.keys():
             raise ValueError("Выберите модели из каталога")
@@ -801,12 +802,19 @@ class GenerationRunner:
         budget = int(
             entry.capabilities.get("context_window", 15000)
         )  # бюджет контекста — из окна модели
-        loader = AgenticContextLoader(
+        from ..context.registry import strategy_for
+
+        context = self.conditions.context
+        if not context or not self.conditions.discovery:
+            raise ValueError("Отсутствует профиль поиска для категории B")
+        loader_type, provider = strategy_for(context.strategy)
+        loader = loader_type(
             adapter,
-            SpecMetadataProvider(spec),
+            provider(spec),
             entry.api_id or entry.id,
             system_prompt=self.conditions.search,
-            user_template=self.conditions.prompts.metadata_user,
+            user_template=self.conditions.discovery.metadata_user,
+            temperature=context.limits.temperature,
             max_context_chars=budget,
             max_tokens=self.conditions.metadata_max_tokens,
             independent_trials=self.conditions.independent_trials,

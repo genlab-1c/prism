@@ -59,8 +59,8 @@ def snapshot(tasks, release, *, protocol=None):
         "generation": _hashes(
             PRISM,
             (
-                "generation/*.yaml",
-                f"generation/prompts/{manifest['generation']['prompt_profile']}.yaml",
+                # Выбранные модели и параметры фиксируются в audit.generation_routes.
+                *releases.generation_files(PRISM, manifest["generation"]),
                 f"environments/{manifest['evaluation']['environment_profile']}.yaml",
                 "harness/bank/conditions.py",
                 "harness/schemas/environment.py",

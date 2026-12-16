@@ -26,13 +26,18 @@ class Wire:
         self.requests.append(json)
         msg = {"content": "Функция Тест() Экспорт\nКонецФункции"}
         if "tools" in json:
+            tools = {t["function"]["name"] for t in json["tools"]}
+            batch = "get_object_structures" in tools
+            assert batch != ("get_object_structure" in tools)
             msg = {
                 "tool_calls": [
                     {
                         "id": str(i),
                         "function": {
-                            "name": "get_object_structure",
-                            "arguments": '{"name":"Справочник.Номенклатура"}',
+                            "name": "get_object_structures" if batch else "get_object_structure",
+                            "arguments": '{"names":["Справочник.Номенклатура"]}'
+                            if batch
+                            else '{"name":"Справочник.Номенклатура"}',
                         },
                     }
                     for i in range(2)
@@ -55,7 +60,8 @@ def test_openrouter_request_and_trace(tmp_path):
     assert search["max_tokens"] == 8192 and code["max_tokens"] == 65536
     assert "8.5.4" in system and "8.5.4.2072" not in system
     assert search["messages"][0]["content"] == exp.prompt_profile["metadata_search"]
-    assert exp.prompt_profile["id"] == "atomic-v2"
+    assert exp.prompt_profile["id"] == "atomic"
+    assert exp.prompt_profile["version"] == "2.0.0"
     assert search["messages"][0]["role"] == "system" and search["temperature"] == 0
     assert code["messages"] == run.generation_messages
     first, second = code["messages"]
@@ -67,7 +73,7 @@ def test_openrouter_request_and_trace(tmp_path):
         "role": "user",
         "content": next(t.prompt for t in load_tasks(release=RELEASE) if t.id == "P1-1-001"),
     }
-    assert run.context_trace[2]["duplicate"] and len(run.context_objects) == 1
+    assert run.context_trace[2]["items"][0]["duplicate"] and len(run.context_objects) == 1
     assert run.context_stop == "finish_research"
     assert exp.audit["repeat_reason"] == "тест" and not exp.audit["missing"]
     path = tmp_path / (exp.experiment_name + ".json")
@@ -159,3 +165,49 @@ def test_policy_threshold_and_missing_measurement():
     assert not stages(run, min_o=7)["accepted"]
     run["scores"]["O"] = None
     assert not stages(run, min_o=0)["accepted"]
+
+
+def test_batch_search_wire(tmp_path):
+    class BatchWire(Wire):
+        def request(self, method, url, *, json, **kwargs):
+            if "tools" not in json:
+                return super().request(method, url, json=json, **kwargs)
+            self.requests.append(json)
+            tools = {t["function"]["name"]: t["function"] for t in json["tools"]}
+            assert set(tools) == {
+                "list_objects",
+                "search_objects",
+                "get_object_structures",
+                "finish_research",
+            }
+            assert (
+                tools["get_object_structures"]["parameters"]["properties"]["names"]["maxItems"]
+                == 10
+            )
+            assert not tools["finish_research"]["parameters"]["required"]
+            msg = {
+                "tool_calls": [
+                    {
+                        "id": "batch",
+                        "function": {
+                            "name": "get_object_structures",
+                            "arguments": '{"names":["Номенклатура"],"finish":true}',
+                        },
+                    }
+                ]
+            }
+            return HttpResponse(200, {"choices": [{"message": msg}]}, "")
+
+    wire = BatchWire()
+    adapter = OpenAICompatAdapter("https://openrouter.ai/api/v1", transport=wire)
+    runner = GenerationRunner(adapter_factory=lambda *_: adapter, results_dir=tmp_path)
+    exp = runner.run_experiment("B", ["gemini38_or"], ["P1-1-001"], release=RELEASE, runs=2)
+    assert exp.prompt_profile["context"]["strategy"] == dict(
+        id="metadata-discovery-batch", version="2.0.0"
+    )
+    assert exp.prompt_profile["context"]["prompt"] == dict(profile="batch", version="2.0.0")
+    assert exp.prompt_profile["params"] == dict(profile="atomic", version="2.0.0")
+    assert len(wire.requests) == 4
+    for search, code in zip(wire.requests[::2], wire.requests[1::2], strict=True):
+        assert len(search["messages"]) == 2 and "finish=true" in search["messages"][0]["content"]
+        assert "Справочник.Номенклатура" in code["messages"][0]["content"]
