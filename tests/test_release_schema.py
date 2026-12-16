@@ -18,6 +18,7 @@ NEW = "prism-1.1-1226"
 
 @pytest.fixture
 def bank(tmp_path):
+    copytree(PRISM / "generation/context", tmp_path / "generation/context")
     folder = tmp_path / "releases"
     (folder / "config").mkdir(parents=True)
     (folder / "config/defaults.yaml").write_text(
@@ -36,10 +37,7 @@ def bank(tmp_path):
             opened_at=None,
             closed_at=None,
             category="B",
-            generation=dict(
-                prompt_profile="atomic-v2",
-                metadata_search=dict(rounds=12, structures=10, unique_structures=True),
-            ),
+            generation=releases.manifest(PRISM, NEW)["generation"],
             evaluation=dict(
                 environment_profile="atomic-2",
                 methodology="SMOP",
@@ -76,9 +74,10 @@ def save(bank, data):
         ("closed_at", "2026-01-02"),
         ("opened_at", "2026-02-30"),
         ("category", "A"),
-        ("generation.metadata_search.rounds", "12"),
-        ("generation.metadata_search.structures", 0),
-        ("generation.metadata_search.unique_structures", 1),
+        ("generation.context.version", "latest"),
+        ("generation.params.profile", "../outside"),
+        ("generation.prompts.version", 2),
+        ("generation.context", None),
         ("evaluation.protocol_version", "../1.0"),
         ("evaluation.constitution_version", 1.3),
         ("evaluation.environments.B", "onescript"),

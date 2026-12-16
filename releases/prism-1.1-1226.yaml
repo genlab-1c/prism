@@ -18,13 +18,9 @@ closed_at: null
 category: B
 
 generation:
-  prompt_profile: atomic-v2
-  # Поиск метаданных в категории B. Ограничиваем число раундов и загрузок структур.
-  # При unique_structures: true повторы не расходуют лимит структур.
-  metadata_search:
-    rounds: 12
-    structures: 10
-    unique_structures: true
+  prompts: {profile: atomic, version: "2.0.0"}
+  params: {profile: atomic, version: "2.0.0"}
+  context: {profile: metadata-discovery, version: "2.0.0"}
 
 evaluation:
   environment_profile: atomic-2

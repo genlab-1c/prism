@@ -1,0 +1,14 @@
+id: metadata-discovery
+version: "1.0.0"
+strategy:
+  id: metadata-discovery-sequential
+  version: "1.0.0"
+prompt:
+  profile: sequential
+  version: "1.0.0"
+limits:
+  max_tokens: 4096
+  temperature: 0.0
+  rounds: 8
+  structures: 5
+  unique_structures: false

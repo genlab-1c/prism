@@ -841,15 +841,22 @@ const taskInfo = loadTaskInfo();
 fs.writeFileSync(path.join(WEB, 'public', 'data', 'tasks.json'), JSON.stringify(taskInfo.info));
 
 /* ---- 5c. Мета страницы задач: параметры генерации + системные промпты ---- */
-const params = readYAML(path.join(REPO, 'generation', 'params.yaml')) || {};
-const promptsCfg = readYAML(path.join(REPO, 'generation', 'prompts.yaml')) || {};
-const mp = [params.defaults, ...Object.values(params.releases?.[legacy]?.overrides || {})];
+const execution = readYAML(path.join(REPO, 'config', 'execution.yaml'));
+const generation = readYAML(path.join(REPO, 'releases', legacy + '.yaml')).generation;
+const readProfile = (folder, {profile, version}) => {
+  const data = readYAML(path.join(REPO, 'generation', folder, profile, version + '.yaml'));
+  if (data.id !== profile || data.version !== version) throw new Error(`Invalid profile ${folder}/${profile}/${version}`);
+  return data;
+};
+const generationParams = readProfile('params', generation.params);
+const promptsCfg = readProfile('prompts/code', generation.prompts);
+const mp = [generationParams, ...Object.values(generationParams.overrides || {})];
 const temps = [...new Set(Object.values(mp).map((m) => m.temperature).filter((v) => v != null))];
 const runsSet = [...new Set(Object.values(mp).map((m) => m.runs).filter((v) => v != null))];
 const tasksMeta = {
   params: {
-    max_tokens: params.defaults?.max_tokens ?? null,
-    concurrency: params.defaults?.concurrency ?? null,
+    max_tokens: generationParams.max_tokens ?? null,
+    concurrency: execution.concurrency.generation,
     temperature: temps.length === 1 ? temps[0] : temps,        // у всех 0.1 → одно число
     runs: runsSet.length === 1 ? runsSet[0] : runsSet,
   },

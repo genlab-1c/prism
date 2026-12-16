@@ -71,6 +71,7 @@ class AgenticContextLoader:
         system_prompt: str | None = None,
         user_template: str | None = None,
         max_tokens: int = 4096,
+        temperature: float = 0.0,
         independent_trials: bool = False,
         max_iterations: int = 8,
         max_objects: int = 5,
@@ -85,11 +86,14 @@ class AgenticContextLoader:
             from harness.bank.conditions import load_conditions
 
             default = load_conditions()
+            if not default.discovery:
+                raise ValueError("Не задан профиль поиска по умолчанию")
             system_prompt = system_prompt or default.search
-            user_template = user_template or default.prompts.metadata_user
+            user_template = user_template or default.discovery.metadata_user
         self.system_prompt = system_prompt
         self.user_template = user_template
         self.max_tokens = max_tokens
+        self.temperature = temperature
         self.independent_trials = independent_trials
         self.max_iterations = max_iterations
         self.max_objects = max_objects
@@ -119,7 +123,7 @@ class AgenticContextLoader:
                 out = self.adapter.chat(
                     self.model_id,
                     messages,
-                    temperature=0.0,
+                    temperature=self.temperature,
                     tools=tools,
                     max_tokens=self.max_tokens,
                 )

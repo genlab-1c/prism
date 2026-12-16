@@ -69,5 +69,5 @@ class Generation(BaseModel):
     profiles: dict[str, dict] = {}
     common: dict = {}
     models: dict[str, ModelEntry]
-    params: dict  # defaults из params.yaml
+    params: dict  # параметры выпуска по умолчанию
     prompts: dict[str, str]  # категория → system-промпт
