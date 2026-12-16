@@ -69,7 +69,7 @@ def test_invalid_profile(tmp_path, value):
 def test_wrong_build(monkeypatch):
     monkeypatch.setattr(runner, "_inspect_image", lambda tag: "image")
     monkeypatch.setattr(runner, "_platform_build", lambda image: "8.3.27.1509")
-    with pytest.raises(ValueError, match=r"1508.*1509"):
+    with pytest.raises(ValueError, match=r"2072.*1509"):
         runner.verify_platform(load_conditions(RELEASE).environment)
 
 
