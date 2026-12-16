@@ -149,3 +149,164 @@ def test_bom_catalog_materials_reach_generation_context():
     assert "Материал (СправочникСсылка.Номенклатура)" in result.context_text
     assert "Количество (Число 15.3)" in result.context_text
     assert "СпецификацииПоставщиков" not in result.context_text
+
+
+def _batch_loader(script, **kw):
+    from harness.generate.context.batch import BatchSpecProvider
+    from harness.generate.context.batch_loader import BatchContextLoader
+
+    return BatchContextLoader(
+        ScriptedAdapter(script),
+        BatchSpecProvider(SPEC),
+        "model",
+        system_prompt="Поиск метаданных",
+        user_template="{task}",
+        **kw,
+    )
+
+
+def _batch(*names, finish=False):
+    return _tc("b", "get_object_structures", names=list(names), finish=finish)
+
+
+def test_batch_independent_runs_and_aliases():
+    from harness.generate.context.discovery import discovery_stats
+
+    step = _result([_batch("Склады", "Справочник.Склады", "Номенклатура", finish=True)])
+    loader = _batch_loader([step, step])
+    for _ in range(2):
+        r = loader.load("тест")
+        assert r.stop_reason == "finish_research" and r.iterations == 1
+        assert r.objects_loaded == ["Справочник.Склады", "Справочник.Номенклатура"]
+        assert r.context_text.count("Справочник.Склады") == 1
+        stats = discovery_stats(r.trace)
+        assert stats["calls"] == 1 and stats["structures"] == 3
+        assert stats["repeated_objects"] == 1 and stats["unique_objects"] == 2
+
+
+def test_batch_failure_can_be_corrected():
+    r = _batch_loader(
+        [
+            _result([_batch("Склады", "Нет", finish=True)]),
+            _result([_tc("f", "finish_research"), _batch("Номенклатура")]),
+        ]
+    ).load("тест")
+    assert r.iterations == 2 and r.stop_reason == "finish_research"
+    assert len(r.objects_loaded) == 2 and "Нет" not in r.context_text
+    assert r.trace[1]["items"][1]["missing"]
+
+
+def test_batch_limits():
+    r = _batch_loader(
+        [
+            _result([_batch("Склады")]),
+            _result([_batch("Номенклатура", "ТоварыНаСкладах", finish=True)]),
+        ],
+        max_objects=2,
+    ).load("тест")
+    assert r.stop_reason == "object_limit" and len(r.objects_loaded) == 2
+    assert "ТоварыНаСкладах" not in r.context_text
+    r = _batch_loader([_result([_batch("Склады", finish=True)])], max_context_chars=2).load("тест")
+    assert r.stop_reason == "character_limit" and not r.context_text
+
+
+def test_batch_bad_arguments_and_unknown_tool():
+    for args in (
+        {"names": "Склады"},
+        {"names": []},
+        {"names": [{}]},
+        {"names": ["Склады"], "finish": "false"},
+        {"names": ["Склады"] * 6},
+    ):
+        r = _batch_loader(
+            [
+                _result([_tc("a", "get_object_structures", **args)]),
+                _result([_tc("s", "get_object_structure", name="Склады")]),
+            ],
+            max_iterations=2,
+        ).load("тест")
+        assert not r.objects_loaded and r.stop_reason == "round_limit"
+        assert not r.trace[1]["items"]
+
+
+def test_normalized_name_search_is_opt_in():
+    from harness.generate.context.batch import BatchSpecProvider
+
+    spec = {"catalogs": {"РасчётыСКлиентами": {}}}
+    args = {"query": "расчеты с клиентами"}
+    assert SpecMetadataProvider(spec).call("search_objects", args).startswith("(")
+    assert BatchSpecProvider(spec).call("search_objects", args) == "Справочник.РасчётыСКлиентами"
+
+
+def test_batch_parallel_calls_keep_one_reply_per_call():
+    loader = _batch_loader(
+        [
+            _result([_tc("a", "list_objects"), _batch("Склады", "Справочник.Склады")]),
+            _result([_tc("c", "finish_research")]),
+        ]
+    )
+    chat = loader.adapter.chat
+
+    def inspect(model_id, messages, **kwargs):
+        if len(messages) > 2:
+            replies = [m for m in messages if m.role == "tool"]
+            assert [m.tool_call_id for m in replies] == ["a", "b"]
+            assert "Уже загружено" in replies[-1].content
+        return chat(model_id, messages, **kwargs)
+
+    loader.adapter.chat = inspect
+    r = loader.load("тест")
+    assert r.iterations == 2 and r.stop_reason == "finish_research"
+    assert "Уже загружено" not in r.context_text
+
+
+def test_search_trace_records_output_cutoff():
+    result = _result(content="Незавершённый ответ")
+    result.finish_reason = "length"
+    adapter = ScriptedAdapter([result])
+    run = AgenticContextLoader(adapter, SpecMetadataProvider(SPEC), "model").load("задача")
+    assert run.trace[0]["finish_reason"] == "length"
+
+
+def test_batch_search_fields_full_names_and_ambiguity():
+    from harness.generate.context.batch import BatchSpecProvider
+
+    spec = {
+        "catalogs": {"Счёт": {"attributes": {"Срок": {}}}, "Счет": {}},
+        "documents": {"Оплата": {"tabular_sections": {"Товары": {"attributes": {"Цена": {}}}}}},
+        "information_registers": {
+            "Условия": {"resources": {"Оплата": {}}, "dimensions": {"Срок": {}}}
+        },
+    }
+    provider = BatchSpecProvider(spec)
+
+    def search(query):
+        return provider.call("search_objects", {"query": query})
+
+    assert search("документ. оплата") == "Документ.Оплата"
+    assert search("Оплата") == "Документ.Оплата"
+    assert search("цена").splitlines()[1:] == ["Документ.Оплата"]
+    assert search("срок").splitlines()[1:] == ["РегистрСведений.Условия", "Справочник.Счёт"]
+    assert provider._resolve("СЧЕТ") is None
+    assert provider._resolve("документ. оплата") == ("documents", "Оплата")
+    assert provider._resolve("Счет") == ("catalogs", "Счет")
+    assert SpecMetadataProvider(spec).call("search_objects", {"query": "Цена"}).startswith("(")
+
+
+def test_batch_repeat_search_is_scoped_to_attempt():
+    from harness.generate.context.discovery import discovery_stats
+
+    loader = _batch_loader(
+        [
+            _result([_tc("1", "search_objects", query="склад")]),
+            _result([_tc("2", "search_objects", query="СК ЛАД")]),
+            _result([_batch("Склады", finish=True)]),
+            _result([_tc("3", "search_objects", query="Склад")]),
+            _result(content="готово"),
+        ]
+    )
+    result = loader.load("тест")
+    assert result.trace[3]["repeat_of"] == 1
+    assert result.trace[1]["result"] == result.trace[3]["result"]
+    assert discovery_stats(result.trace, result.stop_reason)["duplicate_calls"] == 1
+    assert not loader.load("ещё").trace[1].get("duplicate")
