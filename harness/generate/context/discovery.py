@@ -38,8 +38,9 @@ def discovery_stats(trace: list[dict], stop: str = "") -> dict:
             args = tool.get("arguments") or {}
             key = (name, json.dumps(args, sort_keys=True))
             calls += 1
-            duplicates += key in seen
-            only_repeats &= key in seen
+            repeated = key in seen or bool(tool.get("duplicate") and tool.get("repeat_of"))
+            duplicates += repeated
+            only_repeats &= repeated
             seen.add(key)
             result = tool.get("result")
             known = isinstance(result, str)
@@ -50,6 +51,16 @@ def discovery_stats(trace: list[dict], stop: str = "") -> dict:
                 if known:
                     known_searches += 1
                     misses += result.startswith(("(ничего не найдено", "(пустой запрос)"))
+            elif name == "get_object_structures":
+                for item in tool.get("items", []):
+                    if item.get("skipped"):
+                        continue
+                    structures += 1
+                    known_structures += 1
+                    if item.get("duplicate"):
+                        repeated_objects += 1
+                    elif item.get("object"):
+                        objects.add(item["object"])
             elif name == "get_object_structure":
                 structures += 1
                 if known:
