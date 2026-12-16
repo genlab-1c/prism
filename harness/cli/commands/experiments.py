@@ -15,7 +15,7 @@ from harness.settings import execution_settings, worker_limit
 from harness.utils import diagnostics as diag
 from harness.utils.diagnostic_files import read_records
 
-FIELDS = "release category tasks models runs edition concurrency max_cost retries mock score score_concurrency runner openrouter_provider metadata_max_tokens repeat_reason".split()
+FIELDS = "release category tasks models runs edition concurrency max_cost retries mock score score_concurrency runner endpoint reasoning_effort quantization openrouter_provider metadata_max_tokens repeat_reason".split()
 
 
 def install(sub, ge):
@@ -115,7 +115,14 @@ def prepare(a):
         raise ValueError("Неверный режим запуска")
     if not a.mock and not a.models and not getattr(a, "dry_run", False):
         raise ValueError("Укажите --models или --mock")
-    if a.mock and (a.models or a.openrouter_provider or a.metadata_max_tokens is not None):
+    if a.mock and (
+        a.models
+        or getattr(a, "reasoning_effort", None)
+        or getattr(a, "quantization", None)
+        or getattr(a, "endpoint", None)
+        or a.openrouter_provider
+        or a.metadata_max_tokens is not None
+    ):
         raise ValueError("--mock использует только модель mock/echo")
     execution = execution_settings()
     a.concurrency = worker_limit(execution, "generation", a.concurrency)[0]
@@ -145,11 +152,14 @@ def prepare(a):
     est = generator.estimate(
         a.category, model_keys=a.models, task_ids=a.tasks, release=a.release, runs=a.runs
     )
-    plan = {k: getattr(a, k) for k in FIELDS}
+    plan = {k: getattr(a, k, None) for k in FIELDS}
     if plan["retries"] is None:
         plan["retries"] = generator.params.get("retries", 3)
     if a.mock:
         generator.retries = plan["retries"]
+    for optional in ("endpoint", "reasoning_effort", "quantization"):
+        if plan[optional] is None:
+            plan.pop(optional)
     return (
         generator,
         plan,
@@ -180,7 +190,9 @@ def run(a):
             raise ValueError("Для старых запусков используйте generate --resume с исходным планом")
         saved = reg.read(folder / "plan")
         if (
-            set(saved) != set(FIELDS)
+            not set(FIELDS) - {"endpoint", "reasoning_effort", "quantization"}
+            <= set(saved)
+            <= set(FIELDS)
             or saved["edition"] != "core"
             or saved["runner"] not in ("docker", "local")
         ):
@@ -245,10 +257,11 @@ def run(a):
         summary = reg.inspect_run(legacy)
     else:
         summary = execute(plan, generator, notice, resume)
-    if a.command in ("generate", "run") and getattr(a, "openrouter_provider", None):
+    if getattr(generator, "route_settings", None):
         summary["routing"] = dict(
-            provider=a.openrouter_provider,
-            cost_rub=round(generator.journal.cost * RUB_PER_USD, 5),
+            provider=generator.provider,
+            gateway=generator.profile.gateway,
+            cost_rub=round(generator.journal.cost * RUB_PER_USD + generator.journal.rub, 5),
             unknown_price=generator.journal.unknown,
         )
     if a.command == "generate":

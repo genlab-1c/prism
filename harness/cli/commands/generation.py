@@ -53,23 +53,42 @@ def configured_runner(args, *, display=False):
         progress_factory=GenerationProgress if display else None,
         log=_log if display else None,
     )
-    provider = getattr(args, "openrouter_provider", None)
+    legacy = getattr(args, "openrouter_provider", None)
+    provider = getattr(args, "endpoint", None) or legacy
+    quantization = getattr(args, "quantization", None)
+    if quantization and not provider:
+        raise ValueError("--quantization требует --endpoint")
+    effort = getattr(args, "reasoning_effort", None)
+    if effort and not provider:
+        raise ValueError("--reasoning-effort требует --endpoint")
+    if legacy and getattr(args, "endpoint", None):
+        raise ValueError("Укажите один маршрут")
+    if getattr(args, "endpoint", None) == "" or legacy == "":
+        raise ValueError("Укажите исполнителя --endpoint")
     metadata_limit = getattr(args, "metadata_max_tokens", None)
     if metadata_limit is not None and (metadata_limit < 1 or not provider):
-        raise ValueError(
-            "--metadata-max-tokens требует положительный лимит и --openrouter-provider"
-        )
+        raise ValueError("--metadata-max-tokens требует положительный лимит и --endpoint")
     if provider:
+        from harness.generate.config import load_generation
         from harness.generate.runner.openrouter_route import RoutedRunner
 
-        runner = RoutedRunner(provider, metadata_max_tokens=metadata_limit, **options)
-        if not args.models or any(
-            key not in runner.models or runner.models[key].access.adapter != "openrouter"
-            for key in args.models
-        ):
-            raise ValueError("--openrouter-provider требует явный список моделей OpenRouter")
+        models = load_generation().models
+        if not args.models or any(k not in models for k in args.models):
+            raise ValueError("--endpoint требует явный список моделей")
+        channels = {models[k].provider for k in args.models}
+        if channels not in ({"openrouter"}, {"aitunnel"}) or legacy and channels != {"openrouter"}:
+            raise ValueError("Выберите один канал для --endpoint: OpenRouter или AITUNNEL")
+        gateway = channels.pop()
+        runner = RoutedRunner(
+            provider,
+            metadata_max_tokens=metadata_limit,
+            gateway=gateway,
+            reasoning_effort=effort,
+            quantization=quantization,
+            **options,
+        )
         if display:
-            console.print(f"  OpenRouter · {provider} · без fallback", markup=False)
+            console.print(f"  {gateway} · {provider} · без fallback", markup=False)
         if display and metadata_limit:
             console.print(f"  Метаданные · до {metadata_limit} токенов на ответ")
     else:
