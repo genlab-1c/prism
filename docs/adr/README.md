@@ -15,6 +15,11 @@ ADR (Architecture Decision Record) объясняет, почему проект
 | 0007 | [Агрегация Q и отсутствие результата](0007-score-aggregation.md) | Accepted | Официальный рейтинг PRISM-1.1 Core |
 | 0008 | [Версии SMOP и повторное оценивание](0008-scoring-versions.md) | Accepted | Выпуски с автоматической оценкой |
 | 0009 | [Исполнительная оценка оптимальности](0009-execution-profiles.md) | Accepted | Платформенные задачи пилота PRISM-1.1 |
+| 0010 | [Синтетические конфигурации и фикстуры](0010-synthetic-configurations.md) | Accepted | Платформенные задачи PRISM-1 |
+| 0011 | [Хранение результатов и воспроизводимость](0011-run-artifacts.md) | Proposed | Новые прогоны PRISM-1.1 |
+| 0012 | [Публикация официальных результатов](0012-result-publication.md) | Proposed | Начиная с PRISM-1.1 |
+| 0013 | [Управление версиями и совместимость компонентов PRISM](0013-version-management.md) | Proposed | Все семейства PRISM |
+| 0014 | [Исполнительное окружение выпуска](0014-execution-environments.md) | Proposed | Выпуски с автоматической оценкой |
 | 0015 | [Независимые профили методологии SMOP](0015-smop-profiles.md) | Accepted | Семейства PRISM, использующие SMOP |
 | 0016 | [Модель, провайдер и маршрут генерации](0016-model-routes.md) | Accepted | Каталог моделей и публикация результатов |
 
