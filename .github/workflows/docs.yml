@@ -4,7 +4,12 @@ name: docs
 # сайт публикует deploy.yml (Astro, web/). Здесь только валидация, что docs/ собирается.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
+    paths:
+      - docs/**
+      - mkdocs.yml
+      - .github/workflows/docs.yml
+  pull_request:
     paths:
       - docs/**
       - mkdocs.yml
@@ -27,4 +32,4 @@ jobs:
       - name: Установка MkDocs Material
         run: pip install "mkdocs-material[imaging]>=9.5"
       - name: Сборка сайта (проверка, без публикации)
-        run: mkdocs build
+        run: mkdocs build --strict
