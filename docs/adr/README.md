@@ -10,7 +10,7 @@ ADR (Architecture Decision Record) объясняет, почему проект
 | 0002 | [Идентификаторы задач и имена каталогов](0002-task-identifiers.md) | Accepted | PRISM-1.0 и последующие выпуски PRISM-1 |
 | 0003 | [Банк задач, протокол генерации и официальный выпуск](0003-evaluation-profiles.md) | Accepted | Начиная с PRISM-1.1 |
 | 0004 | [Открытые и закрытые задачи](0004-holdout.md) | Accepted | Выпуски с закрытыми задачами |
-| 0005 | [Протокол PRISM-1.1 Core](0005-core-protocol.md) | Proposed | PRISM-1.1 Core |
+| 0005 | [Протокол PRISM-1.1 Core](0005-core-protocol.md) | Accepted | PRISM-1.1 Core |
 | 0006 | [Независимые испытания и повторные запросы](0006-trial-semantics.md) | Accepted | Новые профили начиная с PRISM-1.1 |
 | 0007 | [Агрегация Q и отсутствие результата](0007-score-aggregation.md) | Accepted | Официальный рейтинг PRISM-1.1 Core |
 | 0008 | [Версии SMOP и повторное оценивание](0008-scoring-versions.md) | Accepted | Выпуски с автоматической оценкой |
@@ -18,10 +18,11 @@ ADR (Architecture Decision Record) объясняет, почему проект
 | 0010 | [Синтетические конфигурации и фикстуры](0010-synthetic-configurations.md) | Accepted | Платформенные задачи PRISM-1 |
 | 0011 | [Хранение результатов и воспроизводимость](0011-run-artifacts.md) | Proposed | Новые прогоны PRISM-1.1 |
 | 0012 | [Публикация официальных результатов](0012-result-publication.md) | Proposed | Начиная с PRISM-1.1 |
-| 0013 | [Управление версиями и совместимость компонентов PRISM](0013-version-management.md) | Proposed | Все семейства PRISM |
+| 0013 | [Управление версиями и совместимость компонентов PRISM](0013-version-management.md) | Accepted | Все семейства PRISM |
 | 0014 | [Исполнительное окружение выпуска](0014-execution-environments.md) | Proposed | Выпуски с автоматической оценкой |
 | 0015 | [Независимые профили методологии SMOP](0015-smop-profiles.md) | Accepted | Семейства PRISM, использующие SMOP |
 | 0016 | [Модель, провайдер и маршрут генерации](0016-model-routes.md) | Accepted | Каталог моделей и публикация результатов |
+| 0018 | [Архитектура поиска метаданных](0018-context-architecture.md) | Accepted | Выпуски с самостоятельным поиском |
 
 ## Когда нужен ADR
 

@@ -223,8 +223,7 @@ uv run prism generate --category A --models sonnet5 --resume experiment_A_<times
 
 1. впишите запись в `generation/models.yaml` (id, вендор, `weights`, `released`,
    `access.adapter`, `capabilities`; id обязан быть уникальным);
-2. задайте числовые параметры в [`generation/params.yaml`](generation/params.yaml)
-   (temperature, runs — по записи на каждую модель; это гейтит `prism check`);
+2. проверьте параметры выпуска в [профиле генерации](generation/params/) и исключения для маршрута.
 3. добавьте тариф в [`generation/pricing.yaml`](generation/pricing.yaml) — по прайс-листу
    провайдера, USD за 1M токенов (модель без тарифа гейтит `prism check`);
 4. положите ключ канала в `.env`;
