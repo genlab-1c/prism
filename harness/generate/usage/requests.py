@@ -24,6 +24,8 @@ def _price(value):
 
 
 def response_usage(response, channel: str) -> dict:
+    from harness.schemas.inference import reported_quantization
+
     data = response.body if response is not None and isinstance(response.body, dict) else {}
     result = data.get("result") if channel == "yandexgpt" else data
     result = result if isinstance(result, dict) else {}
@@ -34,6 +36,7 @@ def response_usage(response, channel: str) -> dict:
     usd = usage.get("cost_usd", usage.get("cost") if channel == "openrouter" else None)
     return dict(
         status=response.status_code if response is not None else None,
+        quantization=reported_quantization(data.get("quantization")),
         provider=data.get("provider") if isinstance(data.get("provider"), str) else None,
         request_id=data.get("id") if isinstance(data.get("id"), str) else None,
         tokens_input=tokens.tokens_input,
@@ -68,8 +71,24 @@ class TrialTransport:
 
         stage = "metadata" if json.get("tools") or json.get("functions") else "code"
         row = dict(channel=self.channel, stage=stage, session_id=self.session_id)
+        if json.get("reasoning_effort") is not None:
+            row["reasoning_effort"] = json["reasoning_effort"]
         if self.session_id:
             json = {**json, "session_id": self.session_id}
+        from harness.schemas.inference import InferenceProfile
+
+        candidate = getattr(self.transport, "profile", None)
+        profile = candidate if isinstance(candidate, InferenceProfile) else None
+        if profile is not None:
+            row.update(
+                requested_endpoint=profile.endpoint,
+                requested_quantization=profile.quantization,
+                route_status="unverified",
+                max_tokens=profile.metadata_max_tokens
+                if stage == "metadata"
+                else json.get("max_tokens"),
+                temperature=json.get("temperature"),
+            )
         self.calls.append(row)
         start = time.monotonic()
         try:
@@ -84,6 +103,13 @@ class TrialTransport:
         finally:
             row["elapsed_s"] = round(time.monotonic() - start, 3)
         row.update(response_usage(response, self.channel))
+        if profile is not None:
+            row["route_status"] = profile.status(row.get("provider"), row.get("quantization"))
+            if row["route_status"] in ("unverified", "mismatch"):
+                log.warning(
+                    "route_" + row["route_status"],
+                    extra={"stage": stage, "http_status": row.get("status")},
+                )
         log.debug(
             "api_response",
             extra={

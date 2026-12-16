@@ -51,8 +51,13 @@ def emit(data, machine, *, pretty=False):
         if "routing" in data:
             route = data["routing"]
             console.print(
-                f"  OpenRouter · {route['provider']} · с повторами ≈ {route['cost_rub']:.4f} ₽ · без цены {route['unknown_price']}",
+                f"  {route.get('gateway', 'openrouter')} · {route['provider']} · с повторами ≈ {route['cost_rub']:.4f} ₽ · без цены {route['unknown_price']}",
                 markup=False,
+            )
+        if stats := data.get("inference_audit"):
+            console.print(
+                f"  Маршрут · подтверждено {stats.get('verified', 0)} · без подтверждения {stats.get('unverified', 0)} · расхождений {stats.get('mismatch', 0)}",
+                style="yellow" if stats.get("mismatch") or stats.get("unverified") else "green",
             )
         if "path" in data:
             console.print("  → " + data["path"], markup=False)
@@ -134,6 +139,13 @@ def emit(data, machine, *, pretty=False):
         )
         for name, cost in data.get("by_model_rub", {}).items():
             console.print(f"  {name}  ≈ {cost:.4f} ₽", markup=False)
+        for route in data.get("routes", []):
+            if profile := route.get("inference_profile"):
+                effort = profile["reasoning_effort"] or "не задан"
+                console.print(
+                    f"  {route['model']} · {profile['gateway']} → {profile['endpoint']} · без fallback · reasoning {effort} · квантизация {profile.get('quantization') or 'не задана'}",
+                    markup=False,
+                )
         if data["unknown_price"]:
             console.print("  Есть модели без цены", style="yellow")
     elif data.get("status") == "stopping":

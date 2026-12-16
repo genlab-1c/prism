@@ -173,9 +173,28 @@ def build_parser() -> argparse.ArgumentParser:
     ge.add_argument(
         "--metadata-max-tokens",
         type=int,
-        help="лимит ответа на раунд поиска метаданных с --openrouter-provider",
+        help="лимит ответа на раунд поиска метаданных с --endpoint",
     )
+    from harness.generate.adapters.registry import REASONING_EFFORTS
+
     ge.add_argument(
+        "--reasoning-effort",
+        choices=REASONING_EFFORTS,
+        help="режим рассуждения на обоих этапах с --endpoint, по умолчанию из маршрута",
+    )
+    from harness.schemas.inference import QUANTIZATIONS
+
+    ge.add_argument(
+        "--quantization",
+        choices=QUANTIZATIONS,
+        help="квантизация всех запросов с --endpoint, например fp8",
+    )
+    routing = ge.add_mutually_exclusive_group()
+    routing.add_argument(
+        "--endpoint",
+        help="исполнитель или slug варианта внутри OpenRouter или AITUNNEL, без переключения",
+    )
+    routing.add_argument(
         "--openrouter-provider",
         help="только указанный провайдер OpenRouter, с журналом запросов и цен",
     )
