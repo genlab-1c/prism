@@ -14,6 +14,7 @@ ID = "sha256:" + "a" * 64
 
 def test_target():
     assert image.target("prism-1.0-0626") == (OLD, f"prism-onec:{OLD}")
+    assert image.target("prism-1.1-1226") == (NEW, f"prism-onec:{NEW}")
     assert image.target(version=NEW) == (NEW, f"prism-onec:{NEW}")
     with pytest.raises(ValueError):
         image.target("prism-1.1-1226", NEW)

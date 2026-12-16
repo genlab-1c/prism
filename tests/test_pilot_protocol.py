@@ -53,7 +53,7 @@ def test_openrouter_request_and_trace(tmp_path):
     search, code = wire.requests
     system = exp.prompt_profile["system"]
     assert search["max_tokens"] == 8192 and code["max_tokens"] == 65536
-    assert "8.3.27" in system and "8.3.27.1508" not in system
+    assert "8.5.4" in system and "8.5.4.2072" not in system
     assert search["messages"][0]["content"] == exp.prompt_profile["metadata_search"]
     assert exp.prompt_profile["id"] == "atomic-v2"
     assert search["messages"][0]["role"] == "system" and search["temperature"] == 0
