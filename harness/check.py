@@ -497,7 +497,14 @@ def _check_instruments() -> Section:
     else:
         items.append(("warn", f"S/O: {bsl_ls.unavailable_reason()} — оси не измеряются"))
     if onec.available():
-        items.append(("ok", f"S/M/P кат. B (1С): docker-образ {onec.DOCKER_IMAGE}"))
+        # Форк-патч: в нативном режиме DOCKER_IMAGE — метка платформы (native-win:<версия>),
+        # называть её «docker-образ» в отчёте было бы неверно.
+        label = (
+            f"исполнитель {onec.DOCKER_IMAGE}"
+            if getattr(onec, "IS_WINDOWS_NATIVE", False)
+            else f"docker-образ {onec.DOCKER_IMAGE}"
+        )
+        items.append(("ok", f"S/M/P кат. B (1С): {label}"))
     else:
         items.append(("warn", f"M/P кат. B: {onec.unavailable_reason()}"))
     return {"title": "Инструменты по осям", "items": items}

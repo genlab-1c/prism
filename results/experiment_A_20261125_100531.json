@@ -1,0 +1,117 @@
+{
+  "experiment_name": "experiment_A_20261125_100531",
+  "category": "A",
+  "timestamp": "2026-11-25T10:05:31.149195",
+  "models_used": [
+    "Qwen3.8 Flash Next IQ3_XXS (локально)"
+  ],
+  "tasks_count": 2,
+  "runs_per_task": 1,
+  "task_results": [
+    {
+      "task_id": "A1",
+      "task_name": "Группировка таблицы значений",
+      "model_id": "qwen3.8-flash-next-iq3_xxs",
+      "model_name": "Qwen3.8 Flash Next IQ3_XXS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ГруппироватьТаблицуЗначений(ИсходнаяТаблица, ИмяКолонкиГруппировки, ИмяКолонкиСуммирования)\n    Результат = Новый ТаблицаЗначений;\n    ТипГруппировки = Тип(\"Строка\");\n    Если ИсходнаяТаблица.Колонки.Найти(ИмяКолонкиГруппировки) <> Неопределено Тогда\n        ТипГруппировки = ИсходнаяТаблица.Колонки[ИмяКолонкиГруппировки].Тип;\n    КонецЕсли;\n    Результат.Колонки.Добавить(\"Группировка\", ТипГруппировки);\n    Результат.Колонки.Добавить(\"Сумма\", Тип(\"Число\"));\n    Результат.Индексы.Добавить(\"Группировка\");\n    Для Каждого Строка Из ИсходнаяТаблица Цикл\n        ЗначениеГруппировки = Строка[ИмяКолонкиГруппировки];\n        ЗначениеСуммы = Строка[ИмяКолонкиСуммирования];\n        Если ЗначениеСуммы = Неопределено Тогда\n            ЗначениеСуммы = 0;\n        КонецЕсли;\n        СтрокаРезультата = Результат.Найти(ЗначениеГруппировки, \"Группировка\");\n        Если СтрокаРезультата = Неопределено Тогда\n            СтрокаРезультата = Результат.Добавить();\n            СтрокаРезультата.Группировка = ЗначениеГруппировки;\n            СтрокаРезультата.Сумма = 0;\n        КонецЕсли;\n        СтрокаРезультата.Сумма = СтрокаРезультата.Сумма + ЗначениеСуммы;\n    КонецЦикла;\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "e8414d18cf3a96d01c93a10ee97f15ae2928d100543863b01f9ecd516643f97f",
+          "tokens_input": 187,
+          "tokens_output": 12777,
+          "tokens_total": 12964,
+          "tokens_reasoning": 12305,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 705.6594662666321,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-25T10:17:16",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "e8414d18cf3a96d01c93a10ee97f15ae2928d100543863b01f9ecd516643f97f",
+        "most_common_count": 1,
+        "hashes": [
+          "e8414d18cf3a96d01c93a10ee97f15ae2928d100543863b01f9ecd516643f97f"
+        ]
+      },
+      "total_tokens": 12964,
+      "total_cost": 0.0,
+      "avg_time": 705.659
+    },
+    {
+      "task_id": "A2",
+      "task_name": "Уникальные элементы массива",
+      "model_id": "qwen3.8-flash-next-iq3_xxs",
+      "model_name": "Qwen3.8 Flash Next IQ3_XXS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ВыделитьУникальныеЭлементы(ИсходныйМассив)\n    Результат = Новый Массив;\n    Уникальные = Новый Соответствие;\n    Для Каждого Элемент Из ИсходныйМассив Цикл\n        Если Не Уникальные.Содержит(Элемент) Тогда\n            Результат.Добавить(Элемент);\n            Уникальные.Вставить(Элемент, Истина);\n        КонецЕсли;\n    КонецЦикла;\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "51afda18896a67cafb9eec254ca29f620d5cbed36b078ef9d659e6d75681e2b5",
+          "tokens_input": 171,
+          "tokens_output": 12439,
+          "tokens_total": 12610,
+          "tokens_reasoning": 12305,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 1284.2012848854065,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-25T10:38:41",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "51afda18896a67cafb9eec254ca29f620d5cbed36b078ef9d659e6d75681e2b5",
+        "most_common_count": 1,
+        "hashes": [
+          "51afda18896a67cafb9eec254ca29f620d5cbed36b078ef9d659e6d75681e2b5"
+        ]
+      },
+      "total_tokens": 12610,
+      "total_cost": 0.0,
+      "avg_time": 1284.201
+    }
+  ],
+  "total_tokens": 25574,
+  "total_cost": 0.0,
+  "total_time": 0.0
+}

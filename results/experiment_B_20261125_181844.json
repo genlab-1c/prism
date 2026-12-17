@@ -1,0 +1,68 @@
+{
+  "experiment_name": "experiment_B_20261125_181844",
+  "category": "B",
+  "timestamp": "2026-11-25T18:18:44.111505",
+  "models_used": [
+    "Qwen3.8 Flash Next IQ2_XS (локально)"
+  ],
+  "tasks_count": 1,
+  "runs_per_task": 1,
+  "task_results": [
+    {
+      "task_id": "B12",
+      "task_name": "Поиск дубля контрагента по ИНН",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": true,
+      "context_objects": [
+        "Справочник.Контрагенты"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ПроверкаУникальностиИНН(ИНН, Ссылка)\n    Запрос = Новый Запрос;\n    Запрос.Текст = \"ВЫБРАТЬ\n    |   Контрагенты.Ссылка КАК Ссылка\n    |ИЗ\n    |   Справочник.Контрагенты КАК Контрагенты\n    |ГДЕ\n    |   Контрагенты.ИНН = &ИНН\n    |   И (&Ссылка IS NULL ИЛИ Контрагенты.Ссылка <> &Ссылка)\";\n    Запрос.УстановитьПараметр(\"ИНН\", ИНН);\n    Запрос.УстановитьПараметр(\"Ссылка\", Ссылка);\n    Результат = Запрос.Выполнить();\n    Возврат НЕ Результат.Пустой();\nКонецФункции",
+          "response_hash": "ba14b52010c4a0e79e62d28020b4353ed0fd8fda33d60ca08618730f86be877c",
+          "tokens_input": 275,
+          "tokens_output": 3989,
+          "tokens_total": 4264,
+          "tokens_reasoning": 3781,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 530.1076438426971,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-25T18:46:33",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "ba14b52010c4a0e79e62d28020b4353ed0fd8fda33d60ca08618730f86be877c",
+        "most_common_count": 1,
+        "hashes": [
+          "ba14b52010c4a0e79e62d28020b4353ed0fd8fda33d60ca08618730f86be877c"
+        ]
+      },
+      "total_tokens": 4264,
+      "total_cost": 0.0,
+      "avg_time": 530.108
+    }
+  ],
+  "total_tokens": 4264,
+  "total_cost": 0.0,
+  "total_time": 0.0
+}

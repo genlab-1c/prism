@@ -111,41 +111,38 @@ def test_cpu_exhausted_is_told_apart_from_a_stalled_machine(tmp_path, monkeypatc
     Раньше оба выглядели как «таймаут», и балл зависел от того, чем ещё занята машина:
     запись A14 · GPT-5.6 Luna Max дважды теряла балл O под нагрузкой (F18 плана гигиены).
     """
-    import subprocess as sp
-
-    from harness.execute.runner import LocalRunner
+    from harness.execute.runner import ExecResult, LocalRunner
 
     script = tmp_path / "cand.os"
     script.write_text("Функция Ф() КонецФункции", encoding="utf-8")
 
     monkeypatch.setattr(
-        sp, "run", lambda cmd, **kw: sp.CompletedProcess(cmd, 152, stdout="", stderr="")
+        "harness.execute.runner._spawn_oscript",
+        lambda *a: ExecResult(rc=152, cpu_exhausted=True),
     )
     burned = LocalRunner().run_os(script, timeout=3)
     assert burned.cpu_exhausted is True and burned.timed_out is False
 
-    def stall(cmd, **kw):
-        raise sp.TimeoutExpired(cmd, 1)
-
-    monkeypatch.setattr(sp, "run", stall)
+    monkeypatch.setattr(
+        "harness.execute.runner._spawn_oscript",
+        lambda *a: ExecResult(timed_out=True),
+    )
     stalled = LocalRunner().run_os(script, timeout=7)  # другой бюджет → мимо кэша
     assert stalled.timed_out is True and stalled.cpu_exhausted is False
 
 
 def test_wall_guard_is_far_above_the_cpu_budget(tmp_path, monkeypatch):
     """Сторож по часам не должен срабатывать раньше бюджета: он против зависаний, не про скорость."""
-    import subprocess as sp
-
-    from harness.execute.runner import WALL_FACTOR, LocalRunner
+    from harness.execute.runner import WALL_FACTOR, ExecResult, LocalRunner
 
     seen: dict = {}
 
-    def capture(cmd, **kw):
-        seen.update(kw)
-        return sp.CompletedProcess(cmd, 0, stdout="", stderr="")
+    def capture(argv, wall_timeout, cpu_seconds):
+        seen["wall_timeout"] = wall_timeout
+        return ExecResult()
 
-    monkeypatch.setattr(sp, "run", capture)
+    monkeypatch.setattr("harness.execute.runner._spawn_oscript", capture)
     script = tmp_path / "cand.os"
     script.write_text("Функция Ф() КонецФункции", encoding="utf-8")
     LocalRunner().run_os(script, timeout=11)
-    assert seen["timeout"] == 11 * WALL_FACTOR and WALL_FACTOR >= 3
+    assert seen["wall_timeout"] == 11 * WALL_FACTOR and WALL_FACTOR >= 3

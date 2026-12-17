@@ -467,13 +467,31 @@ def run(
         )
         group["runs"].append(res["run"])
 
+    # Форк-патч (локальный прогон на Windows): апстрим пишет в runner метку раннера
+    # OneScript — он меряет ось M категории A. Категория B измеряется внутри 1С, и на
+    # Windows это нативный прогон без Docker: пишем фактического исполнителя, иначе
+    # артефакт врёт («runner: docker» при отсутствующем Docker). Вне Windows всё как в апстриме.
+    # В нативном режиме runner.py уже подменил DOCKER_IMAGE на метку среды native-win:<версия>
+    # Форк-патч (S4, шаг 6): исполнитель 1С существует только для категории B. В прогоне
+    # категории A 1С не участвует (M — OneScript, S/O — BSL LS), поэтому метку не пишем:
+    # иначе артефакт утверждает, что ось M мерила платформа (проверено 25.11).
+    has_b = any(rec["task"].category == "B" for rec in records)
+    onec_executor = (
+        onec.DOCKER_IMAGE
+        if getattr(onec, "IS_WINDOWS_NATIVE", False) and has_b
+        else None
+    )
+
     return {
         "experiment_id": exp_id,
         "evaluator_id": "auto_l1",  # против expert_01 в экспертной разметке
         "edition": edition.name,
         "leaderboard_view": edition.leaderboard_view,  # как ранжировать сводку (см. print_summary)
-        "runner": runner.name,
-        "syntax_analyzer": f"bsl-ls {bsl_ls.VERSION}" if diags_by_file is not None else None,
+        "runner": onec_executor or runner.name,
+        "onec_executor": onec_executor,
+        "syntax_analyzer": f"bsl-ls {bsl_ls.VERSION}"
+        if diags_by_file is not None
+        else ("1С /CheckModules" if onec_executor else None),
         "protocol_version": protocol.version,
         "constitution_version": constitution.version,
         "tasks": list(groups.values()),

@@ -33,9 +33,12 @@ JAR = PRISM / "tools" / f"bsl-language-server-{VERSION}-exec.jar"
 DOCKER_IMAGE = f"prism-bsl-ls:{VERSION}"
 TIMEOUT_S = 600
 
-# Кандидаты на java 21+ (jar собран под Java 21): env → типовые пути дистрибутива
+# Кандидаты на java 21+ (jar собран под Java 21): типовые пути дистрибутива.
+# Форк-патч: PRISM_JAVA убран из этого списка — список строится при импорте модуля, а
+# .env подгружается позже, так что снимок os.environ давал None для настройки из .env
+# (оси S/O «не измерены» при исправном java). Переменная читается в java_bin() при
+# каждом вызове: приоритет env → .env → типовые пути сохраняется.
 _JAVA_CANDIDATES = [
-    os.environ.get("PRISM_JAVA"),
     "/usr/lib/jvm/java-21-openjdk/bin/java",
     "/usr/lib/jvm/java-24-openjdk/bin/java",
 ]
@@ -45,8 +48,8 @@ _ANALYZE = ["analyze", "--silent", "--reporter", "json"]
 
 
 def java_bin() -> str | None:
-    """Первый существующий java из кандидатов (None — не нашли)."""
-    for cand in _JAVA_CANDIDATES:
+    """Первый существующий java из кандидатов (None — не нашли). PRISM_JAVA — приоритет."""
+    for cand in (os.environ.get("PRISM_JAVA"), *_JAVA_CANDIDATES):
         if cand and Path(cand).exists():
             return cand
     return None
@@ -69,6 +72,17 @@ class LocalBSL(BaseModel):
         return f"BSL LS {VERSION} · {java_bin()} (local)"
 
     def analyze(self, src_dir: Path, out_dir: Path) -> dict[str, list[dict]]:
+        # Форк-патч (Windows): без --workspaceDir AnalyzeCommand берёт рабочий каталог
+        # процесса JVM (Absolute.path("") = CWD) и в getFileInfoFromFile делает
+        # workspaceDir.relativize(<файл src>). На Windows корни — это диски, и когда src
+        # лежит на одном диске, а CWD процесса на другом (в check.py src — из %TEMP% на C:,
+        # CWD — репозиторий на D:), relativize бросает IllegalArgumentException:
+        # 'other' has different root и вся ось S/O падает. В docker-режиме этого нет,
+        # потому что там и CWD (/), и src (/src) под одним корнем.
+        # Лечим рабочим каталогом процесса = src: корень всегда один, а пути в отчёте
+        # настоящие (в отличие от --workspaceDir при чужом CWD, где BSL LS пишет путь
+        # относительным и разрешает его о CWD — имя файла при этом остаётся верным).
+        src_dir, out_dir = src_dir.resolve(), out_dir.resolve()
         cmd = [
             java_bin(),
             "-jar",
@@ -79,7 +93,7 @@ class LocalBSL(BaseModel):
             "--outputDir",
             str(out_dir),
         ]
-        return _run_and_parse(cmd, out_dir)
+        return _run_and_parse(cmd, out_dir, cwd=src_dir)
 
 
 class DockerBSL(BaseModel):
@@ -173,9 +187,17 @@ def analyze(src_dir: Path, out_dir: Path) -> dict[str, list[dict]]:
 # ── внутреннее ───────────────────────────────────────────────────────────────
 
 
-def _run_and_parse(cmd: list[str], out_dir: Path) -> dict[str, list[dict]]:
+def _run_and_parse(cmd: list[str], out_dir: Path, cwd: Path | None = None) -> dict[str, list[dict]]:
     out_dir.mkdir(parents=True, exist_ok=True)
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_S)
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",  # stdout/stderr JVM в JDK 18+ всегда UTF-8 (на Windows дефолт не тот)
+        errors="replace",
+        timeout=TIMEOUT_S,
+        cwd=str(cwd) if cwd else None,
+    )
     report_path = out_dir / "bsl-json.json"
     if not report_path.exists():
         raise RuntimeError(

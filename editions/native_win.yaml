@@ -1,0 +1,20 @@
+# ИЗДАНИЕ NATIVE_WIN (локальное, не публикуется): те же оси SMOP и тот же протокол L1,
+# но S/M/P исполняются НАТИВНЫМ 1С на Windows, а не docker-образом.
+# Это отдельное издание именно потому, что среда измерения отличается от опубликованной:
+#   платформа 8.3.27.2342 (в опубликованном прогоне закреплён 8.3.27.1508),
+#   Python 3.13.15 (в опубликованном — 3.10.12),
+#   метка среды в кэше и в протоколе прогона — native-win:8.3.27.2342.
+# Строки этого издания НЕ смешивать с лидербордом core: баллы сопоставимы внутри издания.
+#
+# Каждое поле потребляется кодом (правило «нет мёртвых строк в конфигах»):
+#   mode             → harness/generate/run.py (поддержан single-shot)
+#   context          → harness/generate/run.py (доставка метаданных B: agentic)
+#   scorers          → harness/orchestrate.py (какие оси считать)
+#   leaderboard_view → harness/orchestrate.py (ранжирование сводки prism score)
+
+name: native_win
+mode: single-shot                    # одна кодогенерация на прогон
+context: agentic                     # кат. B: модель сама собирает метаданные инструментами,
+                                     # нужна модель с supports_tools=true
+scorers: [syntax, meaning, optimization, platform]
+leaderboard_view: quality            # ранжирование по интегральному баллу Q

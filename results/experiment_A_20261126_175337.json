@@ -1,0 +1,780 @@
+{
+  "experiment_name": "experiment_A_20261126_175337",
+  "category": "A",
+  "timestamp": "2026-11-26T18:25:30.889463",
+  "models_used": [
+    "Qwen3.8 Flash Next IQ2_XS (локально)"
+  ],
+  "tasks_count": 15,
+  "runs_per_task": 1,
+  "task_results": [
+    {
+      "task_id": "A10",
+      "task_name": "Вставка в отсортированный массив",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ОбъединитьМассивы(ИсходныйМассив, НовыеЗначения)\n    Результат = Новый Массив;\n\n    Если ИсходныйМассив.Количество() = 0 И НовыеЗначения.Количество() = 0 Тогда\n        Возврат Результат;\n    КонецЕсли;\n\n    Для Каждого Элемент Из ИсходныйМассив Цикл\n        Результат.Добавить(Элемент);\n    КонецЦикла;\n\n    Для Каждого Элемент Из НовыеЗначения Цикл\n        Результат.Добавить(Элемент);\n    КонецЦикла;\n\n    Результат.Сортировать();\n\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "104f1d9316bf7ae37ccc1e5534ad0106f35f084a67984045a5e8dad75db10a07",
+          "tokens_input": 231,
+          "tokens_output": 1138,
+          "tokens_total": 1369,
+          "tokens_reasoning": 963,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 55.07388877868652,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:13:48",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "104f1d9316bf7ae37ccc1e5534ad0106f35f084a67984045a5e8dad75db10a07",
+        "most_common_count": 1,
+        "hashes": [
+          "104f1d9316bf7ae37ccc1e5534ad0106f35f084a67984045a5e8dad75db10a07"
+        ]
+      },
+      "total_tokens": 1369,
+      "total_cost": 0.0,
+      "avg_time": 55.074
+    },
+    {
+      "task_id": "A11",
+      "task_name": "Рабочие дни между датами",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция РабочиеДни(Начало, Конец, Праздники)\n    Если Конец < Начало Тогда\n        Возврат 0;\n    КонецЕсли;\n\n    РабочихДней = 0;\n    ТекущаяДата = Начало;\n\n    Пока ТекущаяДата <= Конец Цикл\n        ДеньНедели = ДеньНедели(ТекущаяДата);\n\n        Если ДеньНедели <= 5 Тогда\n            Если Не Contains(Праздники, ТекущаяДата) Тогда\n                РабочихДней = РабочихДней + 1;\n            КонецЕсли;\n        КонецЕсли;\n\n        ТекущаяДата = ДобавитьДни(ТекущаяДата, 1);\n    КонецЦикл;\n\n    Возврат РабочихДней;\nКонецФункции",
+          "response_hash": "0f780c182df1b1e60ff1495a36fbb81b4609105aa7d1cee2eee7bc68d5b7af18",
+          "tokens_input": 224,
+          "tokens_output": 12497,
+          "tokens_total": 12721,
+          "tokens_reasoning": 12305,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 682.0304915904999,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:36:52",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "0f780c182df1b1e60ff1495a36fbb81b4609105aa7d1cee2eee7bc68d5b7af18",
+        "most_common_count": 1,
+        "hashes": [
+          "0f780c182df1b1e60ff1495a36fbb81b4609105aa7d1cee2eee7bc68d5b7af18"
+        ]
+      },
+      "total_tokens": 12721,
+      "total_cost": 0.0,
+      "avg_time": 682.03
+    },
+    {
+      "task_id": "A12",
+      "task_name": "Убрать все вхождения значения",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция УдалитьЗначениеИзМассива(Массив, Значение)\n    НовыйМассив = Новый Массив;\n    Для Каждого Элемент Из Массив Цикл\n        Если Не ValueIsEqual(Элемент, Значение) Тогда\n            НовыйМассив.Добавить(Элемент);\n        КонецЕсли;\n    КонецЦикла;\n    Возврат НовыйМассив;\nКонецФункции",
+          "response_hash": "3bcc26cc846b9b179a58b6b7e745466f2c01f724009d698c85d9e38d56f569d6",
+          "tokens_input": 194,
+          "tokens_output": 12413,
+          "tokens_total": 12607,
+          "tokens_reasoning": 12305,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 343.4563229084015,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:31:14",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "3bcc26cc846b9b179a58b6b7e745466f2c01f724009d698c85d9e38d56f569d6",
+        "most_common_count": 1,
+        "hashes": [
+          "3bcc26cc846b9b179a58b6b7e745466f2c01f724009d698c85d9e38d56f569d6"
+        ]
+      },
+      "total_tokens": 12607,
+      "total_cost": 0.0,
+      "avg_time": 343.456
+    },
+    {
+      "task_id": "A13",
+      "task_name": "Максимальная сумма подмассива",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция МаксимальнаяСуммаПодмассива(МассивЧисел)\n    Если МассивЧисел.Количество() = 0 Тогда\n        Возврат 0;\n    КонецЕсли;\n\n    ТекущаяСумма = МассивЧисел[0];\n    МаксимальнаяСумма = МассивЧисел[0];\n\n    Для i = 1 По МассивЧисел.Количество() - 1 Цикл\n        ТекущаяСумма = Макс(МассивЧисел[i], ТекущаяСумма + МассивЧисел[i]);\n        МаксимальнаяСумма = Макс(МаксимальнаяСумма, ТекущаяСумма);\n    КонецЦикла;\n\n    Возврат МаксимальнаяСумма;\nКонецФункции",
+          "response_hash": "82db6dce7695be0f5c8338ceb9f6f2f9f63eaf65700279648ab37429c4e51609",
+          "tokens_input": 236,
+          "tokens_output": 12498,
+          "tokens_total": 12734,
+          "tokens_reasoning": 12305,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 159.06286787986755,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:28:09",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "82db6dce7695be0f5c8338ceb9f6f2f9f63eaf65700279648ab37429c4e51609",
+        "most_common_count": 1,
+        "hashes": [
+          "82db6dce7695be0f5c8338ceb9f6f2f9f63eaf65700279648ab37429c4e51609"
+        ]
+      },
+      "total_tokens": 12734,
+      "total_cost": 0.0,
+      "avg_time": 159.063
+    },
+    {
+      "task_id": "A14",
+      "task_name": "Развернуть порядок слов",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ПеревернутьСлова(Строка) Экспорт\n    МассивСлов = Разделить(Строка, \" \");\n    МассивРезультат = Новый Массив;\n\n    Если МассивСлов.Количество() > 0 Тогда\n        Для Индекс = МассивСлов.Количество() - 1 По 0 Цикл\n            Если МассивСлов[Индекс] <> \"\" Тогда\n                МассивРезультат.Добавить(МассивСлов[Индекс]);\n            КонецЕсли;\n        КонецЦикла;\n    КонецЕсли;\n\n    Возврат Соединить(МассивРезультат, \" \");\nКонецФункции",
+          "response_hash": "da45d190a98675699bc02562e32cf4a4c0cd418da595df0ecaccab2cfe7587ff",
+          "tokens_input": 241,
+          "tokens_output": 4714,
+          "tokens_total": 4955,
+          "tokens_reasoning": 4551,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 358.138277053833,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:34:08",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "da45d190a98675699bc02562e32cf4a4c0cd418da595df0ecaccab2cfe7587ff",
+        "most_common_count": 1,
+        "hashes": [
+          "da45d190a98675699bc02562e32cf4a4c0cd418da595df0ecaccab2cfe7587ff"
+        ]
+      },
+      "total_tokens": 4955,
+      "total_cost": 0.0,
+      "avg_time": 358.138
+    },
+    {
+      "task_id": "A15",
+      "task_name": "Возведение в степень по модулю",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СтепеньПоМодулю(Основание, Показатель, Модуль)\n    Если Модуль = 1 Тогда\n        Возврат 0;\n    КонецЕсли;\n\n    Результат = 1 % Модуль;\n    Основание = Основание % Модуль;\n\n    Пока Показатель > 0 Цикл\n        Если Показатель % 2 = 1 Тогда\n            Результат = (Результат * Основание) % Модуль;\n        КонецЕсли;\n\n        Основание = (Основание * Основание) % Модуль;\n        Показатель = Цел(Показатель / 2);\n    КонецЦикла;\n\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "40176039bf7881774941ab00ce56ad0e449d58f44202e6b52c7263982e36d3c2",
+          "tokens_input": 274,
+          "tokens_output": 1239,
+          "tokens_total": 1513,
+          "tokens_reasoning": 1062,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 401.01730608940125,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:37:55",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "40176039bf7881774941ab00ce56ad0e449d58f44202e6b52c7263982e36d3c2",
+        "most_common_count": 1,
+        "hashes": [
+          "40176039bf7881774941ab00ce56ad0e449d58f44202e6b52c7263982e36d3c2"
+        ]
+      },
+      "total_tokens": 1513,
+      "total_cost": 0.0,
+      "avg_time": 401.017
+    },
+    {
+      "task_id": "A1",
+      "task_name": "Группировка таблицы значений",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ГруппировкаТаблицыЗначений(ТаблицаЗначений, ИмяКолонкиГруппировки, ИмяКолонкиСуммы)\n    НоваяТаблица = Новый ТаблицаЗначений;\n    НоваяТаблица.Колонки.Добавить(\"Группировка\");\n    НоваяТаблица.Колонки.Добавить(\"Сумма\");\n\n    Для Каждого Стр Из ТаблицаЗначений Цикл\n        КлючГруппировки = Стр[ИмяКолонкиГруппировки];\n        Сумма = Стр[ИмяКолонкиСуммы];\n\n        Если Сумма = Неопределено Тогда\n            Сумма = 0;\n        КонецЕсли;\n\n        НоваяСтр = НоваяТаблица.Найти(КлючГруппировки, \"Группировка\");\n\n        Если НоваяСтр = Неопределено Тогда\n            НоваяСтр = НоваяТаблица.Добавить();\n            НоваяСтр[\"Группировка\"] = КлючГруппировки;\n            НоваяСтр[\"Сумма\"] = Сумма;\n        Иначе\n            НоваяСтр[\"Сумма\"] = НоваяСтр[\"Сумма\"] + Сумма;\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат НоваяТаблица;\nКонецФункции",
+          "response_hash": "8ebc8026b8aee7e678226da343590ea390bfd174b9a84070f249a545f551b42c",
+          "tokens_input": 187,
+          "tokens_output": 12640,
+          "tokens_total": 12827,
+          "tokens_reasoning": 12305,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 823.7449884414673,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:07:20",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "8ebc8026b8aee7e678226da343590ea390bfd174b9a84070f249a545f551b42c",
+        "most_common_count": 1,
+        "hashes": [
+          "8ebc8026b8aee7e678226da343590ea390bfd174b9a84070f249a545f551b42c"
+        ]
+      },
+      "total_tokens": 12827,
+      "total_cost": 0.0,
+      "avg_time": 823.745
+    },
+    {
+      "task_id": "A2",
+      "task_name": "Уникальные элементы массива",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ВыделитьУникальныеЭлементы(Массив)\n    Результат = Новый Массив;\n    Использованные = Новый Справочник;\n\n    Для каждого Элемент Из Массив Цикл\n        Если Не Использованные.Содержит(Элемент) Тогда\n            Использованные.Добавить(Элемент);\n            Результат.Добавить(Элемент);\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "aa876fb67f7dd805166a2d181fa6d71412dfd8875eaffdbfef14d72851612f8b",
+          "tokens_input": 171,
+          "tokens_output": 12432,
+          "tokens_total": 12603,
+          "tokens_reasoning": 12305,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 296.35058307647705,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T17:58:33",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "aa876fb67f7dd805166a2d181fa6d71412dfd8875eaffdbfef14d72851612f8b",
+        "most_common_count": 1,
+        "hashes": [
+          "aa876fb67f7dd805166a2d181fa6d71412dfd8875eaffdbfef14d72851612f8b"
+        ]
+      },
+      "total_tokens": 12603,
+      "total_cost": 0.0,
+      "avg_time": 296.351
+    },
+    {
+      "task_id": "A3",
+      "task_name": "Объединение пересекающихся интервалов",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "```1c\nFunction MergeIntervals(IntervalArray)\n    Result = New Array;\n\n    If IntervalArray = NULL Or IntervalArray.Count() = 0 Then\n        Return Result;\n    EndIf;\n\n    SortedIntervals = New Array;\n\n    For Each Interval In IntervalArray\n        If Interval = NULL Or Interval.Count() < 2 Then\n            Continue;\n        EndIf;\n\n        Start = Interval[0];\n        End = Interval[1];\n\n        If Start > End Then\n            Start = Interval[1];\n            End = Interval[0];\n        EndIf;\n\n        SortedIntervals.Add(New Array(Start, End));\n    EndFor;\n\n    VT = New ValueTable;\n    VT.Add(\"Start\");\n    VT.Add(\"End\");\n\n    For Each Interval In SortedIntervals\n        VT.Add(Interval[0], Interval[1]);\n    EndFor;\n\n    VT.Sort(\"Start\");\n\n    For Each Row In VT\n        Start = Row.Start;\n        End = Row.End;\n\n        If Result.Count() = 0 Then\n            Result.Add(New Array(Start, End));\n        Else\n            LastInterval = Result[Result.Count() - 1];\n\n            If Start <= LastInterval[1] Then\n                If End > LastInterval[1] Then\n                    LastInterval[1] = End;\n                EndIf;\n            Else\n                Result.Add(New Array(Start, End));\n            EndIf;\n        EndIf;\n    EndFor;\n\n    Return Result;\nEndFunction\n```",
+          "response_hash": "96a160e80fe857b2f9ae5840b4f883eaca0f40070457ad6a54123a8ad191a1b0",
+          "tokens_input": 238,
+          "tokens_output": 12645,
+          "tokens_total": 12883,
+          "tokens_reasoning": 12305,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 482.693576335907,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:01:39",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "96a160e80fe857b2f9ae5840b4f883eaca0f40070457ad6a54123a8ad191a1b0",
+        "most_common_count": 1,
+        "hashes": [
+          "96a160e80fe857b2f9ae5840b4f883eaca0f40070457ad6a54123a8ad191a1b0"
+        ]
+      },
+      "total_tokens": 12883,
+      "total_cost": 0.0,
+      "avg_time": 482.694
+    },
+    {
+      "task_id": "A4",
+      "task_name": "Скользящее среднее",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СкользящееСреднее(МассивЧисел, Окно)\n    Результат = Новый Массив;\n\n    Если Окно <= 0 Или Окно > МассивЧисел.Количество() Тогда\n        Возврат Результат;\n    КонецЕсли;\n\n    Сумма = 0;\n\n    Для Индекс = 0 По МассивЧисел.Количество() - 1 Цикл\n        Сумма = Сумма + МассивЧисел[Индекс];\n\n        Если Индекс >= Окно - 1 Тогда\n            Результат.Добавить(Сумма / Окно);\n            Сумма = Сумма - МассивЧисел[Индекс - Окно + 1];\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "cbd55c05874dbc64df82816c047bf411f24bc7df01270136a99e5602c3776250",
+          "tokens_input": 201,
+          "tokens_output": 1978,
+          "tokens_total": 2179,
+          "tokens_reasoning": 1778,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 266.2582755088806,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:03:00",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "cbd55c05874dbc64df82816c047bf411f24bc7df01270136a99e5602c3776250",
+        "most_common_count": 1,
+        "hashes": [
+          "cbd55c05874dbc64df82816c047bf411f24bc7df01270136a99e5602c3776250"
+        ]
+      },
+      "total_tokens": 2179,
+      "total_cost": 0.0,
+      "avg_time": 266.258
+    },
+    {
+      "task_id": "A5",
+      "task_name": "Частота слов",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ПодсчитатьСлова(Текст)\n    Результат = Новый Структура;\n\n    Если Текст = \"\" Тогда\n        Возврат Результат;\n    КонецЕсли;\n\n    Текст = Регистр(Текст);\n\n    РегулярноеВыражение = Новый РегулярноеВыражение(\"[A-Za-zА-Яа-яЁё0-9]+\");\n    Совпадения = РегулярноеВыражение.НайтиВсе(Текст);\n\n    Для Каждого Совпадение Из Совпадения Цикл\n        Слово = Совпадение[0];\n\n        Если Не Результат.Содержит(Слово) Тогда\n            Результат.Вставить(Слово, 0);\n        КонецЕсли;\n\n        Результат[Слово] = Результат[Слово] + 1;\n    КонецЦикла;\n\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "79d39866b52f840bef2ca295d21dd591e367a95c282bfc487e76a6351f053f4b",
+          "tokens_input": 194,
+          "tokens_output": 12523,
+          "tokens_total": 12717,
+          "tokens_reasoning": 12305,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 660.2934746742249,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:12:40",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "79d39866b52f840bef2ca295d21dd591e367a95c282bfc487e76a6351f053f4b",
+        "most_common_count": 1,
+        "hashes": [
+          "79d39866b52f840bef2ca295d21dd591e367a95c282bfc487e76a6351f053f4b"
+        ]
+      },
+      "total_tokens": 12717,
+      "total_cost": 0.0,
+      "avg_time": 660.293
+    },
+    {
+      "task_id": "A6",
+      "task_name": "Расстояние Левенштейна",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция РасстояниеЛевенштейна(Строка1, Строка2)\n    Если Строка1 = NULL Тогда\n        Строка1 = \"\";\n    КонецЕсли;\n\n    Если Строка2 = NULL Тогда\n        Строка2 = \"\";\n    КонецЕсли;\n\n    Длина1 = StrLen(Строка1);\n    Длина2 = StrLen(Строка2);\n\n    Если Длина1 = 0 Тогда\n        Возврат Длина2;\n    КонецЕсли;\n\n    Если Длина2 = 0 Тогда\n        Возврат Длина1;\n    КонецЕсли;\n\n    Предыдущая = Новый Массив;\n    Текущая = Новый Массив;\n\n    Для i = 0 По Длина2 Цикл\n        Предыдущая[i] = i;\n    КонецЦикла;\n\n    Для i = 1 По Длина1 Цикл\n        Текущая[0] = i;\n\n        Для j = 1 По Длина2 Цикл\n            Стоимость = 0;\n\n            Если Mid(Строка1, i, 1) <> Mid(Строка2, j, 1) Тогда\n                Стоимость = 1;\n            КонецЕсли;\n\n            Лучшее = Предыдущая[j] + 1;\n\n            Значение = Текущая[j - 1] + 1;\n            Если Значение < Лучшее Тогда\n                Лучшее = Значение;\n            КонецЕсли;\n\n            Значение = Предыдущая[j - 1] + Стоимость;\n            Если Значение < Лучшее Тогда\n                Лучшее = Значение;\n            КонецЕсли;\n\n            Текущая[j] = Лучшее;\n        КонецЦикла;\n\n        Для j = 0 По Длина2 Цикл\n            Предыдущая[j] = Текущая[j];\n        КонецЦикла;\n    КонецЦикла;\n\n    Возврат Предыдущая[Длина2];\nКонецФункции",
+          "response_hash": "aa5cd73fcfd01d84e277704bc6658684adc042a2c996ff3a66899639f5ae4bc3",
+          "tokens_input": 168,
+          "tokens_output": 12766,
+          "tokens_total": 12934,
+          "tokens_reasoning": 12305,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 337.6814365386963,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:18:31",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "aa5cd73fcfd01d84e277704bc6658684adc042a2c996ff3a66899639f5ae4bc3",
+        "most_common_count": 1,
+        "hashes": [
+          "aa5cd73fcfd01d84e277704bc6658684adc042a2c996ff3a66899639f5ae4bc3"
+        ]
+      },
+      "total_tokens": 12934,
+      "total_cost": 0.0,
+      "avg_time": 337.681
+    },
+    {
+      "task_id": "A7",
+      "task_name": "RLE-сжатие строки",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СжатьRLE(Строка)\n    Если Строка = \"\" Тогда\n        Возврат \"\";\n    КонецЕсли;\n\n    Результат = \"\";\n    Позиция = 1;\n    Длина = StrLen(Строка);\n\n    Пока Позиция <= Длина Do\n        Символ = Mid(Строка, Позиция, 1);\n        Количество = 1;\n        Следующая = Позиция + 1;\n\n        Пока Следующая <= Длина И Mid(Строка, Следующая, 1) = Символ Do\n            Количество = Количество + 1;\n            Следующая = Следующая + 1;\n        КонецПока;\n\n        Результат = Результат + Символ + Str(Количество);\n        Позиция = Следующая;\n    КонецПока;\n\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "468dcb81db773c62804b260a85631509e6450ada5fb4459d836361212042c767",
+          "tokens_input": 216,
+          "tokens_output": 2592,
+          "tokens_total": 2808,
+          "tokens_reasoning": 2384,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 444.2161064147949,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:20:17",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "468dcb81db773c62804b260a85631509e6450ada5fb4459d836361212042c767",
+        "most_common_count": 1,
+        "hashes": [
+          "468dcb81db773c62804b260a85631509e6450ada5fb4459d836361212042c767"
+        ]
+      },
+      "total_tokens": 2808,
+      "total_cost": 0.0,
+      "avg_time": 444.216
+    },
+    {
+      "task_id": "A8",
+      "task_name": "Проверка анаграмм",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ЯвляетсяАнаграммой(Строка1, Строка2)\n    НормСтр1 = Нормализовать(Строка1);\n    НормСтр2 = Нормализовать(Строка2);\n\n    Если НормСтр1 = НормСтр2 Тогда\n        Возврат Истина;\n    КонецЕсли;\n\n    Если СтрLen(НормСтр1) <> СтрLen(НормСтр2) Тогда\n        Возврат Ложь;\n    КонецЕсли;\n\n    Счетчики = Новый Массив;\n\n    Для Pos = 1 По СтрLen(НормСтр1) Цикл\n        Символ = Mid(НормСтр1, Pos, 1);\n\n        Если Счетчики[Символ] = Неопределено Тогда\n            Счетчики[Символ] = 0;\n        КонецЕсли;\n\n        Счетчики[Символ] = Счетчики[Символ] + 1;\n    КонецЦикла;\n\n    Для Pos = 1 По СтрLen(НормСтр2) Цикл\n        Символ = Mid(НормСтр2, Pos, 1);\n\n        Если Счетчики[Символ] = Неопределено Тогда\n            Возврат Ложь;\n        КонецЕсли;\n\n        Счетчики[Символ] = Счетчики[Символ] - 1;\n\n        Если Счетчики[Символ] < 0 Тогда\n            Возврат Ложь;\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат Истина;\nКонецФункции\n\nФункция Нормализовать(Строка)\n    Строка = StrLower(Строка);\n    Строка = StrReplace(Строка, \" \", \"\");\n    Возврат Строка;\nКонецФункции",
+          "response_hash": "631d5dc8fd69b843351992913cc3489a6a9bab4b6bf9ddad226095976078f1c1",
+          "tokens_input": 184,
+          "tokens_output": 12746,
+          "tokens_total": 12930,
+          "tokens_reasoning": 12305,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 584.167249917984,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:23:32",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "631d5dc8fd69b843351992913cc3489a6a9bab4b6bf9ddad226095976078f1c1",
+        "most_common_count": 1,
+        "hashes": [
+          "631d5dc8fd69b843351992913cc3489a6a9bab4b6bf9ddad226095976078f1c1"
+        ]
+      },
+      "total_tokens": 12930,
+      "total_cost": 0.0,
+      "avg_time": 584.167
+    },
+    {
+      "task_id": "A9",
+      "task_name": "Простые числа до границы",
+      "model_id": "qwen3.8-flash-next-iq2_xs",
+      "model_name": "Qwen3.8 Flash Next IQ2_XS (локально)",
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ПростыеЧисла(Граница)\n    Если Граница < 2 Тогда\n        Возврат Новый Массив;\n    КонецЕсли;\n\n    Флаги = Новый Массив(Граница + 1);\n    Для i = 0 По Граница Цикл\n        Флаги[i] = Ложь;\n    КонецЦикла;\n\n    Для i = 2 По Граница Цикл\n        Флаги[i] = Истина;\n    КонецЦикла;\n\n    i = 2;\n    Пока i * i <= Граница Цикл\n        Если Флаги[i] Тогда\n            j = i * i;\n            Пока j <= Граница Цикл\n                Флаги[j] = Ложь;\n                j = j + i;\n            КонецЦикла;\n        КонецЕсли;\n        i = i + 1;\n    КонецЦикла;\n\n    Результат = Новый Массив;\n    Для i = 2 По Граница Цикл\n        Если Флаги[i] Тогда\n            Результат.Добавить(i);\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "0973cfbc32605b1176b737a3127bcf812f11f2218ffb6b63045b63024599c61b",
+          "tokens_input": 187,
+          "tokens_output": 2875,
+          "tokens_total": 3062,
+          "tokens_reasoning": 2580,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 408.7358887195587,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "",
+          "generated_at": "2026-11-26T18:25:20",
+          "provenance": ""
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "0973cfbc32605b1176b737a3127bcf812f11f2218ffb6b63045b63024599c61b",
+        "most_common_count": 1,
+        "hashes": [
+          "0973cfbc32605b1176b737a3127bcf812f11f2218ffb6b63045b63024599c61b"
+        ]
+      },
+      "total_tokens": 3062,
+      "total_cost": 0.0,
+      "avg_time": 408.736
+    }
+  ],
+  "total_tokens": 130842,
+  "total_cost": 0.0,
+  "total_time": 0.0
+}
