@@ -238,7 +238,7 @@ def _section_provenance(corpora: list[dict]) -> Section:
         items.append(
             (
                 status,
-                f"маршрут инференса · подтверждено {routes['verified']}, без подтверждения {routes['unverified']}, расхождений {routes['mismatch']}",
+                f"маршрут инференса · подтверждено {routes['verified']}, прямой API {routes['direct']}, без подтверждения {routes['unverified']}, расхождений {routes['mismatch']}",
             )
         )
 

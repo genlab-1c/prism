@@ -262,27 +262,18 @@ def publish(path: Path, dry_run: bool, *, replace_reason: str | None = None) -> 
         if not dry_run:
             if experiment["audit"].get("distractors"):
                 raise ValueError("Дополнительные объекты не входят в условия Core")
-            routes = experiment["audit"].get("generation_routes", {})
-            for mid, (key, _) in models.items():
-                entry = catalog[key]
-                route = routes.get(key) or {}
-                params = config.profiles[release]["model_params"][key]
-                if any(
-                    route.get(k) != v
-                    for k, v in entry.route_snapshot().items()
-                    if k != "reasoning_effort"
-                ) or (
-                    route.get("capabilities") != entry.capabilities
-                    or any(route.get(k) != params[k] for k in ("temperature", "max_tokens"))
-                ):
-                    raise ValueError(f"{key}: изменился маршрут или параметры Core")
-                for pair in experiment["task_results"]:
-                    if pair["model_id"] == mid and any(
-                        run.get("context_stop") == "no_tools" or not run.get("outcome")
-                        for run in pair["runs"]
-                    ):
-                        raise ValueError("Не подтверждены поиск или исход испытания Core")
-        require_verified_routes(experiment, catalog)
+            if any(
+                run.get("context_stop") == "no_tools" or not run.get("outcome")
+                for pair in experiment["task_results"]
+                for run in pair["runs"]
+            ):
+                raise ValueError("Не подтверждены поиск или исход испытания Core")
+        require_verified_routes(
+            experiment,
+            catalog,
+            core_context=releases.context_profile(PRISM, data["generation"]),
+            model_params=config.profiles[release]["model_params"],
+        )
         precise = {}
         sections = {"open": opened, "holdout": full - opened, "all": full}
         payload = {

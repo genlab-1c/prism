@@ -8,7 +8,7 @@ from collections import defaultdict
 from copy import copy
 from uuid import uuid4
 
-from ..adapters.base import Adapter
+from ..adapters.base import Adapter, rate_limited_before_generation
 from ..catalog import access_channel
 from .tokens import parse_tokens
 
@@ -23,6 +23,27 @@ def _price(value):
     return amount if math.isfinite(amount) and amount >= 0 else None
 
 
+def _model_id(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    # В URI Yandex первый компонент — частный идентификатор каталога.
+    if value.startswith("gpt://"):
+        return value.removeprefix("gpt://").partition("/")[2] or None
+    return value
+
+
+def request_fields(body: dict) -> dict:
+    """Фиксируем отправленные значения без подстановки параметров из каталога."""
+    options = body.get("completionOptions") or {}
+    limit = body.get("max_tokens", body.get("max_output_tokens", options.get("maxTokens")))
+    return dict(
+        requested_model=_model_id(body.get("model", body.get("modelUri"))),
+        temperature=body.get("temperature", options.get("temperature")),
+        max_tokens=int(limit) if isinstance(limit, str) and limit.isdecimal() else limit,
+        reasoning_effort=body.get("reasoning_effort"),
+    )
+
+
 def response_usage(response, channel: str) -> dict:
     from harness.schemas.inference import reported_quantization
 
@@ -34,7 +55,14 @@ def response_usage(response, channel: str) -> dict:
     tokens = parse_tokens(usage)
     # Поле cost без валюты трактуем как USD только для OpenRouter.
     usd = usage.get("cost_usd", usage.get("cost") if channel == "openrouter" else None)
+    choices = result.get("choices") or result.get("alternatives")
+    choice = choices[0] if isinstance(choices, list) and choices else None
+    choice = choice if isinstance(choice, dict) else {}
     return dict(
+        before_generation=response is not None and rate_limited_before_generation(response),
+        reported_model=_model_id(result.get("model")),
+        model_version=_model_id(result.get("modelVersion")),
+        finish_reason=choice.get("finish_reason") or choice.get("status") or result.get("status"),
         status=response.status_code if response is not None else None,
         quantization=reported_quantization(data.get("quantization")),
         provider=data.get("provider") if isinstance(data.get("provider"), str) else None,
@@ -57,6 +85,7 @@ class TrialTransport:
         self.transport = transport
         self.calls = calls
         self.channel = channel
+        self._service_stage = None
         self.session_id = None
         if channel == "openrouter":
             self.session_id = (
@@ -70,9 +99,18 @@ class TrialTransport:
         from harness.utils.diagnostics import log
 
         stage = "metadata" if json.get("tools") or json.get("functions") else "code"
-        row = dict(channel=self.channel, stage=stage, session_id=self.session_id)
-        if json.get("reasoning_effort") is not None:
-            row["reasoning_effort"] = json["reasoning_effort"]
+        if self.channel == "naparnik":
+            # Создание беседы не является генерацией. Ответы инструмента
+            # продолжают исходный этап и не повторяют объявление tools.
+            if json.get("role") == "user":
+                self._service_stage = stage
+            elif json.get("role") == "tool":
+                stage = self._service_stage
+            else:
+                return self.transport.request(method, url, json=json, **kwargs)
+        row = dict(
+            channel=self.channel, stage=stage, session_id=self.session_id, **request_fields(json)
+        )
         if self.session_id:
             json = {**json, "session_id": self.session_id}
         from harness.schemas.inference import InferenceProfile
@@ -86,8 +124,7 @@ class TrialTransport:
                 route_status="unverified",
                 max_tokens=profile.metadata_max_tokens
                 if stage == "metadata"
-                else json.get("max_tokens"),
-                temperature=json.get("temperature"),
+                else row["max_tokens"],
             )
         self.calls.append(row)
         start = time.monotonic()

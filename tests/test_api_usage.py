@@ -90,6 +90,9 @@ def test_adapter_usage_and_auth(channel):
         assert rows[0]["reasoning_tokens"] == 3
     assert rows[0]["session_id"] is None and rows[0]["provider"] is None
     assert rows[0]["cost_usd"] is None and rows[0]["cost_rub"] is None
+    assert all(row["requested_model"] == "model" and row["reported_model"] is None for row in rows)
+    assert all(row["max_tokens"] == 4096 and row["temperature"] == 0 for row in rows)
+    assert "folder" not in str(rows)
     assert "private" not in str(rows)
 
 

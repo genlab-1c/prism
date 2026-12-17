@@ -57,33 +57,12 @@ class InferenceProfile(BaseModel):
             return "unverified"
         return "mismatch"
 
-    def check_run(self, calls: list[dict], *, metadata: bool, search_refusal: bool = False) -> str:
-        stages = set()
-        incomplete = False
-        for row in calls:
-            if row.get("channel") != self.gateway or row.get("requested_endpoint") != self.endpoint:
-                if row.get("requested_endpoint"):
-                    return "mismatch"
-                incomplete = True
-            if row.get("requested_quantization") != self.quantization:
-                if row.get("requested_quantization") is not None:
-                    return "mismatch"
-                incomplete = True
-            if row.get("stage") not in {"metadata", "code"}:
-                incomplete = True
-            if row.get("status") != 200:
-                continue
-            status = self.status(row.get("provider"), row.get("quantization"))
-            if status == "mismatch" or row.get("reasoning_effort") != self.reasoning_effort:
-                return "mismatch"
-            if row.get("stage") == "metadata" and (
-                row.get("max_tokens") != self.metadata_max_tokens or row.get("temperature") != 0
-            ):
-                return "mismatch"
-            incomplete |= status != "verified"
-            stages.add(row.get("stage"))
-        if search_refusal:
-            return "verified" if not incomplete and stages == {"metadata"} else "unverified"
-        if incomplete or "code" not in stages or (metadata and "metadata" not in stages):
-            return "unverified"
-        return "verified"
+    def check_call(self, row: dict) -> str:
+        """На этапе HTTP 429 можно сверить запрос, но исполнения ещё не было."""
+        if row.get("channel") != self.gateway or row.get("requested_endpoint") != self.endpoint:
+            return "mismatch" if row.get("requested_endpoint") else "unverified"
+        if row.get("requested_quantization") != self.quantization:
+            return "mismatch" if row.get("requested_quantization") else "unverified"
+        if row.get("status") == 429:
+            return "verified"
+        return self.status(row.get("provider"), row.get("quantization"))

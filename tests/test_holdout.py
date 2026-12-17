@@ -345,9 +345,13 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
 
     def select_model(key, mid):
         params = dict(temperature=0.1, max_tokens=65536)
-        identity = dict(provider="direct", id=mid)
+        identity = dict(model=key, provider="direct", api_id=mid, adapter="openai_compat")
         entry = SimpleNamespace(
-            **identity, model_key=key, capabilities=["tools"], route_snapshot=lambda: identity
+            provider="direct",
+            id=mid,
+            model_key=key,
+            capabilities=["tools"],
+            route_snapshot=lambda: identity,
         )
         config = SimpleNamespace(
             models={key: entry}, profiles={RELEASE: {"model_params": {key: params}}}
@@ -357,6 +361,30 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
         audit["generation_routes"] = {
             key: dict(**identity, **params, capabilities=entry.capabilities)
         }
+
+        context = releases.context_profile(public, releases.manifest(public, RELEASE)["generation"])
+        audit["limits"] = context.limits.model_dump(exclude={"temperature", "max_tokens"})
+        record["prompt_profile"] = dict(
+            context=context.model_dump(), metadata_max_tokens=context.limits.max_tokens
+        )
+        for row in raw:
+            row["route"] = dict(audit["generation_routes"][key])
+            for attempt in row["runs"]:
+                attempt["context_trace"] = [dict(kind="model")]
+                attempt["api_requests"] = [
+                    dict(
+                        channel="openai_compat",
+                        requested_model=mid,
+                        status=200,
+                        stage=stage,
+                        reasoning_effort=None,
+                        **settings,
+                    )
+                    for stage, settings in [
+                        ("metadata", dict(temperature=0, max_tokens=context.limits.max_tokens)),
+                        ("code", params),
+                    ]
+                ]
 
     select_model("example", "fake/provider")
     scores[0]["runs"][0]["response_hash"] = raw[0]["runs"][0]["response_hash"]
@@ -372,6 +400,13 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
     with pytest.raises(ValueError, match="маршрут"):
         publish.publish(path, dry_run=False)
     route["temperature"] = 0.1
+    call = raw[0]["runs"][0]["api_requests"][0]
+    call["max_tokens"] = 512
+    source.write_text(json.dumps(dict(**record, experiment_name="demo", task_results=raw)))
+    for preview in (True, False):
+        with pytest.raises(ValueError, match="инференса"):
+            publish.publish(path, dry_run=preview)
+    call["max_tokens"] = record["prompt_profile"]["metadata_max_tokens"]
     source.write_text(json.dumps(dict(**record, experiment_name="demo", task_results=raw)))
     run = scores[-1]["runs"][0]
     for field in ("constitution_version", "protocol_version"):

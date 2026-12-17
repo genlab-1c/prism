@@ -6,7 +6,7 @@ from copy import copy
 from datetime import datetime
 
 from harness.generate.runner.engine import GenerationRunner
-from harness.generate.usage.requests import response_usage
+from harness.generate.usage.requests import request_fields, response_usage
 from harness.schemas.inference import InferenceProfile
 from harness.utils.json_io import append_jsonl
 
@@ -84,10 +84,8 @@ class RoutedTransport:
             channel=self.profile.gateway,
             requested_endpoint=self.profile.endpoint,
             requested_quantization=self.profile.quantization,
-            reasoning_effort=json.get("reasoning_effort"),
-            temperature=json.get("temperature"),
+            **request_fields(json),
             session_id=json.get("session_id"),
-            max_tokens=json.get("max_tokens"),
             cost_usd=None,
             provider=None,
             finish_reason=None,
@@ -110,7 +108,6 @@ class RoutedTransport:
                 content = content.strip()
             row.update(
                 **response_usage(response, self.profile.gateway),
-                finish_reason=choice.get("finish_reason"),
                 native_finish_reason=choice.get("native_finish_reason"),
                 empty=not content and not message.get("tool_calls"),
             )

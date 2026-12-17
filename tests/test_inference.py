@@ -81,6 +81,25 @@ def test_controlled_run(tmp_path, channel, key):
     result = exp.model_dump()
     assert audit_routes(result) == {"verified": 2}
     require_verified_routes(result, runner.models)
+    # Согласованный эксперимент с 512 токенами не соответствует Core.
+    with pytest.raises(ValueError, match="Core"):
+        require_verified_routes(result, runner.models, core_context=runner.conditions.context)
+    for change in ("extra_code", "reordered", "request_id", "model", "extra_search"):
+        trial = deepcopy(result)
+        sample = trial["task_results"][0]["runs"][0]
+        calls = sample["api_requests"]
+        if change == "extra_code":
+            calls.append(calls[-1])
+        elif change == "reordered":
+            calls.reverse()
+        elif change == "request_id":
+            calls[0]["request_id"] = "foreign"
+        elif change == "model":
+            calls[-1]["requested_model"] = "wrong"
+        else:
+            calls.insert(0, calls[0])
+        with pytest.raises(ValueError, match="инференса"):
+            require_verified_routes(trial, runner.models)
     for value, verdict in [(None, "unverified"), ("fp4", "mismatch")]:
         variant = deepcopy(result)
         call = variant["task_results"][0]["runs"][1]["api_requests"][-1]
@@ -188,3 +207,139 @@ def test_quantization_requires_explicit_evidence():
     assert profile.status("DeepInfra", "FP8") == "verified"
     assert profile.status("DeepInfra", "int8") == "mismatch"
     assert profile.status("DeepInfra", "unknown") == "unverified"
+
+
+def test_direct_api_evidence_and_resume(tmp_path):
+    from harness.generate.adapters.yandexgpt import YandexGPTAdapter
+    from harness.generate.runner.engine import GenerationRunner
+
+    class Wire:
+        calls = 0
+
+        def request(self, method, url, *, json, **kwargs):
+            self.calls += 1
+            if self.calls == 2:
+                return HttpResponse(429, {})
+            return HttpResponse(
+                200,
+                {
+                    "result": {
+                        "modelVersion": "2026-12-01",
+                        "alternatives": [{"message": {"text": "BSL"}, "status": "FINAL"}],
+                    }
+                },
+            )
+
+    wire = Wire()
+    runner = GenerationRunner(
+        results_dir=tmp_path,
+        sleep=lambda _: None,
+        adapter_factory=lambda *_: YandexGPTAdapter(
+            "private-key", "private-folder", transport=wire
+        ),
+    )
+    args = dict(category="B", release="prism-1.1-1226", model_keys=["alice"], task_ids=["P1-1-001"])
+    exp = runner.run_experiment(**args)
+    result = exp.model_dump()
+    assert audit_routes(result) == {"direct": 2}
+    require_verified_routes(result, runner.models, core_context=runner.conditions.context)
+    rows = result["task_results"][0]["runs"][0]["api_requests"]
+    assert [r["status"] for r in rows] == [200, 429, 200]
+    assert [r["max_tokens"] for r in rows] == [8192, 65536, 65536]
+    assert all(r["requested_model"] == "aliceai-llm/latest" for r in rows)
+    assert rows[-1]["model_version"] == "2026-12-01"
+    assert rows[-1]["reported_model"] is None
+    assert "private" not in str(rows)
+    for index, field, value in [
+        (0, "requested_model", "another"),
+        (0, "channel", "another"),
+        (0, "temperature", 0.1),
+        (1, "max_tokens", 123),
+        (1, "before_generation", False),
+        (2, "model_version", "other"),
+        (2, "reported_model", "different-name"),
+        (2, "reasoning_effort", "none"),
+        (2, "temperature", 0),
+    ]:
+        changed = deepcopy(result)
+        changed["task_results"][0]["runs"][0]["api_requests"][index][field] = value
+        with pytest.raises(ValueError, match="инференса"):
+            require_verified_routes(changed, runner.models)
+    rows.clear()
+    with pytest.raises(ValueError, match="инференса"):
+        require_verified_routes(result, runner.models)
+
+    # Смена тарифа и добавление невыбранного маршрута не меняют план испытания.
+    runner.pricing.prices[runner.models["alice"].id]["input"] = 1000
+    runner.models["unrelated"] = runner.models["alice"].model_copy(update={"id": "extra"})
+    resumed = runner.run_experiment(**args, resume=exp.experiment_name)
+    assert resumed.task_results == exp.task_results
+    assert wire.calls == 5
+    runner.models["alice"].api_id = "different"
+    with pytest.raises(ValueError, match="маршрут"):
+        runner.run_experiment(**args, resume=exp.experiment_name)
+    assert wire.calls == 5
+
+
+def test_local_runtime_is_a_declaration(tmp_path):
+    from harness.generate.runner.engine import GenerationRunner
+
+    class Wire:
+        def request(self, method, url, *, json, **kwargs):
+            return HttpResponse(
+                200, {"model": json["model"], "choices": [{"message": {"content": "BSL"}}]}
+            )
+
+    runner = GenerationRunner(
+        results_dir=tmp_path,
+        adapter_factory=lambda *_: OpenAICompatAdapter("http://localhost:9000", transport=Wire()),
+    )
+    entry = runner.models["gemini38_flash"]
+    entry.provider = "lab"
+    entry.hosting = "local"
+    entry.access.endpoint = "http://localhost:9000"
+    entry.inference = {"engine": "ollama", "quantization": "Q4_K_M"}
+    args = dict(
+        category="B", release="prism-1.1-1226", model_keys=["gemini38_flash"], task_ids=["P1-1-001"]
+    )
+    exp = runner.run_experiment(**args)
+    pair = exp.task_results[0]
+    assert pair.route["inference"] == entry.inference
+    assert "localhost" not in str(pair.route)
+    assert all(call["quantization"] is None for run in pair.runs for call in run.api_requests)
+    assert audit_routes(exp.model_dump()) == {"direct": 2}
+    entry.inference = {"engine": "ollama", "quantization": "Q8_0"}
+    with pytest.raises(ValueError, match="маршрут"):
+        runner.run_experiment(**args, resume=exp.experiment_name)
+
+
+def test_search_refusal_needs_no_code_request(tmp_path):
+    class Wire:
+        def request(self, method, url, *, json, **kwargs):
+            assert json["tools"] and json["reasoning_effort"] == "none"
+            return HttpResponse(
+                200,
+                {
+                    "id": "call-id",
+                    "provider": "DeepInfra",
+                    "model": json["model"],
+                    "choices": [{"message": {"refusal": "declined"}}],
+                },
+            )
+
+    runner = RoutedRunner(
+        "deepinfra",
+        reasoning_effort="none",
+        results_dir=tmp_path,
+        adapter_factory=lambda *_: OpenAICompatAdapter("https://example.test", transport=Wire()),
+    )
+    exp = runner.run_experiment(
+        "B", model_keys=["gemini38_or"], task_ids=["P1-1-001"], release="prism-1.1-1226", runs=1
+    )
+    result = exp.model_dump()
+    trial = result["task_results"][0]["runs"][0]
+    assert trial["outcome"] == "refused" and trial["reasoning_effort"] == "none"
+    require_verified_routes(result, runner.models, core_context=runner.conditions.context)
+    trial["outcome"] = "solution"
+    with pytest.raises(ValueError, match="инференса"):
+        require_verified_routes(result, runner.models)

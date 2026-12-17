@@ -56,7 +56,7 @@ def emit(data, machine, *, pretty=False):
             )
         if stats := data.get("inference_audit"):
             console.print(
-                f"  Маршрут · подтверждено {stats.get('verified', 0)} · без подтверждения {stats.get('unverified', 0)} · расхождений {stats.get('mismatch', 0)}",
+                f"  Маршрут · подтверждено {stats.get('verified', 0)} · прямой API {stats.get('direct', 0)} · без подтверждения {stats.get('unverified', 0)} · расхождений {stats.get('mismatch', 0)}",
                 style="yellow" if stats.get("mismatch") or stats.get("unverified") else "green",
             )
         if "path" in data:

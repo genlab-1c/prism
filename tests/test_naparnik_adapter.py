@@ -7,6 +7,7 @@ import json
 from harness.generate.adapters import NaparnikAdapter, build_adapter
 from harness.generate.adapters.transport import HttpResponse
 from harness.generate.types import ChatMessage
+from harness.generate.usage.requests import trial_adapter
 
 
 class FakeTransport:
@@ -107,6 +108,8 @@ def test_tool_results_continue_same_conversation():
         ]
     )
     adapter = NaparnikAdapter("secret", transport=transport)
+    rows = []
+    adapter = trial_adapter(adapter, "naparnik", rows)
     first = adapter.chat("1c-naparnik-public-api", MSGS, tools=TOOLS)
     assert first.tool_calls and first.tool_calls[0].name == "get_object_structure"
 
@@ -121,6 +124,8 @@ def test_tool_results_continue_same_conversation():
     second = adapter.chat("1c-naparnik-public-api", continued, tools=TOOLS)
 
     assert second.success and second.content.startswith("Функция")
+    assert [row["stage"] for row in rows] == ["metadata", "metadata"]
+    assert all(row["temperature"] is None and row["max_tokens"] is None for row in rows)
     assert len(transport.calls) == 3  # создание + user + tool, повторного создания нет
     assert transport.calls[1]["json"]["tools"] == [TOOLS[0]["function"]]
     tool_request = transport.calls[2]["json"]
