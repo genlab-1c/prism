@@ -88,6 +88,8 @@ class Checkpoints:
         if not pair.runs or any(r.run_index != i for i, r in enumerate(pair.runs)):
             raise ValueError(f"Нарушена последовательность попыток: {path.name}")
         for run in pair.runs:
+            if run.outcome == "solution" and not run.response_hash:
+                raise ValueError(f"Нет хеша ответа: {path.name}")
             if run.success and not run.completed:
                 run.success = False
                 run.error = "пустой ответ модели"
@@ -104,10 +106,8 @@ def check_saved_attempts(old: TaskResult, new: TaskResult | None) -> None:
     """Часть может содержать новые попытки, но обязана сохранить готовые ответы сводки."""
     if new is None or len(new.runs) < len(old.runs):
         raise ValueError("Операция потеряет сохранённые попытки")
+    if old.route != new.route:
+        raise ValueError("Изменился сохранённый маршрут модели")
     for before, after in zip(old.runs, new.runs, strict=False):
-        if before.protected and (
-            before.outcome != after.outcome
-            or before.completed != after.completed
-            or before.response != after.response
-        ):
-            raise ValueError("Изменился сохранённый ответ модели")
+        if before.protected and before != after:
+            raise ValueError("Изменился сохранённый ответ модели или журнал испытания")

@@ -343,3 +343,17 @@ def test_search_refusal_needs_no_code_request(tmp_path):
     trial["outcome"] = "solution"
     with pytest.raises(ValueError, match="инференса"):
         require_verified_routes(result, runner.models)
+
+
+def test_one_model_cannot_use_two_providers_in_one_experiment(tmp_path):
+    from harness.generate.runner.engine import GenerationRunner
+
+    runner = GenerationRunner(results_dir=tmp_path, adapter_factory=lambda *_: pytest.fail("API"))
+    keys = ["gemini38_flash", "gemini38_or"]
+    args = dict(category="B", release="prism-1.1-1226", task_ids=["P1-1-001"])
+    for key in keys:
+        assert runner.estimate(**args, model_keys=[key])["pairs"] == 1
+    for action in (runner.estimate, runner.run_experiment):
+        with pytest.raises(ValueError, match="отдельные эксперименты"):
+            action(**args, model_keys=keys)
+    assert not list(tmp_path.iterdir())

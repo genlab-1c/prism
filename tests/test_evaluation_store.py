@@ -223,3 +223,37 @@ def test_partial_migration_prefers_new_location_after_first_write(tmp_path, monk
         assert path == root / RELEASE / old.name
     assert old.read_bytes() == before
     assert [g["model_id"] for g in json.loads(path.read_text())["tasks"]] == ["a", "b", "c"]
+
+
+@pytest.mark.parametrize("refusal_first", [False, True])
+def test_refusals_do_not_erase_platform_evidence(tmp_path, refusal_first):
+    path = tmp_path / "score.json"
+    measured = result(group())
+    env = {"profile": "atomic-2", "build": "8.5.4.2072", "image_id": "original"}
+    measured["execution_environment"] = env
+    refusal = result(group("b"))
+    refusal["execution_environment"] = {"profile": "atomic-2"}
+    for r in refusal["tasks"][0]["runs"]:
+        r.update(outcome="refused", scores=dict.fromkeys("SMOPQ"))
+    batches = [measured, refusal]
+    for batch in reversed(batches) if refusal_first else batches:
+        store.save_result(batch, path, task_id_set={"A1"})
+    saved = json.loads(path.read_bytes())
+    assert len(saved["tasks"]) == 2 and saved["execution_environment"] == env
+    changed = result(group("c"))
+    changed["execution_environment"] = dict(env, image_id="different")
+    with pytest.raises(ValueError, match="execution_environment"):
+        store.save_result(changed, path, task_id_set={"A1"})
+    assert saved == json.loads(path.read_bytes())
+
+
+def test_same_code_cannot_replace_another_trial(tmp_path):
+    path = tmp_path / "score.json"
+    old = result(group())
+    old["tasks"][0]["runs"][0].update(response_hash="same", trial_sha256="original")
+    store.save_result(old, path)
+    new = result(group())
+    new["tasks"][0]["runs"][0].update(response_hash="same", trial_sha256="changed")
+    with pytest.raises(ValueError, match="испытания"):
+        store.save_result(new, path)
+    assert json.loads(path.read_bytes()) == old

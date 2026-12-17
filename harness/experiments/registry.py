@@ -8,6 +8,7 @@ from harness.bank import holdout
 from harness.evaluation.orchestrate import release_of
 from harness.evaluation.results import auto_path
 from harness.experiments import paths
+from harness.experiments.revisions import check_manifest, digest
 from harness.generate.usage.pricing import RUB_PER_USD
 from harness.stats.leaderboard import ranked_models
 
@@ -93,6 +94,7 @@ def ranking(record):
 
 def inspect_run(path, *, details=False):
     data = read(path)
+    check_manifest(path, data)
     holdout.check_record(data)
     if data["experiment_name"] != path.stem:
         raise ValueError("Имя эксперимента не совпадает с файлом")
@@ -133,6 +135,8 @@ def inspect_run(path, *, details=False):
         for r in g["runs"]:
             i = r["run_index"]
             s = scores.get((task, model, i), {})
+            if s.get("trial_sha256") and digest(r) != s["trial_sha256"]:
+                raise ValueError("Оценка относится к другому испытанию")
             if (
                 s.get("response_hash")
                 and r.get("response_hash")
