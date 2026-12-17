@@ -569,6 +569,7 @@ class GenerationRunner:
                 seed=seed,
                 temperature=temperature,
                 max_tokens=max_tokens,
+                reasoning_effort=entry.access.reasoning_effort or "",
             )
             if checkpoint and self.conditions.independent_trials and category == "B":
                 guard = RunResult(
@@ -630,6 +631,7 @@ class GenerationRunner:
                         run_index=i,
                         runtime=runtime,
                         api_requests=calls,
+                        reasoning_effort=entry.access.reasoning_effort or "",
                         context_stop=ctx.stop_reason
                         if ctx.stop_reason in ("refused", "unresolved")
                         else "api_error",
@@ -745,7 +747,6 @@ class GenerationRunner:
                 error=out.error
                 if out.content.strip() or outcome in ("refused", "token_limit")
                 else out.error or "пустой ответ модели",
-                reasoning_effort=entry.access.reasoning_effort or "",
                 generated_at=datetime.now().isoformat(timespec="seconds"),
             )
             if run.success:
@@ -836,7 +837,11 @@ class GenerationRunner:
         return [ChatMessage.system(system), ChatMessage.user(task_prompt)]
 
     def _pair_route(self, key):
-        return self._route(key) if self.route_settings else self.models[key].route_snapshot()
+        if self.route_settings or (
+            self.conditions.independent_trials and self.models[key].model_key
+        ):
+            return self._route(key)
+        return self.models[key].route_snapshot()
 
     def _route(self, key):
         return dict(

@@ -21,6 +21,19 @@ _SEND_PACE_LOCK = threading.Lock()
 _NEXT_SEND_AT = 0.0
 
 
+def rate_limited_before_generation(response: HttpResponse) -> bool:
+    if response.status_code != 429:
+        return False
+    data = response.body if isinstance(response.body, dict) else {}
+    nested = data.get("result")
+    return not any(
+        part.get(k)
+        for part in (data, nested)
+        if isinstance(part, dict)
+        for k in ("usage", "choices", "output", "alternatives")
+    )
+
+
 def http_error(resp: HttpResponse) -> str:
     """Человекочитаемая ошибка из не-200 ответа (разные провайдеры — разные поля)."""
     msg = f"HTTP {resp.status_code}"
@@ -111,9 +124,7 @@ class Adapter(ABC):
             usage = parse_tokens(data.get("usage"))
             fields = usage.result_fields()
             # Оплаченный ответ или частичная генерация не дают права на новый запрос.
-            if resp.status_code == 429 and not any(
-                data.get(k) for k in ("usage", "choices", "output", "alternatives")
-            ):
+            if rate_limited_before_generation(resp):
                 fields["rate_limited_before_generation"] = True
             return LLMResult.failure(message, elapsed).model_copy(update=fields)
 
