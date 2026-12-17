@@ -1,4 +1,4 @@
-"""Публичный экспорт. Из закрытого эксперимента выходят только числа и ключи каталога."""
+"""Публичный экспорт. Сводные показатели и проверенные обозначения маршрута."""
 
 from __future__ import annotations
 
@@ -19,7 +19,9 @@ from harness.evaluation.validation import (
     missing_measurements,
     profile_issues,
 )
-from harness.experiments.paths import generation_path, local
+from harness.experiments.paths import generation_path, is_run, local
+from harness.experiments.revisions import check_manifest
+from harness.experiments.revisions import digest as record_digest
 from harness.generate.adapters.registry import REASONING_EFFORTS
 from harness.generate.config import load_generation
 from harness.generate.hashing import compute_hash
@@ -57,10 +59,14 @@ def _attempts(row, n):
 
 
 def _verified_runs(pair, scored, n, task, const, gate):
+    if (pair.get("route") or {}) != (scored.get("route") or {}):
+        raise ValueError("Маршрут оценки не соответствует генерации")
     answers = _attempts(pair, n)
     runs = _attempts(scored, n)
     for i, run in runs.items():
         answer = answers[i]
+        if "trial_sha256" in run and run["trial_sha256"] != record_digest(answer):
+            raise ValueError("Оценка относится к другому испытанию")
         outcome = answer.get("outcome")
         if outcome != run.get("outcome") or outcome not in (
             None,
@@ -213,6 +219,14 @@ def publish(path: Path, dry_run: bool, *, replace_reason: str | None = None) -> 
         if path.is_relative_to(base / "runs") and not path.is_relative_to(source.parent / "scores"):
             raise ValueError("Чужой каталог оценок")
         experiment = json.loads(source.read_text(encoding="utf-8"))
+        check_manifest(source, experiment)
+        if is_run(source):
+            if result.get("prompt_profile") != experiment["prompt_profile"]:
+                raise ValueError("Профиль оценки не соответствует генерации")
+            if any(not r.get("trial_sha256") for g in result["tasks"] for r in g["runs"]):
+                raise ValueError("Нет отпечатка испытания. Повторите оценку исходных ответов")
+            if path.name == "evaluation.json" and path.parent.name != record_digest(result):
+                raise ValueError("Повреждена редакция оценки")
         for record in (result, experiment):
             holdout.check_record(record)
         release = result["release"]
@@ -296,6 +310,19 @@ def publish(path: Path, dry_run: bool, *, replace_reason: str | None = None) -> 
                 precise=precise,
             ),
         }
+        # Только ключи каталога и проверенный slug из плана. Не копируем поля ответа API.
+        for row in payload["models"]:
+            key = row["model"]
+            if key == "mock":
+                continue
+            entry = catalog[key]
+            profile = experiment["audit"]["generation_routes"][key].get("inference_profile")
+            row.update(
+                model_key=entry.model_key,
+                provider=entry.provider,
+                inference=profile["endpoint"] if profile else entry.provider,
+                inference_status="verified" if profile else "direct",
+            )
         if dry_run:
             return payload
         return admit(

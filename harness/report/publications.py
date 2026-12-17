@@ -19,6 +19,23 @@ def read_public(root: Path, release: str):
     return data
 
 
+def _check_sources(registry, entries):
+    """Новая редакция не должна ссылаться на утерянные или повреждённые исходники."""
+    checked = set()
+    for entry in entries.values():
+        for field, filename in (
+            ("generation", "generations.json"),
+            ("evaluation", "evaluation.json"),
+        ):
+            key = identifier(entry[field])
+            path = local(registry, Path(key) / filename)
+            if path in checked:
+                continue
+            if not path.is_file() or digest(json.loads(path.read_bytes())) != key:
+                raise ValueError(f"Повреждён источник публикации: {filename}")
+            checked.add(path)
+
+
 def admit(root, private, payload, experiment, evaluation, precise, *, reason=None):
     """Добавить результаты одной публикации, сохранив ссылки на прежнюю редакцию."""
     release = identifier(payload["release"])
@@ -46,11 +63,20 @@ def admit(root, private, payload, experiment, evaluation, precise, *, reason=Non
             if header != {k: v for k, v in prior["public"].items() if k != "models"}:
                 raise ValueError("Изменились состав банка или версии оценки")
             entries = prior["entries"]
+            _check_sources(registry, entries)
         rows = {r["model"]: r for r in old["models"]} if old else {}
         changed = False
         for row in payload["models"]:
             key = row["model"]
             entry = {**source, "q": precise[key]}
+            if row.get("model_key"):
+                for existing in rows.values():
+                    if existing.get("model_key") == row["model_key"] and any(
+                        existing.get(k) != row.get(k) for k in ("model", "provider", "inference")
+                    ):
+                        raise ValueError(
+                            "Другой маршрут той же модели требует отдельного решения о публикации"
+                        )
             if key in entries:
                 if entry == entries[key] and row == rows[key]:
                     continue
