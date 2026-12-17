@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from harness.evaluation import orchestrate, store
 from harness.experiments import registry
+from harness.experiments.revisions import digest, preserve
 from harness.utils.diagnostics import bind, log, scope
 from harness.utils.json_io import write_json_atomic
 
@@ -66,9 +67,13 @@ class Lifecycle:
             if old["experiment_id"] != files.name or registry.release_of(old) != exp.release:
                 raise ValueError("Оценка относится к другому эксперименту")
             self.scored = {
-                (g["task_id"], g["model_id"]): [
-                    (r["run_index"], r.get("response_hash")) for r in g["runs"]
-                ]
+                (g["task_id"], g["model_id"]): (
+                    g.get("route") or {},
+                    [
+                        (r["run_index"], r.get("response_hash"), r.get("trial_sha256"))
+                        for r in g["runs"]
+                    ],
+                )
                 for g in old["tasks"]
             }
         write_json_atomic(
@@ -108,7 +113,13 @@ class Lifecycle:
             p
             for p in pairs
             if self.scored.get((p.task_id, p.model_id))
-            != [(r.run_index, r.response_hash) for r in p.runs]
+            != (
+                p.route,
+                [
+                    (r.run_index, r.response_hash, digest(r.model_dump()) if r.outcome else None)
+                    for r in p.runs
+                ],
+            )
         ]
         if not pairs or self.signal.exists():
             return
@@ -144,8 +155,6 @@ class Lifecycle:
         if self.files.manifest:
             path = registry.auto_path(registry.root() / "auto", exp.release, self.files.name)
             if path.is_file() and not exp.audit.get("missing"):
-                from harness.experiments.revisions import preserve
-
                 with store._write_lock(path.parent):
                     current = registry.read(path)
                     if sum(len(g["runs"]) for g in current["tasks"]) == sum(

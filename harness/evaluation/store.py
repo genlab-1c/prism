@@ -30,6 +30,27 @@ def _write_lock(directory):
         os.close(fd)
 
 
+def _environment(previous, current):
+    """Пакет одних отказов не запускал платформу и не меняет её снимок."""
+    old, new = (v.get("execution_environment") for v in (previous, current))
+    if old == new:
+        return old
+    for batch, other in ((previous, current), (current, previous)):
+        env = other.get("execution_environment") or {}
+        if (
+            env.get("profile")
+            and batch.get("execution_environment") == {"profile": env["profile"]}
+            and all(
+                r.get("outcome") in ("refused", "token_limit")
+                and all(v is None for v in r["scores"].values())
+                for g in batch["tasks"]
+                for r in g["runs"]
+            )
+        ):
+            return env
+    raise ValueError("Несовместимые оценки (execution_environment). Выберите новый --out")
+
+
 def _check_compatible(previous, current, *, partial):
     legacy = releases.defaults().legacy_release
     if record_release(previous, legacy) != record_release(current, legacy):
@@ -52,7 +73,6 @@ def _check_compatible(previous, current, *, partial):
         "evaluator_id",
         "runner",
         "syntax_analyzer",
-        "execution_environment",
         "prompt_profile",
         "leaderboard_view",
     ):
@@ -78,6 +98,8 @@ def _check_attempts(groups, incoming, *, partial):
     if not partial and groups.keys() - incoming.keys():
         raise ValueError("Пересчёт потеряет группы решений. Выберите новый --out")
     for key in groups.keys() & incoming.keys():
+        if groups[key].get("route") != incoming[key].get("route"):
+            raise ValueError(f"Изменился маршрут для {key}. Выберите новый --out")
         new = {run["run_index"]: run for run in incoming[key]["runs"]}
         for run in groups[key]["runs"]:
             index = run["run_index"]
@@ -91,6 +113,10 @@ def _check_attempts(groups, incoming, *, partial):
             if run.get("response_hash") and run["response_hash"] != new[index].get("response_hash"):
                 raise ValueError(
                     f"Изменился ответ для {key}, попытка {index}. Выберите новый --out"
+                )
+            if run.get("trial_sha256") and run["trial_sha256"] != new[index].get("trial_sha256"):
+                raise ValueError(
+                    f"Изменилась запись испытания {index} для {key}. Выберите новый --out"
                 )
 
 
@@ -142,6 +168,8 @@ def save_result(result, out_path=None, *, model_names=None, task_id_set=None, im
             groups = result_groups(previous["tasks"])
             _check_attempts(groups, incoming, partial=partial)
             if partial:
+                if environment := _environment(previous, result):
+                    merged["execution_environment"] = environment
                 previous_count = len(groups.keys() - incoming.keys())
                 merged["tasks"] = list((groups | incoming).values())
         if merged.get("audit"):

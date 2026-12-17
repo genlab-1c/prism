@@ -26,6 +26,7 @@ from harness.execute import bsl_ls
 from harness.execute.environment import activate, in_worker
 from harness.execute.onec import runner as onec
 from harness.execute.runner import Runner, for_profile
+from harness.experiments.revisions import check_manifest, digest
 from harness.generate.config import load_edition
 from harness.generate.hashing import compute_hash
 from harness.score.meaning import fine_m, score_m, score_m_onec
@@ -422,6 +423,7 @@ def run(
         raise ValueError("Нельзя записывать журнал событий в исходный эксперимент")
     edition = load_edition(edition_name)
     experiment = json.loads(experiment_path.read_text(encoding="utf-8"))
+    check_manifest(experiment_path, experiment)
     holdout.check_record(experiment)
     diag.bind(release=release_of(experiment))
     release = release_of(experiment) or releases.defaults().default_release
@@ -464,6 +466,8 @@ def run(
             if key in seen:
                 raise ValueError(f"Дубликат попытки {key}")
             seen.add(key)
+            if r.get("outcome") == "solution" and not r.get("response_hash"):
+                raise ValueError(f"Нет хеша ответа для {key}")
             if r.get("success") is not False and r.get("response_hash"):
                 if compute_hash(r["response"]) != r["response_hash"]:
                     raise ValueError(f"Не совпадает хеш ответа для {key}")
@@ -563,6 +567,7 @@ def run(
         result["run"]["runtime"] = runtime
         if outcome := rec["r"].get("outcome"):
             result["run"]["outcome"] = outcome
+            result["run"]["trial_sha256"] = digest(rec["r"])
         for axis in "SMOP":
             if axis in result["run"]["scores"] and result["run"]["scores"][axis] is None:
                 detail = result["run"].get("detail", {}).get(axis, {})

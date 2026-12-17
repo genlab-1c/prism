@@ -192,12 +192,16 @@ def require_verified_routes(experiment, catalog, *, core_context=None, model_par
     audit = experiment["audit"]
     plans = audit.get("generation_routes") or {}
     controlled = set()
+    identities = set()
     if set(plans) - set(audit["planned_runs"]):
         raise ValueError("Лишние маршруты в плане инференса")
     for key in audit["planned_runs"]:
         if key == "mock":
             continue
         entry = catalog[key]
+        if entry.model_key in identities:
+            raise ValueError("Разные маршруты одной модели требуют отдельных экспериментов")
+        identities.add(entry.model_key)
         controlled.add(entry.id)
         route = plans.get(key) or {}
         gateway = entry.provider in _GATEWAYS

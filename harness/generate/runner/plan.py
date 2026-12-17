@@ -6,6 +6,7 @@ import json
 from harness.bank import holdout
 from harness.bank.tasks import Task
 from harness.evaluation.protocol import snapshot
+from harness.experiments.revisions import check_manifest
 
 from .checkpoints import Checkpoints
 from .results import TaskResult
@@ -24,7 +25,7 @@ def prepare_plan(
     resume: Checkpoints | None,
     route: dict | None,
     generation_routes: dict | None = None,
-) -> tuple[dict[str, str], dict, dict[tuple[str, str], TaskResult]]:
+) -> tuple[dict[str, str], dict, dict[tuple[str, str], TaskResult], str | None]:
     if not prompt.strip():
         raise ValueError(f"Пустой системный промпт категории {category}")
     task_hashes = {}
@@ -52,12 +53,12 @@ def prepare_plan(
         audit["limits"] = tasks[0].metadata_search.model_dump()
         audit["system_prompt_sha256"] = hashlib.sha256(prompt.encode()).hexdigest()
 
-    previous = (
+    previous, started_at = (
         _check_resume(resume, category, release, task_hashes, audit, prompt_profile)
         if resume
-        else {}
+        else ({}, None)
     )
-    return task_hashes, audit, previous
+    return task_hashes, audit, previous, started_at
 
 
 def _check_resume(
@@ -67,25 +68,15 @@ def _check_resume(
     task_hashes: dict[str, str],
     audit: dict,
     prompt_profile: dict | None,
-) -> dict[tuple[str, str], TaskResult]:
+) -> tuple[dict[tuple[str, str], TaskResult], str | None]:
     if not files.summary.exists():
         if audit or not files.parts.is_dir():
             raise ValueError("Нет манифеста эксперимента для resume")
-        return {}
+        return {}, None
     saved = json.loads(files.summary.read_text(encoding="utf-8"))
     if not isinstance(saved, dict) or saved.get("experiment_name") != files.name:
         raise ValueError("resume: неверный манифест эксперимента")
-    if files.manifest:
-        manifest = json.loads(files.manifest.read_text(encoding="utf-8"))
-        if any(
-            saved.get(field) != manifest.get(field)
-            for field in ("experiment_name", "release", "category", "task_hashes", "prompt_profile")
-        ) or any(
-            saved.get("audit", {}).get(k) != v
-            for k, v in manifest["audit"].items()
-            if k != "repeat_reason"
-        ):
-            raise ValueError("resume: сводка расходится с манифестом запуска")
+    check_manifest(files.summary, saved)
     if saved.get("category") != category:
         raise ValueError("resume: категория не совпадает с исходным экспериментом")
     if saved.get("release", "") != (release or ""):
@@ -137,7 +128,7 @@ def _check_resume(
     previous = {(pair.task_id, pair.model_id): pair for pair in pairs}
     if len(previous) != len(pairs):
         raise ValueError("resume: повтор пары задачи и модели")
-    return previous
+    return previous, saved.get("timestamp")
 
 
 def missing_attempts(audit: dict, results: dict[tuple[str, str], TaskResult]) -> list[dict]:

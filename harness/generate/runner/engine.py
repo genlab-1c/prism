@@ -174,6 +174,10 @@ class GenerationRunner:
             raise ValueError("Выберите модели из каталога")
         if len({self.models[k].id for k in keys}) != len(keys):
             raise ValueError("Модель указана несколько раз. Для повторов используйте runs")
+        if self.conditions.independent_trials and len(
+            {self.models[k].model_key or self.models[k].id for k in keys}
+        ) != len(keys):
+            raise ValueError("Для разных маршрутов одной модели нужны отдельные эксперименты")
         for key in keys:
             ceiling = self.models[key].capabilities.get("max_output_tokens")
             if ceiling is not None and self._output_limit(key) > ceiling:
@@ -233,7 +237,7 @@ class GenerationRunner:
         files = Checkpoints(folder, exp_name)
         planned_runs = {k: runs or self._runs_for(k) for k in keys}
         runs_per = max(planned_runs.values(), default=0)
-        task_hashes, audit, previous = prepare_plan(
+        task_hashes, audit, previous, started_at = prepare_plan(
             tasks,
             category=category,
             release=release,
@@ -264,7 +268,7 @@ class GenerationRunner:
             category=category,
             release=release or "",
             task_hashes=task_hashes,
-            timestamp=datetime.now().isoformat(),
+            timestamp=started_at or datetime.now().isoformat(),
             models_used=[self.models[k].name for k in keys],
             tasks_count=len(tasks),
             runs_per_task=runs_per,
@@ -282,13 +286,17 @@ class GenerationRunner:
         partial: dict[tuple[str, str], TaskResult] = {}
         meter = CostMeter(self.max_cost)
         if resume:
+            if audit and previous.keys() - {(t.id, self.models[k].id) for t, k in pairs}:
+                raise ValueError("В сводке есть пары вне плана генерации")
             for task, key in pairs:
                 tr = files.load_part(task.id, key, model_id=self.models[key].id)
                 recorded = previous.get((task.id, self.models[key].id))
                 if recorded is not None:
                     check_saved_attempts(recorded, tr)
                 if tr is not None:
-                    if tr.route and tr.route != self._pair_route(key):
+                    if audit and len(tr.runs) > planned_runs[key]:
+                        raise ValueError("Число попыток превышает план генерации")
+                    if (audit or tr.route) and tr.route != self._pair_route(key):
                         raise ValueError(f"Изменился маршрут {key}, продолжение невозможно")
                     meter.add(tr.total_cost)
                     if len(tr.runs) >= planned_runs[key] and all(

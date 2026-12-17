@@ -4,6 +4,7 @@ from datetime import datetime
 
 from harness.bank import holdout, releases
 from harness.bank.tasks import load_tasks
+from harness.experiments.revisions import check_manifest
 from harness.schemas.generation import ModelEntry
 
 from .checkpoints import Checkpoints, check_saved_attempts
@@ -32,6 +33,7 @@ def rebuild(
             raise ValueError("Не удалось прочитать манифест эксперимента") from None
         if exp.experiment_name != files.name or (category and category != exp.category):
             raise ValueError("Имя или категория не совпадает с манифестом эксперимента")
+        check_manifest(files.summary, exp.model_dump())
     else:
         # В старых прогонах до первой сборки мог остаться только каталог .parts.
         exp = ExperimentResult(
@@ -70,6 +72,8 @@ def rebuild(
             raise ValueError("Контрольная точка исчезла при пересборке")
         if plan is not None and len(pair.runs) > plan[key]:
             raise ValueError("Число попыток превышает план генерации")
+        if plan is not None and pair.route != exp.audit.get("generation_routes", {}).get(key, {}):
+            raise ValueError("Маршрут контрольной точки расходится с планом")
         pair.calculate_aggregates()
         results[task, key] = pair
 
