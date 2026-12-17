@@ -338,6 +338,7 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
 
     # Имитируем завершённый выпуск на двух синтетических задачах в tmp_path.
 
+    copytree(PRISM / "environments", public / "environments")
     digest = holdout.freeze(RELEASE, public)
     with holdout.session("all"):
         audit.update(publish.snapshot(tasks, RELEASE))
@@ -427,6 +428,24 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
             publish.publish(path, dry_run=False)
     assert not (public / "results").exists()
     run["detail"] = {}
+    env = dict(
+        profile="atomic-1",
+        platform_version="8.3.27",
+        build="8.3.27.1508",
+        image_id="sha256:" + "a" * 64,
+    )
+    for wrong in (
+        None,
+        dict(env, profile="other"),
+        dict(env, build="8.3.27.1509"),
+        dict(env, image_id="tag"),
+    ):
+        path.write_text(json.dumps(result | {"execution_environment": wrong}))
+        for preview in (True, False):
+            with pytest.raises(ValueError, match="окружения|сборка"):
+                publish.publish(path, dry_run=preview)
+    assert not (public / "results").exists()
+    result["execution_environment"] = env
     path.write_text(json.dumps(result))
     payload = publish.publish(path, dry_run=False)
     assert payload["models"][0]["model_key"] == "example"
@@ -666,3 +685,18 @@ def test_integrity_requires_complete_bank(banks):
     path.write_text(yaml.safe_dump(spec))
     with pytest.raises(ValueError, match="неполный выпуск"):
         releases.manifest(public, RELEASE)
+
+
+def test_publication_without_code_needs_only_environment_profile():
+    from harness.report.publish import _check_environment
+
+    manifest = {"evaluation": {"environment_profile": "atomic-2"}}
+    tasks = {"t": SimpleNamespace(category="B")}
+    run = dict(outcome="refused", scores=dict.fromkeys("SMOPQ"))
+    result = dict(
+        execution_environment={"profile": "atomic-2"}, tasks=[dict(task_id="t", runs=[run])]
+    )
+    _check_environment(result, manifest, tasks)
+    run.update(outcome="solution", scores=dict.fromkeys("SMOPQ", 0))
+    with pytest.raises(ValueError, match="сборка"):
+        _check_environment(result, manifest, tasks)

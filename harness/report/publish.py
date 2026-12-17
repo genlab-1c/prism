@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -26,12 +27,41 @@ from harness.generate.adapters.registry import REASONING_EFFORTS
 from harness.generate.config import load_generation
 from harness.generate.hashing import compute_hash
 from harness.report.publications import admit
+from harness.schemas.environment import EnvironmentProfile
 from harness.schemas.inference import reported_quantization
 from harness.score.acceptance import accepted
 from harness.score.metrics import evaluation_for
 from harness.score.optimization import o_correctness_gate
 from harness.score.quality import coverage
 from harness.stats.leaderboard import AXES, display_score, model_ranks, summarize_runs
+
+
+def _check_environment(result, manifest, tasks):
+    """Сверяем сохранённые факты без обращения к Docker на машине публикации."""
+    profile = manifest["evaluation"]["environment_profile"]
+    actual = result.get("execution_environment")
+    if not isinstance(actual, dict) or actual.get("profile") != profile:
+        raise ValueError("Профиль окружения оценки не соответствует выпуску")
+    if not any(
+        tasks[group["task_id"]].category == "B" and run["scores"]["Q"] is not None
+        for group in result["tasks"]
+        for run in group["runs"]
+    ):
+        return
+    expected = releases.read_contract(
+        PRISM, Path("environments") / f"{profile}.yaml", EnvironmentProfile
+    )
+    platform = expected.platform
+    build = actual.get("build")
+    if (
+        expected.id != profile
+        or actual.get("platform_version") != platform.version
+        or not isinstance(build, str)
+        or not build.startswith(platform.version + ".")
+        or (platform.build and build != platform.build)
+        or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(actual.get("image_id")))
+    ):
+        raise ValueError("Не подтверждены сборка или образ 1С для выпуска")
 
 
 def _cost(value):
@@ -310,6 +340,8 @@ def publish(path: Path, dry_run: bool, *, replace_reason: str | None = None) -> 
                 precise=precise,
             ),
         }
+        if any(key != "mock" for key in plan):
+            _check_environment(result, data, by_id)
         # Только ключи каталога и проверенный slug из плана. Не копируем поля ответа API.
         for row in payload["models"]:
             key = row["model"]
