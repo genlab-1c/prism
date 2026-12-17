@@ -385,6 +385,8 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
                         ("code", params),
                     ]
                 ]
+        for row in scores:
+            row["route"] = dict(audit["generation_routes"][key])
 
     select_model("example", "fake/provider")
     scores[0]["runs"][0]["response_hash"] = raw[0]["runs"][0]["response_hash"]
@@ -427,6 +429,10 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
     run["detail"] = {}
     path.write_text(json.dumps(result))
     payload = publish.publish(path, dry_run=False)
+    assert payload["models"][0]["model_key"] == "example"
+    assert payload["models"][0]["provider"] == "direct"
+    assert payload["models"][0]["inference"] == "direct"
+    assert payload["models"][0]["inference_status"] == "direct"
     assert payload["models"][0]["holdout"]["scores"]["Q"] == 6.67
     out = public / "results/public" / f"{RELEASE}.json"
     assert json.loads(out.read_text()) == payload

@@ -216,6 +216,11 @@ def _print_one_leaderboard(board, full: bool) -> None:
     if board.publication:
         for item in board.publication["models"]:
             values = item["all"]
+            if item.get("provider"):
+                console.print(
+                    f"  {item['model']} · провайдер {item['provider']} · инференс {item['inference']} ({item['inference_status']})",
+                    markup=False,
+                )
             if "solutions" in values:
                 console.print(
                     f"  {item['model']} · испытаний {values['attempts']} · ответов {values['solutions']} · отказов {values['refused']} · лимит без кода {values['token_limit']} · решено {values['solved']} · принято {values['accepted']}",

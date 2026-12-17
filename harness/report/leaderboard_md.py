@@ -484,12 +484,22 @@ def render_official(manifest, public):
         "",
         f"Официальный рейтинг · SMOP {public['constitution_version']} · L1 {public['protocol_version']}",
         "",
-        "| № | Модель | Задачи | Испытания | Решения | Отказы | Лимит без кода | Решено | Принято | S | M | O | P | Q | Охват |",
-        "|---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| № | Модель | Провайдер | Инференс | Задачи | Испытания | Решения | Отказы | Лимит без кода | Решено | Принято | S | M | O | P | Q | Охват |",
+        "|---:|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for rank, item in enumerate(public["models"], 1):
         row = item["all"]
-        cells = [rank, item["model"], row["tasks"], row["attempts"]]
+        inference = item.get("inference", "—")
+        if item.get("inference_status"):
+            inference += f" ({item['inference_status']})"
+        cells = [
+            rank,
+            item["model"],
+            item.get("provider", "—"),
+            inference,
+            row["tasks"],
+            row["attempts"],
+        ]
         cells.extend(
             row.get(k, "—") for k in ("solutions", "refused", "token_limit", "solved", "accepted")
         )

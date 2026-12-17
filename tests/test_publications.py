@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from harness.experiments import registry
+from harness.experiments.revisions import digest
 from harness.generate.hashing import compute_hash
 from harness.report import leaderboard_md, publications
 from harness.report.publish import aggregate
@@ -125,6 +126,41 @@ def test_official_q_and_no_solution(outcome):
     assert row["all"]["coverage"] == 0.75
     assert row["all"]["accepted"] == row["all"]["solved"] == 1
     assert scored[0]["runs"][1]["scores"]["Q"] is None
+    trial = raw[0]["runs"][0]
+    scored[0]["runs"][0]["trial_sha256"] = digest(trial)
+    assert summarize() == row
+    trial["response"] += " "
+    with pytest.raises(ValueError, match="другому испытанию"):
+        summarize()
+    trial["response"] = trial["response"].rstrip()
     raw[0]["runs"][1]["outcome"] = "unresolved"
     with pytest.raises(ValueError, match="Исход"):
         summarize()
+
+
+def test_other_endpoint_and_broken_source_do_not_change_summary(tmp_path):
+    root, private = tmp_path / "public-root", tmp_path / "private"
+    path = root / "public" / f"{RELEASE}.json"
+
+    def add(key, endpoint, reason=None):
+        row = dict(model=key, model_key="same", provider="gateway", inference=endpoint)
+        return publications.admit(
+            root,
+            private,
+            dict(release=RELEASE, models=[row]),
+            dict(experiment_name=endpoint),
+            dict(value=7),
+            {key: 7},
+            reason=reason,
+        )
+
+    initial = add("key", "first")
+    for key in ("key", "other_key"):
+        with pytest.raises(ValueError, match="маршрут"):
+            add(key, "second", "пересчёт")
+        assert registry.read(path) == initial
+    source = next(private.rglob("generations.json"))
+    source.write_text("{}")
+    with pytest.raises(ValueError, match="источник"):
+        add("key", "first")
+    assert registry.read(path) == initial
