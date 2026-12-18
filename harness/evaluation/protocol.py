@@ -46,6 +46,9 @@ def snapshot(tasks, release, *, protocol=None):
         raise ValueError(f"{release}: протокол не соответствует профилю выпуска")
     if not evaluation["audit"]:
         return {}
+    # После фиксации состав и условия проверяет паспорт при загрузке задач.
+    # Открытие выпуска меняет даты и статус, сохраняя прежние условия.
+    manifest_files = () if manifest.get("integrity") else (f"releases/{release}.yaml",)
     constitution_version = evaluation["constitution_version"]
     return {
         "smop_profile": profile,
@@ -64,7 +67,7 @@ def snapshot(tasks, release, *, protocol=None):
                 f"environments/{manifest['evaluation']['environment_profile']}.yaml",
                 "harness/bank/conditions.py",
                 "harness/schemas/environment.py",
-                f"releases/{release}.yaml",
+                *manifest_files,
                 f"tasks/{manifest['family']}/family.yaml",
                 "harness/generate/**/*.py",
                 "harness/synthconfig/*.py",
@@ -81,7 +84,7 @@ def snapshot(tasks, release, *, protocol=None):
                 .relative_to(PRISM)
                 .as_posix(),
                 "metrics/error_taxonomy.yaml",
-                f"releases/{release}.yaml",
+                *manifest_files,
                 "editions/core.yaml",
                 "harness/score/*.py",
                 "harness/generate/config.py",
@@ -117,6 +120,8 @@ def scoring_snapshot(experiment, tasks, release, protocol):
         return audit
     if pinned.get("holdout_sha256") != audit.get("holdout_sha256"):
         raise ValueError("Изменилась контрольная сумма holdout")
+    if pinned.get("integrity") != audit.get("integrity"):
+        raise ValueError("Изменилась редакция банка после генерации")
     packages = pinned.get("packages")
     used = {row["task_id"] for row in experiment["task_results"]}
     if not isinstance(packages, dict) or not used.issubset(packages):

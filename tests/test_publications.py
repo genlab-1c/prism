@@ -164,3 +164,26 @@ def test_other_endpoint_and_broken_source_do_not_change_summary(tmp_path):
     with pytest.raises(ValueError, match="источник"):
         add("key", "first")
     assert registry.read(path) == initial
+
+
+@pytest.mark.parametrize("changed", ["generation", "scoring", "packages"])
+def test_new_model_must_match_retained_protocol(tmp_path, changed):
+    root, private = tmp_path / "public-root", tmp_path / "private"
+    path = root / "public" / f"{RELEASE}.json"
+
+    def add(model, **overrides):
+        audit = dict(generation="g", scoring="s", packages="p", generation_routes={model: {}})
+        return publications.admit(
+            root,
+            private,
+            dict(release=RELEASE, models=[dict(model=model)]),
+            dict(experiment_name=model, audit=audit | overrides),
+            dict(value=7),
+            {model: 7},
+        )
+
+    initial = add("a")
+    with pytest.raises(ValueError, match="условия"):
+        add("b", **{changed: "different"})
+    assert registry.read(path) == initial
+    assert len(add("b")["models"]) == 2

@@ -19,9 +19,10 @@ def read_public(root: Path, release: str):
     return data
 
 
-def _check_sources(registry, entries):
+def _check_sources(registry, entries, incoming, replaced):
     """Новая редакция не должна ссылаться на утерянные или повреждённые исходники."""
     checked = set()
+    retained = {entry["generation"] for model, entry in entries.items() if model not in replaced}
     for entry in entries.values():
         for field, filename in (
             ("generation", "generations.json"),
@@ -31,8 +32,15 @@ def _check_sources(registry, entries):
             path = local(registry, Path(key) / filename)
             if path in checked:
                 continue
-            if not path.is_file() or digest(json.loads(path.read_bytes())) != key:
+            record = json.loads(path.read_bytes()) if path.is_file() else None
+            if record is None or digest(record) != key:
                 raise ValueError(f"Повреждён источник публикации: {filename}")
+            if field == "generation" and key in retained:
+                prior = record.get("audit") or {}
+                if any(
+                    prior.get(k) != incoming.get(k) for k in ("generation", "scoring", "packages")
+                ):
+                    raise ValueError("Разные условия генерации или оценки в одном рейтинге")
             checked.add(path)
 
 
@@ -63,7 +71,12 @@ def admit(root, private, payload, experiment, evaluation, precise, *, reason=Non
             if header != {k: v for k, v in prior["public"].items() if k != "models"}:
                 raise ValueError("Изменились состав банка или версии оценки")
             entries = prior["entries"]
-            _check_sources(registry, entries)
+            _check_sources(
+                registry,
+                entries,
+                experiment.get("audit") or {},
+                {r["model"] for r in payload["models"]},
+            )
         rows = {r["model"]: r for r in old["models"]} if old else {}
         changed = False
         for row in payload["models"]:
