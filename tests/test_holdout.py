@@ -700,3 +700,67 @@ def test_publication_without_code_needs_only_environment_profile():
     run.update(outcome="solution", scores=dict.fromkeys("SMOPQ", 0))
     with pytest.raises(ValueError, match="сборка"):
         _check_environment(result, manifest, tasks)
+
+
+def test_freeze_can_retry_when_manifest_replace_fails(banks, monkeypatch):
+    public, private = banks
+    manifest = public / "releases" / f"{RELEASE}.yaml"
+    original = manifest.read_bytes()
+    replace = Path.replace
+
+    def fail(source, target):
+        if target == manifest:
+            raise OSError("no space")
+        return replace(source, target)
+
+    with monkeypatch.context() as m:
+        m.setattr(Path, "replace", fail)
+        with pytest.raises(OSError, match="no space"):
+            holdout.freeze(RELEASE, public)
+    assert manifest.read_bytes() == original
+    assert not (private / ".secrets" / RELEASE).exists()
+    assert holdout.freeze(RELEASE, public) == holdout.freeze(RELEASE, public)
+
+
+def test_opening_frozen_bank_keeps_generation_and_scoring_compatible(banks, monkeypatch):
+    from harness.evaluation import protocol
+
+    public, _ = banks
+    monkeypatch.setattr(protocol, "PRISM", public)
+    holdout.freeze(RELEASE, public)
+    manifest = public / "releases" / f"{RELEASE}.yaml"
+    with holdout.session("all"):
+        tasks = load_tasks(public, release=RELEASE)
+        audit = protocol.snapshot(tasks, RELEASE)
+        data = yaml.safe_load(manifest.read_text())
+        data.update(status="open", opened_at="2026-12-18", title="Updated")
+        manifest.write_text(yaml.safe_dump(data))
+        current = load_tasks(public, release=RELEASE)
+        assert protocol.snapshot(current, RELEASE) == audit
+        source = dict(audit=audit, task_results=[{"task_id": t.id} for t in tasks])
+        assert protocol.scoring_snapshot(source, current, RELEASE, None)["generation_pinned"]
+        audit["integrity"]["revision"] += 1
+        with pytest.raises(ValueError, match="редакция"):
+            protocol.scoring_snapshot(source, current, RELEASE, None)
+
+
+def test_failure_after_install_keeps_salt_and_passport(banks, monkeypatch):
+    public, private = banks
+    manifest = public / "releases" / f"{RELEASE}.yaml"
+    replace = Path.replace
+
+    def fail_after_install(source, target):
+        installed = replace(source, target)
+        if target == manifest:
+            raise OSError("interrupted after rename")
+        return installed
+
+    with monkeypatch.context() as m:
+        m.setattr(Path, "replace", fail_after_install)
+        with pytest.raises(OSError, match="after rename"):
+            holdout.freeze(RELEASE, public)
+    key = private / ".secrets" / RELEASE
+    salt = key.read_bytes()
+    stamp = releases.manifest(public, RELEASE)["integrity"]
+    assert holdout.freeze(RELEASE, public) == stamp["holdout_digest"]
+    assert key.read_bytes() == salt

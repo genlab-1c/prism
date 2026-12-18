@@ -99,6 +99,7 @@ def _check_resume(
                 "scoring",
                 "distractors",
                 "holdout_sha256",
+                "integrity",
                 "limits",
                 "system_prompt_sha256",
             )

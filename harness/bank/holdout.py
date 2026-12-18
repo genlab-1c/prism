@@ -52,16 +52,8 @@ def storage(public: Path = PRISM) -> Path:
     return _local(root, Path("runs") / current())
 
 
-def _salt(root: Path, release: str, *, create: bytes | None = None) -> bytes:
+def _salt(root: Path, release: str) -> bytes:
     key = _local(root, Path(".secrets") / release)
-    if create:
-        key.parent.mkdir(mode=0o700, exist_ok=True)
-        try:
-            fd = os.open(key, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        except FileExistsError as exc:
-            raise ValueError("Соль уже существует. Проверьте прежнюю фиксацию выпуска") from exc
-        with os.fdopen(fd, "wb") as stream:
-            stream.write(create)
     if not key.is_file():
         raise ValueError("Отсутствует соль зафиксированного holdout")
     return key.read_bytes()
@@ -126,8 +118,29 @@ def freeze(release: str, public: Path = PRISM) -> str:
             "integrity": stamp,
         }:
             raise ValueError("Манифест изменился или не допускает добавления секции integrity")
-        _salt(root, release, create=salt)
-        tmp.replace(path)
+        key = _local(root, Path(".secrets") / release)
+        key.parent.mkdir(mode=0o700, exist_ok=True)
+        try:
+            fd = os.open(key, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError as exc:
+            raise ValueError("Соль уже существует. Проверьте прежнюю фиксацию выпуска") from exc
+        identity = os.fstat(fd)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(salt)
+            if path.read_bytes() != original:
+                raise ValueError("Манифест изменился во время фиксации")
+            tmp.replace(path)
+        except BaseException:
+            # Снимаем только собственную незавершённую запись. Если паспорт уже
+            # установлен или состояние неоднозначно, соль необходимо сохранить.
+            if (
+                tmp.exists()
+                and path.read_bytes() == original
+                and os.path.samestat(identity, key.lstat())
+            ):
+                key.unlink()
+            raise
     return stamp["holdout_digest"]
 
 
