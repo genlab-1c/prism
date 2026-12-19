@@ -1,0 +1,43 @@
+name: Предложить улучшение
+description: Изменение харнесса, CLI, методики, документации или витрины.
+title: "[Идея] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Для конкретного балла есть [форма оспаривания](https://github.com/genlab-1c/prism/issues/new?template=scoring-dispute.yml).
+        Не публикуйте секреты, данные рабочих баз или материалы holdout.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Раздел проекта
+      options:
+        - CLI и автоматизация
+        - Генерация и поиск метаданных
+        - Исполнение и оценка SMOP
+        - Эксперименты и результаты
+        - Банк задач
+        - Документация
+        - Витрина
+        - Другое
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какой сценарий сейчас затруднён
+      description: Что хотите сделать и на каком шаге возникает проблема?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Ожидаемый результат
+      description: Опишите пример, по которому можно проверить улучшение.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Влияние на совместимость
+      description: Если изменение затрагивает оценки, форматы файлов или старые выпуски, опишите последствия.

@@ -1,0 +1,42 @@
+name: Предложить задачу
+description: Обсудить прикладную ситуацию и способ проверки до подготовки пакета.
+title: "[Задача] "
+labels: [task-proposal]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Для идеи достаточно одного примера. [Открытый банк](https://github.com/genlab-1c/prism/blob/main/tasks/prism-1/1.1/README.md) · [Руководство автора](https://github.com/genlab-1c/prism/blob/main/docs/task-authoring/index.md)
+        Используйте вымышленные данные. Не публикуйте секреты, рабочие базы и задачи holdout. Опубликованная идея становится открытой.
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Какую задачу решает разработчик 1С
+      description: Что нужно сделать и какой навык модели это проверит?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Пример входа и ожидаемого результата
+      description: Приведите обычный случай или пограничное условие. Готовый код не нужен.
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Какую ошибку важно поймать
+      placeholder: При повторе товара решение подменяет цену второй строки ценой первой.
+  - type: textarea
+    id: novelty
+    attributes:
+      label: Чем идея дополняет банк
+      description: Если знаете похожую открытую задачу, укажите её ID и отличие.
+  - type: dropdown
+    id: contribution
+    attributes:
+      label: Как вы готовы участвовать
+      options:
+        - Предлагаю идею
+        - Могу помочь с условием или тестами
+        - Готовлю полный пакет
