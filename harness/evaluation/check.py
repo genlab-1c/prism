@@ -327,13 +327,16 @@ def _check_tasks(release: str | None = None, *, tasks=None) -> Section:
             reason = f" ({t.m_testing})" if t.m_testing else ""
             items.append(("warn", f"{t.id}: без скрытых тестов — ось M не исполнима{reason}"))
 
-    # tasks/README.md строится командой prism tasks только для банка по умолчанию.
+    # Общий каталог проверяем один раз при вызове без явного выпуска.
     if release is None:
         if catalog.is_current():
             items.append(("ok", "банк задач (tasks/README.md) актуален"))
         else:
             items.append(
-                ("fail", "банк задач (tasks/README.md) устарел — пересоберите: prism tasks")
+                (
+                    "fail",
+                    "банк задач (tasks/README.md) устарел — пересоберите: prism docs --catalog",
+                )
             )
     return {"title": "Контракты заданий", "items": items}
 
