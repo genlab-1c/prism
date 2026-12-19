@@ -100,7 +100,9 @@ def test_category_b_end_to_end(monkeypatch):
         _res(content=CODE),
     ]
     runner = _runner(adapter_factory=lambda key, entry: ScriptedAdapter(script))
-    exp = runner.run_experiment("B", model_keys=["claude"], task_ids=["B1"], write=False)
+    exp = runner.run_experiment(
+        "B", model_keys=["claude"], task_ids=["B1"], release="prism-1.0-0626", write=False
+    )
 
     assert exp.tasks_count == 1 and len(exp.task_results) == 1
     tr = exp.task_results[0]
@@ -113,7 +115,9 @@ def test_category_b_end_to_end(monkeypatch):
 
 def test_category_a_no_context():
     runner = _runner(adapter_factory=lambda key, entry: ScriptedAdapter([_res(content=CODE)]))
-    exp = runner.run_experiment("A", model_keys=["claude"], task_ids=["A1"], write=False)
+    exp = runner.run_experiment(
+        "A", release="prism-1.0-0626", model_keys=["claude"], task_ids=["A1"], write=False
+    )
     tr = exp.task_results[0]
     assert tr.context_loaded is False and tr.context_objects == []
     assert tr.runs[0].response == CODE
@@ -122,7 +126,9 @@ def test_category_a_no_context():
 def test_seeds_used_for_seed_capable_model():
     # gpt: supports_seed=true, seeds=[178] → seed уходит в прогон
     runner = _runner(adapter_factory=lambda key, entry: ScriptedAdapter([_res(content=CODE)]))
-    exp = runner.run_experiment("A", model_keys=["gpt"], task_ids=["A1"], write=False)
+    exp = runner.run_experiment(
+        "A", release="prism-1.0-0626", model_keys=["gpt"], task_ids=["A1"], write=False
+    )
     assert exp.task_results[0].runs[0].seed == 178
 
 
@@ -186,7 +192,9 @@ class CountingAdapter:
 
 def test_checkpoint_writes_parts_and_final(tmp_path):
     runner = _runner(adapter_factory=lambda k, e: CountingAdapter([]), results_dir=tmp_path)
-    exp = runner.run_experiment("A", model_keys=["claude"], task_ids=["A1", "A2"])
+    exp = runner.run_experiment(
+        "A", release="prism-1.0-0626", model_keys=["claude"], task_ids=["A1", "A2"]
+    )
     assert (tmp_path / f"{exp.experiment_name}.json").exists()  # финал собран
     parts = list((tmp_path / f"{exp.experiment_name}.parts").glob("*.json"))
     for part in parts:
@@ -222,12 +230,18 @@ def test_generate_progress_records_stages_and_saved_response(tmp_path):
 def test_resume_skips_completed_pairs(tmp_path):
     calls: list[str] = []
     runner = _runner(adapter_factory=lambda k, e: CountingAdapter(calls), results_dir=tmp_path)
-    exp = runner.run_experiment("A", model_keys=["claude"], task_ids=["A1", "A2"])
+    exp = runner.run_experiment(
+        "A", release="prism-1.0-0626", model_keys=["claude"], task_ids=["A1", "A2"]
+    )
     assert len(calls) == 2  # обе пары сгенерены
 
     calls.clear()
     again = runner.run_experiment(
-        "A", model_keys=["claude"], task_ids=["A1", "A2"], resume=exp.experiment_name
+        "A",
+        release="prism-1.0-0626",
+        model_keys=["claude"],
+        task_ids=["A1", "A2"],
+        resume=exp.experiment_name,
     )
     assert calls == []  # всё готово → сети нет
     assert len(again.task_results) == 2  # но результат полный
@@ -236,9 +250,15 @@ def test_resume_skips_completed_pairs(tmp_path):
 def test_rebuild_from_parts_unions_all_models(tmp_path):
     # одна модель → дозапуск второй через resume (как --models на отдельный канал)
     runner = _runner(adapter_factory=lambda k, e: CountingAdapter([]), results_dir=tmp_path)
-    first = runner.run_experiment("A", model_keys=["claude"], task_ids=["A1", "A2"])
+    first = runner.run_experiment(
+        "A", release="prism-1.0-0626", model_keys=["claude"], task_ids=["A1", "A2"]
+    )
     runner.run_experiment(
-        "A", model_keys=["gpt"], task_ids=["A1", "A2"], resume=first.experiment_name
+        "A",
+        release="prism-1.0-0626",
+        model_keys=["gpt"],
+        task_ids=["A1", "A2"],
+        resume=first.experiment_name,
     )
     # рулон отражает только пары последнего прогона (gpt) — а .parts держат обе модели
     rolled = json.loads((tmp_path / f"{first.experiment_name}.json").read_text(encoding="utf-8"))
@@ -258,7 +278,9 @@ def test_max_cost_cap_skips_all(tmp_path):
     runner = _runner(
         adapter_factory=lambda k, e: CountingAdapter(calls), results_dir=tmp_path, max_cost=0.0
     )
-    exp = runner.run_experiment("A", model_keys=["claude"], task_ids=["A1", "A2"])
+    exp = runner.run_experiment(
+        "A", release="prism-1.0-0626", model_keys=["claude"], task_ids=["A1", "A2"]
+    )
     assert calls == [] and exp.task_results == []  # кап=0 → ни одного вызова
 
 
@@ -303,15 +325,27 @@ def test_leaderboard_view_ranks_models(capsys):
 def test_runs_override_resumes_missing_attempts(tmp_path):
     calls: list[str] = []
     runner = _runner(adapter_factory=lambda k, e: CountingAdapter(calls), results_dir=tmp_path)
-    first = runner.run_experiment("A", model_keys=["claude"], task_ids=["A1"], runs=1)
+    first = runner.run_experiment(
+        "A", release="prism-1.0-0626", model_keys=["claude"], task_ids=["A1"], runs=1
+    )
     assert len(calls) == 1
     second = runner.run_experiment(
-        "A", model_keys=["claude"], task_ids=["A1"], runs=3, resume=first.experiment_name
+        "A",
+        release="prism-1.0-0626",
+        model_keys=["claude"],
+        task_ids=["A1"],
+        runs=3,
+        resume=first.experiment_name,
     )
     assert len(calls) == 3
     assert [r.run_index for r in second.task_results[0].runs] == [0, 1, 2]
     runner.run_experiment(
-        "A", model_keys=["claude"], task_ids=["A1"], runs=3, resume=first.experiment_name
+        "A",
+        release="prism-1.0-0626",
+        model_keys=["claude"],
+        task_ids=["A1"],
+        runs=3,
+        resume=first.experiment_name,
     )
     assert len(calls) == 3
 
@@ -391,8 +425,8 @@ def test_leaderboard_selects_release(monkeypatch, tmp_path):
     assert reports.leaderboard_report(release="prism-1.0-0626") == [first_a, latest_b]
     assert seen == [first_a, latest_b]
     seen.clear()
-    assert reports.leaderboard_report() == [first_a, latest_b]
-    assert seen == [first_a, latest_b]
+    assert reports.leaderboard_report() == [new]
+    assert seen == [new]
 
 
 def test_failed_metadata_search_does_not_generate_code(tmp_path):
@@ -404,7 +438,9 @@ def test_failed_metadata_search_does_not_generate_code(tmp_path):
             return LLMResult.failure("HTTP 403: unavailable")
 
     runner = _runner(adapter_factory=lambda key, entry: FailingAdapter(), results_dir=tmp_path)
-    exp = runner.run_experiment("B", model_keys=["claude"], task_ids=["B1"])
+    exp = runner.run_experiment(
+        "B", release="prism-1.0-0626", model_keys=["claude"], task_ids=["B1"]
+    )
     assert not exp.task_results and calls == [1]
     part = next((tmp_path / f"{exp.experiment_name}.parts").glob("*.json"))
     run = json.loads(part.read_text())["runs"][0]
@@ -418,7 +454,9 @@ def test_budget_stops_between_runs_and_resume_charges_only_new_runs(tmp_path, mo
         adapter_factory=lambda *_: CountingAdapter(calls), results_dir=tmp_path, max_cost=1
     )
     monkeypatch.setattr(runner, "_cost", lambda *_: (0.25, 0.75, 1.0))
-    args = dict(category="A", model_keys=["claude"], task_ids=["A1"], runs=3)
+    args = dict(
+        category="A", release="prism-1.0-0626", model_keys=["claude"], task_ids=["A1"], runs=3
+    )
     exp = runner.run_experiment(**args)
     assert len(calls) == exp.total_cost == 1
     args["resume"] = exp.experiment_name
@@ -433,7 +471,7 @@ def test_resume_unknown_experiment_never_starts_requests(tmp_path):
         adapter_factory=lambda *_: pytest.fail("Запрос к модели"), results_dir=tmp_path
     )
     with pytest.raises(ValueError, match="манифеста"):
-        runner.run_experiment("A", ["claude"], ["A1"], resume="typo")
+        runner.run_experiment("A", ["claude"], ["A1"], release="prism-1.0-0626", resume="typo")
 
 
 def test_resume_rejects_changed_system_prompt(tmp_path):
@@ -460,7 +498,7 @@ def test_estimate_uses_actual_output_limits_for_each_model(tmp_path):
     )
     runner = _runner(results_dir=tmp_path, pricing=pricing)
     runner.params = {"max_tokens": 10000, "model_params": {"claude": {"max_tokens": 2500}}}
-    estimate = runner.estimate("A", task_ids=["A1"], runs=2)
+    estimate = runner.estimate("A", release="prism-1.0-0626", task_ids=["A1"], runs=2)
     assert estimate["by_model"] == pytest.approx({"test/claude": 0.04, "test/gpt": 0.10})
     assert estimate["total"] == 0.14
     assert not list(tmp_path.iterdir())

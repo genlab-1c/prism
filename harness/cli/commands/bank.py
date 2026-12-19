@@ -78,7 +78,7 @@ def cmd_releases(args: argparse.Namespace) -> int:
         for item in items
     ]
     if args.json:
-        emit(dict(releases=items), True)
+        emit(dict(default_release=default, releases=items), True)
         return 0
     brand_title("Выпуски бенчмарка")
     for item in items:

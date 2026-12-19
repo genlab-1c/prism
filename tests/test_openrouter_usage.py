@@ -226,7 +226,9 @@ def test_aitunnel_and_openrouter_together(tmp_path):
             e.access.endpoint or "https://openrouter.ai/api/v1", transport=Gateway()
         ),
     )
-    exp = runner.run_experiment("A", ["gemini", "gemini38_or"], ["A1"], runs=1)
+    exp = runner.run_experiment(
+        "A", ["gemini", "gemini38_or"], ["A1"], release="prism-1.0-0626", runs=1
+    )
     assert set(exp.api_usage) == {"aitunnel", "openrouter"}
     assert exp.rub_per_usd == 85
     a = exp.api_usage["aitunnel"]["code"]

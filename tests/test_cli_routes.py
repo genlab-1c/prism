@@ -33,8 +33,8 @@ def test_route_and_help(name, monkeypatch, capsys, tmp_path):
         parser.parse_args([name, "--help"])
     assert exc.value.code == 0 and f"prism {name}" in capsys.readouterr().out
     extra = {
-        "run": ["--category", "A"],
-        "generate": ["--category", "A"],
+        "run": ["--category", "B"],
+        "generate": ["--category", "B"],
         "holdout": ["status", "--release", RELEASE],
         "ping": ["--models", "key"],
         "publish": ["--dry-run", "--experiment", "file"],
@@ -97,13 +97,17 @@ def test_preview_is_read_only(command, mock, tmp_path, monkeypatch, capsys):
 
     monkeypatch.setattr(holdout, "storage", lambda *_: tmp_path)
     monkeypatch.setattr(experiments, "execute", lambda *_: pytest.fail("запущен эксперимент"))
-    args = [command, "--category", "A", "--tasks", "A1", "--runs", "2", "--dry-run"]
+    args = [command, "--tasks", "P1-1-001", "--runs", "2", "--dry-run"]
     if mock:
         args.append("--mock")
+    else:
+        args.extend(["--models", "deepseek-v4-flash@openrouter"])
     assert app.main(args) == 0
     assert "План" in capsys.readouterr().out
     assert app.main([*args, "--json"]) == 0
     plan = json.loads(capsys.readouterr().out)
+    assert plan["plan"]["release"] == RELEASE
+    assert plan["plan"]["category"] == "B"
     assert plan["attempts"] == 2 * plan["pairs"] > 0
     assert not list(tmp_path.iterdir())
 
@@ -115,7 +119,7 @@ def test_paid_run_requires_explicit_confirmation(command, monkeypatch, capsys):
 
     monkeypatch.setattr(experiments, "execute", lambda *_: pytest.fail("запущен эксперимент"))
     key = next(iter(load_generation().models))
-    args = [command, "--category", "A", "--tasks", "A1", "--json"]
+    args = [command, "--tasks", "P1-1-001", "--json"]
     for extra, expected in [(["--yes"], "--models"), (["--models", key], "--yes")]:
         assert app.main([*args, *extra]) == 2
         assert expected in json.loads(capsys.readouterr().out)["error"]
@@ -140,6 +144,15 @@ def test_errors_have_same_exit_code(args, capsys):
     assert json.loads(capsys.readouterr().out)["ok"] is False
 
 
+def test_release_selection_in_json(capsys):
+    assert app.main(["releases", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["default_release"] == RELEASE
+    assert RELEASE in {row["id"] for row in data["releases"]}
+    assert app.main(["tasks", "--release", "prism-1.0-0626", "--json"]) == 0
+    assert "A1" in {row["id"] for row in json.loads(capsys.readouterr().out)["tasks"]}
+
+
 def test_task_list_does_not_update_catalog(monkeypatch, capsys):
     from harness.report import catalog
 
@@ -147,7 +160,7 @@ def test_task_list_does_not_update_catalog(monkeypatch, capsys):
     monkeypatch.setattr(catalog, "write", lambda: calls.append(1))
     for args in (["tasks"], ["tasks", "--json"]):
         assert app.main(args) == 0
-        assert "A1" in capsys.readouterr().out
+        assert "P1-1-001" in capsys.readouterr().out
     assert not calls
     assert app.main(["docs", "--catalog"]) == 0
     assert calls == [1]
@@ -157,7 +170,7 @@ def test_demo_generation_can_be_followed_and_resumed(tmp_path, monkeypatch, caps
     from harness.cli.commands import experiments
 
     monkeypatch.setattr(holdout, "storage", lambda *_: tmp_path)
-    assert app.main(["generate", "--category", "A", "--mock", "--tasks", "A1", "--runs", "2"]) == 0
+    assert app.main(["generate", "--mock", "--tasks", "P1-1-001", "--runs", "2"]) == 0
     capsys.readouterr()
     assert app.main(["status", "--json"]) == 0
     state = json.loads(capsys.readouterr().out)

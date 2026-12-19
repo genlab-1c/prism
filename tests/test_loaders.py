@@ -34,7 +34,7 @@ def proto():
 
 @pytest.fixture(scope="module")
 def tasks():
-    return load_tasks()
+    return load_tasks(release="prism-1.0-0626")
 
 
 # ── конституция ──────────────────────────────────────────────────────────────
@@ -143,7 +143,7 @@ def test_fixed_prism_10_packages():
 
 
 def test_tasks_category_filter():
-    assert all(t.category == "A" for t in load_tasks(category="A"))
+    assert all(t.category == "A" for t in load_tasks(category="A", release="prism-1.0-0626"))
     b = load_tasks(category="B")
     assert b and all(t.category == "B" for t in b)
 
@@ -192,7 +192,7 @@ def test_generation_catalog():
     assert gen.models  # каталог не пуст
     for key, m in gen.models.items():
         assert m.id and m.access.adapter in known_adapters, key
-    assert "A" in gen.prompts
+    assert set(gen.prompts) == {"B"}
 
 
 def test_generation_params_cover_models():

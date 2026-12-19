@@ -107,8 +107,8 @@ def test_json_execution_only_and_acceptance(tmp_path):
 def test_release_identity_and_search_limits():
     from harness.bank.holdout import check_record
 
-    legacy = load_tasks()
-    assert [t.id for t in legacy] == [t.id for t in load_tasks(release="prism-1.0-0626")]
+    legacy = load_tasks(release="prism-1.0-0626")
+    assert [t.id for t in load_tasks()] == [t.id for t in load_tasks(release=RELEASE)]
     assert len(legacy) == 35
     assert all(t.metadata_search.rounds == 8 and t.metadata_search.structures == 5 for t in legacy)
     tasks = load_tasks(release=RELEASE)
@@ -156,7 +156,9 @@ def test_legacy_prompt_includes_one_block_with_repeated_structures(tmp_path):
         + "\n\n---\n\n"
         + structure
     )
-    assert second["content"] == next(t.prompt for t in load_tasks() if t.id == "B1")
+    assert second["content"] == next(
+        t.prompt for t in load_tasks(release="prism-1.0-0626") if t.id == "B1"
+    )
 
 
 def test_policy_threshold_and_missing_measurement():

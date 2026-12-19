@@ -66,7 +66,7 @@ def test_disabled_keeps_events(folder, tmp_path, monkeypatch):
 
 def test_level_and_command_json(folder, monkeypatch, capsys):
     monkeypatch.setenv("PRISM_LOG_LEVEL", "debug")
-    args = ["run", "--category", "A", "--mock", "--tasks", "A1", "--score", "later", "--json"]
+    args = ["run", "--mock", "--tasks", "P1-1-001", "--score", "later", "--json"]
     assert main(args + ["--dry-run"]) == 0
     assert not folder.exists()
     capsys.readouterr()
@@ -82,7 +82,10 @@ def test_level_and_command_json(folder, monkeypatch, capsys):
     assert main(["resume", key, "--yes", "--json"]) == 0
     capsys.readouterr()
     assert (folder / key / "resume.log").exists()
-    summary = next(folder.parent.glob("experiment_*.json"))
+    from harness.experiments.registry import find
+
+    summary = find(key)
+    assert summary.is_relative_to(folder.parent)
     summary.write_text("{")
     assert (
         main(["logs", key, "--diagnostics", "--level", "info", "--component", "runtime", "--json"])
