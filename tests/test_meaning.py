@@ -16,12 +16,14 @@ import pytest
 from harness.bank.tasks import load_tasks
 from harness.schemas.profiles import TaskTests
 from harness.score import meaning
-from harness.score.metrics import load_protocol_l1
+from harness.score.metrics import evaluation_for
+
+ALGORITHMS_RELEASE = "prism-1.0-0626"
 
 
 @pytest.fixture(scope="module")
 def proto():
-    return load_protocol_l1()
+    return evaluation_for(ALGORITHMS_RELEASE)[1]
 
 
 requires_oscript = pytest.mark.skipif(
@@ -197,10 +199,11 @@ def test_wrong_logic_partial(proto, tmp_path):
 @pytest.mark.slow
 @pytest.mark.parametrize(
     "task",
-    [t for t in load_tasks() if t.canonical and t.testable and t.category == "A"],
+    load_tasks(release=ALGORITHMS_RELEASE, category="A"),
     ids=lambda t: t.id,
 )  # B-эталоны гоняет prism check (исполнение в 1С)
 def test_canonical_passes_own_tests(proto, tmp_path, task):
+    assert task.canonical and task.testable, task.id
     code = task.canonical.read_text(encoding="utf-8")
     r = meaning.score_m(code, task.tests, proto, tmp_path, f"canon_{task.id}")
     assert r.executed, r.errors
