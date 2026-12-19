@@ -65,7 +65,7 @@ description: Что нового в бенчмарке PRISM — новые мо
   харнесса, а не из-за кода модели.
 
 Полный разбор по осям, таблицы изменений и список нерешённых вопросов:
-[аудит корпуса результатов, сентябрь 2026](https://github.com/genlab-1c/prism/blob/main/docs/audit-2026-09.md).
+[аудит корпуса результатов, сентябрь 2026](https://github.com/genlab-1c/prism/blob/main/docs/archive/audit-2026-09.md).
 
 ## 2026-09-16 · DeepSeek V4.1 Flash в лидерборде
 

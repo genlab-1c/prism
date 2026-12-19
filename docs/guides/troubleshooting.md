@@ -47,7 +47,7 @@ uv run prism rebuild "$PARTS"
 
 **Остались незавершённые попытки.** Проверьте исходный план, бюджет и ошибки.
 Команда `uv run prism resume "$ID" --yes` разрешает новые вызовы API.
-В PRISM-1.1 попытка с [исходом](../results-format.md) `unresolved` останется
+В PRISM-1.1 попытка с [исходом](../architecture/results-format.md) `unresolved` останется
 незавершённой. Сверьте идентификаторы обращений, этап запроса и расход с журналом
 провайдера. Пока причина не установлена, не заменяйте попытку новым ответом.
 При изменении правил повторов старый эксперимент может оказаться несовместимым.
@@ -62,7 +62,7 @@ uv run prism rebuild "$PARTS"
 uv run prism score --release prism-1.1-1226 --experiment "$EXPERIMENT" --out "$OUTPUT" --runner docker
 ```
 
-[Формат файлов](../results-format.md) · [Память и диск](evaluation.md#check-resources)
+[Формат файлов](../architecture/results-format.md) · [Память и диск](evaluation.md#check-resources)
 
 <a id="diagnostic-logs"></a>
 
@@ -83,7 +83,7 @@ uv run prism logs "$ID" --diagnostics --component generation --json
 
 `--level` задаёт нижнюю границу при чтении. Выбор `WARNING` покажет также
 `ERROR`. Включить подробную запись можно до запуска через
-`PRISM_LOG_LEVEL=DEBUG`. [Пороги компонентов и ротация](../configuration.md#technical-log).
+`PRISM_LOG_LEVEL=DEBUG`. [Пороги компонентов и ротация](../architecture/configuration.md#technical-log).
 Для закрытых разделов передайте тот же `--split`, что и при запуске.
 
 В ответе `--json` записи находятся в массиве `events`. При `--follow`

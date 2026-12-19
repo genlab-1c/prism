@@ -115,7 +115,7 @@ export const works: Work[] = [
     topics: ['methodology', 'validation', 'reproducibility'],
     description: 'Проведён аудит 1 820 генераций на согласованность оценок SMOP с результатами компиляции и исполнения кода. Исправлены дефекты экспериментальной инфраструктуры, уточнены правила оценивания и пересчитаны обе категории без изменения банка задач.\n\n' +
       'После пересчёта оценки изменились у 410 генераций, при этом средний общий балл практически сохранился (7,31 → 7,33). В правилах оценивания разграничены проваленные проверки и отсутствующие измерения.',
-    url: 'https://github.com/genlab-1c/prism/blob/main/docs/audit-2026-09.md',
+    url: 'https://github.com/genlab-1c/prism/blob/main/docs/archive/audit-2026-09.md',
     links: [{ title: 'Релиз PRISM v1.10.0', url: 'https://github.com/genlab-1c/prism/releases/tag/v1.10.0' }],
   },
   {

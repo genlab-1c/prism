@@ -43,7 +43,7 @@ Issues и PR публичны. Удалите ключи, персональны
 
 Опишите вопрос, выборку и условия сравнения. Укажите версию харнесса, выпуск,
 раздел банка, профиль инференса, число попыток и охват измерений. Сверьте
-[воспроизводимость](docs/methodology/reproducibility.md) и [ограничения](docs/validity.md).
+[воспроизводимость](docs/methodology/reproducibility.md) и [ограничения](docs/methodology/validity.md).
 Для цитирования используйте [CITATION.cff](CITATION.cff). Ссылку на работу или
 предложение об экспертной оценке L2 можно оставить в [Issues](https://github.com/genlab-1c/prism/issues).
 
@@ -88,7 +88,7 @@ uv run pytest -q tests/test_documented_commands.py
 [Обсудите изменение](https://github.com/genlab-1c/prism/issues/new?template=feature-request.yml)
 на примере конкретного сценария. Для изменения правил SMOP сначала обсудите
 влияние на прежние результаты. Версии конституции и протокола выбирает
-[манифест выпуска](docs/configuration.md). См. [архитектуру](docs/architecture.md)
+[манифест выпуска](docs/architecture/configuration.md). См. [архитектуру](docs/architecture/index.md)
 и [реестр решений](docs/adr/README.md).
 
 После [установки](docs/guides/installation.md) запустите подходящие проверки.

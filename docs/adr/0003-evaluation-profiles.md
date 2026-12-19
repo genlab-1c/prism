@@ -97,5 +97,5 @@
 
 - [Семейства, каталоги и манифесты выпусков](0001-benchmark-families.md)
 - [Фиксация состава банка](0004-holdout.md)
-- [Расчёт оценки SMOP](../how-it-works.md)
+- [Расчёт оценки SMOP](../methodology/smop.md)
 - Проверки структуры манифеста в `tests/test_release_schema.py`.

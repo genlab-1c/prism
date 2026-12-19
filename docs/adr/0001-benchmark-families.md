@@ -143,5 +143,5 @@ legacy_release: prism-1.0-0626
 
 ## Ссылки
 
-- [Обзор архитектуры PRISM](../architecture.md)
+- [Обзор архитектуры PRISM](../architecture/index.md)
 - [ADR-0002. Идентификаторы задач и имена каталогов](0002-task-identifiers.md)

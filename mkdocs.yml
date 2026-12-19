@@ -8,8 +8,7 @@ use_directory_urls: true
 # Рабочие документы: лежат рядом с доками, но сайтом не публикуются. Без этого MkDocs
 # соберёт их как обычные страницы (они просто не попадут в меню) и отдаст в индексацию.
 exclude_docs: |
-  audit-2026-09.md
-  yaxunit-migration.md
+  archive/audit-2026-09.md
 
 hooks:
   - tools/docs_metadata.py
@@ -54,11 +53,10 @@ markdown_extensions:
 
 nav:
   - Обзор: index.md
-  - Первый запуск: getting-started.md
-  - Работа с экспериментами:
-      - Переход на 2.0.0: migration.md
-      - Настройки: configuration.md
-      - Формат результатов: results-format.md
+  - Введение:
+      - О проекте: introduction/about.md
+      - Первый запуск: introduction/getting-started.md
+      - Переход на 2.0.0: introduction/migration.md
   - CLI:
       - Обзор: cli/index.md
       - Шпаргалка: cli/cheatsheet.md
@@ -82,16 +80,20 @@ nav:
       - Паспорт PRISM-1.0: releases/prism-1.0-0626.md
       - Паспорт PRISM-1.1: releases/prism-1.1-1226.md
   - Лидерборды:
-      - Выпуски: leaderboard.md
+      - Выпуски: leaderboards/index.md
       - PRISM-1.0: leaderboards/prism-1.0-0626.md
       - PRISM-1.1: leaderboards/prism-1.1-1226.md
   - Методология:
+      - От задачи к рейтингу: methodology/index.md
       - Как читать баллы SMOP: methodology/smop.md
-      - Как это работает: how-it-works.md
+      - Агрегация Q: methodology/aggregation.md
+      - Правила PRISM-1.0: methodology/scoring.md
       - Условия генерации: methodology/generation.md
       - Поиск метаданных: methodology/context.md
       - Профиль инференса: methodology/inference.md
       - Воспроизводимость: methodology/reproducibility.md
+      - Стоимость: methodology/economics.md
+      - Ограничения: methodology/validity.md
   - Авторам задач:
       - С чего начать: task-authoring/index.md
       - Состав пакета: task-authoring/task-package.md
@@ -99,15 +101,24 @@ nav:
       - Эталон и тесты: task-authoring/writing-tests.md
       - Контрольные решения: task-authoring/controls.md
       - Фикстуры: task-authoring/fixtures.md
-      - Нагрузочные профили: performance-profiles.md
+      - Нагрузочные профили: task-authoring/performance.md
       - Проверка пакета: task-authoring/validation.md
       - Пример PRISM-1.1: task-authoring/creating-tasks.md
-  - Журнал изменений: changelog.md
-  - Честные границы: validity.md
-  - Глоссарий: glossary.md
-  - Как участвовать: https://github.com/genlab-1c/prism/blob/main/CONTRIBUTING.md
   - Архитектура:
-      - Устройство проекта: architecture.md
+      - Устройство проекта: architecture/index.md
+      - Настройки: architecture/configuration.md
+      - Среда исполнения: architecture/environments.md
+      - Модели и маршруты: architecture/models.md
+      - Эксперименты: architecture/experiments.md
+      - Формат результатов: architecture/results-format.md
+  - Участие в проекте:
+      - Как помочь: community/contributing.md
+      - Внешние прогоны: community/submissions.md
+      - Исследования: community/research.md
+  - Справочники:
+      - Глоссарий: reference/glossary.md
+      - Переменные окружения: reference/environment-variables.md
+  - Журнал изменений: archive/changelog.md
   - Архитектурные решения:
       - Реестр и правила: adr/README.md
       - Шаблон ADR: adr/template.md

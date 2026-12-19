@@ -57,7 +57,7 @@ uv run prism run --release prism-1.1-1226 --category B --models deepseek-v4-flas
 ## Что видно в данных
 
 Сверяйте `audit.generation_routes`, маршрут пары `task_results[].route` и
-[журнал каждого испытания](../results-format.md). В журнале раздельно записаны
+[журнал каждого испытания](../architecture/results-format.md). В журнале раздельно записаны
 переданный API ID (`requested_model`), имя из ответа (`reported_model`) и
 доступная версия развёртывания (`model_version`). Если сервис не возвращает имя,
 поле остаётся пустым. Это ограничивает выводы о фактической модели.

@@ -42,8 +42,10 @@ def on_page_markdown(markdown, page, config, **kwargs):
     src = page.file.src_uri
     section = src.partition("/")[0]
     versions = config["extra"]["docs_versions"]
-    if section in ("cli", "guides") or src in ("index.md", "getting-started.md"):
+    if section in ("cli", "guides") or src in ("index.md", "introduction/getting-started.md"):
         label = versions["cli"]
+    elif src == "methodology/scoring.md":
+        label = "Исторический выпуск PRISM-1.0"
     elif section == "methodology":
         label = versions["methodology"]
     elif section in ("releases", "adr"):
@@ -62,3 +64,38 @@ def insert_label(markdown, label):
             lines.insert(i + 1, f"\n<small>{label}</small>\n")
             break
     return "".join(lines)
+
+
+# Публичные URL прежней структуры MkDocs.
+REDIRECTS = {
+    "getting-started": "introduction/getting-started",
+    "migration": "introduction/migration",
+    "configuration": "architecture/configuration",
+    "results-format": "architecture/results-format",
+    "how-it-works": "methodology/scoring",
+    "validity": "methodology/validity",
+    "glossary": "reference/glossary",
+    "changelog": "archive/changelog",
+    "leaderboard": "leaderboards",
+    "performance-profiles": "task-authoring/performance",
+}
+
+
+def on_post_build(config, **kwargs):
+    site = Path(config["site_dir"])
+    for old, new in REDIRECTS.items():
+        dest = site / new / "index.html"
+        if not dest.is_file():
+            raise FileNotFoundError(dest)
+        page = site / old / "index.html"
+        page.parent.mkdir(exist_ok=True)
+        url = f"../{new}/"
+        page.write_text(
+            '<!doctype html><html lang="ru"><meta charset="utf-8">'
+            '<title>Страница перемещена</title><meta name="robots" content="noindex">'
+            f'<link rel="canonical" href="{url}">'
+            f'<script>location.replace("{url}"+location.search+location.hash)</script>'
+            f'<meta http-equiv="refresh" content="0;url={url}">'
+            f'<a href="{url}">Перейти к документации</a></html>',
+            encoding="utf-8",
+        )

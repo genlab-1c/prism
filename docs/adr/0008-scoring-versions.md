@@ -55,5 +55,5 @@
 
 ## Ссылки
 
-- [Описание осей и уровней оценки](../how-it-works.md)
+- [Описание осей и уровней оценки](../methodology/scoring.md)
 - Правила в `metrics/smop/atomic/constitution/<версия>.yaml` и `metrics/smop/atomic/l1/<версия>.yaml`.

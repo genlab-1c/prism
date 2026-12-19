@@ -54,7 +54,7 @@
 | BSL Language Server | 0.29.0 · A, B |
 
 Манифест выпуска — `releases/prism-1.0-0626.yaml`.
-[Жизненный цикл](lifecycle.md) · [Другие выпуски](index.md) · [Архитектура](../architecture.md)
+[Жизненный цикл](lifecycle.md) · [Другие выпуски](index.md) · [Архитектура](../architecture/index.md)
 
 ```bash
 uv run prism tasks --release prism-1.0-0626

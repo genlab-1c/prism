@@ -10,7 +10,7 @@ uv run prism usage "$ID"
 uv run prism errors "$ID"
 ```
 
-Пути к файлам описаны в [формате результатов](../results-format.md).
+Пути к файлам описаны в [формате результатов](../architecture/results-format.md).
 В примерах ниже `AUTO_L1` — путь к файлу оценки, `BASELINE` — каталог для сравнения.
 
 ## `prism leaderboard`

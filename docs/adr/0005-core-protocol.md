@@ -58,5 +58,5 @@
 
 ## Ссылки
 
-- [Архитектура харнесса](../architecture.md)
+- [Архитектура харнесса](../architecture/index.md)
 - Настройки Core в `editions/core.yaml` и `releases/prism-1.1-1226.yaml`.

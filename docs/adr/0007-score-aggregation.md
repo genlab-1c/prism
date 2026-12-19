@@ -88,5 +88,5 @@ Q модели равен (5 + 7) / 2 = **6**. Среднее только по 
 
 ## Ссылки
 
-- [Расчёт Q отдельного решения](../how-it-works.md)
+- [Расчёт Q отдельного решения](../methodology/smop.md)
 - Действующие вычисления в `harness/score/quality.py` и `harness/stats/leaderboard.py`.
