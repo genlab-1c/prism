@@ -4,6 +4,7 @@ import { ResearchLibrary } from '../../components/ResearchLibrary.jsx';
 
 const base = import.meta.env.BASE_URL;
 const mods = import.meta.glob('../../content/md/*.md', { eager: true });
+const current = Object.values(mods).find((m) => m.frontmatter.slug === 'cli');
 const docs = Object.values(mods)
   .filter((m) => m.frontmatter.section === 'docs')
   .map((m) => ({ slug: m.frontmatter.slug, title: m.frontmatter.title }));
@@ -18,6 +19,7 @@ const docs = Object.values(mods)
   <main class="doc-main doc-main--wide">
     <article class="prose">
       <h1>Документация проекта</h1>
+      {current && <small>{current.frontmatter.docLabel}</small>}
       <p>Как устроен PRISM, как запустить бенчмарк и читать его результаты. Здесь же собраны независимые исследования по оценке ИИ в 1С и отчёты проекта.</p>
 
       <nav aria-label="Содержание документации">

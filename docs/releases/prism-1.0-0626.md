@@ -8,6 +8,7 @@
 
 | Параметр | Значение |
 |---|---|
+| ID выпуска | `prism-1.0-0626` |
 | Семейство | prism-1 |
 | Статус | Завершён |
 | Категории | A, B |
@@ -53,7 +54,7 @@
 | BSL Language Server | 0.29.0 · A, B |
 
 Манифест выпуска — `releases/prism-1.0-0626.yaml`.
-Связи с профилями описаны в разделе [Архитектура](../architecture.md).
+[Жизненный цикл](lifecycle.md) · [Другие выпуски](index.md) · [Архитектура](../architecture.md)
 
 ```bash
 uv run prism tasks --release prism-1.0-0626
