@@ -49,7 +49,7 @@
 | Образ 1С | `prism-onec:8.5.4.2072` |
 
 Манифест выпуска — `releases/prism-1.1-1226.yaml`.
-[Жизненный цикл](lifecycle.md) · [Другие выпуски](index.md) · [Архитектура](../architecture.md)
+[Жизненный цикл](lifecycle.md) · [Другие выпуски](index.md) · [Архитектура](../architecture/index.md)
 
 ```bash
 uv run prism tasks --release prism-1.1-1226

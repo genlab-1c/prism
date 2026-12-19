@@ -1,6 +1,6 @@
 /* ============================================================
    PRISM web — синхронизация документации из MkDocs.
-   Источник правды — docs/*.md и tasks/README.md (их же рендерит MkDocs).
+   Источник правды — страницы в docs/ и tasks/README.md (их же рендерит MkDocs).
    Здесь копия в src/content/md/ (заигнорена), с правкой MkDocs-синтаксиса
    под Astro: admonitions (!!! / ???) → блок-цитаты, снятие <div>-обёрток
    и генераторных HTML-комментариев. Контент не меняем — только синтаксис.
@@ -16,15 +16,22 @@ const REPO = path.resolve(HERE, '..', '..');
 const OUT = path.join(HERE, '..', 'src', 'content', 'md');
 
 // Какие документы берём в сайт (slug → файл, заголовок, в каком разделе nav).
-// index.md и leaderboard.md не берём: их роль на сайте играет живая главная.
+// Публичные адреса сохраняются при переносе исходных страниц.
 const docs = path.join(REPO, 'docs');
+const overrides = {
+  'introduction/about.md': { slug: 'introduction-about', title: 'О бенчмарке' },
+  'community/research.md': { slug: 'community-research' },
+  'methodology/scoring.md': { slug: 'how-it-works', seoTitle: 'Методика SMOP — как PRISM оценивает код 1С' },
+  'architecture/index.md': { seoTitle: 'Архитектура PRISM — как устроен бенчмарк кода 1С' },
+  'methodology/validity.md': { seoTitle: 'Возможности и ограничения бенчмарка PRISM' },
+  'reference/glossary.md': { seoTitle: 'Глоссарий PRISM — термины бенчмарка и оценки SMOP' },
+  'task-authoring/performance.md': { slug: 'performance-profiles' },
+};
 const PAGES = [
-  { src: path.join(REPO, 'docs', 'how-it-works.md'), slug: 'how-it-works', title: 'Как это работает', seoTitle: 'Методика SMOP — как PRISM оценивает код 1С', section: 'docs' },
-  { src: path.join(REPO, 'docs', 'architecture.md'), slug: 'architecture', title: 'Архитектура', seoTitle: 'Архитектура PRISM — как устроен бенчмарк кода 1С', section: 'docs' },
-  ...['getting-started.md', 'migration.md', 'configuration.md', 'results-format.md',
-    'performance-profiles.md', ...['releases', 'methodology', 'task-authoring', 'cli', 'guides']
+  ...['introduction', 'releases', 'methodology', 'task-authoring', 'cli', 'guides',
+    'architecture', 'community', 'reference']
     .flatMap((dir) => fs.readdirSync(path.join(docs, dir)).filter((name) => name.endsWith('.md')).sort()
-      .map((name) => path.join(dir, name)))].map((name) => {
+      .map((name) => path.join(dir, name))).map((name) => {
     const src = path.join(docs, name);
     const base = path.basename(name, '.md');
     const dir = path.dirname(name);
@@ -33,10 +40,8 @@ const PAGES = [
     if (dir === 'cli' && base !== 'index') slug = 'cli-' + base;
     if (dir === 'guides' && base !== 'troubleshooting') slug = 'guide-' + base;
     const title = fs.readFileSync(src, 'utf8').match(/^# (.+)$/m)?.[1] ?? slug;
-    return { src, slug, title, section: 'docs' };
+    return { src, slug, title, section: 'docs', ...overrides[name.split(path.sep).join('/')] };
   }),
-  { src: path.join(REPO, 'docs', 'validity.md'), slug: 'validity', title: 'Честные границы', seoTitle: 'Возможности и ограничения бенчмарка PRISM', section: 'docs' },
-  { src: path.join(REPO, 'docs', 'glossary.md'), slug: 'glossary', title: 'Глоссарий', seoTitle: 'Глоссарий PRISM — термины бенчмарка и оценки SMOP', section: 'docs' },
   { src: path.join(REPO, 'tasks', 'README.md'), slug: 'tasks', title: 'Банк задач', section: 'tasks' },
 ];
 
@@ -50,6 +55,7 @@ function labelFor(file) {
   const dir = path.basename(path.dirname(file));
   if (dir === 'releases') return '';
   if (dir === 'cli' || dir === 'guides' || path.basename(file) === 'getting-started.md') return cliVersion;
+  if (path.basename(file) === 'scoring.md') return 'Исторический выпуск PRISM-1.0';
   if (dir === 'methodology') {
     return `${bank} · Конституция SMOP ${rules.constitution_version} · Протокол L1 ${rules.protocol_version}`;
   }
@@ -122,17 +128,17 @@ function transform(src, file) {
       continue;
     }
 
-    // ссылки на соседние .md → на маршруты сайта (/docs/<slug>), битые якоря убираем хвост .md
-    out.push(line.replace(/\]\(([\w./-]+?)\.md(#[\w-]+)?\)/g, (_, p, anchor) => {
-      const base = p.split('/').pop();
-      const known = PAGES.find((x) => x.src === path.resolve(path.dirname(file), p + '.md'));
-      if (known) return `](/${known.section === 'tasks' ? 'tasks' : 'docs/' + known.slug}${anchor || ''})`;
-      if (base === 'leaderboard') return '](/)';
-      const relative = path.relative(REPO, path.resolve(path.dirname(file), p + '.md')).split(path.sep).join('/');
-      return `](https://github.com/genlab-1c/prism/blob/main/${relative}${anchor || ''})`;
-    }));
+    out.push(line);
   }
-  return out.join('\n');
+  // Обрабатываем ссылки и внутри примечаний после преобразования в Markdown.
+  return out.join('\n').replace(/\]\(([\w./-]+?)\.md(#[^\s)]+)?\)/g, (_, p, anchor) => {
+    const target = path.resolve(path.dirname(file), p + '.md');
+    const known = PAGES.find((x) => x.src === target);
+    if (known) return `](/${known.section === 'tasks' ? 'tasks' : 'docs/' + known.slug}${anchor || ''})`;
+    if (target === path.join(docs, 'leaderboards', 'index.md')) return '](/)';
+    const relative = path.relative(REPO, target).split(path.sep).join('/');
+    return `](https://github.com/genlab-1c/prism/blob/main/${relative}${anchor || ''})`;
+  });
 }
 
 if (new Set(PAGES.map((page) => page.slug)).size !== PAGES.length) {

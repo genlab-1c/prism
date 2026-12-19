@@ -29,4 +29,4 @@ uv run prism check --release prism-1.1-1226 --tasks P1-1-001 --controls --runner
 
 Для проверки O нужен другой эксперимент. В `profiles/*_baseline.bsl` хранится
 корректный алгоритм с избыточной нагрузкой. Он должен пройти функциональные
-проверки. [Настройка нагрузки](../performance-profiles.md) · [Валидация](validation.md).
+проверки. [Настройка нагрузки](performance.md) · [Валидация](validation.md).

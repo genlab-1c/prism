@@ -124,7 +124,7 @@ def passport(data, params):
 {table(evaluation)}
 
 Манифест выпуска — `releases/{key}.yaml`.
-[Жизненный цикл](lifecycle.md) · [Другие выпуски](index.md) · [Архитектура](../architecture.md)
+[Жизненный цикл](lifecycle.md) · [Другие выпуски](index.md) · [Архитектура](../architecture/index.md)
 
 ```bash
 uv run prism tasks --release {key}

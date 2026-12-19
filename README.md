@@ -145,7 +145,7 @@ PRISM создан, чтобы дать индустрии 1С честный, �
   ставится за проваленную проверку, а не за несостоявшуюся. Сколько осей записи реально
   измерено, показывает охват рядом с общим баллом.
 
-> Методика оценки простым языком — **[Как это работает](docs/how-it-works.md)**.
+> Методика оценки простым языком — **[Как это работает](docs/methodology/index.md)**.
 
 ## Быстрый старт
 
@@ -161,7 +161,7 @@ uv run prism tasks
 uv run prism run --tasks P1-1-001 --mock --score later --dry-run
 ```
 
-[Переход на 2.0.0](docs/migration.md) · [Первый запуск](docs/getting-started.md) · [Команды CLI](docs/cli/index.md) · [Архитектура](docs/architecture.md)
+[Переход на 2.0.0](docs/introduction/migration.md) · [Первый запуск](docs/introduction/getting-started.md) · [Команды CLI](docs/cli/index.md) · [Архитектура](docs/architecture/index.md)
 
 ## Свой прогон: от генерации до авто-оценок
 
@@ -319,7 +319,7 @@ docs/        документация (та, что ты сейчас читае
 опубликованы [отдельно](docs/leaderboards/prism-1.1-1226.md).
 Оценивание L1 автоматизировано, экспертная проверка L2 остаётся в планах.
 
-[Как читать SMOP](docs/methodology/smop.md) · [Границы применимости](docs/validity.md) · [Как подготовить задачу](docs/task-authoring/creating-tasks.md)
+[Как читать SMOP](docs/methodology/smop.md) · [Границы применимости](docs/methodology/validity.md) · [Как подготовить задачу](docs/task-authoring/creating-tasks.md)
 
 ## Участие
 
@@ -335,10 +335,10 @@ docs/        документация (та, что ты сейчас читае
 
 **Начать отсюда [Обзор](docs/index.md)** — что такое PRISM и куда смотреть дальше. Затем:
 
-- [Как это работает](docs/how-it-works.md) — методика SMOP простым языком
+- [Как это работает](docs/methodology/index.md) — методика SMOP простым языком
 - [Как участвовать](CONTRIBUTING.md) — добавить задачу/модель, дисциплина, PR-процесс
-- [Границы и валидность](docs/validity.md) — что умеет и чем подтверждено, что инструмент вправе утверждать, а что нет
-- [Архитектура и поток данных](docs/architecture.md) — устройство и режимы исполнения
+- [Границы и валидность](docs/methodology/validity.md) — что умеет и чем подтверждено, что инструмент вправе утверждать, а что нет
+- [Архитектура и поток данных](docs/architecture/index.md) — устройство и режимы исполнения
 - [CLI `prism`](docs/cli/index.md) — установка и все команды
 
 ## Благодарности

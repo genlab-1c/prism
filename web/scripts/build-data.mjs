@@ -918,7 +918,7 @@ const gens = badgeNum(/badge\/генераций[^-]*-(\d+)/) ?? nodeGens;
 const cases = badgeNum(/badge\/тест--кейсов-(\d+)/) ?? taskInfo.cases;
 
 /* ---- 5d. Журнал изменений витрины (курируемый, человеческий) ----
-   Единственный источник — docs/changelog.md. Питает и ленту «что нового» на лидерборде
+   Единственный источник — docs/archive/changelog.md. Питает и ленту «что нового» на лидерборде
    (верхняя запись), и страницу /changelog. Формат записи:
      ## ГГГГ-ММ-ДД · заголовок          (можно «## ГГГГ-ММ-ДД · v1.10.0 · заголовок»)
      <необязательное пояснение в пару строк>
@@ -937,7 +937,7 @@ const ruDate = (iso) => {
   return { short: `${d} ${mon}`, full: `${d} ${mon} ${m[1]}` };
 };
 function loadChangelog() {
-  const p = path.join(REPO, 'docs', 'changelog.md');
+  const p = path.join(REPO, 'docs', 'archive', 'changelog.md');
   if (!fs.existsSync(p)) return [];
   const lines = fs.readFileSync(p, 'utf8').split('\n');
   const entries = [];
@@ -1048,7 +1048,7 @@ async function loadReleases() {
 const releases = await loadReleases();
 
 /* ---- 5f. RSS-лента журнала (public/feed.xml) ----
-   Те же два потока, что в модалке журнала: записи docs/changelog.md и релизы. У записей
+   Те же два потока, что в модалке журнала: записи docs/archive/changelog.md и релизы. У записей
    журнала нет своей страницы на сайте — ссылка ведёт на лидерборд, где изменение видно;
    guid делаем по дате, он стабилен между сборками. Релиз ведёт на свою страницу GitHub.
    SITE обязан совпадать с `site` в astro.config.mjs. */
