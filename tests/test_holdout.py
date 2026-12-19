@@ -327,7 +327,22 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
         path.write_text(json.dumps(result))
     payload = publish.publish(path, dry_run=True)
     assert payload["models"][0]["all"]["attempts"] == 2
-    assert "hidden" not in json.dumps(payload)
+
+    def check_public_data(data):
+        # Метки есть в тестовом банке и трассе. Проверяем также значения без имён полей.
+        text = json.dumps(data, ensure_ascii=False)
+        for marker in (
+            "private_sample",
+            "private_trace_marker",
+            "fake/provider",
+            "prompt",
+            "response_hash",
+            "context_trace",
+            "api_requests",
+        ):
+            assert marker not in text
+
+    check_public_data(payload)
     with pytest.raises(ValueError, match="freeze"):
         publish.publish(path, dry_run=False)
     assert not (public / "results").exists()
@@ -371,7 +386,7 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
         for row in raw:
             row["route"] = dict(audit["generation_routes"][key])
             for attempt in row["runs"]:
-                attempt["context_trace"] = [dict(kind="model")]
+                attempt["context_trace"] = [dict(kind="model", content="private_trace_marker")]
                 attempt["api_requests"] = [
                     dict(
                         channel="openai_compat",
@@ -457,9 +472,7 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
     assert json.loads(out.read_text()) == payload
     assert payload["sha256"] == digest
     assert payload["integrity"] == audit["integrity"]
-    assert not any(
-        token in out.read_text() for token in ("hidden", "fake/provider", "prompt", "response_hash")
-    )
+    check_public_data(json.loads(out.read_text()))
     assert publish.publish(path, dry_run=False) == payload
     audit["planned_runs"] = {"example": 1}
     source.write_text(json.dumps(dict(**record, experiment_name="demo", task_results=raw)))
@@ -476,6 +489,7 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
     updated = publish.publish(path2, dry_run=False)
     assert [row["model"] for row in updated["models"]] == ["example", "second"]
     assert updated["revision"] != payload["revision"]
+    check_public_data(json.loads(out.read_text()))
     assert "another/provider" not in out.read_text()
 
 

@@ -143,7 +143,8 @@ def test_fixed_prism_10_packages():
 
 
 def test_tasks_category_filter():
-    assert all(t.category == "A" for t in load_tasks(category="A", release="prism-1.0-0626"))
+    a = load_tasks(category="A", release="prism-1.0-0626")
+    assert len(a) == 15 and all(t.category == "A" for t in a)
     b = load_tasks(category="B")
     assert b and all(t.category == "B" for t in b)
 
