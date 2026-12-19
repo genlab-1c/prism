@@ -29,6 +29,7 @@ const breadcrumbs = [
     <DocsSidebar current={slug} />
     <article class="doc-content">
       <Breadcrumbs items={breadcrumbs} />
+      {frontmatter.docLabel && <small>{frontmatter.docLabel}</small>}
       <div class="prose">
         {slug === 'how-it-works' ? <MethodologyArticle><Content /></MethodologyArticle> : <Content />}
       </div>

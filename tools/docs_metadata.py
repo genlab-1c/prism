@@ -1,0 +1,64 @@
+"""Подписи страниц MkDocs по данным рабочей копии. Сборка не требует харнесса."""
+
+import shutil
+import subprocess
+import tomllib
+from pathlib import Path
+
+import yaml
+
+
+def on_config(config):
+    root = Path(config["docs_dir"]).parent
+    version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"][
+        "version"
+    ]
+    releases = root / "releases"
+    key = yaml.safe_load((releases / "config/defaults.yaml").read_text(encoding="utf-8"))[
+        "default_release"
+    ]
+    ev = yaml.safe_load((releases / f"{key}.yaml").read_text(encoding="utf-8"))["evaluation"]
+    config["extra"]["docs_versions"] = {
+        "cli": f"Харнесс PRISM {version} · Основной банк {key}",
+        "methodology": f"{key} · Конституция SMOP {ev['constitution_version']} · Протокол L1 {ev['protocol_version']}",
+    }
+
+
+def last_commit(path):
+    git = shutil.which("git")
+    if not git:
+        return ""
+    log = subprocess.run(  # noqa: S603 — фиксированная команда, путь после --
+        [git, "log", "-1", "--format=%cs", "--", path.name],
+        cwd=path.parent,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return log.stdout.strip() if log.returncode == 0 else ""
+
+
+def on_page_markdown(markdown, page, config, **kwargs):
+    src = page.file.src_uri
+    section = src.partition("/")[0]
+    versions = config["extra"]["docs_versions"]
+    if section in ("cli", "guides") or src in ("index.md", "getting-started.md"):
+        label = versions["cli"]
+    elif section == "methodology":
+        label = versions["methodology"]
+    elif section in ("releases", "adr"):
+        return markdown
+    elif date := last_commit(Path(page.file.abs_src_path)):
+        label = f"Последний коммит страницы · {date}"
+    else:
+        return markdown
+    return insert_label(markdown, label)
+
+
+def insert_label(markdown, label):
+    lines = markdown.splitlines(keepends=True)
+    for i, line in enumerate(lines):
+        if line.startswith("# "):
+            lines.insert(i + 1, f"\n<small>{label}</small>\n")
+            break
+    return "".join(lines)

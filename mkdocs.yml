@@ -11,6 +11,9 @@ exclude_docs: |
   audit-2026-09.md
   yaxunit-migration.md
 
+hooks:
+  - tools/docs_metadata.py
+
 plugins:
   - search                # встроенный поиск (по умолчанию активен; при явном plugins его надо указать)
   - social                # авто-генерация og:image-карточек для соцсетей и SEO (требует mkdocs-material[imaging])
@@ -51,20 +54,60 @@ markdown_extensions:
 
 nav:
   - Обзор: index.md
-  - Формат результатов: results-format.md
+  - Первый запуск: getting-started.md
+  - Работа с экспериментами:
+      - Переход на 2.0.0: migration.md
+      - Настройки: configuration.md
+      - Формат результатов: results-format.md
+  - CLI:
+      - Обзор: cli/index.md
+      - Шпаргалка: cli/cheatsheet.md
+      - Справочник: cli/reference.md
+      - Автоматизация: cli/automation.md
+  - Практические руководства:
+      - Установка: guides/installation.md
+      - Выбор выпуска: guides/releases.md
+      - Первый эксперимент: guides/first-experiment.md
+      - Генерация: guides/generation.md
+      - Оценка и проверка: guides/evaluation.md
+      - Разбор результатов: guides/results.md
+      - Диагностика и восстановление: guides/troubleshooting.md
+      - Публикация: guides/publication.md
+
+  - Банк и выпуски:
+      - Обзор: releases/index.md
+      - Жизненный цикл: releases/lifecycle.md
+      - Создание выпуска: releases/creating-release.md
+      - Закрытые задачи и ротация: releases/holdout.md
+      - Паспорт PRISM-1.0: releases/prism-1.0-0626.md
+      - Паспорт PRISM-1.1: releases/prism-1.1-1226.md
   - Лидерборды:
       - Выпуски: leaderboard.md
       - PRISM-1.0: leaderboards/prism-1.0-0626.md
       - PRISM-1.1: leaderboards/prism-1.1-1226.md
-  - Как это работает: how-it-works.md
+  - Методология:
+      - Как читать баллы SMOP: methodology/smop.md
+      - Как это работает: how-it-works.md
+      - Условия генерации: methodology/generation.md
+      - Поиск метаданных: methodology/context.md
+      - Профиль инференса: methodology/inference.md
+      - Воспроизводимость: methodology/reproducibility.md
+  - Авторам задач:
+      - С чего начать: task-authoring/index.md
+      - Состав пакета: task-authoring/task-package.md
+      - Условие: task-authoring/writing-prompts.md
+      - Эталон и тесты: task-authoring/writing-tests.md
+      - Контрольные решения: task-authoring/controls.md
+      - Фикстуры: task-authoring/fixtures.md
+      - Нагрузочные профили: performance-profiles.md
+      - Проверка пакета: task-authoring/validation.md
+      - Пример PRISM-1.1: task-authoring/creating-tasks.md
+  - Журнал изменений: changelog.md
   - Честные границы: validity.md
-  - Как запустить: cli.md
-  - Профиль инференса: methodology/inference.md
   - Глоссарий: glossary.md
   - Как участвовать: https://github.com/genlab-1c/prism/blob/main/CONTRIBUTING.md
-  - Архитектура: architecture.md
-  - Паспорт PRISM-1.0: releases/prism-1.0-0626.md
-  - Паспорт PRISM-1.1: releases/prism-1.1-1226.md
+  - Архитектура:
+      - Устройство проекта: architecture.md
   - Архитектурные решения:
       - Реестр и правила: adr/README.md
       - Шаблон ADR: adr/template.md

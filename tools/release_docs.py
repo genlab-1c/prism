@@ -18,6 +18,7 @@ def passport(data, params):
     closed = private.get("count", 0)
     status = {"draft": "Подготовка", "open": "Приём результатов", "fixed": "Завершён"}
     rows = [
+        ("ID выпуска", f"`{key}`"),
         ("Семейство", data["family"]),
         ("Статус", status[data["status"]]),
         ("Категории", ", ".join(sorted(ev["environments"]))),
@@ -123,7 +124,7 @@ def passport(data, params):
 {table(evaluation)}
 
 Манифест выпуска — `releases/{key}.yaml`.
-Связи с профилями описаны в разделе [Архитектура](../architecture.md).
+[Жизненный цикл](lifecycle.md) · [Другие выпуски](index.md) · [Архитектура](../architecture.md)
 
 ```bash
 uv run prism tasks --release {key}
