@@ -62,6 +62,13 @@ export default defineConfig({
   // строку целиком через TextEncoder.encode, ошибки там нет; Astro сам переключается на
   // renderToReadableStream, который в ней есть. Убрать после перехода на React 19.
   vite: {
+    // При генерации типов Astro закрывает временный Vite до завершения предсборки React.
+    plugins: [{
+      name: "prism-astro-sync",
+      config(config) {
+        if (config.optimizeDeps?.noDiscovery) config.optimizeDeps.include = [];
+      },
+    }],
     resolve: { alias: [{ find: /^react-dom\/server$/, replacement: fileURLToPath(new URL('./src/lib/react-dom-server.mjs', import.meta.url)) }] },
   },
 });
