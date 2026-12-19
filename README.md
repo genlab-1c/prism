@@ -323,9 +323,9 @@ docs/        документация (та, что ты сейчас читае
 
 ## Участие
 
-Самый ценный вклад — **новые задачи**: чем шире и разнообразнее банк, тем точнее рейтинг.
-Можно также добавить **модель** в лидерборд или прислать свой готовый прогон (`prism submit`).
-Пошагово, с примерами — в [`CONTRIBUTING.md`](CONTRIBUTING.md).
+[Предложите задачу](https://github.com/genlab-1c/prism/issues/new?template=task-proposal.yml),
+[оспорьте оценку](https://github.com/genlab-1c/prism/issues/new?template=scoring-dispute.yml)
+или поделитесь результатами исследования. [Все способы участия](CONTRIBUTING.md).
 
 ## Документация
 

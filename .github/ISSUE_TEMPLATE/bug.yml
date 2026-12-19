@@ -1,0 +1,65 @@
+name: Сообщить об ошибке
+description: Ошибка CLI, установки, исполнения, документации или витрины.
+title: "[Ошибка] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Для несогласия с баллом [оспорьте оценку](https://github.com/genlab-1c/prism/issues/new?template=scoring-dispute.yml).
+        Удалите ключи, токены, личные данные и внутренние адреса. Не публикуйте данные holdout и журналы смешанных запусков.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как воспроизвести ошибку
+      description: Укажите команду запуска и шаги по порядку. Для сайта приложите публичную ссылку.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Что произошло
+      description: На каком шаге возник сбой? Приведите короткий текст ошибки или код возврата.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что вы ожидали
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия PRISM или коммит
+      description: Выполните uv run prism --version. Для сайта можно указать дату наблюдения.
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Выпуск банка и ID открытой задачи
+      placeholder: prism-1.1-1226, P1-1-001
+  - type: input
+    id: os
+    attributes:
+      label: Операционная система
+      placeholder: Ubuntu 24.04, x86_64
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Версия Python
+      description: Для CLI укажите версию из uv run python --version.
+  - type: input
+    id: image
+    attributes:
+      label: Режим исполнения, Docker и образ 1С
+      placeholder: docker, prism-onec:8.5.4.2072
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Диагностика без секретов
+      description: Только относящиеся к сбою строки из prism doctor или журнала открытого прогона. Не прикладывайте .env.
+      render: text
