@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://github.com/genlab-1c/prism/actions/workflows/ci.yml"><img src="https://github.com/genlab-1c/prism/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/лицензия-MIT-green" alt="лицензия MIT"></a>
-  <img src="https://img.shields.io/badge/версия-1.10.0-success" alt="версия 1.10.0">
+  <img src="https://img.shields.io/badge/версия-2.0.0-success" alt="версия 2.0.0">
   <a href="https://prism.genlab-1c.ru"><img src="https://img.shields.io/badge/сайт-prism.genlab--1c.ru-22d3ee" alt="сайт"></a>
   <a href="https://huggingface.co/datasets/genlab-1c/prism-smop"><img src="https://img.shields.io/badge/датасет-prism--smop-ff9d00?logo=huggingface&logoColor=white" alt="датасет PRISM-SMOP на HuggingFace"></a>
 </p>
@@ -427,7 +427,7 @@ PRISM вырос из научно-исследовательской работ
 метаданные лежат в [`CITATION.cff`](CITATION.cff) (GitHub покажет кнопку
 «Cite this repository»).
 
-> Андреев Данила. PRISM — исполняемый бенчмарк кодогенерации 1С (методика SMOP). Версия 1.10.0. 2026.
+> Андреев Данила. PRISM — исполняемый бенчмарк кодогенерации 1С (методика SMOP). Версия 2.0.0. 2026.
 > https://github.com/genlab-1c/prism
 
 **Датасет прогона** с оценками SMOP и SFT-подвыборкой доступен на Hugging Face.
