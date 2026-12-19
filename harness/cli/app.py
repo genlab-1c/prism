@@ -86,7 +86,7 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=(
             "Быстрый старт без API и Docker\n"
             "  prism releases\n"
-            "  prism run --category A --tasks A1 --mock --score later --dry-run\n"
+            "  prism run --tasks P1-1-001 --mock --score later --dry-run\n"
             "  Замените --dry-run на --yes для записи пробного эксперимента.\n\n"
             "Справка по команде    prism <команда> --help\n"
             "Для автоматизации     prism status --json   ·   prism logs ID --follow --json"
@@ -105,10 +105,10 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Примеры:\n"
-            "  prism generate --category A --mock           записать ответы из эталонов\n"
-            "  prism generate --category A --dry-run        смета стоимости без сети\n"
-            "  prism generate --category A --models KEY --yes  запросы к API\n"
-            "  prism generate --category B --tasks B1 B2 --models KEY --max-cost 5 --yes"
+            "  prism generate --tasks P1-1-001 --mock           записать ответы из эталонов\n"
+            "  prism generate --tasks P1-1-001 --models KEY --dry-run        смета стоимости без сети\n"
+            "  prism generate --tasks P1-1-001 --models KEY --yes  запросы к API\n"
+            "  prism generate --tasks P1-1-001 P1-1-002 --models KEY --max-cost 5 --yes"
         ),
     )
     ge.add_argument("--category", choices=["A", "B"], help="категория задач")
@@ -239,7 +239,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  prism score --full                   + построчные детали S·M·O·P·Q\n"
             "  prism score --models ygpt5_lite ygpt51_pro\n"
             "                                       оценить только эти модели, дозаписать в auto_l1\n"
-            "  prism score --tasks B16 B17 B18 B19 B20\n"
+            "  prism score --tasks P1-1-001 P1-1-002\n"
             "                                       оценить только эти задачи на всех моделях\n"
             "  prism score --runner docker          ось M в песочнице Docker"
         ),
@@ -268,7 +268,7 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="+",
         default=None,
         metavar="ID",
-        help="оценить только эти задачи (напр. --tasks B16 B17) с дозаписью в auto_l1; "
+        help="оценить только эти задачи (напр. --tasks P1-1-001 P1-1-002) с дозаписью в auto_l1; "
         "прочие задачи не пересчитываются. Комбинируется с --models",
     )
     sc.add_argument(
@@ -305,8 +305,8 @@ def build_parser() -> argparse.ArgumentParser:
             "Примеры:\n"
             "  prism check                  полная проверка (гейт перед коммитом)\n"
             "  prism check --static         проверить пакеты без исполнения кода\n"
-            "  prism check --tasks B15       быстро: эталон только задачи B15\n"
-            "  prism check --category A     эталоны только категории A"
+            "  prism check --tasks P1-1-001       быстро: эталон только задачи P1-1-001\n"
+            "  prism check --release prism-1.0-0626 --category A     эталоны только категории A"
         ),
     )
     mode = ch.add_mutually_exclusive_group()
@@ -328,7 +328,7 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="+",
         default=None,
         metavar="ID",
-        help="выбрать задачи для проверки (например, --tasks B15)",
+        help="выбрать задачи для проверки (например, --tasks P1-1-001)",
     )
     ch.add_argument(
         "--category",
@@ -345,8 +345,8 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Примеры:\n"
-            '  prism artifacts B12 "Qwen3.8 27b"          вывести логи в терминал\n'
-            '  prism artifacts B19 "Claude Opus 5" --run 1 --out /tmp/raw   сохранить файлами'
+            '  prism artifacts --release prism-1.0-0626 B12 "Qwen3.8 27b"          вывести логи в терминал\n'
+            '  prism artifacts --release prism-1.0-0626 B19 "Claude Opus 5" --run 1 --out /tmp/raw   сохранить файлами'
         ),
     )
     ar.add_argument("task", nargs="?", help="id задачи, напр. B12")

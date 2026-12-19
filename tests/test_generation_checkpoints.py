@@ -10,9 +10,9 @@ from harness.generate.runner.mock import build_mock_runner
 
 @pytest.fixture
 def saved(tmp_path):
-    runner = build_mock_runner("stub", verbose=False)
+    runner = build_mock_runner("stub", release="prism-1.0-0626", verbose=False)
     runner.results_dir = tmp_path
-    experiment = runner.run_experiment("A", task_ids=["A1"])
+    experiment = runner.run_experiment("A", release="prism-1.0-0626", task_ids=["A1"])
     files = Checkpoints(tmp_path, experiment.experiment_name)
     return runner, files, next(files.parts.glob("*.json"))
 
@@ -37,7 +37,7 @@ def test_resume_rejects_bad_part_before_generation(saved, damage):
     damaged = path.read_bytes()
     runner.adapter_factory = lambda *_: pytest.fail("Повторный вызов модели")
     with pytest.raises(ValueError, match=path.name):
-        runner.run_experiment("A", task_ids=["A1"], resume=files.name)
+        runner.run_experiment("A", release="prism-1.0-0626", task_ids=["A1"], resume=files.name)
     assert files.summary.read_bytes() == original and path.read_bytes() == damaged
 
 
@@ -60,7 +60,9 @@ def test_unanswered_legacy_part_can_be_resumed(saved):
     files.summary.write_text(json.dumps(summary))
     assert not files.load_part("A1", "mock").runs[0].success
     assert files.load_part("A2", "mock") is None
-    experiment = runner.run_experiment("A", task_ids=["A1"], resume=files.name)
+    experiment = runner.run_experiment(
+        "A", release="prism-1.0-0626", task_ids=["A1"], resume=files.name
+    )
     assert experiment.task_results[0].runs[0].completed
 
 
@@ -137,12 +139,12 @@ def test_same_second_experiments_have_separate_storage(tmp_path, monkeypatch):
             return cls(2026, 1, 1, tzinfo=tz)
 
     monkeypatch.setattr(engine, "datetime", FixedClock)
-    runner = build_mock_runner("stub", verbose=False)
+    runner = build_mock_runner("stub", release="prism-1.0-0626", verbose=False)
     runner.results_dir = tmp_path
-    first = runner.run_experiment("A", task_ids=["A1"])
+    first = runner.run_experiment("A", release="prism-1.0-0626", task_ids=["A1"])
     files = Checkpoints(tmp_path, first.experiment_name)
     original = files.summary.read_bytes()
-    second = runner.run_experiment("A", task_ids=["A2"])
+    second = runner.run_experiment("A", release="prism-1.0-0626", task_ids=["A2"])
     assert second.experiment_name > first.experiment_name
     assert files.summary.read_bytes() == original
     assert files.load_part("A2", "mock") is None
@@ -155,7 +157,7 @@ def test_resume_does_not_repurchase_missing_part(saved):
     path.unlink()
     runner.adapter_factory = lambda *_: pytest.fail("Повторная генерация")
     with pytest.raises(ValueError, match="сохранённые попытки"):
-        runner.run_experiment("A", task_ids=["A1"], resume=files.name)
+        runner.run_experiment("A", release="prism-1.0-0626", task_ids=["A1"], resume=files.name)
     assert files.summary.read_bytes() == original
 
 
@@ -170,12 +172,12 @@ def test_resume_does_not_repurchase_missing_part(saved):
     ],
 )
 def test_estimate_and_run_reject_same_invalid_plan(tmp_path, options):
-    runner = build_mock_runner("stub", verbose=False)
+    runner = build_mock_runner("stub", release="prism-1.0-0626", verbose=False)
     runner.results_dir = tmp_path
     runner.adapter_factory = lambda *_: pytest.fail("Запрос модели")
     for action in (runner.estimate, runner.run_experiment):
         with pytest.raises(ValueError):
-            action("A", **options)
+            action("A", release="prism-1.0-0626", **options)
     assert not list(tmp_path.iterdir())
 
 
@@ -192,7 +194,7 @@ def test_saved_answer_cannot_be_replaced_or_lost(saved, operation, response):
     runner.adapter_factory = lambda *_: pytest.fail("Повторная генерация")
     with pytest.raises(ValueError, match="сохранённый ответ"):
         if operation == "resume":
-            runner.run_experiment("A", task_ids=["A1"], resume=files.name)
+            runner.run_experiment("A", release="prism-1.0-0626", task_ids=["A1"], resume=files.name)
         else:
             runner.rebuild_from_parts(files.name)
     assert files.summary.read_bytes() == original

@@ -38,6 +38,8 @@ def test_cycle(isolated, monkeypatch, capsys, mode):
     monkeypatch.setattr(orchestrate, "score_candidate", candidate)
     args = [
         "run",
+        "--release",
+        "prism-1.0-0626",
         "--category",
         "A",
         "--mock",
@@ -86,6 +88,8 @@ def test_stop_resume(isolated, monkeypatch, capsys):
         capsys,
         "run",
         "--mock",
+        "--release",
+        "prism-1.0-0626",
         "--category",
         "A",
         "--tasks",

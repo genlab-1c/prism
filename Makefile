@@ -67,7 +67,7 @@ images-list:  ## локальные образы PRISM, их теги и ID
 onec-guide:  ## как собрать образ учебной 1С для своего выпуска
 	@echo 'Скачайте учебную 1С для Linux x64 с https://developer.1c.ru'
 	@echo 'Положите один .run или .tar.gz в tools/1ce-training/<полная версия>/ либо задайте DIST.'
-	@echo 'make image-onec RELEASE=prism-1.0-0626'
+	@echo 'make image-onec RELEASE=prism-1.1-1226'
 	@echo 'make image-onec VERSION=8.3.27.1508 DIST=/путь/к/архиву.tar.gz'
 	@echo 'Без параметров используется выпуск по умолчанию. Существующий тег не перезаписывается.'
 	@echo 'Дистрибутив и образ остаются локальными. Проверка образов — make images-list.'

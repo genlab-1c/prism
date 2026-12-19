@@ -37,7 +37,9 @@ def test_route_logs_empty_retry_and_resume(tmp_path):
         sleep=lambda _: None,
         adapter_factory=lambda *_: OpenAICompatAdapter("https://example.test", "secret", stub),
     )
-    args = dict(category="A", model_keys=["ergo_10_or"], task_ids=["A1"], runs=1)
+    args = dict(
+        category="A", release="prism-1.0-0626", model_keys=["ergo_10_or"], task_ids=["A1"], runs=1
+    )
     exp = runner.run_experiment(**args)
     assert len(exp.task_results) == 1
     runner.run_experiment(**args, resume=exp.experiment_name)

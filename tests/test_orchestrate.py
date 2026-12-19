@@ -182,7 +182,7 @@ def test_newest_experiments_covers_both_categories(tmp_path, monkeypatch):
     _touch(res / "experiment_A_20260101_000000.json")
     _touch(res / "experiment_A_20260102_000000.json")  # свежее по имени
     _touch(res / "experiment_B_20260101_000000.json")
-    found = orchestrate.newest_experiments()
+    found = orchestrate.newest_experiments(release="prism-1.0-0626")
     assert set(found) == {"A", "B"}  # B больше не выпадает
     assert found["A"].name == "experiment_A_20260102_000000.json"  # свежайший A
 
@@ -193,14 +193,17 @@ def test_newest_autos_one_per_category(tmp_path, monkeypatch):
     _touch(auto / "experiment_A_20260101_000000_auto_l1.json", mtime=1000)
     _touch(auto / "experiment_A_20260102_000000_auto_l1.json", mtime=2000)  # новее по mtime
     _touch(auto / "experiment_B_20260101_000000_auto_l1.json", mtime=1500)
-    autos = orchestrate.newest_autos()
+    autos = orchestrate.newest_autos(release="prism-1.0-0626")
     names = sorted(p.name for p in autos)
     assert names == [
         "experiment_A_20260102_000000_auto_l1.json",
         "experiment_B_20260101_000000_auto_l1.json",
     ]
     # category-фильтр newest_auto берёт только свою категорию
-    assert orchestrate.newest_auto("B").name == "experiment_B_20260101_000000_auto_l1.json"
+    assert (
+        orchestrate.newest_auto("B", release="prism-1.0-0626").name
+        == "experiment_B_20260101_000000_auto_l1.json"
+    )
 
 
 # ── частичный пересчёт: фильтр по ИМЕНИ модели, не по id ─────────────────────
@@ -415,7 +418,7 @@ def test_single_experiment_uses_same_release_as_batch(tmp_path, monkeypatch):
     _touch(old)
     _touch(new)
     new.write_text(json.dumps(dict(json.loads(new.read_text()), release="other")))
-    assert orchestrate.newest_experiment("B") == old
+    assert orchestrate.newest_experiment("B", release="prism-1.0-0626") == old
     assert orchestrate.newest_experiment("B", "other") == new
     assert orchestrate.newest_experiments("other") == {"B": new}
     with pytest.raises(SystemExit):

@@ -95,7 +95,7 @@ def test_static_failure_stops_execution(tmp_path, monkeypatch):
 def test_static_cli_selection(capsys):
     from harness import cli
 
-    assert cli.main(["check", "--static", "--task", "B15"]) == 0
+    assert cli.main(["check", "--release", "prism-1.0-0626", "--static", "--task", "B15"]) == 0
     text = capsys.readouterr().out
     assert "B15" in text and "B16" not in text
     assert cli.main(["check", "--static", "--task", "unknown"]) == 1

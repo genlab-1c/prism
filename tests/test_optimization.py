@@ -261,5 +261,5 @@ def test_unknown_counter_rejected_before_measurement(proto, monkeypatch, tmp_pat
     monkeypatch.setattr(platform, "measure_db_ops", lambda *args: pytest.fail("unexpected run"))
     with pytest.raises(ValueError, match="perf.count"):
         platform.score_o_b_exec(
-            "", tmp_path, {"sizes": [4, 8], "count": "row"}, proto, tmp_path, []
+            "", tmp_path, {"sizes": [4, 8, 16], "count": "row"}, proto, tmp_path, []
         )

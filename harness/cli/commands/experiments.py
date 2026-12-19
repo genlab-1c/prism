@@ -25,7 +25,7 @@ def install(sub, ge):
         add_help=False,
         help="эксперимент от генерации до оценки",
         description="Генерация и оценка SMOP. Укажите --models и --yes для запросов к API.",
-        epilog="Без API и Docker: prism run --category A --tasks A1 --mock --score later --yes. Для предварительного просмотра замените --yes на --dry-run.",
+        epilog="Без API и Docker: prism run --tasks P1-1-001 --mock --score later --yes. Для предварительного просмотра замените --yes на --dry-run.",
     )
     run.add_argument(
         "--score",
