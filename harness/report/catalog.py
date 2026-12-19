@@ -5,7 +5,7 @@
 руками не правится — источник правды остаётся в task.yaml (правило репо: данные
 не живут в прозе, проза собирается из данных).
 
-  prism tasks      — пересобрать банк
+  prism docs --catalog      — пересобрать банк
   prism check      — гейтит свежесть (банк не должен отставать от task.yaml)
 """
 
@@ -47,9 +47,9 @@ def render(root: Path = PRISM) -> str:
     b = [t for t in tasks if t.category == "B"]
 
     out: list[str] = []
-    out.append("<!-- СГЕНЕРИРОВАНО `prism tasks` — НЕ ПРАВИТЬ РУКАМИ.")
+    out.append("<!-- СГЕНЕРИРОВАНО `prism docs --catalog` — НЕ ПРАВИТЬ РУКАМИ.")
     out.append(f"     Источник правды — releases/{legacy}.yaml и task.yaml.")
-    out.append("     Пересобрать: prism tasks (свежесть гейтит prism check). -->")
+    out.append("     Пересобрать: prism docs --catalog (свежесть гейтит prism check). -->")
     out.append("")
     out.append("# Банк задач PRISM")
     out.append("")
@@ -64,7 +64,9 @@ def render(root: Path = PRISM) -> str:
     out.append("")
     out.append(f"Всего **{len(tasks)}**: категория A — {len(a)}, категория B — {len(b)}.")
     out.append("")
-    out.append("> _Файл собран из `task.yaml` командой `prism tasks` — не правьте вручную._")
+    out.append(
+        "> _Файл собран из `task.yaml` командой `prism docs --catalog` — не правьте вручную._"
+    )
     out.append("")
 
     out.append(f"## Категория A — алгоритмика на чистом BSL ({len(a)})")
