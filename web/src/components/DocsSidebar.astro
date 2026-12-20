@@ -19,7 +19,6 @@ const base = import.meta.env.BASE_URL;
           {links.map(page => <a href={page.href} aria-current={page.slug === current ? 'page' : undefined}>{page.label}</a>)}
         </details>
       )}
-      <a href={base + 'about/'} aria-current={current === 'about' ? 'page' : undefined}>О проекте</a>
       <a href={base + 'research/'} aria-current={current === 'research' ? 'page' : undefined}>Библиотека исследований</a>
     </nav>
   </details>
