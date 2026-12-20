@@ -175,3 +175,17 @@ def test_summary_ranks_by_attempt_q_not_solved_share(tmp_path, monkeypatch):
     for name, rank in ranks.items():
         assert f"| {rank} | {name}" in summary.replace("**", "")
     assert "50%" in summary and "_не измерялось_" in summary
+
+
+def test_archive_web_paths():
+    from harness import PRISM
+    from harness.experiments import registry
+    from harness.report.web import legacy_tables
+
+    root = PRISM / "results"
+    legacy = "prism-1.0-0626"
+    tables = legacy_tables(root / "auto", legacy)
+    for category in "AB":
+        source = root / tables[category]["generation"]
+        assert source.parent == root / "archive" / legacy
+        assert registry.read(source)["experiment_name"] == tables[category]["exp"]

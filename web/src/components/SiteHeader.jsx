@@ -53,12 +53,33 @@ function StarButton({ repo }) {
   // счётчик тянем с GitHub API на клиенте (near real-time); build-значение — стартовое/фолбэк
   const [stars, setStars] = React.useState(repo?.stars ?? null);
   React.useEffect(() => {
-    let alive = true;
-    fetch(`https://api.github.com/repos/${slug}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (alive && d && typeof d.stargazers_count === 'number') setStars(d.stargazers_count); })
-      .catch(() => {});
-    return () => { alive = false; };
+    const key = `prism:stars:${slug}`;
+    const ttl = 15 * 60 * 1000;
+    let lastKnown = null;
+    try {
+      const cached = JSON.parse(localStorage.getItem(key));
+      if (Number.isSafeInteger(cached?.count) && cached.count >= 0) {
+        lastKnown = cached.count;
+        setStars(lastKnown);
+      }
+      if (cached?.until > Date.now()) return;
+    } catch { /* Хранилище браузера может быть отключено. */ }
+    const controller = new AbortController();
+    const cache = count => {
+      try { localStorage.setItem(key, JSON.stringify({ count, until: Date.now() + ttl })); }
+      catch { /* Бейдж работает и без хранилища. */ }
+    };
+    fetch(`https://api.github.com/repos/${slug}`, { signal: controller.signal })
+      .then(async r => {
+        if (!r.ok) return cache(lastKnown);
+        const count = (await r.json()).stargazers_count;
+        if (!controller.signal.aborted && Number.isSafeInteger(count) && count >= 0) {
+          setStars(count);
+          cache(count);
+        }
+      })
+      .catch(() => { if (!controller.signal.aborted) cache(lastKnown); });
+    return () => controller.abort();
   }, [slug]);
   return (
     <a href={url} target="_blank" rel="noreferrer" className="gh-button"
@@ -81,7 +102,19 @@ function StarButton({ repo }) {
   );
 }
 
-export default function SiteHeader({ active = 'leaderboard', version = '', repo = null }) {
+export default function SiteHeader({ active = 'leaderboard', version = '', repo = null, defaultBank }) {
+  const [bank11, setBank11] = React.useState(defaultBank === '1.1');
+  React.useEffect(() => {
+    const sync = () => {
+      const bank = new URLSearchParams(location.search).get('bank');
+      setBank11(['1.1', 'prism-1.1-1226'].includes(bank) ||
+        (defaultBank === '1.1' && !['1.0', 'prism-1.0-0626'].includes(bank)));
+    };
+    sync();
+    window.addEventListener('popstate', sync);
+    window.addEventListener('prism-bankchange', sync);
+    return () => { window.removeEventListener('popstate', sync); window.removeEventListener('prism-bankchange', sync); };
+  }, [defaultBank]);
   const [theme, setTheme] = React.useState(
     () => (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme')) || 'dark',
   );
@@ -112,7 +145,7 @@ export default function SiteHeader({ active = 'leaderboard', version = '', repo 
           </a>
         </div>
         <nav className="nav-bar site-header-nav">
-          {NAV.map((n) => <NavLink key={n.key} label={n.label} href={n.href} active={active === n.key} />)}
+          {NAV.map((n) => <NavLink key={n.key} label={n.label} href={(n.key === 'leaderboard' || n.key === 'tasks') ? `${n.href}?bank=${bank11 ? '1.1' : '1.0'}` : n.href} active={active === n.key} />)}
         </nav>
         <div className="site-header-right">
           <span className="hide-mobile" style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink-400)' }}>v{version || '—'}</span>

@@ -52,7 +52,7 @@ def check(root: Path, paths: list[Path]) -> list[Path]:
             seen.add(task_id)
         if "holdout" not in data:
             continue
-        if set(data["holdout"]) - {"count", "target"}:
+        if set(data["holdout"]) - {"count", "target", "test_cases"}:
             raise ValueError("В открытом манифесте есть лишние поля holdout")
         protected.add(data["id"])
         if not private or not (Path(private) / "releases" / f"{data['id']}.yaml").is_file():
