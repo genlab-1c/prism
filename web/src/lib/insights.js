@@ -37,7 +37,9 @@ function weakestTag(catData, labels) {
 }
 
 // курс для отображения: цены в данных в USD, на сайте показываем рубли (как в pricing.yaml ~85)
-export const RUB_PER_USD = 85;
+import currency from '../../../generation/currency.json' with { type: 'json' };
+export const RUB_PER_USD = currency.rub_per_usd;
+export const formatCost = usd => Number.isFinite(usd) ? (usd * RUB_PER_USD).toFixed(4) + ' ₽' : '—';
 const fmtMult = (x) => (x >= 10 ? `${Math.round(x)}×` : `${x.toFixed(1).replace(/\.0$/, '')}×`);
 export const fmtRub = (usd) => {
   if (usd == null) return '—';
@@ -133,51 +135,6 @@ export function buildInsights(model, models, tagLabels = {}) {
     avgTime: model.econ?.avgTime ?? null, slowest,
     bScores: model.B, aScores: model.A,
   };
-}
-
-const catName = (c) => (c === 'B' ? 'платформа 1С (запросы, регистры, метаданные)' : 'алгоритмика');
-const list = (arr) => (arr.length === 1 ? arr[0] : `${arr.slice(0, -1).join(', ')} и ${arr[arr.length - 1]}`);
-
-/* Готовый текст поста — тот самый формат «прогнал X → топ-N». Plain-язык.
-   opts: { version, url } — провенанс (версия бенчмарка + канонический адрес + авторство). */
-export function narrativeText(ins, opts = {}) {
-  const L = [];
-  L.push(`прогнал ${ins.name}`);
-  const topN = ins.rankOverall <= 3 ? `вошёл в топ-${ins.rankOverall === 1 ? '1' : ins.rankOverall} общего зачёта` : `${ins.rankOverall}-е место из ${ins.total} в общем зачёте`;
-  let line = topN + '.';
-  if (ins.beats.length) line += ` обходит ${list(ins.beats)}`;
-  if (ins.losesTo.length) line += `${ins.beats.length ? ', ' : ' '}уступает ${list(ins.losesTo)}`;
-  L.push(line + '.');
-
-  if (ins.strongCat) {
-    const lead = ins.strongQ >= 7 ? 'особенно силён на категории' : 'из двух категорий лучше даётся';
-    let s = `${lead} ${ins.strongCat} — ${catName(ins.strongCat)}, Q ${ins.strongQ?.toFixed(2)}`;
-    if (ins.strongS === 10) s += ', при идеальном синтаксисе (S 10)';
-    L.push(s + '.');
-  }
-  if (ins.weakSpot) {
-    let w = `слабее в категории ${ins.weakCat} — проседает ${ins.weakSpot.label} (${ins.weakSpot.axis} ${ins.weakSpot.value})`;
-    if (ins.weakTag) w += `, особенно «${ins.weakTag.label}»`;
-    L.push(w + '.');
-  }
-
-  if (ins.genCost != null) {
-    let c = `${ins.genCostFmt} за одну генерацию`;
-    if (ins.cheaperThan.length) c += ` — ${list(ins.cheaperThan.map((x) => `в ${x.mult} дешевле ${x.name}`))}`;
-    L.push(c + '.');
-    if (ins.cheaperThanAllAbove) L.push('дешевле всех, кто выше по рейтингу — а всё, что дешевле, уступает в качестве.');
-  }
-
-  if (ins.economical) L.push(`экономный на токенах — ${(ins.tokensOut / 1000).toFixed(0)}k на выходе, отвечает по делу.`);
-  if (ins.slowest && ins.avgTime != null) L.push(`минус — скорость: ${ins.avgTime}с на задачу, самый медленный в группе.`);
-
-  // провенанс: версия + канонический адрес + авторство — чтобы пост был атрибутирован
-  L.push('');
-  L.push('— PRISM · исполняемый бенчмарк кода 1С (методика SMOP)');
-  L.push(`оценка L1 (машина)${opts.version ? ` · бенчмарк v${opts.version}` : ''}`);
-  if (opts.url) L.push(opts.url);
-  L.push('источник и методика: github.com/genlab-1c/prism · © genlab-1c');
-  return L.join('\n');
 }
 
 /* Однострочная сводка для OG-описания и мета-тегов. */

@@ -4,7 +4,7 @@
 import React from 'react';
 import { Badge } from '../core/Badge.jsx';
 import { VendorLogo } from '../prism/VendorLogo.jsx';
-import { METRICS, paretoSet } from './Quadrant.jsx';
+import { METRICS, paretoSet } from '../../lib/economy.js';
 import { TableExport, EconomyTableSvg } from '../prism/LeaderChart.jsx';
 import { useIsMobile } from '../../lib/useMediaQuery.js';
 
