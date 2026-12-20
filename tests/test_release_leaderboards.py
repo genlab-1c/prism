@@ -55,11 +55,14 @@ def test_platform_table_counts_three_attempts_and_missing_axis():
 def test_private_record_cannot_replace_open_page(tmp_path, monkeypatch, split):
     monkeypatch.setattr(boards, "AUTO", tmp_path)
     key = "prism-1.1-1226"
+    manifest = boards.releases.manifest(boards.PRISM, key)
+    monkeypatch.setattr(boards, "PRISM", tmp_path)
+    monkeypatch.setattr(boards.releases, "manifest", lambda root, release: manifest)
     path = auto_path(tmp_path, key, "experiment_B_001")
     path.parent.mkdir()
     path.write_text(json.dumps(dict(sample(key), audit={"split": split})))
-    with pytest.raises(ValueError, match="split"):
-        boards.write(key)
+    [page] = boards.write(key)
+    assert page.read_text() == boards.render_collecting(manifest)
 
 
 @pytest.mark.parametrize("release,experiment", [("../private", "x"), ("release", "../file")])
@@ -68,40 +71,14 @@ def test_score_path_is_local(tmp_path, release, experiment):
         auto_path(tmp_path, release, experiment)
 
 
-def test_published_pilot_wins_over_partial_run(tmp_path, monkeypatch):
-    key = "prism-1.1-1226"
-    pilot = (boards.AUTO / key / "pilot_summary.json").read_text(encoding="utf-8")
-    manifest = boards.releases.manifest(boards.PRISM, key)
-    monkeypatch.setattr(boards, "PRISM", tmp_path)
-    monkeypatch.setattr(boards, "AUTO", tmp_path / "auto")
-    monkeypatch.setattr(boards.releases, "manifest", lambda root, release: manifest)
-    folder = boards.AUTO / key
-    folder.mkdir(parents=True)
-    (folder / "pilot_summary.json").write_text(pilot, encoding="utf-8")
-    auto_path(boards.AUTO, key, "experiment_B_001").write_text(json.dumps(sample(key)))
-    [path] = boards.write(key)
-    page = path.read_text(encoding="utf-8")
-    assert "Задач — 20 · моделей — 5 · генераций — 191 · токенов — 3 714 904" in page
-    for model, rate in [
-        ("Amazon Ergo 1.0", "26/31 (83,9%)"),
-        ("Gemini 3.8 Flash", "28/40 (70%)"),
-        ("GLM 5.3 Flash", "21/40 (52,5%)"),
-        ("DeepSeek V4-Flash", "8/40 (20%)"),
-        ("GPT-OSS 120B", "0/40 (0%)"),
-    ]:
-        assert f"| {model} | 20 | {rate} |" in page
-
-
-def test_pilot_coverage_and_invalid_summary():
-    key = "prism-1.1-1226"
-    data = json.loads((boards.AUTO / key / "pilot_summary.json").read_text(encoding="utf-8"))
-    manifest = boards.releases.manifest(boards.PRISM, key)
-    page = boards.render_pilot(manifest, data)
-    assert "| 9.07 | 116/122 |" in page
-    assert "| 3.10 | 84/158 |" in page
-    data["models"][0]["passed"] = 32
-    with pytest.raises(ValueError, match="показатели"):
-        boards.render_pilot(manifest, data)
+def test_collecting_progress_uses_manifest():
+    manifest = dict(
+        title="Bank", tasks=["a", "b"], open_target=4, holdout=dict(count=1, target=2), id="sample"
+    )
+    page = boards.render_collecting(manifest)
+    assert "3 из 6 задач" in page
+    assert "Открытых задач — 2, закрытых — 1" in page
+    assert "Модель" not in page
 
 
 def test_docs_single_and_all_are_exclusive():

@@ -245,6 +245,16 @@ def leaderboard_report(
     if not auto_path and not release:
         release = releases.defaults().default_release
     selected = boards(release, experiment=auto_path)
+    if (
+        not selected
+        and not auto_path
+        and releases.manifest(PRISM, release)["status"] == "collecting"
+    ):
+        if machine:
+            emit(dict(boards=[], status="collecting"), True)
+        else:
+            print("Банк наполняется. Оценок L1 пока нет.")
+        return []
     if not selected:
         raise SystemExit("Нет оценок L1 для этого выпуска. Сначала выполните prism score")
     if machine:

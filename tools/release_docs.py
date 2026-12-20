@@ -16,7 +16,12 @@ def passport(data, params):
     opened = len(releases.package_paths(PRISM, data))
     private = data.get("holdout") or {}
     closed = private.get("count", 0)
-    status = {"draft": "Подготовка", "open": "Приём результатов", "fixed": "Завершён"}
+    status = {
+        "collecting": "Наполняется",
+        "draft": "Подготовка",
+        "open": "Приём результатов",
+        "fixed": "Завершён",
+    }
     rows = [
         ("ID выпуска", f"`{key}`"),
         ("Семейство", data["family"]),

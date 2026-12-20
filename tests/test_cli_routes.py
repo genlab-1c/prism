@@ -186,25 +186,6 @@ def test_demo_generation_can_be_followed_and_resumed(tmp_path, monkeypatch, caps
 def test_open_boards_match_both_formats(monkeypatch, tmp_path, capsys):
     from harness.stats import boards
 
-    pilot = tmp_path / "results" / "auto" / RELEASE / "pilot_summary.json"
-    pilot.parent.mkdir(parents=True)
-    pilot.write_text(
-        json.dumps(
-            dict(
-                release=RELEASE,
-                task_count=20,
-                models=[
-                    dict(
-                        name="Pilot",
-                        scores=[10, 10, 10, 10, 10],
-                        axes_done=4,
-                        axes_total=4,
-                        attempts=1,
-                    )
-                ],
-            )
-        )
-    )
     auto = tmp_path / "experiment_B_test_auto_l1.json"
     auto.write_text(
         json.dumps(
@@ -226,7 +207,7 @@ def test_open_boards_match_both_formats(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(boards, "PRISM", tmp_path)
     monkeypatch.setattr(boards, "newest_autos", lambda release: [auto])
     args = ["leaderboard", "--release", RELEASE]
-    for extra, n in [([], 2), (["--experiment", str(auto)], 1)]:
+    for extra, n in [([], 1), (["--experiment", str(auto)], 1)]:
         assert app.main(args + extra) == 0
         human = capsys.readouterr().out
         assert app.main(args + extra + ["--json"]) == 0
@@ -282,16 +263,16 @@ def test_ping_rejects_mixed_keys_before_any_request(monkeypatch):
         app.main(["ping", "--models", key, "not-a-real-model"])
 
 
-def test_pilot_without_local_runs(monkeypatch, capsys):
+def test_collecting_without_local_runs(monkeypatch, capsys):
     from harness.stats import boards
 
     monkeypatch.setattr(boards, "newest_autos", lambda release: [])
     args = ["leaderboard", "--release", RELEASE]
     assert app.main([*args, "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)["boards"]
-    assert len(rows) == 1 and rows[0]["pilot"]
+    assert rows == []
     assert app.main(args) == 0
-    assert rows[0]["name"] in capsys.readouterr().out
+    assert "Банк наполняется" in capsys.readouterr().out
 
 
 def test_score_json_returns_saved_rows_without_terminal_progress(monkeypatch, tmp_path, capsys):

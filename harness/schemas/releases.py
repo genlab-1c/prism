@@ -95,6 +95,7 @@ class Evaluation(Contract):
 
 
 class Holdout(Contract):
+    test_cases: int | None = Field(default=None, ge=0)
     count: int = Field(ge=0)
     target: int = Field(gt=0)
 
@@ -135,7 +136,7 @@ class Release(PackageList):
     subtitle: str
     description: str
     month: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
-    status: Literal["draft", "open", "fixed"]
+    status: Literal["draft", "collecting", "open", "fixed"]
     opened_at: Day | None
     closed_at: Day | None
     category: Category | None = None
@@ -149,7 +150,9 @@ class Release(PackageList):
     def check_release(self):
         opened = date.fromisoformat(self.opened_at) if self.opened_at else None
         closed = date.fromisoformat(self.closed_at) if self.closed_at else None
-        if bool(opened) != (self.status != "draft") or bool(closed) != (self.status == "fixed"):
+        if bool(opened) != (self.status in ("open", "fixed")) or bool(closed) != (
+            self.status == "fixed"
+        ):
             raise ValueError("Даты opened_at и closed_at не соответствуют статусу выпуска")
         if closed and opened and closed < opened:
             raise ValueError("Дата закрытия предшествует открытию выпуска")
@@ -162,6 +165,8 @@ class Release(PackageList):
             raise ValueError("generation.context требуется только для выпусков с категорией B")
         if self.open_target is not None and len(self.tasks) > self.open_target:
             raise ValueError("Число открытых пакетов превышает open_target")
+        if self.status == "collecting" and (not self.holdout or self.category != "B"):
+            raise ValueError("Для collecting требуется платформенный банк с holdout")
         if self.holdout:
             if self.open_target is None or not self.evaluation.audit:
                 raise ValueError("Для holdout нужны open_target и evaluation.audit")
