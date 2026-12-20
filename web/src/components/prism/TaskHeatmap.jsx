@@ -16,7 +16,7 @@ const OUTCOME = {
   compile: ['не компилируется', 'var(--danger)'],
   unknown: ['—', 'var(--ink-400)'],
 };
-const Q_STEPS = [8, 22, 42, 68, 100]; // % краски поверх фона — монотонно по светлоте в обеих темах
+const Q_STEPS = [20, 40, 58, 78, 100]; // соседние уровни остаются различимы и внизу шкалы
 const qBand = (q) => (q == null ? 'na' : q < 2 ? 0 : q < 5 ? 1 : q < 7 ? 2 : q < 9 ? 3 : 4);
 const qFill = (q) => (q == null ? null : `color-mix(in srgb, var(--brand) ${Q_STEPS[qBand(q)]}%, var(--surface-sunken))`);
 const pct = (t) => (t.n ? Math.round((t.solved / t.n) * 100) : 0);
@@ -175,12 +175,12 @@ export default function TaskHeatmap({ data, onOpenTask }) {
   const solvedRange = tasks.length ? `${Math.min(...tasks.map(pct))}% до ${Math.max(...tasks.map(pct))}%` : '—';
 
   return (
-    <section style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', marginBottom: 26 }}>
+    <section className={data.attemptsPerCell ? 'hm-panel-compact' : undefined} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', marginBottom: 26 }}>
       <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--line)' }}>
         <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--ink-100)' }}>Карта прогона</h2>
         <p style={{ margin: '4px 0 0', fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>
-          {gens} {plural(gens, 'генерация', 'генерации', 'генераций')} · {tasks.length} {plural(tasks.length, 'задача', 'задачи', 'задач')} × {models.length} {plural(models.length, 'модель', 'модели', 'моделей')}
-          {narrow ? ` · ${famCount} ${plural(famCount, 'семейство', 'семейства', 'семейств')}` : ' · одна клетка — одна генерация'}
+          {data.attemptsPerCell ? `${gens * data.attemptsPerCell} попыток` : `${gens} ${plural(gens, 'генерация', 'генерации', 'генераций')}`} · {tasks.length} {plural(tasks.length, 'задача', 'задачи', 'задач')} × {models.length} {plural(models.length, 'модель', 'модели', 'моделей')}
+          {narrow ? ` · сгруппированы в ${famCount} ${plural(famCount, 'семейство', 'семейства', 'семейств')}` : ''} · одна клетка — {data.attemptsPerCell ? `${data.attemptsPerCell} попытки модели; решено = все успешны` : 'одна генерация'}
         </p>
         <div className="hm-toolbar">
           <Segmented label="цвет:" value={mode} onChange={(v) => { setMode(v); setHi(null); }}
@@ -207,14 +207,14 @@ export default function TaskHeatmap({ data, onOpenTask }) {
       )}
 
       <div className="hm-scroll">
-        <div className={`hm${narrow ? (open ? ' hm-models' : ' hm-families') : ''}`} style={gridStyle} role="img"
+        <div className={`hm${data.attemptsPerCell ? " is-compact" : ""}${narrow ? (open ? ' hm-models' : ' hm-families') : ''}`} style={gridStyle} role="img"
           aria-label={`Карта прогона: ${tasks.length} задач на ${models.length} моделях, решаемость от ${solvedRange}`}
           onMouseMove={onMove} onMouseLeave={() => setTip(null)} onClick={onClick}>
           <div className="hm-corner" />
           {cols.map((c) => (
             <div key={c.key} className={`hm-colhead${c.fam ? ' is-group' : ''}`} data-fam={c.fam || undefined}
               title={c.fam ? `${c.fam} · ${c.idx.length} моделей — раскрыть` : c.label}>
-              {!narrow && c.label.length > 17 ? `${c.label.slice(0, 16)}…` : c.label}
+              {!data.attemptsPerCell && !narrow && c.label.length > 17 ? `${c.label.slice(0, 16)}…` : c.label}
             </div>
           ))}
           {rows.map((t, ri) => (

@@ -1,0 +1,15 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Model11 from '../../../components/screens/Model11.jsx';
+import { bank11 } from '../../../../scripts/open-models.mjs';
+
+export function getStaticPaths() {
+  const reports = bank11(undefined, true).models.filter(m => m.slug);
+  const models = reports.map(({report,...model}) => model);
+  return reports.map(model => ({ params:{id:model.id}, props:{model,models} }));
+}
+const { model, models } = Astro.props;
+---
+<Base active="leaderboard" title={model.name + ' · PRISM-1.1 · Разбор решений'}>
+  <Model11 client:load model={model} models={models} />
+</Base>

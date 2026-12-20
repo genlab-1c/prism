@@ -9,7 +9,11 @@ import { Badge } from '../core/Badge.jsx';
 import { Tag } from '../core/Tag.jsx';
 import TaskHeatmap from '../prism/TaskHeatmap.jsx';
 import BankStats from '../prism/BankStats.jsx';
+import { BankSwitch } from '../prism/BankSwitch.jsx';
+import { EditionNotice } from '../prism/EditionNotice.jsx';
+import leaderboard from '../../data/leaderboard.json';
 
+const Tasks11 = React.lazy(() => import('./Tasks11.jsx'));
 const BASE = import.meta.env.BASE_URL;
 
 const DIFF = { easy: ['лёгкая', 'ok'], medium: ['средняя', 'warn'], hard: ['сложная', 'unproven'] };
@@ -90,12 +94,12 @@ function ConfigSummary({ config }) {
 }
 
 // сколько моделей справилось: доля решивших + полоса исходов
-function SolveMeter({ stat }) {
+function SolveMeter({ stat, unit = 'моделей' }) {
   if (!stat || !stat.n) return null;
   const share = Math.round((stat.solved / stat.n) * 100);
   return (
     <div className="task-meter">
-      <div className="cap"><b>{share}%</b><span>решили {stat.solved} из {stat.n}</span></div>
+      <div className="cap"><b>{share}%</b><span>решено {stat.solved} из {stat.n} {unit}</span></div>
       <span className="track">
         {OUTCOMES.map(([key, label, color]) => {
           const n = stat.outcomes?.[key] || 0;
@@ -107,11 +111,11 @@ function SolveMeter({ stat }) {
 }
 
 // расшифровка полосы + чем именно кончались неудачные попытки
-function FailureBreakdown({ stat, avgQ }) {
+function FailureBreakdown({ stat, avgQ, unit = 'моделей' }) {
   if (!stat || !stat.n) return null;
   return (
     <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
-      <div className="prism-eyebrow" style={{ marginBottom: 10 }}>как справились {stat.n} моделей</div>
+      <div className="prism-eyebrow" style={{ marginBottom: 10 }}>исходы {stat.n} {unit}</div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', marginBottom: 12 }}>
         {OUTCOMES.map(([key, label, color]) => {
           const n = stat.outcomes?.[key] || 0;
@@ -136,9 +140,9 @@ function FailureBreakdown({ stat, avgQ }) {
   );
 }
 
-const TaskRow = React.forwardRef(function TaskRow({ t, info, stat, tagLabels = {}, open, onToggle }, ref) {
+const TaskRow = React.forwardRef(function TaskRow({ t, info, stat, tagLabels = {}, open, onToggle, unit }, ref) {
   const d = DIFF[info?.difficulty] || [info?.difficulty || '—', 'neutral'];
-  const testsCount = Array.isArray(info?.tests) ? info.tests.length : null;
+  const testsCount = info?.testsCount ?? (Array.isArray(info?.tests) ? info.tests.length : null);
   const tags = [...(info?.tags?.skill || []), ...(info?.tags?.platform || [])];
 
   return (
@@ -153,7 +157,7 @@ const TaskRow = React.forwardRef(function TaskRow({ t, info, stat, tagLabels = {
             {tags.map((x) => <span key={x} className="tag">{tagLabels[x] || x}</span>)}
           </span>
         </span>
-        <span className="task-meter-cell"><SolveMeter stat={stat} /></span>
+        <span className="task-meter-cell">{stat?.n ? <SolveMeter stat={stat} unit={unit} /> : <span className="task-no-measurement">ещё нет измерений</span>}</span>
         <span className="task-diff"><Badge tone={d[1]} dot={false} size="sm">{d[0]}</Badge></span>
         <span className="task-chev"><Icon name={open ? 'arrowUp' : 'arrowDown'} size={15} /></span>
       </button>
@@ -163,7 +167,7 @@ const TaskRow = React.forwardRef(function TaskRow({ t, info, stat, tagLabels = {
           {info.signature && <pre className="task-sig">{info.signature}</pre>}
           <p className="task-prompt">{info.prompt || 'условие недоступно'}</p>
           <ConfigSummary config={info.config} />
-          <FailureBreakdown stat={stat} avgQ={stat?.avg?.Q} />
+          <FailureBreakdown stat={stat} avgQ={stat?.avg?.Q} unit={unit} />
         </div>
       )}
     </div>
@@ -174,19 +178,41 @@ export default function TasksPage() {
   const [info, setInfo] = React.useState(null);
   const [meta, setMeta] = React.useState(null);
   const [matrix, setMatrix] = React.useState(null);
+  const [next, setNext] = React.useState(null);
   const [err, setErr] = React.useState(false);
   const [openId, setOpenId] = React.useState(null);
   const rowRefs = React.useRef({});
 
   React.useEffect(() => {
+    if (next !== false || info) return;
     let alive = true;
     Promise.all([
       fetch(`${BASE}data/tasks.json`).then((r) => (r.ok ? r.json() : Promise.reject())),
       fetch(`${BASE}data/tasks_meta.json`).then((r) => (r.ok ? r.json() : Promise.reject())),
       fetch(`${BASE}data/task_matrix.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    ]).then(([i, m, x]) => { if (alive) { setInfo(i); setMeta(m); setMatrix(x); } }).catch(() => { if (alive) setErr(true); });
+    ]).then(([i, m, x]) => {
+      if (alive) { setInfo(i); setMeta(m); setMatrix(x); }
+    }).catch(() => { if (alive) setErr(true); });
     return () => { alive = false; };
+  }, [next, info]);
+
+  React.useEffect(() => {
+    const sync = () => setNext([null, '1.1', 'prism-1.1-1226'].includes(new URLSearchParams(location.search).get('bank')));
+    sync();
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
   }, []);
+
+  const selectBank = value => {
+    if (value === next) return;
+    const url = new URL(location.href);
+    if (value) url.searchParams.set('bank', '1.1');
+    else url.search = '?bank=1.0';
+    history.pushState(null, '', url);
+    setOpenId(null);
+    setNext(value);
+    window.dispatchEvent(new Event('prism-bankchange'));
+  };
 
   // клик по карте — раскрыть задачу в списке и подвести к ней (отдельных страниц задач пока нет)
   const openTask = React.useCallback((id) => {
@@ -194,16 +220,21 @@ export default function TasksPage() {
     requestAnimationFrame(() => rowRefs.current[id]?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   }, []);
 
-  const stats = React.useMemo(() => Object.fromEntries((matrix?.tasks || []).map((t) => [t.id, t])), [matrix]);
+  const stats10 = React.useMemo(() => Object.fromEntries((matrix?.tasks || []).map((t) => [t.id, t])), [matrix]);
 
   const wrap = { maxWidth: 'var(--container)', margin: '0 auto', padding: '0 24px' };
+  if (next) return <React.Suspense fallback={<main style={wrap}>Загрузка…</main>}>
+    <Tasks11 releases={leaderboard.meta.bankReleases} selectBank={selectBank} />
+  </React.Suspense>;
   if (err) return <main style={wrap}><p style={{ padding: '40px 0', color: 'var(--ink-400)', fontFamily: 'var(--font-mono)' }}>данные задач не найдены.</p></main>;
   if (!info || !meta) return <main style={wrap}><p style={{ padding: '40px 0', color: 'var(--ink-400)', fontFamily: 'var(--font-mono)' }}>загрузка…</p></main>;
 
   const groups = [['A', 'Категория A · алгоритмика'], ['B', 'Категория B · платформа 1С']];
 
   return (
-    <main style={{ ...wrap, paddingTop: 24, paddingBottom: 60 }}>
+    <main style={{ ...wrap, paddingTop: 24, paddingBottom: 160 }}>
+      <EditionNotice models={leaderboard.models} />
+      <BankSwitch releases={leaderboard.meta.bankReleases} active={next} select={selectBank} />
       {matrix && <TaskHeatmap data={matrix} onOpenTask={openTask} />}
       {matrix && <BankStats data={matrix} />}
 
@@ -214,7 +245,7 @@ export default function TasksPage() {
           <section key={cat} style={{ marginBottom: 32 }}>
             <h2 style={{ margin: '0 0 14px', fontSize: 16, fontWeight: 600, color: 'var(--ink-100)' }}>{label}</h2>
             {list.map((t) => (
-              <TaskRow key={t.id} t={t} info={info[t.id]} stat={stats[t.id]} tagLabels={matrix?.tagLabels || {}}
+              <TaskRow key={t.id} t={t} info={info[t.id]} stat={stats10[t.id]} unit="моделей" tagLabels={matrix?.tagLabels || {}}
                 ref={(el) => { rowRefs.current[t.id] = el; }}
                 open={openId === t.id}
                 onToggle={() => setOpenId((cur) => (cur === t.id ? null : t.id))} />

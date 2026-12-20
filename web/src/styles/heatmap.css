@@ -71,6 +71,14 @@
   font: 11.5px var(--font-mono);
 }
 
+.hm.is-compact { grid-template-columns: var(--label) repeat(var(--columns), 96px); --label: 360px; width: max-content; }
+.hm.is-compact .hm-colhead { height: 32px; writing-mode: horizontal-tb; transform: none; align-self: end; justify-self: stretch; text-align: center; font-size: 10px; white-space: normal; }
+.hm.is-compact .hm-cell { width: 36px; height: 36px; justify-self: center; }
+.hm.is-compact .hm-rowlab { overflow: visible; white-space: normal; }
+.hm.is-compact .hm-rowlab .nm { overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.2; }
+.hm.is-compact .hm-rowlab .tid { width: 48px; }
+@media (max-width: 720px) { .hm.is-compact { --label: 240px; } }
+
 /* всплывашка (мышь) */
 .hm-tip {
   position: fixed; z-index: 90; pointer-events: none; opacity: 0;
@@ -119,6 +127,7 @@
 }
 .hm-legend button[aria-pressed="true"] { color: var(--ink-100); }
 .hm-legend .sw { width: 12px; height: 12px; border-radius: 2px; }
+.hm-panel-compact .hm-legend { justify-content: flex-start; }
 .hm-hint {
   text-align: center; padding: 0 18px 16px;
   font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-400);

@@ -2,27 +2,30 @@ import React from 'react';
 
 // кастомный тултип в родной палитре (приподнятая поверхность, обычный текст, тонкая рамка),
 // следует за курсором — не дефолтный белый и без инверсии цветов.
-export function Tooltip({ x, y, text }) {
-  // Длинную подсказку переносим по словам и не даём уехать за правый край окна: в одну
-  // строку она обрезалась ровно на середине фразы.
-  const wide = String(text).length > 46;
-  const w = wide ? 300 : 0;
-  const vw = typeof window === 'undefined' ? 1200 : window.innerWidth;
-  const left = wide ? Math.max(8, Math.min(x + 14, vw - w - 12)) : x + 14;
+export function Tooltip({ x, y, text, id }) {
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const node = ref.current;
+    const {width,height} = node.getBoundingClientRect();
+    node.style.left = Math.max(8, Math.min(x+14, window.innerWidth-width-10)) + 'px';
+    node.style.top = Math.max(8, y+height+24 > window.innerHeight ? y-height-12 : y+16) + 'px';
+  }, [x,y,text]);
   return (
-    <span role="tooltip" style={{ position: 'fixed', left, top: y + 16, zIndex: 60, pointerEvents: 'none',
+    <span ref={ref} id={id} role="tooltip" style={{ position: 'fixed', left:0, top:0, zIndex: 60, pointerEvents: 'none',
       background: 'var(--surface-raised)', color: 'var(--ink-200)', border: '1px solid var(--line)',
       borderRadius: 'var(--radius-sm)', padding: '6px 10px', fontFamily: 'var(--font-mono)', fontSize: 11.5,
-      lineHeight: 1.45, maxWidth: wide ? w : undefined, whiteSpace: wide ? 'normal' : 'nowrap',
+      lineHeight: 1.45, width:'max-content', maxWidth:'min(300px, calc(100vw - 24px))', whiteSpace:'normal',
+      textAlign:'left', fontWeight:400, textTransform:'none', letterSpacing:'normal', overflowWrap:'anywhere',
       boxShadow: '0 6px 18px rgba(0,0,0,0.22)' }}>{text}</span>
   );
 }
 // тот же тултип, но на произвольном элементе: наведение на само число, а не на всю строку
 export function Hint({ text, children, style, focusable = false }) {
+  const id = React.useId();
   const [pos, setPos] = React.useState(null);
   return (
     <span style={{ ...style, cursor: 'help' }}
-      tabIndex={focusable ? 0 : undefined} aria-label={focusable ? text : undefined}
+      tabIndex={focusable ? 0 : undefined} aria-describedby={pos ? id : undefined}
       role={focusable ? 'group' : undefined}
       onFocus={e => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -34,7 +37,7 @@ export function Hint({ text, children, style, focusable = false }) {
       onMouseMove={(e) => setPos({ x: e.clientX, y: e.clientY })}
       onMouseLeave={() => setPos(null)}>
       {children}
-      {pos && <Tooltip x={pos.x} y={pos.y} text={text} />}
+      {pos && <Tooltip id={id} x={pos.x} y={pos.y} text={text} />}
     </span>
   );
 }

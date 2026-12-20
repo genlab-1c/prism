@@ -39,18 +39,26 @@ export function ModelPreview({model, children}) {
       window.removeEventListener('scroll', outside, true);
     };
   }, [open]);
+  const href = model.slug ? import.meta.env.BASE_URL+'m/1.1/'+encodeURIComponent(model.id)+'/' : null;
+  const Anchor = href ? 'a' : 'button';
   return <>
-    <button className="lb-preview-anchor" ref={anchor} type="button"
+    <Anchor className="lb-preview-anchor" href={href || undefined} ref={anchor}
       aria-expanded={open} aria-describedby={open ? id : undefined}
       onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setOpen(true); }}
-      onBlur={close}
-      onClick={() => { clearTimeout(timer.current); setOpen(true); }}
+      onBlur={e => { if (!box.current?.contains(e.relatedTarget)) close(); }}
+      onClick={e => {
+        if (href && (!window.matchMedia('(pointer:coarse)').matches || open || e.detail === 0)) return;
+        e.preventDefault();
+        clearTimeout(timer.current);
+        setOpen(true);
+      }}
       onPointerEnter={e => { if (e.pointerType === 'mouse') timer.current = setTimeout(() => setOpen(true),230); }}
       onPointerLeave={e => { if (e.pointerType === 'mouse') close(); }}>
       {children}
-    </button>
+    </Anchor>
     {open && createPortal(<aside ref={box} id={id} role="tooltip" className="lb-preview">
       <Preview model={model}/>
+      {href && <a className="lb-details" href={href}>Открыть решения →</a>}
     </aside>,document.body)}
   </>;
 }

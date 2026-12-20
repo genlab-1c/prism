@@ -1,6 +1,4 @@
-/* PRISM web — экран лидерборда. Все виды README, спроектированные по дизайн-системе.
-   Вкладки: Сводка · Категория A · Категория B; в A/B — Баллы · Где ломается · Профиль.
-   Виды собраны из примитивов DS (RankBadge, QScore, Badge, Tag) — не транскрипция таблиц. */
+/* Лидерборд PRISM-1.0 и PRISM-1.1. */
 import React from 'react';
 import { compareRank } from '../../lib/modelRank.js';
 import { oLowCover } from '../../lib/coverage.js';

@@ -1,22 +1,50 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
-export function officialRows(bank, publication) {
-  if (!['open', 'fixed'].includes(bank.status) || !publication) return [];
+const VENDOR = {
+  anthropic: 'Anthropic', openai: 'OpenAI', google: 'Google', deepseek: 'DeepSeek',
+  alibaba: 'Alibaba', zhipu: 'Zhipu', yandex: 'Yandex', sber: 'Sber',
+  xai: 'xAI', xiaomi: 'Xiaomi', minimax: 'MiniMax', moonshot: 'Moonshot', meta: 'Meta', mistral: 'Mistral',
+};
+// незнакомый вендор — хотя бы с заглавной, а не сырой id вроде «xai»
+export const vendorName = (v) => VENDOR[v] || (v ? v[0].toUpperCase() + v.slice(1) : '');
+
+export function readSummary(results, bank, catalog, detailed = false) {
+  const relative = bank.status === 'collecting'
+    ? ['collecting', bank.id, bank.tasks.length + '-' + bank.holdout.count + '.json']
+    : ['public', bank.id + '.json'];
+  const file = path.join(results, ...relative);
+  if (!fs.existsSync(file)) return [];
+  return summaryRows(bank, JSON.parse(fs.readFileSync(file, 'utf8')), catalog, detailed);
+}
+
+// Обе сводки упорядочены харнессом по точному Q до округления.
+export function summaryRows(bank, publication, catalog, detailed = false) {
+  if (!publication || !['collecting', 'open', 'fixed'].includes(bank.status)) return [];
   const open = bank.tasks.length;
   const closed = bank.holdout.count;
-  if (!bank.integrity?.holdout_digest || publication.release !== bank.id ||
-      !isDeepStrictEqual(publication.integrity, bank.integrity) ||
-      open !== bank.open_target || closed !== bank.holdout.target ||
-      !publication.models?.length) throw Error('Публикация не соответствует паспорту банка');
+  const collecting = bank.status === 'collecting';
+  const matches = collecting
+    ? publication.collecting?.open === open && publication.collecting?.closed === closed
+    : !publication.collecting && bank.integrity?.holdout_digest &&
+      isDeepStrictEqual(publication.integrity, bank.integrity) &&
+      open === bank.open_target && closed === bank.holdout.target;
+  if (!matches || publication.release !== bank.id || !publication.models?.length)
+    throw Error('Публикация не соответствует паспорту банка');
+  const channels = {openrouter:'OpenRouter', coreweave:'CoreWeave', aitunnel:'AI Tunnel', deepinfra:'DeepInfra'};
   const seen = new Set();
-  return publication.models.map(row => {
-    const { model_key, provider, inference, all } = row;
-    if (![model_key, provider, inference].every(v => typeof v === 'string' && v.trim()) ||
-        seen.has(model_key) || row.open.tasks !== open || row.holdout.tasks !== closed ||
+  return publication.models.map((row, i) => {
+    const {model_key:id, provider, inference, all, preview = {}} = row;
+    const model = catalog[id];
+    if (!model || ![id, provider, inference].every(v => typeof v === 'string' && v.trim()) ||
+        seen.has(id) || row.open.tasks !== open || row.holdout.tasks !== closed ||
         all.tasks !== open + closed || all.attempts !== 2 * all.tasks ||
         row.open.attempts !== 2 * open || row.holdout.attempts !== 2 * closed)
       throw Error('Повтор модели, неполное покрытие или неизвестный маршрут');
-    seen.add(model_key);
+    if (row.open_details && !/^[a-f0-9]{64}$/.test(row.open_details))
+      throw Error('Неверная ссылка на открытые задачи');
+    seen.add(id);
     const scores = [...'QSMOP'].map(axis => {
       const value = all.scores[axis];
       if (value === null && axis !== 'Q') return null;
@@ -27,59 +55,42 @@ export function officialRows(bank, publication) {
     if (![solved, accepted].every(n => Number.isInteger(n) && n >= 0 && n <= attempts) ||
         !(coverage === null || (Number.isFinite(coverage) && coverage >= 0 && coverage <= 1)))
       throw Error('Некорректная сводка испытаний');
-    const price = Number.isFinite(all.cost_usd) ? all.cost_usd / attempts : null;
-    return { model_key, provider, inference, scores, attempts, solved, accepted, coverage,
-      price, preview:row.preview, reasoning_efforts:row.reasoning_efforts,
-      requested_quantization:row.requested_quantization, quantization_by_request:row.quantization_by_request,
-      axesDone: all.axes_done, axesTotal: all.axes_total };
-  });
-}
-
-// Обе стадии выпуска используют один формат строки и каталог generation/models.yaml.
-export function summaryRows(bank, official, snapshot, catalog, vendorName) {
-  const collecting = bank.status === 'collecting' && bank.id === snapshot.release &&
-    bank.tasks.length === snapshot.open && bank.holdout.count === snapshot.closed;
-  // Реестр уже упорядочен по точному Q харнесса. В активном банке сортируем
-  // копию по сохранённому Q до округления для экрана, сохраняя порядок при равенстве.
-  const source = collecting
-    ? [...snapshot.models].sort((a,b) => b.scores.Q - a.scores.Q)
-    : official;
-  const channels = {openrouter:'OpenRouter', coreweave:'CoreWeave', aitunnel:'AI Tunnel'};
-  const seen = new Set();
-  return source.map((row, i) => {
-    const {model_key:id, attempts, solved, accepted, preview = {}} = row;
-    const model = catalog[id];
-    if (!model || seen.has(id) || attempts !== 2 * (bank.tasks.length + bank.holdout.count))
-      throw Error('Неизвестная модель, повтор или неполный прогон PRISM-1.1');
-    seen.add(id);
-    const [qOverall,S,M,O,P] = collecting ? [...'QSMOP'].map(k => row.scores[k]) : row.scores;
-    const axesDone = row.axesDone ?? row.axes_done;
-    const axesTotal = row.axesTotal ?? row.axes_total;
-    if (!Number.isFinite(qOverall) || qOverall < 0 || qOverall > 10 ||
-        ![solved, accepted].every(n => Number.isInteger(n) && n >= 0 && n <= attempts) ||
-        accepted > solved || !Number.isInteger(axesDone) || !Number.isInteger(axesTotal) ||
+    const [qOverall,S,M,O,P] = scores;
+    const {axes_done:axesDone, axes_total:axesTotal} = all;
+    if (accepted > solved || !Number.isInteger(axesDone) || !Number.isInteger(axesTotal) ||
         axesDone < 0 || axesDone > axesTotal)
       throw Error('Некорректная сводка испытаний PRISM-1.1');
     const {search_tokens:search, code_tokens:code, successes} = preview;
     const tokens = Number.isSafeInteger(search) && Number.isSafeInteger(code) ? search + code : null;
-    if ((tokens != null && row.tokens != null && tokens !== row.tokens) ||
+    if ((tokens != null && (search < 0 || code < 0)) ||
         (successes && (successes.length !== 3 || successes.reduce((a,b)=>a+b,0) !== attempts/2 ||
           successes[0]*2 + successes[1] !== solved)) ||
         (preview.pairs != null && (preview.pairs > attempts/2 || !!preview.pairs !== (preview.spread != null))))
       throw Error('Сводка превью не соответствует результатам модели');
+    const stats = row.analytics;
+    if (stats && (Object.values(stats.outcomes).reduce((a,b)=>a+b,0) !== attempts ||
+        Object.values(stats.search.stops).reduce((a,b)=>a+b,0) !== attempts ||
+        (stats.outcomes.solved || 0) !== solved))
+      throw Error('Аналитика не соответствует итогам испытаний');
     const levels = Object.keys(row.reasoning_efforts || {});
     const quant = Object.keys(row.quantization_by_request || {});
     return {
-      id, rank:i+1, name:model.name, vendor:model.vendor, family:vendorName(model.vendor),
+      ...(detailed ? {rankedCount:publication.models.length} : {}),
+      ...(detailed && stats ? {report:{
+        ...stats, open:row.open, holdout:row.holdout, all, status:row.inference_status,
+        protocol:publication.protocol_version, constitution:publication.constitution_version,
+        release:publication.release, profile:publication.smop_profile,
+      }} : {}),
+      id, slug:row.open_details, rank:i+1, name:model.name, vendor:model.vendor, family:vendorName(model.vendor),
       weights:model.weights, released:model.released,
       provider:channels[row.provider] || row.provider, inference:channels[row.inference] || row.inference,
-      effort:row.reasoning ?? (levels.length > 1 ? 'разные' : levels[0] === 'unknown' ? null : levels[0]),
+      effort:(levels.length > 1 ? 'разные' : levels[0] === 'unknown' ? null : levels[0]),
       quantization:quant.map(q => q === 'unknown' ? 'нет данных' : q.toUpperCase()).join(', '),
       requestedQuantization:row.requested_quantization,
       qOverall,S,M,O,P, attempts, passed:solved, acceptedCount:accepted,
       solved:solved/attempts, accepted:accepted/attempts, axesDone, axesTotal,
       coverage:axesTotal ? axesDone/axesTotal : null, spread:preview.spread, pairs:preview.pairs,
-      tokens:tokens ?? row.tokens,
+      tokens,
       preview: {
         date:preview.date, temperature:preview.temperature, max_tokens:preview.max_tokens,
         search_tokens:search, code_tokens:code, successes,
