@@ -293,6 +293,26 @@ def test_batch_search_fields_full_names_and_ambiguity():
     assert SpecMetadataProvider(spec).call("search_objects", {"query": "Цена"}).startswith("(")
 
 
+def test_batch_search_skips_enum_values_when_searching_fields():
+    from harness.generate.context.batch import BatchSpecProvider
+
+    provider = BatchSpecProvider(
+        {
+            "enums": {"Статусы": ["Новый", "Закрыт"]},
+            "documents": {"Заказ": {"attributes": {"Срок": {}}}},
+        }
+    )
+
+    def search(query):
+        return provider.call("search_objects", {"query": query})
+
+    assert search("Новый").startswith("(ничего не найдено")
+    assert search("Срок").splitlines()[1:] == ["Документ.Заказ"]
+    assert search("Статус") == "Перечисление.Статусы"
+    batch = provider.load_batch({"names": ["Статусы"]}, [], [], 10, 1000)
+    assert "значения: Новый, Закрыт" in batch.text
+
+
 def test_batch_repeat_search_is_scoped_to_attempt():
     from harness.generate.context.discovery import discovery_stats
 

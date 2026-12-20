@@ -50,7 +50,9 @@ class BatchSpecProvider(SpecMetadataProvider):
             fields = [
                 full
                 for full, (section, obj) in self._index.items()
-                if any(
+                # Перечисление хранит список значений, полей у него нет.
+                if section != "enums"
+                and any(
                     q in _normalize(field) for field in self._fields(self.spec[section][obj] or {})
                 )
             ]
