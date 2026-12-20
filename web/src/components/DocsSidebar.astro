@@ -1,30 +1,39 @@
 ---
-interface Props {
-  current?: string;
-}
+import DocsSearch from './DocsSearch.jsx';
+import { groups } from '../lib/docs.js';
 
+interface Props { current?: string }
 const { current } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const modules = import.meta.glob('../content/md/*.md', { eager: true });
-const pages = Object.values(modules)
-  .filter((module) => module.frontmatter.section === 'docs')
-  .map(({ frontmatter }) => ({
-    id: frontmatter.slug,
-    label: frontmatter.title,
-    href: `${base}docs/${frontmatter.slug}/`,
-  }));
-
-pages.push(
-  { id: 'about', label: 'О проекте', href: `${base}about/` },
-  { id: 'research', label: 'Библиотека исследований', href: `${base}research/` },
-);
 ---
-
 <aside class="doc-sidebar">
-  <div class="prism-eyebrow">Документация</div>
-  <nav aria-label="Разделы документации">
-    {pages.map(({ id, label, href }) => (
-      <a href={href} aria-current={id === current ? 'page' : undefined}>{label}</a>
-    ))}
-  </nav>
+  <DocsSearch client:load compact />
+  <details class="docs-menu" open>
+    <summary>Разделы документации</summary>
+    <nav aria-label="Разделы документации">
+      <a href={base + 'docs/'}>Документация проекта</a>
+      {groups.map(({ name, links }) => links.length === 1 ?
+        <a href={links[0].href} aria-current={links[0].slug === current ? 'page' : undefined}>{name}</a> :
+        <details open={links.some(page => page.slug === current)}>
+          <summary>{name}</summary>
+          {links.map(page => <a href={page.href} aria-current={page.slug === current ? 'page' : undefined}>{page.label}</a>)}
+        </details>
+      )}
+      <a href={base + 'about/'} aria-current={current === 'about' ? 'page' : undefined}>О проекте</a>
+      <a href={base + 'research/'} aria-current={current === 'research' ? 'page' : undefined}>Библиотека исследований</a>
+    </nav>
+  </details>
 </aside>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.docs-menu');
+  const small = matchMedia('(max-width: 820px)');
+  function updateMenu() {
+    if (!menu) return;
+    menu.open = !small.matches;
+    const link = menu.querySelector<HTMLElement>('[aria-current]');
+    const nav = menu.querySelector('nav');
+    if (link && nav && menu.open) nav.scrollTop = link.offsetTop - nav.clientHeight / 2;
+  }
+  updateMenu();
+  small.addEventListener('change', updateMenu);
+</script>

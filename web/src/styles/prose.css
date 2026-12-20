@@ -21,31 +21,50 @@
   gap: 40px;
   align-items: start;
 }
-.doc-sidebar { position: sticky; top: 76px; }
-.doc-sidebar nav { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
-.doc-sidebar a {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--ink-400);
-  text-decoration: none;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  border-left: 2px solid transparent;
+ :root { --docs-link: var(--brand); }
+[data-theme="light"] { --docs-link: #006d86; }
+.doc-content, .doc-sidebar { min-width: 0; }
+.doc-sidebar { position: sticky; top: 82px; z-index: 3; }
+.docs-menu { margin-top: 14px; }
+.docs-menu > summary { display: none; }
+.docs-menu summary, .doc-toc summary { cursor: pointer; color: var(--ink-100); font-weight: 500; }
+.docs-menu nav, .doc-toc nav { position: relative; overflow-y: auto; max-height: calc(100dvh - 158px); scrollbar-width: thin; }
+.docs-menu nav a, .docs-menu nav summary, .doc-toc a {
+  display: block; padding: 6px 8px; line-height: 1.4; font-size: 14px;
+  overflow-wrap: anywhere;
 }
-.doc-sidebar a:hover { color: var(--ink-200); background: var(--hover-overlay); }
-.doc-sidebar a[aria-current='page'] {
-  color: var(--ink-100);
-  border-left-color: var(--brand);
-  background: var(--surface-raised);
+.docs-menu nav summary { display: flex; justify-content: space-between; align-items: center; }
+.docs-menu nav summary::after { content: ''; width: 6px; height: 6px; border: solid var(--ink-300); border-width: 0 1px 1px 0; transform: rotate(-45deg); margin-right: 4px; flex: none; }
+.docs-menu nav details[open] summary::after { transform: rotate(45deg); }
+.docs-menu nav > a { color: var(--ink-100); font-weight: 500; }
+.docs-menu nav details a, .doc-toc a { border-left: 1px solid var(--line); padding-left: 14px; color: var(--ink-200); }
+.docs-menu nav details a { margin-left: 9px; }
+.docs-menu nav a:hover, .docs-menu summary:hover, .doc-toc a:hover { color: var(--docs-link); background: var(--hover-overlay); text-decoration: none; }
+.docs-menu nav a[aria-current], .doc-toc a[aria-current] { color: var(--docs-link); border-left-color: var(--docs-link); background: var(--axis-m-soft); }
+.doc-toc { margin-bottom: 16px; }
+.doc-toc summary { margin-bottom: 8px; font-size: 14px; }
+.doc-toc a { padding: 5px 10px; font-size: 13px; }
+.doc-toc .sub { padding-left: 24px; }
+.doc-content .prose :is(h1,h2,h3,h4) { scroll-margin-top: 105px; }
+.doc-meta, .doc-adjacent { display: flex; gap: 12px; justify-content: space-between; margin: 36px 0 0; font-size: 13px; color: var(--ink-300); }
+.doc-meta { flex-wrap: wrap; }
+.doc-adjacent { margin: 18px 0 30px; border-top: 1px solid var(--line); padding-top: 18px; font-size: 15px; }
+.doc-adjacent a { max-width: 48%; overflow-wrap: anywhere; }
+.doc-adjacent small { display: block; color: var(--ink-300); }
+.doc-adjacent [rel=next] { margin-left: auto; text-align: right; }
+.doc-content :is(.doc-meta, .doc-adjacent, .prose) a { color: var(--docs-link); }
+@media (min-width: 1100px) {
+  .doc-reader { grid-template-columns: 220px minmax(0, 1fr) 196px; gap: 30px; }
+  .doc-reader .doc-content { display: grid; grid-column: 2 / -1; grid-template-columns: subgrid; align-items: start; }
+  .doc-reader .doc-content > :not(.doc-toc) { grid-column: 1; }
+  .doc-toc { position: sticky; top: 84px; grid-column: 2; grid-row: 1 / span 4; }
+  .doc-toc summary { list-style: none; }
 }
 @media (max-width: 820px) {
-  /* minmax(0, 1fr), а не 1fr: у грид-элемента min-width по умолчанию auto, поэтому широкое
-     содержимое (схема, таблица, длинная строка кода) распирает колонку шире экрана, и текст
-     страницы уезжает за правый край. */
   .doc-shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .doc-sidebar { position: static; }
-  .doc-sidebar nav { flex-direction: row; flex-wrap: wrap; }
-  .doc-content { min-width: 0; }
+  .doc-sidebar { position: relative; top: auto; }
+  .docs-menu > summary { display: list-item; padding: 4px 0; }
+  .docs-menu nav { max-height: 55dvh; }
 }
 
 /* --- типографика --- */
@@ -155,43 +174,6 @@
 @media (max-width: 720px) {
   .doc-main { padding: 28px 16px 8px; }
   .doc-shell { padding: 24px 16px 8px; }
-
-  .doc-sidebar nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px 12px;
-    margin-top: 8px;
-  }
-
-  .doc-sidebar a {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 4px 0;
-    border: 0;
-    color: var(--brand);
-    font: var(--text-body)/var(--lh-normal) var(--font-sans);
-    overflow-wrap: anywhere;
-  }
-
-  .doc-sidebar a::before {
-    content: '';
-    flex: none;
-    width: .3em;
-    height: .3em;
-    border-radius: 50%;
-    background: var(--ink-400);
-    transform: translateY(-.15em);
-  }
-
-  .doc-sidebar a:hover,
-  .doc-sidebar a[aria-current='page'] {
-    color: var(--brand);
-    background: transparent;
-  }
-
-  .doc-sidebar a[aria-current='page'] { font-weight: var(--fw-semibold); }
-  .doc-sidebar a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
   .doc-content .prose p,
   .methodology-prose > p {

@@ -1,0 +1,15 @@
+.docs-search { position: relative; z-index: 4; }
+.docs-search .search-field { min-height: 48px; padding: 0 16px; gap: 12px; color: var(--ink-300); background: var(--surface); border-color: var(--border-strong); border-radius: var(--radius-md); }
+.docs-search .search-field:focus-within { border-color: var(--brand); }
+.docs-search .search-field input::placeholder { color: var(--ink-300); }
+.docs-search kbd { font: 12px var(--font-mono); border: 1px solid var(--border-strong); border-radius: 4px; padding: 2px 6px; white-space: nowrap; }
+.docs-search.compact .search-field { min-height: 38px; padding: 0 10px; font-size: 13px; gap: 6px; }
+.docs-hits { position: absolute; top: calc(100% + 6px); left: 0; width: 100%; max-height: min(55vh, 480px); overflow: auto; overscroll-behavior: contain; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); box-shadow: 0 12px 30px #0003; }
+.compact .docs-hits { width: min(520px, 85vw); }
+.docs-hits a, .docs-hits p { display: grid; padding: 12px 16px; gap: 3px; color: var(--ink-200); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.docs-hits a + a { border-top: 1px solid var(--line); }
+.docs-hits a:is(:hover, :focus-visible, [aria-selected=true]) { background: var(--surface-raised); text-decoration: none; }
+.docs-hits a[aria-selected=true] { box-shadow: inset 3px 0 var(--brand); }
+.docs-hits small { color: var(--ink-300); font-size: 13px; }
+.docs-hits mark { background: var(--axis-m-soft); color: var(--ink-100); font-weight: 600; }
+@media (max-width: 720px) { .docs-search kbd { display: none; } .docs-search input { font-size: 16px; } }

@@ -11,33 +11,6 @@
   font-size: var(--text-xs);
 }
 
-.research-search {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 32px;
-  padding-inline: 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
-}
-
-.research-search:focus-within { border-color: var(--brand); }
-.research-search svg { flex: none; }
-
-.research-search input {
-  width: 100%;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--ink-100);
-  font: inherit;
-}
-
-.research-search input::placeholder { color: var(--ink-200); }
-
 .research-filter-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));

@@ -1,4 +1,5 @@
 // @ts-check
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
@@ -44,6 +45,7 @@ function rehypeTableScroll() {
 // на него ссылается public/robots.txt (карта для Google/Yandex).
 export default defineConfig({
   site: 'https://prism.genlab-1c.ru',
+  devToolbar: { enabled: false },
   // Страница «Что умеет сейчас» слита с «Честными границами»: половина её разделов
   // дублировала архитектуру и лидерборд, а уникальное (таблица способностей и роадмап)
   // отвечает на тот же вопрос, что и границы. Старый адрес проиндексирован, поэтому
@@ -64,6 +66,28 @@ export default defineConfig({
   vite: {
     // При генерации типов Astro закрывает временный Vite до завершения предсборки React.
     plugins: [{
+      name: 'prism-watch-docs',
+      apply: 'serve',
+      configureServer(server) {
+        const root = fileURLToPath(new URL('../', import.meta.url));
+        const docs = root + 'docs/';
+        const files = ['mkdocs.yml', 'tasks/README.md', 'web/scripts/sync-docs.mjs'].map(f => root + f);
+        server.watcher.add([docs, ...files]);
+        let timer;
+        server.watcher.on('all', (_, file) => {
+          if (!files.includes(file) && !(file.startsWith(docs) && file.endsWith('.md'))) return;
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            try {
+              execFileSync(process.execPath, [root + 'web/scripts/sync-docs.mjs'], { stdio: 'inherit' });
+            } catch (error) {
+              server.config.logger.error(String(error));
+            }
+          }, 200);
+        });
+        server.httpServer?.once('close', () => clearTimeout(timer));
+      },
+    }, {
       name: "prism-astro-sync",
       config(config) {
         if (config.optimizeDeps?.noDiscovery) config.optimizeDeps.include = [];

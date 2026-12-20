@@ -3,6 +3,9 @@ site_description: Исполняемый бенчмарк кодогенерац
 site_url: https://prism.genlab-1c.ru/
 repo_url: https://github.com/genlab-1c/prism
 docs_dir: docs
+edit_uri: edit/main/docs/
+extra_css:
+  - assets/directory.css
 use_directory_urls: true
 
 # Рабочие документы: лежат рядом с доками, но сайтом не публикуются. Без этого MkDocs
@@ -14,7 +17,8 @@ hooks:
   - tools/docs_metadata.py
 
 plugins:
-  - search                # встроенный поиск (по умолчанию активен; при явном plugins его надо указать)
+  - search:
+      lang: [ru, en]
   - social                # авто-генерация og:image-карточек для соцсетей и SEO (требует mkdocs-material[imaging])
 
 theme:
@@ -28,7 +32,9 @@ theme:
       primary: indigo
       toggle: { icon: material/weather-sunny, name: Светлая тема }
   features:
-    - navigation.sections
+    - navigation.footer
+    - content.action.edit
+    - search.highlight
     - navigation.top
     - navigation.tracking
     - content.code.copy
