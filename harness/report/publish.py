@@ -27,6 +27,8 @@ from harness.experiments.revisions import digest as record_digest
 from harness.generate.adapters.registry import REASONING_EFFORTS
 from harness.generate.config import load_generation
 from harness.generate.hashing import compute_hash
+from harness.report.model_stats import model_stats
+from harness.report.open_details import open_details
 from harness.report.publications import admit
 from harness.schemas.environment import EnvironmentProfile
 from harness.schemas.inference import reported_quantization
@@ -69,6 +71,21 @@ def _cost(value):
     if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
         raise ValueError("Недопустимая стоимость")
     return value
+
+
+def _cost_summary(pairs):
+    """Не складываем локальный расчёт и списания API за те же запросы."""
+    estimate = round(math.fsum(_cost(p["total_cost"]) for p in pairs), 12)
+    logs = [r.get("api_requests") for p in pairs for r in p["runs"]]
+    complete = (
+        bool(logs)
+        and all(logs)
+        and all(c.get("cost_usd") is not None for calls in logs for c in calls)
+    )
+    if complete:
+        actual = math.fsum(_cost(c["cost_usd"]) for calls in logs for c in calls)
+        return {"cost_usd": round(actual, 12), "cost_source": "api", "estimated_cost_usd": estimate}
+    return {"cost_usd": estimate, "cost_source": "estimate"}
 
 
 def _index(rows, expected):
@@ -223,7 +240,6 @@ def aggregate(experiment, result, models, sections, tasks, const, *, gate=5, min
                 ranking[mid] = totals
                 if precise is not None:
                     precise[key] = totals["scores"]["Q"]
-            cost = math.fsum(_cost(raw[mid, tid]["total_cost"]) for tid in ids)
             summary[section] = {
                 "tasks": len(ids),
                 "attempts": totals["attempts"],
@@ -235,7 +251,7 @@ def aggregate(experiment, result, models, sections, tasks, const, *, gate=5, min
                 "coverage": display_score(done / total, 6) if total else None,
                 "solved": totals["solved"],
                 "accepted": sum(accepted(run, min_o=min_o) for run in runs),
-                "cost_usd": round(cost, 6),
+                **_cost_summary([raw[mid, tid] for tid in ids]),
                 "scores": {a: display_score(v, 4) for a, v in totals["scores"].items()},
                 "measured_tasks": {
                     a: sum(
@@ -264,6 +280,10 @@ def aggregate(experiment, result, models, sections, tasks, const, *, gate=5, min
             "reasoning_efforts": dict(efforts),
             "requested_quantization": reported_quantization(profile.get("quantization")),
             "quantization_by_request": dict(observations),
+            "analytics": model_stats(
+                ((raw[mid, tid]["runs"], verified[tid]) for tid in sorted(verified)),
+                (experiment.get("audit") or {}).get("limits") or {},
+            ),
             "preview": _preview(
                 list(verified.values()),
                 [r for tid in verified for r in raw[mid, tid]["runs"]],
@@ -274,9 +294,21 @@ def aggregate(experiment, result, models, sections, tasks, const, *, gate=5, min
     return [rows[mid] for mid in model_ranks(ranking)]
 
 
-def publish(path: Path, dry_run: bool, *, replace_reason: str | None = None) -> dict:
+def publish(
+    path: Path, dry_run: bool, *, replace_reason: str | None = None, collecting: bool = False
+) -> dict:
     with holdout.session("all"):
         base = holdout.storage() / "results"
+        if path.parent == Path(".") and not path.is_file():
+            from harness.evaluation.results import auto_path
+            from harness.experiments import registry
+
+            source = registry.find(path.name)
+            if registry.active(registry.parts(source)):
+                raise ValueError("Дождитесь завершения эксперимента")
+            path = auto_path(base / "auto", registry.read(source)["release"], source.stem)
+            if not path.is_file():
+                raise ValueError("Нет оценки AUTO_L1. Сначала выполните prism score --split all")
         path = holdout.inside(base, path.resolve())
         if not (path.is_relative_to(base / "auto") or path.is_relative_to(base / "runs")):
             raise ValueError("Ожидается файл оценки полного прогона")
@@ -314,10 +346,20 @@ def publish(path: Path, dry_run: bool, *, replace_reason: str | None = None) -> 
         if not data.get("holdout") or not data["evaluation"]["audit"]:
             raise ValueError("Для экспорта требуются holdout и аудит выпуска")
         digest = (data.get("integrity") or {}).get("holdout_digest")
-        if not dry_run and (
-            not digest
-            or len(opened) != data["open_target"]
-            or len(full - opened) != data["holdout"]["target"]
+        if collecting and (
+            data["status"] != "collecting"
+            or len(opened) != len(data["tasks"])
+            or len(full - opened) != data["holdout"]["count"]
+        ):
+            raise ValueError("Для --collecting нужен актуальный состав наполняемого банка")
+        if (
+            not collecting
+            and not dry_run
+            and (
+                not digest
+                or len(opened) != data["open_target"]
+                or len(full - opened) != data["holdout"]["target"]
+            )
         ):
             raise ValueError("Для экспорта сначала зафиксируйте полный выпуск через holdout freeze")
         const, proto = evaluation_for(release, PRISM)
@@ -331,7 +373,7 @@ def publish(path: Path, dry_run: bool, *, replace_reason: str | None = None) -> 
         plan = experiment["audit"]["planned_runs"]
         models = {}
         for key, n in plan.items():
-            if key == "mock" and dry_run:
+            if key == "mock" and dry_run and not collecting:
                 mid = "mock/echo"
             elif key in catalog:
                 mid = catalog[key].id
@@ -340,9 +382,9 @@ def publish(path: Path, dry_run: bool, *, replace_reason: str | None = None) -> 
             models[mid] = (key, n)
         if not models or len(models) != len(plan) or experiment["audit"].get("missing"):
             raise ValueError("Проверьте план и полноту эксперимента")
-        if not dry_run and any(type(n) is not int or n != 2 for n in plan.values()):
+        if (collecting or not dry_run) and any(type(n) is not int or n != 2 for n in plan.values()):
             raise ValueError("Для Core нужны два испытания на задачу")
-        if not dry_run:
+        if collecting or not dry_run:
             if experiment["audit"].get("distractors"):
                 raise ValueError("Дополнительные объекты не входят в условия Core")
             if any(
@@ -394,6 +436,13 @@ def publish(path: Path, dry_run: bool, *, replace_reason: str | None = None) -> 
                 inference=profile["endpoint"] if profile else entry.provider,
                 inference_status="verified" if profile else "direct",
             )
+        if collecting:
+            payload["collecting"] = {"open": len(opened), "closed": len(full - opened)}
+        details = {}
+        if (collecting or not dry_run) and opened:
+            details = open_details(experiment, result, models, opened, proto.acceptance.min_o)
+            for row in payload["models"]:
+                row["open_details"] = details[row["model"]][0]
         if dry_run:
             return payload
         return admit(
@@ -404,4 +453,5 @@ def publish(path: Path, dry_run: bool, *, replace_reason: str | None = None) -> 
             result,
             precise,
             reason=replace_reason,
+            details=details,
         )

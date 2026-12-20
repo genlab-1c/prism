@@ -524,10 +524,25 @@ def build_parser() -> argparse.ArgumentParser:
             help="раздел выпуска (по умолчанию open)",
         )
     pub = sub.add_parser("publish", help="проверить и выгрузить агрегаты полного прогона локально")
-    pub.add_argument("--experiment", type=Path, required=True, metavar="AUTO_L1")
+    pub.add_argument(
+        "--experiment",
+        type=Path,
+        required=True,
+        metavar="ID_OR_AUTO_L1",
+        help="ID из prism experiments --split all или путь к оценке AUTO_L1",
+    )
+    pub.add_argument(
+        "--collecting",
+        action="store_true",
+        help="сводка текущего состава в results/collecting/ без допуска в официальный рейтинг",
+    )
     mode = pub.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true", help="предпросмотр без записи")
-    mode.add_argument("--write", action="store_true", help="сохранить в results/public/")
+    mode.add_argument(
+        "--write",
+        action="store_true",
+        help="записать сводку локально (по умолчанию в results/public/)",
+    )
     pub.add_argument("--replace-reason", help="основание замены ранее принятой оценки модели")
     pub.set_defaults(func=reports.cmd_publish)
     ho = sub.add_parser("holdout", help="сверка состава или фиксация закрытого банка")

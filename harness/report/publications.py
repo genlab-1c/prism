@@ -1,16 +1,21 @@
 """Принятые оценки полного банка. Единственная точка переключения — публичный JSON."""
 
+import hashlib
 import json
 from pathlib import Path
 
 from harness.evaluation.store import _write_lock
 from harness.experiments.paths import identifier, local
 from harness.experiments.revisions import digest, preserve
-from harness.utils.json_io import write_json_atomic
+from harness.utils.json_io import atomic_output, write_json_atomic
 
 
 def read_public(root: Path, release: str):
     path = local(root, Path("public") / f"{identifier(release)}.json")
+    return _read_summary(path, release)
+
+
+def _read_summary(path, release):
     if not path.is_file():
         return None
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -44,11 +49,19 @@ def _check_sources(registry, entries, incoming, replaced):
             checked.add(path)
 
 
-def admit(root, private, payload, experiment, evaluation, precise, *, reason=None):
+def admit(root, private, payload, experiment, evaluation, precise, *, reason=None, details=None):
     """Добавить результаты одной публикации, сохранив ссылки на прежнюю редакцию."""
     release = identifier(payload["release"])
-    out = local(root, Path("public") / f"{release}.json")
-    registry = local(private, Path("registry") / release)
+    if "collecting" in payload:
+        counts = payload["collecting"]
+        size = identifier(f"{counts['open']}-{counts['closed']}")
+        # При добавлении задач новая сводка начинается отдельно от предыдущей.
+        scope = Path("collecting") / release
+        out = local(root, scope / f"{size}.json")
+        registry = local(private, Path("registry") / scope / size)
+    else:
+        out = local(root, Path("public") / f"{release}.json")
+        registry = local(private, Path("registry") / release)
     header = {k: v for k, v in payload.items() if k != "models"}
     source = {
         "experiment_id": experiment["experiment_name"],
@@ -57,7 +70,7 @@ def admit(root, private, payload, experiment, evaluation, precise, *, reason=Non
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     with _write_lock(out.parent):
-        old = read_public(root, release)
+        old = _read_summary(out, release)
         entries = {}
         parent = None
         if old:
@@ -100,6 +113,22 @@ def admit(root, private, payload, experiment, evaluation, precise, *, reason=Non
             rows[key] = row
             entries[key] = entry
             changed = True
+        # Карточки неизменяемы. До смены указателя проверяем и сохранённые модели.
+        for key, row in rows.items():
+            checksum = row.get("open_details")
+            if not checksum:
+                continue
+            path = local(root, Path("details") / release / (identifier(checksum) + ".json"))
+            if path.exists():
+                if hashlib.sha256(path.read_bytes()).hexdigest() != checksum:
+                    raise ValueError("Повреждены данные карточки модели")
+            else:
+                content = (details or {}).get(key)
+                if not content or hashlib.sha256(content[1]).hexdigest() != checksum:
+                    raise ValueError("Отсутствуют данные карточки модели")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with atomic_output(path) as tmp:
+                    tmp.write_bytes(content[1])
         if not changed:
             return old
         # Сначала пишем закрытые снимки. При обрыве старый указатель остаётся валиден.

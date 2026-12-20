@@ -140,7 +140,12 @@ def cmd_publish(args: argparse.Namespace) -> int:
     from harness.report.publish import publish
 
     try:
-        payload = publish(args.experiment, dry_run=args.dry_run, replace_reason=args.replace_reason)
+        payload = publish(
+            args.experiment,
+            dry_run=args.dry_run,
+            replace_reason=args.replace_reason,
+            collecting=args.collecting,
+        )
     except (KeyError, TypeError, FileExistsError) as exc:
         raise ValueError(f"Проверьте исходные данные и путь экспорта. {exc}") from exc
     print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
