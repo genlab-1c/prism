@@ -1,0 +1,365 @@
+{
+  "release": "prism-1.1-1226",
+  "smop_profile": "atomic",
+  "scorer": "atomic",
+  "constitution_version": "1.4.0",
+  "protocol_version": "1.5.0",
+  "sha256": null,
+  "integrity": null,
+  "collecting": {
+    "open": 16,
+    "closed": 10
+  },
+  "models": [
+    {
+      "model": "deepseek-v4.1-flash-1214@openrouter",
+      "reasoning_efforts": {
+        "medium": 52
+      },
+      "requested_quantization": null,
+      "quantization_by_request": {
+        "unknown": 273
+      },
+      "analytics": {
+        "outcomes": {
+          "solved": 15,
+          "wrong": 5,
+          "token_limit": 19,
+          "compile": 8,
+          "runtime": 5
+        },
+        "tests": {
+          "passed": 220,
+          "total": 280,
+          "attempts": 25
+        },
+        "stages": {
+          "metadata": {
+            "requests": 221,
+            "input": 324637,
+            "output": 35354,
+            "cached": 271232,
+            "reasoning": 13416,
+            "usd": 0.01642518808,
+            "seconds": 508.5,
+            "limit": 8192
+          },
+          "code": {
+            "requests": 52,
+            "input": 32600,
+            "output": 1535212,
+            "cached": 7680,
+            "reasoning": 1496905,
+            "usd": 0.4538170672,
+            "seconds": 9032.156,
+            "limit": 65536
+          }
+        },
+        "verified": 273,
+        "fingerprints": null,
+        "seed": null,
+        "median_seconds": 103.187,
+        "search": {
+          "limits": {
+            "rounds": 12,
+            "structures": 10
+          },
+          "stops": {
+            "finish_research": 45,
+            "object_limit": 5,
+            "round_limit": 2
+          },
+          "tools": {
+            "search_objects": 224,
+            "get_object_structures": 117,
+            "list_objects": 124,
+            "finish_research": 3
+          },
+          "repeats": 5,
+          "objects": 251
+        }
+      },
+      "preview": {
+        "date": "2026-12-21",
+        "temperature": 0.1,
+        "max_tokens": 65536,
+        "search_tokens": 359991,
+        "code_tokens": 1567812,
+        "spread": 1.98,
+        "pairs": 12,
+        "successes": [
+          3,
+          9,
+          14
+        ]
+      },
+      "open": {
+        "tasks": 16,
+        "attempts": 32,
+        "solutions": 21,
+        "refused": 0,
+        "token_limit": 11,
+        "axes_done": 67,
+        "axes_total": 126,
+        "coverage": 0.531746,
+        "solved": 9,
+        "accepted": 4,
+        "cost_usd": 0.26755244992,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.282835056,
+        "scores": {
+          "S": 9.2381,
+          "M": 5.0524,
+          "O": 6.6,
+          "P": 6.72,
+          "Q": 4.1778
+        },
+        "measured_tasks": {
+          "S": 13,
+          "M": 13,
+          "O": 7,
+          "P": 11,
+          "Q": 13
+        }
+      },
+      "holdout": {
+        "tasks": 10,
+        "attempts": 20,
+        "solutions": 12,
+        "refused": 0,
+        "token_limit": 8,
+        "axes_done": 40,
+        "axes_total": 80,
+        "coverage": 0.5,
+        "solved": 6,
+        "accepted": 4,
+        "cost_usd": 0.20268980536,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.213920574,
+        "scores": {
+          "S": 8.6667,
+          "M": 6.3167,
+          "O": 7.5,
+          "P": 10.0,
+          "Q": 4.298
+        },
+        "measured_tasks": {
+          "S": 8,
+          "M": 8,
+          "O": 6,
+          "P": 6,
+          "Q": 8
+        }
+      },
+      "all": {
+        "tasks": 26,
+        "attempts": 52,
+        "solutions": 33,
+        "refused": 0,
+        "token_limit": 19,
+        "axes_done": 107,
+        "axes_total": 206,
+        "coverage": 0.519417,
+        "solved": 15,
+        "accepted": 8,
+        "cost_usd": 0.47024225528,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.49675563,
+        "scores": {
+          "S": 9.0303,
+          "M": 5.5121,
+          "O": 7.0,
+          "P": 7.8609,
+          "Q": 4.224
+        },
+        "measured_tasks": {
+          "S": 21,
+          "M": 21,
+          "O": 13,
+          "P": 17,
+          "Q": 21
+        }
+      },
+      "model_key": "deepseek-v4.1-flash-1214",
+      "provider": "openrouter",
+      "inference": "deepinfra",
+      "inference_status": "verified",
+      "open_details": "88e4367f9ebb317021308cc6d434e71d5323c071a43db110ad1104745a50a21d"
+    },
+    {
+      "model": "gpt_oss120b_or",
+      "reasoning_efforts": {
+        "medium": 52
+      },
+      "requested_quantization": null,
+      "quantization_by_request": {
+        "unknown": 512
+      },
+      "analytics": {
+        "outcomes": {
+          "compile": 42,
+          "token_limit": 1,
+          "runtime": 7,
+          "wrong": 2
+        },
+        "tests": {
+          "passed": 2,
+          "total": 102,
+          "attempts": 9
+        },
+        "stages": {
+          "metadata": {
+            "requests": 460,
+            "input": 406020,
+            "output": 74776,
+            "cached": 335200,
+            "reasoning": 54071,
+            "usd": 0.02489252,
+            "seconds": 935.867,
+            "limit": 8192
+          },
+          "code": {
+            "requests": 52,
+            "input": 25761,
+            "output": 231286,
+            "cached": 8736,
+            "reasoning": 177695,
+            "usd": 0.04009145,
+            "seconds": 1045.597,
+            "limit": 65536
+          }
+        },
+        "verified": 512,
+        "fingerprints": null,
+        "seed": null,
+        "median_seconds": 38.103,
+        "search": {
+          "limits": {
+            "rounds": 12,
+            "structures": 10
+          },
+          "stops": {
+            "no_calls": 27,
+            "finish_research": 7,
+            "round_limit": 18
+          },
+          "tools": {
+            "list_objects": 44,
+            "get_object_structures": 77,
+            "search_objects": 311,
+            "finish_research": 1
+          },
+          "repeats": 81,
+          "objects": 114
+        }
+      },
+      "preview": {
+        "date": "2026-12-20",
+        "temperature": 0.1,
+        "max_tokens": 65536,
+        "search_tokens": 480796,
+        "code_tokens": 257047,
+        "spread": 0.4836,
+        "pairs": 25,
+        "successes": [
+          0,
+          0,
+          26
+        ]
+      },
+      "open": {
+        "tasks": 16,
+        "attempts": 32,
+        "solutions": 31,
+        "refused": 0,
+        "token_limit": 1,
+        "axes_done": 69,
+        "axes_total": 126,
+        "coverage": 0.547619,
+        "solved": 0,
+        "accepted": 0,
+        "cost_usd": 0.04245976,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.09696933,
+        "scores": {
+          "S": 6.7742,
+          "M": 0.0,
+          "O": null,
+          "P": 1.4286,
+          "Q": 3.0203
+        },
+        "measured_tasks": {
+          "S": 16,
+          "M": 16,
+          "O": 0,
+          "P": 6,
+          "Q": 16
+        }
+      },
+      "holdout": {
+        "tasks": 10,
+        "attempts": 20,
+        "solutions": 20,
+        "refused": 0,
+        "token_limit": 0,
+        "axes_done": 42,
+        "axes_total": 80,
+        "coverage": 0.525,
+        "solved": 0,
+        "accepted": 0,
+        "cost_usd": 0.02252421,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.05207328,
+        "scores": {
+          "S": 6.2,
+          "M": 0.07,
+          "O": null,
+          "P": 5.35,
+          "Q": 3.135
+        },
+        "measured_tasks": {
+          "S": 10,
+          "M": 10,
+          "O": 0,
+          "P": 1,
+          "Q": 10
+        }
+      },
+      "all": {
+        "tasks": 26,
+        "attempts": 52,
+        "solutions": 51,
+        "refused": 0,
+        "token_limit": 1,
+        "axes_done": 111,
+        "axes_total": 206,
+        "coverage": 0.538835,
+        "solved": 0,
+        "accepted": 0,
+        "cost_usd": 0.06498397,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.14904261,
+        "scores": {
+          "S": 6.549,
+          "M": 0.0275,
+          "O": null,
+          "P": 2.3,
+          "Q": 3.0644
+        },
+        "measured_tasks": {
+          "S": 26,
+          "M": 26,
+          "O": 0,
+          "P": 7,
+          "Q": 26
+        }
+      },
+      "model_key": "gpt-oss-120b",
+      "provider": "openrouter",
+      "inference": "coreweave",
+      "inference_status": "verified",
+      "open_details": "811d43dd93f28ac644f6da1807e3687c6880024d7b3410b0b7691c05756950cb"
+    }
+  ],
+  "revision": "038e42a58eb607fdfb03bc153395a092e306f35532771c5bd6b7e691eb537aa3"
+}
