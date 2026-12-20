@@ -38,11 +38,32 @@ def last_commit(path):
     return log.stdout.strip() if log.returncode == 0 else ""
 
 
+def directory(nav):
+    sections = ['<div class="docs-directory" markdown="1">']
+    for item in nav:
+        name, entries = next(iter(item.items()))
+        if entries == "index.md":
+            continue
+        sections.extend(['<div markdown="1">', f"## {name}"])
+        if isinstance(entries, str):
+            entries = [{"История выпусков PRISM": entries}]
+        for entry in entries:
+            label, href = next(iter(entry.items()))
+            if href.startswith("adr/") and href not in {"adr/README.md", "adr/template.md"}:
+                continue
+            sections.append(f"[{label}]({href})")
+        sections.append("</div>")
+    sections.append("</div>")
+    return "\n\n".join(sections)
+
+
 def on_page_markdown(markdown, page, config, **kwargs):
     src = page.file.src_uri
+    if src == "index.md":
+        return markdown.replace("<!-- directory -->", directory(config["nav"]))
     section = src.partition("/")[0]
     versions = config["extra"]["docs_versions"]
-    if section in ("cli", "guides") or src in ("index.md", "introduction/getting-started.md"):
+    if section in ("cli", "guides") or src == "introduction/getting-started.md":
         label = versions["cli"]
     elif src == "methodology/scoring.md":
         label = "Исторический выпуск PRISM-1.0"

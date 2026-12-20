@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { categories, topics, works } from '../data/research-library';
-import { Icon } from './chrome/Chrome.jsx';
+import { SearchField } from './chrome/SearchField.jsx';
 import { FilterDropdown } from './chrome/FilterDropdown.jsx';
 import '../styles/research.css';
 
@@ -106,10 +106,8 @@ export function ResearchLibrary({ embedded = false }) {
   return (
     <>
       <div className="research-filters" role="group" aria-label="Поиск и фильтры исследований">
-        <label className="research-search">
-          <Icon name="search" size={13} aria-hidden="true" />
-          <input ref={search} type="search" aria-label="Поиск по библиотеке" placeholder="название, тема или автор…" value={query} onChange={(event) => setQuery(event.target.value)} />
-        </label>
+        <SearchField ref={search} label="Поиск по библиотеке" placeholder="название, тема или автор…"
+          value={query} onChange={(event) => setQuery(event.target.value)} />
         <div className="research-filter-grid">
           <FilterDropdown grow labelWidth={0} label="происхождение" value={source} onChange={setSource} options={sourceOptions} />
           <FilterDropdown grow labelWidth={32} label="тип" value={category} onChange={setCategory} options={categoryOptions} />

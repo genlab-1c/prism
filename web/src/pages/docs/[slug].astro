@@ -1,39 +1,80 @@
 ---
-// Документация: страница на каждый синхронизированный doc (section: docs).
 import Base from '../../layouts/Base.astro';
 import MethodologyArticle from '../../components/MethodologyArticle.astro';
 import DocDiagrams from '../../components/DocDiagrams.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import DocsSidebar from '../../components/DocsSidebar.astro';
-const base = import.meta.env.BASE_URL;
-const mods = import.meta.glob('../../content/md/*.md', { eager: true });
+import { documents, pages } from '../../lib/docs.js';
 
 export function getStaticPaths() {
-  const all = import.meta.glob('../../content/md/*.md', { eager: true });
-  return Object.values(all)
-    .filter((m) => m.frontmatter.section === 'docs')
-    .map((m) => ({ params: { slug: m.frontmatter.slug } }));
+  return pages.map(({ slug }, index) => ({ params: { slug }, props: { index } }));
 }
 
-const { slug } = Astro.params;
-const mod = Object.values(mods).find((m) => m.frontmatter.slug === slug);
-const { Content, frontmatter } = mod;
+const { index } = Astro.props;
+const { Content, getHeadings } = documents[index];
+const page = pages[index];
+const previous = pages[index - 1];
+const next = pages[index + 1];
+const headings = getHeadings().filter(h => h.depth === 2 || h.depth === 3);
+const home = import.meta.env.BASE_URL + 'docs/';
 const breadcrumbs = [
-  { name: 'Документация', href: `${base}docs/` },
-  { name: frontmatter.title },
+  { name: 'Документация', href: home },
+  { name: page.group, href: home + '#' + page.source.split('/')[0] },
+  { name: page.label },
 ];
 ---
-
-<Base title={frontmatter.seoTitle ?? `${frontmatter.title} · PRISM`} description={frontmatter.description} active="docs">
-  <main class="doc-shell">
-    <DocsSidebar current={slug} />
+<Base title={page.seoTitle ?? page.title + ' · PRISM'} description={page.description} active="docs">
+  <main class="doc-shell doc-reader">
+    <DocsSidebar current={page.slug} />
     <article class="doc-content">
       <Breadcrumbs items={breadcrumbs} />
-      {frontmatter.docLabel && <small>{frontmatter.docLabel}</small>}
+      {headings.length > 0 && <details class="doc-toc">
+        <summary>На странице</summary>
+        <nav aria-label="На странице">
+          {headings.map(h => <a href={'#' + h.slug} class:list={{sub: h.depth === 3}}>{h.text}</a>)}
+        </nav>
+      </details>}
       <div class="prose">
-        {slug === 'how-it-works' ? <MethodologyArticle><Content /></MethodologyArticle> : <Content />}
+        {page.slug === 'how-it-works' ? <MethodologyArticle><Content /></MethodologyArticle> : <Content />}
       </div>
+      <footer class="doc-meta">
+        {page.docLabel && <span>{page.docLabel}</span>}
+        <a href={'https://github.com/genlab-1c/prism/edit/main/docs/' + page.source}>Предложить правку ↗</a>
+      </footer>
+      <nav aria-label="Соседние страницы" class="doc-adjacent">
+        {previous && <a rel="prev" href={previous.href}><small>← Назад</small>{previous.title}</a>}
+        {next && <a rel="next" href={next.href}><small>Далее →</small>{next.title}</a>}
+      </nav>
     </article>
   </main>
   <DocDiagrams />
 </Base>
+<script>
+  const toc = document.querySelector<HTMLDetailsElement>('.doc-toc');
+  if (toc) {
+    const wide = matchMedia('(min-width: 1100px)');
+    const resize = () => { toc.open = wide.matches; };
+    resize();
+    wide.addEventListener('change', resize);
+    const links = Array.from(toc.querySelectorAll('a'));
+    const targets = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    let active = -1;
+    function track() {
+      let i = 0;
+      targets.forEach((target, j) => { if (target && target.getBoundingClientRect().top <= 130) i = j; });
+      if (i === active) return;
+      links[active]?.removeAttribute('aria-current');
+      links[i].setAttribute('aria-current', 'location');
+      active = i;
+      const nav = links[i].parentElement!;
+      if (wide.matches && (links[i].offsetTop < nav.scrollTop || links[i].offsetTop + links[i].offsetHeight > nav.scrollTop + nav.clientHeight)) {
+        nav.scrollTop = links[i].offsetTop - nav.clientHeight / 2;
+      }
+    }
+    window.addEventListener('scroll', track, { passive: true });
+    track();
+    toc.addEventListener('click', e => {
+      if (!wide.matches && (e.target as Element).closest('a')) toc.open = false;
+    });
+  }
+</script>

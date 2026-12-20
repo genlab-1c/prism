@@ -27,23 +27,30 @@ const overrides = {
   'reference/glossary.md': { seoTitle: 'Глоссарий PRISM — термины бенчмарка и оценки SMOP' },
   'task-authoring/performance.md': { slug: 'performance-profiles' },
 };
-const PAGES = [
-  ...['introduction', 'releases', 'methodology', 'task-authoring', 'cli', 'guides',
-    'architecture', 'community', 'reference']
-    .flatMap((dir) => fs.readdirSync(path.join(docs, dir)).filter((name) => name.endsWith('.md')).sort()
-      .map((name) => path.join(dir, name))).map((name) => {
-    const src = path.join(docs, name);
-    const base = path.basename(name, '.md');
-    const dir = path.dirname(name);
-    let slug = base;
-    if (base === 'index') slug = dir;
+// Читаем nav отдельно от конфигурации расширений с Python-тегами YAML.
+const config = fs.readFileSync(path.join(REPO, 'mkdocs.yml'), 'utf8');
+const nav = yaml.load(config.slice(config.indexOf('\nnav:\n'))).nav;
+const PAGES = [];
+for (const item of nav) {
+  const [group, children] = Object.entries(item)[0];
+  const entries = Array.isArray(children) ? children : [item];
+  for (const entry of entries) {
+    const [label, source] = Object.entries(entry)[0];
+    if (source === 'index.md') continue;
+    const src = path.join(docs, source);
+    const dir = path.posix.dirname(source);
+    const base = path.basename(source, '.md');
+    let slug = base === 'index' ? dir : base;
     if (dir === 'cli' && base !== 'index') slug = 'cli-' + base;
     if (dir === 'guides' && base !== 'troubleshooting') slug = 'guide-' + base;
-    const title = fs.readFileSync(src, 'utf8').match(/^# (.+)$/m)?.[1] ?? slug;
-    return { src, slug, title, section: 'docs', ...overrides[name.split(path.sep).join('/')] };
-  }),
-  { src: path.join(REPO, 'tasks', 'README.md'), slug: 'tasks', title: 'Банк задач', section: 'tasks' },
-];
+    if (dir === 'leaderboards' && base !== 'index') slug = 'leaderboard-' + base;
+    if (dir === 'adr') slug = base === 'README' ? 'adr' : 'adr-' + base;
+    const title = fs.readFileSync(src, 'utf8').match(/^# (.+)$/m)?.[1] ?? label;
+    PAGES.push({ src, source, slug, title, section: 'docs', group, label,
+      order: PAGES.length, ...overrides[source] });
+  }
+}
+PAGES.push({ src: path.join(REPO, 'tasks', 'README.md'), slug: 'tasks', title: 'Банк задач', section: 'tasks' });
 
 const version = fs.readFileSync(path.join(REPO, 'pyproject.toml'), 'utf8').match(/^version\s*=\s*"([^"]+)"/m)[1];
 const releaseConfig = (file) => yaml.load(fs.readFileSync(path.join(REPO, 'releases', file), 'utf8'));
@@ -53,7 +60,7 @@ const cliVersion = `Харнесс PRISM ${version} · Основной банк
 
 function labelFor(file) {
   const dir = path.basename(path.dirname(file));
-  if (dir === 'releases') return '';
+  if (dir === 'releases' || dir === 'adr') return '';
   if (dir === 'cli' || dir === 'guides' || path.basename(file) === 'getting-started.md') return cliVersion;
   if (path.basename(file) === 'scoring.md') return 'Исторический выпуск PRISM-1.0';
   if (dir === 'methodology') {
@@ -134,8 +141,12 @@ function transform(src, file) {
   return out.join('\n').replace(/\]\(([\w./-]+?)\.md(#[^\s)]+)?\)/g, (_, p, anchor) => {
     const target = path.resolve(path.dirname(file), p + '.md');
     const known = PAGES.find((x) => x.src === target);
+    // MkDocs удаляет кириллицу из якоря, Astro сохраняет её.
+    if (known?.source === 'adr/0004-holdout.md' && anchor === '#prism-1') {
+      anchor = '#полная-ротация-между-выпусками-prism-1';
+    }
     if (known) return `](/${known.section === 'tasks' ? 'tasks' : 'docs/' + known.slug}${anchor || ''})`;
-    if (target === path.join(docs, 'leaderboards', 'index.md')) return '](/)';
+    if (target === path.join(docs, 'index.md')) return '](/docs/)';
     const relative = path.relative(REPO, target).split(path.sep).join('/');
     return `](https://github.com/genlab-1c/prism/blob/main/${relative}${anchor || ''})`;
   });
@@ -144,7 +155,7 @@ function transform(src, file) {
 if (new Set(PAGES.map((page) => page.slug)).size !== PAGES.length) {
   throw new Error('Повтор адреса страницы документации');
 }
-fs.rmSync(OUT, { recursive: true, force: true });
+const expected = new Set(PAGES.map(p => p.slug + '.md'));
 fs.mkdirSync(OUT, { recursive: true });
 for (const p of PAGES) {
   let raw = fs.readFileSync(p.src, 'utf8');
@@ -160,10 +171,17 @@ for (const p of PAGES) {
   if (label && p.section === 'tasks') raw = raw.replace(/^# .+$/m, (title) => title + '\n\n<small>' + label + '</small>');
   const md = transform(raw, p.src);
   const fm = `---\ntitle: ${JSON.stringify(p.title)}\nslug: ${JSON.stringify(p.slug)}\nsection: ${JSON.stringify(p.section)}\n`
+    + (p.source ? ['source', 'group', 'label', 'order'].map(key => key + ': ' + JSON.stringify(p[key]) + '\n').join('') : '')
     + (label ? `docLabel: ${JSON.stringify(label)}\n` : '')
     + (p.seoTitle ? `seoTitle: ${JSON.stringify(p.seoTitle)}\n` : '')
     + (description ? `description: ${JSON.stringify(description)}\n` : '')
     + '---\n\n';
-  fs.writeFileSync(path.join(OUT, `${p.slug}.md`), fm + md);
+  const dest = path.join(OUT, p.slug + '.md');
+  if (!fs.existsSync(dest) || fs.readFileSync(dest, 'utf8') !== fm + md) {
+    fs.writeFileSync(dest, fm + md);
+  }
+}
+for (const name of fs.readdirSync(OUT)) {
+  if (name.endsWith('.md') && !expected.has(name)) fs.unlinkSync(path.join(OUT, name));
 }
 console.log(`✓ src/content/md — ${PAGES.length} страниц из docs/ + tasks (admonitions → цитаты)`);
