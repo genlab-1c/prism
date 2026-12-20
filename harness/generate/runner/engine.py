@@ -179,6 +179,13 @@ class GenerationRunner:
         ) != len(keys):
             raise ValueError("Для разных маршрутов одной модели нужны отдельные эксперименты")
         for key in keys:
+            entry = self.models[key]
+            if (
+                entry.model_key == "gpt-oss-120b"
+                and entry.provider == "openrouter"
+                and entry.access.reasoning_effort not in (None, "low", "medium", "high")
+            ):
+                raise ValueError("GPT-OSS 120B поддерживает low, medium или high")
             ceiling = self.models[key].capabilities.get("max_output_tokens")
             if ceiling is not None and self._output_limit(key) > ceiling:
                 raise ValueError(f"{key}: маршрут допускает только {ceiling} токенов ответа")
@@ -250,6 +257,16 @@ class GenerationRunner:
             route=self.route_settings,
             generation_routes={k: self._route(k) for k in keys if self.models[k].model_key},
         )
+        if (
+            write
+            and audit.get("collection")
+            and holdout.current() == "all"
+            and not task_ids
+            and any(self.models[k].access.adapter != "mock" for k in keys)
+        ):
+            from .extension import pin_inputs
+
+            pin_inputs(self.results_dir, release, audit["collection"])
         if write and not resume:
             nested = (
                 self.results_dir == self._default_storage and self.conditions.independent_trials
@@ -366,6 +383,8 @@ class GenerationRunner:
 
         def work_pair(task: Task, key: str) -> tuple[tuple[str, str], TaskResult | None]:
             if meter.exceeded():  # кап исчерпан → новые пары не запускаем
+                if meter.paused:
+                    return (task.id, key), None
                 diag.log.warning("budget_reached")
                 self._progress(
                     f"  ○ пропуск {task.name} · {self.models[key].name}: "
@@ -540,6 +559,9 @@ class GenerationRunner:
 
         def record(run: RunResult) -> None:
             # Стоимость старых попыток уже включена в счётчик при resume.
+            if run.api_requests and run.api_requests[-1].get("status") == 402:
+                meter.pause()
+                self._progress("HTTP 402 · новые испытания приостановлены", style="yellow")
             tr.record_run(run)
             meter.add(run.cost_total + run.context_cost)
             if checkpoint:
