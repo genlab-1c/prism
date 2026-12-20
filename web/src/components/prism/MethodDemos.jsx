@@ -1,5 +1,6 @@
 /* Пошаговый разбор реальных генераций по осям SMOP. */
 import React from 'react';
+import { TestCases } from './TestCases.jsx';
 import { FilterDropdown } from '../chrome/FilterDropdown.jsx';
 import { useIsMobile } from '../../lib/useMediaQuery.js';
 import '../../styles/method-demo.css';
@@ -136,7 +137,7 @@ function ConsoleTab({ label, active, onClick }) {
 }
 
 // Что видел харнесс на шаге: сырые логи прогона этой оси; на шаге M — ещё и сами скрытые тесты.
-function StepConsole({ ax, t, logs, info, TestCases }) {
+function StepConsole({ ax, t, logs, info }) {
   const hasTests = ax === 'M' && Boolean(info?.tests?.length || info?.testsHtml);
   const [tab, setTab] = React.useState(hasTests ? 'tests' : 'log');
   React.useEffect(() => { setTab(hasTests ? 'tests' : 'log'); }, [ax, t.taskId, t.modelName, hasTests]);
@@ -152,7 +153,7 @@ function StepConsole({ ax, t, logs, info, TestCases }) {
         {tab === 'log' && <span className="method-demo-console-note">Сырой вывод<span>, как его видел харнесс</span></span>}
       </div>
       {tab === 'tests' && hasTests && (
-        info.tests?.length && TestCases
+        info.tests?.length
           ? <div style={{ maxHeight: 300, overflow: 'auto' }}>
               <TestCases cases={info.tests} failed={t.diag.failedIdx || []} passed={t.diag.tests?.passed} total={t.diag.tests?.total} />
             </div>
@@ -184,9 +185,6 @@ export function GenWalkthrough() {
   const codeId = React.useId();
   const [ci, setCi] = React.useState(0);
   const [step, setStep] = React.useState(0); // индекс оси; = axes.length — итог Q
-  // TestCases живёт на странице модели; берём оттуда лениво, чтобы не тянуть весь экран модели сразу
-  const [TC, setTC] = React.useState(null);
-  React.useEffect(() => { import('../screens/ModelDetail.jsx').then((m) => setTC(() => m.TestCases)); }, []);
   if (err) return <p role="status">Не удалось загрузить примеры генераций.</p>;
   if (!items) return <div style={{ ...card, height: 420 }} />;
 
@@ -199,7 +197,7 @@ export function GenWalkthrough() {
   const key = `${CASES[ci].model}/${CASES[ci].task}`;
 
   const code = <CodeBox html={t.codeHtml} lines={done ? t.errorLines || [] : linesFor(t, cur)} maxHeight={mobile ? 'none' : undefined} />;
-  const stepConsole = <StepConsole ax={cur} t={t} logs={aux?.logs?.[key]?.logs} info={aux?.tasks?.[t.taskId]} TestCases={TC} />;
+  const stepConsole = <StepConsole ax={cur} t={t} logs={aux?.logs?.[key]?.logs} info={aux?.tasks?.[t.taskId]} />;
   return (
     <div style={card} className="method-demo">
       <div style={{ padding: '14px 18px 10px', borderBottom: '1px solid var(--line)' }}>
