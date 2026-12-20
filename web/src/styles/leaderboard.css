@@ -25,15 +25,23 @@
   .lb-name, .lb-arrow { transition: none; }
 }
 
-.lb-research-link {
-  display: inline-block;
+.lb-intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
   margin-top: 10px;
+}
+.lb-intro-links a {
   color: var(--brand);
   font-size: 0.875rem;
   text-underline-offset: 3px;
 }
 
-.lb-research-link:focus-visible {
+.lb-intro-links a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+.lb-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 20px; }
+.lb-badges + .lb-badges { margin-top: 7px; }
+@media (max-width: 700px) { .lb-badges:first-of-type { margin-top: 14px; } }

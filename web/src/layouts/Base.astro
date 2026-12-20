@@ -87,7 +87,7 @@ const schemas = [
     <!-- /Yandex.Metrika counter -->
   </head>
   <body>
-    <SiteHeader client:load active={active} version={version} repo={data.meta?.repo} />
+    <SiteHeader client:load active={active} version={version} repo={data.meta?.repo} defaultBank={data.meta.bankReleases.find(r => r.current)?.version} />
     <div class="site-body"><slot /></div>
     <Footer />
   </body>

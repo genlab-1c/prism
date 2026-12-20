@@ -6,6 +6,8 @@ import data from '../data/leaderboard.json';
 
 // schema.org для главной: результаты бенчмарка — это Dataset, а сам харнесс — SoftwareSourceCode.
 // Помогает Google/Yandex понять, что это, и претендовать на rich-результаты.
+const title = 'PRISM — многомерная оценка ИИ в разработке 1С';
+const description = 'Открытый исполняемый бенчмарк и исследовательская платформа для оценки возможностей языковых моделей и ИИ-агентов в разработке на платформе «1С:Предприятие 8».';
 const meta = data.meta || {};
 const site = 'https://prism.genlab-1c.ru';
 const repo = meta.repo?.url || 'https://github.com/genlab-1c/prism';
@@ -13,9 +15,8 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
-    name: 'PRISM — бенчмарк генерации кода 1С:Предприятие (BSL) по методике SMOP',
-    description:
-      'Открытый исполняемый бенчмарк: результаты оценки нейросетей (Claude, GPT, Gemini, GigaChat, YandexGPT, DeepSeek, Qwen…) по генерации кода 1С по четырём осям SMOP — Syntax · Meaning · Optimization · Platform.',
+    name: title,
+    description,
     url: site,
     inLanguage: 'ru',
     isAccessibleForFree: true,
@@ -48,6 +49,6 @@ const jsonLd = [
 ];
 ---
 
-<Base active="leaderboard" jsonLd={jsonLd}>
+<Base title={title} description={description} active="leaderboard" jsonLd={jsonLd}>
   <App client:load data={data} />
 </Base>

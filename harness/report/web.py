@@ -6,6 +6,9 @@ from collections import defaultdict
 
 from harness import PRISM
 from harness.evaluation.results import latest_auto
+from harness.experiments.paths import generation_path
+from harness.generate.catalog import CatalogIndex, compile_catalog
+from harness.report.usage import published_usage
 from harness.stats.leaderboard import (
     AXES,
     combined_summaries,
@@ -17,7 +20,7 @@ from harness.stats.leaderboard import (
 )
 
 
-def legacy_tables(directory, release):
+def legacy_tables(directory, release, *, catalog=None):
     """Связать оценки и исходные генерации по experiment_id, как в CLI."""
     tables = {}
     results = []
@@ -52,9 +55,20 @@ def legacy_tables(directory, release):
             for name, row in rows.items()
         }
         tables[category] = dict(
-            exp=exp, auto=path.relative_to(directory).as_posix(), summary=summary
+            exp=exp,
+            generation=generation_path(directory.parent, release, exp)
+            .relative_to(directory.parent)
+            .as_posix(),
+            auto=path.relative_to(directory).as_posix(),
+            summary=summary,
         )
         results.append(result)
+    if catalog is not None:
+        catalog.check_publication(
+            (t.get("model_name") or t["model_id"], t["model_id"])
+            for result in results
+            for t in result["tasks"]
+        )
     overall = combined_summaries(results)
     tables["ranks"] = model_ranks(overall)
     tables["overall"] = {
@@ -138,10 +152,11 @@ def pilot_tables(snapshot, metadata, open_ids, *, without_o=()):
 
 def main():
     data = json.load(sys.stdin)
-    tables = legacy_tables(PRISM / "results/auto", data["legacy"])
-    tables["pilot"] = pilot_tables(
-        data["snapshot"], data["metadata"], data["open_ids"], without_o=set(data["without_o"])
-    )
+    entries = compile_catalog(**data["catalog"])
+    catalog = CatalogIndex(entries)
+    tables = legacy_tables(PRISM / "results/auto", data["legacy"], catalog=catalog)
+    tables["usage"] = published_usage(data["legacy"])
+    tables["entries"] = entries
     json.dump(tables, sys.stdout, ensure_ascii=False, allow_nan=False)
 
 

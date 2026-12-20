@@ -1,0 +1,104 @@
+.bank-switch {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.bank-switch h2 { margin: 0; font: 600 16px/1.4 var(--font-sans); color: var(--ink-100); }
+.bank-line {
+  --branch: var(--brand);
+  display: grid;
+  grid-template-columns: 158px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.bank-line-project { --branch: var(--axis-s); }
+.bank-name {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-200);
+  font-size: 14px;
+  font-weight: 500;
+}
+.bank-name small { color: var(--branch); font: 500 12px var(--font-mono); }
+.bank-options {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+}
+.bank-option { position: relative; display: grid; min-width: 0; }
+.bank-passport {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  color: var(--brand);
+  font: 500 12px/1.35 var(--font-sans);
+}
+.bank-passport:hover { text-decoration: underline; }
+.bank-options button {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink-200);
+  font: 13px/1.35 var(--font-sans);
+  cursor: pointer;
+  text-align: left;
+}
+.bank-options button:hover { border-color: var(--branch); }
+.bank-options button:focus-visible { outline: 2px solid var(--branch); outline-offset: 2px; }
+.bank-options button[aria-pressed=true] {
+  border-color: var(--branch);
+  background: color-mix(in srgb, var(--branch) 9%, var(--surface));
+}
+.bank-title, .bank-counts { display: flex; align-items: center; flex-wrap: wrap; }
+.bank-title {
+  justify-content: space-between;
+  gap: 3px 8px;
+  color: var(--ink-100);
+  font: 600 15px/1.3 var(--font-mono);
+}
+.bank-title small { font: 12px var(--font-sans); color: var(--ink-300); }
+.bank-line-project small, .bank-options [aria-pressed=true] .bank-title { color: var(--branch); }
+.bank-counts { padding-right: 84px; gap: 3px 10px; margin-top: auto; font-size: 12px; color: var(--ink-300); }
+.bank-counts b { color: var(--ink-200); font-weight: 500; }
+.bank-counts > span { border-left: 1px solid var(--line); padding-left: 10px; }
+@media (max-width: 860px) {
+  .bank-line { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .bank-name { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+}
+@media (min-width: 861px) and (max-width: 960px), (max-width: 780px) {
+  .bank-options button { padding-bottom: 34px; }
+  .bank-counts { padding-right: 0; }
+  .bank-passport { left: 14px; right: auto; }
+}
+@media (max-width: 640px) {
+  .bank-options { gap: 7px; }
+  .bank-options button { padding: 9px 9px 33px; font-size: 12px; }
+  .bank-passport { left: 9px; bottom: 9px; }
+  .bank-title { font-size: 13px; }
+  .bank-counts { gap: 2px 6px; font-size: 11px; }
+  .bank-counts b { width: 100%; }
+  .bank-counts > span { border: 0; padding: 0; }
+}
+@media (max-width: 440px) {
+  .bank-line:first-of-type .bank-title { flex-direction: column; align-items: flex-start; }
+}
+
+.bank-title { width: 100%; }
+.bank-upcoming {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-300);
+  font-size: 13px;
+}
+.bank-upcoming .bank-title { width: auto; color: var(--ink-200); }
