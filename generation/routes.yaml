@@ -715,6 +715,14 @@ routes:
         context_window: 1000000
         supports_seed: false
         supports_tools: true
+  deepseek-v4.1-flash-1214:
+    openrouter:
+      api_id: deepseek/deepseek-v4.1-flash-1214
+      reasoning_effort: medium
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
   mistral-large-4-0:
     aitunnel:
       # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models

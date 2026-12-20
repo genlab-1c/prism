@@ -10,6 +10,7 @@ source: "Снимок 2026-10-25 — добавлены строки gemini-4-ar
   заново не сверялись. ЕДИНАЯ база — прайс-лист провайдера. Зарубежные: OpenRouter API (снимок). Sber: прайс-лист дев-документации (₽/1M ÷85). Yandex AI Studio: тариф из фактического счёта, sync-режим, вход=«входящие» (не кеш) (₽/1M ÷85). Тариф привязан к маршруту. Для части маршрутов использована розничная цена канала, источник указан в комментарии к строке."
 
 prices:
+  "deepseek-v4.1-flash-1214@openrouter": { input: 0.098, output: 0.294 }  # DeepInfra, OpenRouter /endpoints, 2026-12-21, без кеша
   "aliceai-llm@yandex":            { input: 5.88, output: 14.12 }  # Yandex AI Studio, счёт 500/1200 ₽/1M ÷85 (sync)
   "gemini-2.5-flash-lite@aitunnel":  { input: 0.1,  output: 0.4 }    # OpenRouter/Google, прайс-лист
   "gemini-2.5-flash-lite@openrouter": { input: 0.1, output: 0.4 }  # OpenRouter, сверено 2026-12-11
