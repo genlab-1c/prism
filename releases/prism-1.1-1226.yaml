@@ -10,7 +10,7 @@ description: >-
 
 # Месяц выпуска для витрины. До публичного запуска обе даты остаются пустыми.
 month: "2026-12"
-status: draft
+status: collecting
 opened_at: null
 closed_at: null
 
@@ -39,6 +39,7 @@ evaluation:
 open_target: 25
 holdout:
   count: 10
+  test_cases: 145  # Сумма для публичной сборки без закрытого хранилища
   target: 10
 
 # Каталоги открытых пакетов относительно корня репозитория.

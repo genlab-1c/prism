@@ -468,7 +468,11 @@ def render_platform(manifest: dict, result: dict) -> str:
                 **stats,
             )
         )
-    label = "Предварительные результаты" if manifest["status"] == "draft" else "Результаты"
+    label = (
+        "Предварительные результаты"
+        if manifest["status"] in ("draft", "collecting")
+        else "Результаты"
+    )
     return _platform_page(
         manifest["title"],
         models,
@@ -518,41 +522,18 @@ def render_official(manifest, public):
     return "\n".join(lines)
 
 
-def render_pilot(manifest: dict, snapshot: dict) -> str:
-    """Закреплённая сводка содержит только публичные показатели моделей."""
-    if snapshot["release"] != manifest["id"] or manifest["status"] != "draft":
-        raise ValueError("Сводка пилота не соответствует выпуску")
-    models = snapshot["models"]
-    if not models or len({m["name"] for m in models}) != len(models):
-        raise ValueError("В сводке пилота нет моделей или повторяются имена")
-    for rank, row in enumerate(models, 1):
-        if not (
-            row["rank"] == rank
-            and row["task_count"] == snapshot["task_count"]
-            and 0 <= row["passed"] <= row["attempts"]
-            and row["task_count"] <= row["attempts"]
-            and len(row["paired"]) == 3
-            and sum(row["paired"]) == row["pairs"]
-            and row["pairs"] <= row["task_count"]
-            and row["pairs"] <= row["attempts"] - row["task_count"]
-            and len(row["scores"]) == 5
-            and all(v is None or 0 <= v <= 10 for v in row["scores"])
-            and 0 <= row["axes_done"] <= row["axes_total"] <= 4 * row["attempts"]
-        ):
-            raise ValueError(f"Несогласованные показатели пилота для {row['name']}")
-    attempts = sum(m["attempts"] for m in models)
-    tokens = sum(m["tokens"] for m in models)
-    intro = (
-        f"**Первые результаты · {snapshot['date']}**\n\n"
-        f"Задач — {snapshot['task_count']} · моделей — {len(models)} · генераций — {attempts} · "
-        f"токенов — {tokens:,}".replace(",", " ")
-    )
-    return _platform_page(
-        manifest["title"],
-        models,
-        intro,
-        "Пилотная выборка. Для сравнения использованы одни и те же задачи. "
-        "Число попыток у моделей различается.",
+def render_collecting(manifest: dict) -> str:
+    opened = len(manifest["tasks"])
+    closed = manifest["holdout"]["count"]
+    total = manifest["open_target"] + manifest["holdout"]["target"]
+    return (
+        f"# Лидерборд {manifest['title']}\n\n"
+        f"**Банк наполняется · {opened + closed} из {total} задач**\n\n"
+        f"Открытых задач — {opened}, закрытых — {closed}.\n\n"
+        "Уже можно запускать эксперименты. После фиксации состава здесь появятся "
+        "проверенные результаты по всему банку.\n\n"
+        f"[Паспорт выпуска](../releases/{manifest['id']}.md) · "
+        "[Как запускать эксперименты](../guides/generation.md)\n"
     )
 
 
@@ -618,25 +599,21 @@ def write(release: str | None = None, *, all_releases: bool = False) -> list[Pat
             continue
         if manifest.get("category") != "B":
             raise ValueError(f"Нет шаблона лидерборда для {key}")
-        pilot = AUTO / key / "pilot_summary.json"
-        public = read_public(PRISM / "results", key) if manifest["status"] != "draft" else None
+        public = (
+            read_public(PRISM / "results", key)
+            if manifest["status"] not in ("draft", "collecting")
+            else None
+        )
         if public:
             page = render_official(manifest, public)
-        elif manifest["status"] != "draft":
+        elif manifest["status"] not in ("draft", "collecting"):
             page = (
                 f"# Лидерборд {manifest['title']}\n\nОфициальные результаты пока не опубликованы.\n"
             )
-        elif pilot.is_file():
-            page = render_pilot(manifest, json.loads(pilot.read_text(encoding="utf-8")))
+        elif manifest["status"] == "collecting":
+            page = render_collecting(manifest)
         else:
-            source = latest_auto(AUTO, "B", key, config.legacy_release)
-            if source is None:
-                if all_releases:
-                    continue
-                raise SystemExit(f"Нет оценок для {key}")
-            result = json.loads(source.read_text(encoding="utf-8"))
-            holdout.check_record(result)
-            page = render_platform(manifest, result)
+            page = f"# Лидерборд {manifest['title']}\n\nБанк в подготовке.\n"
         path = PRISM / "docs" / "leaderboards" / f"{key}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(page, encoding="utf-8")

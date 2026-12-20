@@ -10,7 +10,12 @@ from harness.cli.output import emit
 from harness.cli.theme import ACCENT, DIM, GREEN, VIOLET, data_table, output
 from harness.cli.ui import brand_title, console
 
-RELEASE_STATES = {"fixed": "Завершён", "draft": "В разработке", "open": "Открыт"}
+RELEASE_STATES = {
+    "collecting": "Наполняется",
+    "fixed": "Завершён",
+    "draft": "В разработке",
+    "open": "Открыт",
+}
 
 
 def cmd_tasks(args: argparse.Namespace) -> int:

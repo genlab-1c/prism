@@ -208,7 +208,7 @@ def build_parser() -> argparse.ArgumentParser:
     lb = sub.add_parser(
         "leaderboard",
         help="рейтинги по сохранённым оценкам",
-        description="Рейтинги выпуска без пересчёта. Пилот и отдельные оценки L1 выводятся раздельно. Для одной таблицы укажите файл оценок через --experiment.",
+        description="Рейтинги выпуска без пересчёта. Во время наполнения банка доступны локальные оценки L1. Для одной таблицы укажите файл оценок через --experiment.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Примеры:\n"
@@ -416,7 +416,7 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Без параметров обновляет выпуск по умолчанию. Для первого выпуска также обновляет README и данные витрины.\n"
-            "Для черновика сначала используется опубликованная сводка пилота, если она есть."
+            "При наполнении банка страница показывает текущий состав без локальных оценок."
         ),
     )
     selection = dc.add_mutually_exclusive_group()

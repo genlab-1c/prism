@@ -30,18 +30,6 @@ def _saved(name, groups):
     return Board(name, len({g["task_id"] for g in groups}), ranked_models({"tasks": groups}))
 
 
-def _pilot(path: Path, release):
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if data["release"] != release["id"]:
-        raise ValueError("Сводка пилота не соответствует выпуску")
-    rows = []
-    for item in data["models"]:
-        values = dict(zip("SMOPQ", item["scores"], strict=True))
-        values["cov"] = item["axes_done"] / item["axes_total"] if item["axes_total"] else None
-        rows.append((item["name"], values, item["attempts"]))
-    return Board(release["title"] + " · Пилот", data["task_count"], rows, True)
-
-
 def _record(path, release):
     record = json.loads(path.read_text(encoding="utf-8"))
     holdout.check_record(record)
@@ -51,7 +39,7 @@ def _record(path, release):
 
 
 def boards(selected_release=None, *, experiment=None):
-    """Пилот, общая сводка и измерения хранятся и показываются раздельно."""
+    """Публичный рейтинг и локальные измерения показываются раздельно."""
     if experiment:
         record = _record(experiment, selected_release)
         board = _saved(record["experiment_id"], record["tasks"])
@@ -63,7 +51,7 @@ def boards(selected_release=None, *, experiment=None):
         if selected_release and key != selected_release:
             continue
         title = release["title"]
-        if holdout.current() == "open" and release["status"] != "draft":
+        if holdout.current() == "open" and release["status"] not in ("draft", "collecting"):
             public = read_public(PRISM / "results", key)
             if public:
                 ranking = []
@@ -79,9 +67,6 @@ def boards(selected_release=None, *, experiment=None):
                 continue
             if key != releases.defaults().legacy_release:
                 continue
-        pilot = PRISM / "results" / "auto" / key / "pilot_summary.json"
-        if holdout.current() == "open" and release["status"] == "draft" and pilot.is_file():
-            result.append(_pilot(pilot, release))
         categories = []
         for path in newest_autos(release=key):
             record = _record(path, key)
