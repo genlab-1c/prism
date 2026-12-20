@@ -2,17 +2,17 @@
 import Base from '../../layouts/Base.astro';
 import { ResearchLibrary } from '../../components/ResearchLibrary.jsx';
 import DocsSearch from '../../components/DocsSearch.jsx';
-import { groups } from '../../lib/docs.js';
+import { about, groups } from '../../lib/docs.js';
 
 const base = import.meta.env.BASE_URL;
-const intro = 'Как устроен PRISM, как запустить бенчмарк и читать его результаты. Здесь же собраны независимые исследования по оценке ИИ в 1С и отчёты проекта.';
 ---
 
-<Base title="Документация PRISM — запуск бенчмарка 1С и методика SMOP" description={intro} active="docs">
+<Base title="Документация проекта PRISM" description={about.description} active="docs">
   <main class="doc-main docs-hub">
     <header class="docs-intro">
       <h1>Документация проекта</h1>
-      <p>{intro}</p>
+      <p>{about.intro}</p>
+      <p>В документации собраны руководства по запуску и разбору результатов, исследования ИИ в 1С и отчёты проекта.</p>
       <DocsSearch client:load />
       <nav class="docs-start" aria-label="Быстрые ссылки">
         <strong>С чего начать</strong>
@@ -30,7 +30,6 @@ const intro = 'Как устроен PRISM, как запустить бенчм
             {links.slice(0, id === 'adr' ? 2 : undefined).map(page => (
               <li><a href={page.href}>{id === 'archive' ? 'История выпусков PRISM' : page.label === name ? page.title : page.label}</a></li>
             ))}
-            {id === 'introduction' && <li><a href={base + 'about/'}>История PRISM и автор проекта</a></li>}
           </ul>
           {id === 'adr' && <details>
             <summary>Все решения ({links.length - 2})</summary>
@@ -54,6 +53,7 @@ const intro = 'Как устроен PRISM, как запустить бенчм
   .docs-hub { max-width: 1080px; }
   .docs-intro h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 38px); line-height: 1.2; letter-spacing: -.025em; font-weight: 600; }
   .docs-intro p, #research > p { max-width: 78ch; color: var(--ink-200); font-size: 16px; line-height: 1.6; margin: 0 0 24px; }
+  .docs-intro p:first-of-type { margin-bottom: 8px; }
   .docs-start { margin: 16px 0 34px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 22px; font-size: 14px; }
   .docs-start strong { font-weight: 500; color: var(--ink-300); }
   .docs-start a:last-child { margin-left: auto; }

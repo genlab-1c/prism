@@ -54,7 +54,10 @@ export default defineConfig({
     '/docs/status': '/docs/validity',
     '/docs/status/': '/docs/validity',
   },
-  integrations: [react(), sitemap()],
+  integrations: [
+    react(),
+    sitemap({ filter: url => !new URL(url).pathname.endsWith('/docs/introduction-about/') }),
+  ],
   markdown: { rehypePlugins: [rehypeTableScroll] },
   // Серверный рендер React берём из браузерной сборки, а не из Node-сборки. В Node-сборке
   // React 18.3.1 (последняя в ветке 18) ошибка в writeStringChunk: строку, не влезшую в

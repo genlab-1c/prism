@@ -19,10 +19,10 @@ const OUT = path.join(HERE, '..', 'src', 'content', 'md');
 // Публичные адреса сохраняются при переносе исходных страниц.
 const docs = path.join(REPO, 'docs');
 const overrides = {
-  'introduction/about.md': { slug: 'introduction-about', title: 'О бенчмарке' },
+  'introduction/about.md': { slug: 'introduction-about', seoTitle: 'О проекте PRISM' },
   'community/research.md': { slug: 'community-research' },
   'methodology/scoring.md': { slug: 'how-it-works', seoTitle: 'Методика SMOP — как PRISM оценивает код 1С' },
-  'architecture/index.md': { seoTitle: 'Архитектура PRISM — как устроен бенчмарк кода 1С' },
+  'architecture/index.md': { seoTitle: 'Архитектура PRISM — от банка задач до оценки решений' },
   'methodology/validity.md': { seoTitle: 'Возможности и ограничения бенчмарка PRISM' },
   'reference/glossary.md': { seoTitle: 'Глоссарий PRISM — термины бенчмарка и оценки SMOP' },
   'task-authoring/performance.md': { slug: 'performance-profiles' },
@@ -145,6 +145,7 @@ function transform(src, file) {
     if (known?.source === 'adr/0004-holdout.md' && anchor === '#prism-1') {
       anchor = '#полная-ротация-между-выпусками-prism-1';
     }
+    if (known?.source === 'introduction/about.md') return `](/about/${anchor || ''})`;
     if (known) return `](/${known.section === 'tasks' ? 'tasks' : 'docs/' + known.slug}${anchor || ''})`;
     if (target === path.join(docs, 'index.md')) return '](/docs/)';
     const relative = path.relative(REPO, target).split(path.sep).join('/');
@@ -167,11 +168,14 @@ for (const p of PAGES) {
     if (d) description = d[1].trim().replace(/^["']|["']$/g, '');
     raw = raw.slice(fmMatch[0].length);
   }
+  // Определение проекта на главной документации совпадает с первым абзацем «О проекте».
+  if (p.source === 'introduction/about.md') p.intro = raw.split(/\n\s*\n/)[1].trim();
   const label = labelFor(p.src);
   if (label && p.section === 'tasks') raw = raw.replace(/^# .+$/m, (title) => title + '\n\n<small>' + label + '</small>');
   const md = transform(raw, p.src);
   const fm = `---\ntitle: ${JSON.stringify(p.title)}\nslug: ${JSON.stringify(p.slug)}\nsection: ${JSON.stringify(p.section)}\n`
     + (p.source ? ['source', 'group', 'label', 'order'].map(key => key + ': ' + JSON.stringify(p[key]) + '\n').join('') : '')
+    + (p.intro ? 'intro: ' + JSON.stringify(p.intro) + '\n' : '')
     + (label ? `docLabel: ${JSON.stringify(label)}\n` : '')
     + (p.seoTitle ? `seoTitle: ${JSON.stringify(p.seoTitle)}\n` : '')
     + (description ? `description: ${JSON.stringify(description)}\n` : '')
