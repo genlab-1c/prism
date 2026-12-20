@@ -73,11 +73,21 @@ export default defineConfig({
       apply: 'serve',
       configureServer(server) {
         const root = fileURLToPath(new URL('../', import.meta.url));
+        // Astro инвалидирует getStaticPaths при событиях Vite. Вне web/ сводки
+        // нужно подключить явно. Публикация атомарно меняет сводку последней.
+        const summaries = ['results/collecting/', 'results/public/'].map(dir => root + dir);
+        server.watcher.add(summaries);
+        let refresh;
         const docs = root + 'docs/';
         const files = ['mkdocs.yml', 'tasks/README.md', 'web/scripts/sync-docs.mjs'].map(f => root + f);
         server.watcher.add([docs, ...files]);
         let timer;
         server.watcher.on('all', (_, file) => {
+          if (file.endsWith('.json') && summaries.some(dir => file.startsWith(dir))) {
+            clearTimeout(refresh);
+            refresh = setTimeout(() => server.ws.send({ type: 'full-reload' }), 150);
+            return;
+          }
           if (!files.includes(file) && !(file.startsWith(docs) && file.endsWith('.md'))) return;
           clearTimeout(timer);
           timer = setTimeout(() => {
@@ -88,7 +98,7 @@ export default defineConfig({
             }
           }, 200);
         });
-        server.httpServer?.once('close', () => clearTimeout(timer));
+        server.httpServer?.once('close', () => { clearTimeout(timer); clearTimeout(refresh); });
       },
     }, {
       name: "prism-astro-sync",

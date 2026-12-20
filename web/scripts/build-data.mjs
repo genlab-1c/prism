@@ -18,7 +18,7 @@ import { highlightAs } from './highlight.mjs';
 import { reasoningSummary } from './reasoning.mjs';
 
 import { countBslTests } from './test-count.mjs';
-import { officialRows, summaryRows } from './official.mjs';
+import { vendorName } from './official.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)); // web/scripts
 const REPO = path.resolve(HERE, '..', '..'); // корень prism/
 const AUTO = path.join(REPO, 'results', 'auto');
@@ -32,14 +32,6 @@ const readYAML = (p) => yaml.load(fs.readFileSync(p, 'utf8'));
 const registries = Object.fromEntries(['models', 'providers', 'routes'].map(key =>
   [key, readYAML(path.join(REPO, 'generation', key + '.yaml'))[key]]));
 const tariffs = readYAML(path.join(REPO, 'generation', 'pricing.yaml')).prices;
-
-const VENDOR = {
-  anthropic: 'Anthropic', openai: 'OpenAI', google: 'Google', deepseek: 'DeepSeek',
-  alibaba: 'Alibaba', zhipu: 'Zhipu', yandex: 'Yandex', sber: 'Sber',
-  xai: 'xAI', xiaomi: 'Xiaomi', minimax: 'MiniMax', moonshot: 'Moonshot', meta: 'Meta', mistral: 'Mistral',
-};
-// незнакомый вендор — хотя бы с заглавной, а не сырой id вроде «xai»
-const vendorName = (v) => VENDOR[v] || (v ? v[0].toUpperCase() + v.slice(1) : '');
 
 // Те же результаты и те же правила агрегации, что у prism leaderboard.
 const defaults = readYAML(path.join(REPO, 'releases/config/defaults.yaml'));
@@ -1114,11 +1106,6 @@ try {
   }
 } catch { /* Сеть недоступна — оставляем сохранённое значение. */ }
 
-const publication = path.join(RESULTS, 'public', manifest.id + '.json');
-const official = officialRows(manifest, ['open','fixed'].includes(manifest.status) && fs.existsSync(publication)
-  ? readJSON(publication) : null);
-const summary11 = summaryRows(manifest, official, readJSON(path.join(WEB, 'src/data/collecting.json')),
-  registries.models, vendorName);
 const bankReleases = [readYAML(path.join(REPO, 'releases', legacy + '.yaml')), manifest]
   .map(({ id, version, month, status, tasks, holdout, open_target }) => ({
     id, version: String(version), month, status, open: tasks.length, closed: holdout?.count ?? 0,
@@ -1163,7 +1150,7 @@ fs.writeFileSync(path.join(WEB, 'public', 'data', 'tasks_11.json'), JSON.stringi
 const OUT = path.join(WEB, 'src', 'data', 'leaderboard.json');
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify({
-  meta: { usage: tables.usage, summary11, bankReleases, version, models: models.length, tasksA, tasksB, gens, cases, cases11, lastRun, profileCols, tagLabels, changelog, releases, repo: { url: `https://github.com/${GH_REPO}`, stars: repoStars } },
+  meta: { usage: tables.usage, bankReleases, version, models: models.length, tasksA, tasksB, gens, cases, cases11, lastRun, profileCols, tagLabels, changelog, releases, repo: { url: `https://github.com/${GH_REPO}`, stars: repoStars } },
   models,
 }, null, 2) + '\n');
 
