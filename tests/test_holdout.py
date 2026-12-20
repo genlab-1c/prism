@@ -251,6 +251,10 @@ def test_public_projection_and_equal_task_weights():
     assert row["reasoning_efforts"] == {"medium": 1, "unknown": 5}
     assert row["requested_quantization"] is None
     assert row["quantization_by_request"] == {"fp8": 1, "unknown": 1}
+    assert row["preview"]["successes"] == [0, 0, 3]
+    assert row["preview"]["pairs"] == 3
+    assert row["preview"]["spread"] == 0
+    assert row["preview"]["search_tokens"] is None
     assert row["all"]["scores"]["Q"] == 5
     assert row["open"]["scores"]["Q"] == 7.5
     assert row["all"]["cost_usd"] == 0.3
