@@ -19,6 +19,7 @@ class CostMeter:
     def __init__(self, max_cost: float | None = None):
         self.max_cost = max_cost
         self._lock = threading.Lock()
+        self._paused = threading.Event()
         self._spent = 0.0
         self._calls = 0
 
@@ -37,8 +38,18 @@ class CostMeter:
         with self._lock:
             return self._calls
 
+    def pause(self):
+        """Не начинать новые испытания до следующего запуска."""
+        self._paused.set()
+
+    @property
+    def paused(self):
+        return self._paused.is_set()
+
     def exceeded(self) -> bool:
-        """Достигнут ли кап (нет капа → никогда)."""
+        """Остановлена ли выдача новых испытаний."""
+        if self.paused:
+            return True
         if self.max_cost is None:
             return False
         with self._lock:

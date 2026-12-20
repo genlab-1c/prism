@@ -14,11 +14,117 @@ STATES = {
 
 
 def _no_solution(row):
+    if row.get("incident"):
+        return {
+            "http_402": "HTTP 402 · запрос отклонён",
+            "budget_guard": "запрос остановлен защитой бюджета",
+            "unknown_cost": "неизвестны стоимость и исход запроса",
+            "interrupted_search": "прерван поиск метаданных",
+            "interrupted_code": "прервана генерация кода",
+        }.get(row["incident"], "требуется разбор исхода")
     return {
         "refused": "отказ модели",
         "token_limit": "лимит исчерпан без кода",
         "unresolved": "требуется разбор исхода",
     }.get(row.get("outcome"), "нет ответа")
+
+
+def _repetitions(row):
+    labels = {"reasoning": "рассуждения", "response": "ответ"}
+    return "".join(
+        f" · повтор ({labels[item['field']]}, символ {item['position']})"
+        for item in row.get("repetitions", [])
+    )
+
+
+def _number(value):
+    if value is None:
+        return "—"
+    return f"{value:,}".replace(",", " ")
+
+
+def _cost(usage):
+    if usage.get("cost_source") in ("api", "partial"):
+        usd, rub = usage["reported_usd"], usage["reported_rub"]
+        label = "API"
+        if usage["cost_source"] == "partial":
+            label = f"известно по API ({usage['priced_requests']}/{usage['requests']})"
+        if not usd and rub:
+            return f"{label} {rub:.6f} ₽"
+        extra = f" + {rub:.6f} ₽" if rub else ""
+        return f"{label} ${usd:.8f}{extra} (≈ {usage['cost_rub']:.4f} ₽)"
+    estimate = f"по прайсу ≈ {usage['cost_rub']:.4f} ₽"
+    if usage.get("requests"):
+        estimate += f" · цены API {usage['priced_requests']}/{usage['requests']}"
+    return estimate
+
+
+def status_panel(row, *, compact=False):
+    """Единый снимок для status и живого терминала."""
+    from rich.text import Text
+
+    g = row["generation"]
+    u = row["usage"]
+    state = STATES.get(row["status"], row["status"])
+    result = Text()
+    result.append(f"  {row['id']}  {row['release']} · {row['category']}   {state}", style="bold")
+    result.append(
+        f"\n  Испытания {g['completed']}/{g['total']} · в работе {g.get('in_progress', 0)} · ошибок {g['failed']} · SMOP {row['evaluation']['completed']}/{g['total']}",
+        style="default",
+    )
+    result.append(
+        f"\n  Всего за прогон · {_number(u['tokens'])} ток.\n  Расходы · {_cost(u)}",
+        style="default",
+    )
+    if compact:
+        return result
+    result.append(
+        f"\n  Поиск {_number(u['search_tokens'])} · код {_number(u['code_tokens'])} · запросов API {u['requests']}",
+        style="dim",
+    )
+    if g.get("without_code"):
+        result.append(
+            f"\n  Из завершённых без кода · {g['without_code']} (отказ или лимит)", style="dim"
+        )
+    if g.get("unresolved"):
+        result.append(
+            f"\n  Требуют разбора · {g['unresolved']} · из них HTTP 402 · {g['http_402']} · не начато {g['unstarted']}",
+            style="yellow",
+        )
+        if row["status"] == "incomplete" and g["completed"] + g["unresolved"] == g["total"]:
+            result.append(
+                "\n  Очередь исчерпана. resume пропустит спорные попытки.", style="yellow"
+            )
+    if call := row.get("last_request"):
+        stage = "поиск" if call["stage"] == "metadata" else "код"
+        incoming = _number(call["input_tokens"]) if call["input_tokens"] is not None else "—"
+        outgoing = _number(call["output_tokens"]) if call["output_tokens"] is not None else "—"
+        elapsed = f" · {call['seconds']:.1f} с" if call.get("seconds") is not None else ""
+        result.append(
+            f"\n  Последний ответ API ({stage}) · вход {incoming} · выход {outgoing}{elapsed}",
+            style="default",
+        )
+    if last := row.get("last_attempt"):
+        limit = last["finish_reason"] in ("length", "max_tokens")
+        reason = last.get("reasoning_tokens")
+        detail = f" · рассуждения {_number(reason)}" if reason else ""
+        if limit:
+            detail += (
+                " · лимит без кода"
+                if last.get("outcome") == "token_limit"
+                else " · достигнут лимит"
+            )
+        result.append(
+            f"\n  Последняя попытка · {_number(last['tokens'])} ток. · {last['seconds']:g} с"
+            f"\n  Выход модели при генерации · {_number(last['output_tokens'])}{detail}",
+            style="yellow" if limit else "default",
+        )
+    if stats := row.get("inference_audit"):
+        result.append(
+            f"\n  Маршрут · подтверждено {stats.get('verified', 0)} · прямой API {stats.get('direct', 0)} · без подтверждения {stats.get('unverified', 0)} · расхождений {stats.get('mismatch', 0)}",
+            style="yellow" if stats.get("mismatch") or stats.get("unverified") else "green",
+        )
+    return result
 
 
 def emit(data, machine, *, pretty=False):
@@ -40,24 +146,12 @@ def emit(data, machine, *, pretty=False):
         if not rows:
             console.print("  Нет экспериментов")
         for r in rows:
-            g = r["generation"]
-            state = STATES.get(r["status"], r["status"])
-            console.print(
-                f"  {r['id']}  {r['release']} · {r['category']}   {state}\n"
-                f"    Ответы {g['completed']}/{g['total']}   SMOP {r['evaluation']['completed']}/{g['total']}   "
-                f"{r['usage']['tokens']:,} ток.   ≈ {r['usage']['cost_rub']:.4f} ₽",
-                markup=False,
-            )
+            console.print(status_panel(r, compact="experiments" in data))
         if "routing" in data:
             route = data["routing"]
             console.print(
-                f"  {route.get('gateway', 'openrouter')} · {route['provider']} · с повторами ≈ {route['cost_rub']:.4f} ₽ · без цены {route['unknown_price']}",
+                f"  {route.get('gateway', 'openrouter')} · {route['provider']} · текущий сеанс с повторами ≈ {route['cost_rub']:.4f} ₽ · без цены {route['unknown_price']}",
                 markup=False,
-            )
-        if stats := data.get("inference_audit"):
-            console.print(
-                f"  Маршрут · подтверждено {stats.get('verified', 0)} · прямой API {stats.get('direct', 0)} · без подтверждения {stats.get('unverified', 0)} · расхождений {stats.get('mismatch', 0)}",
-                style="yellow" if stats.get("mismatch") or stats.get("unverified") else "green",
             )
         if "path" in data:
             console.print("  → " + data["path"], markup=False)
@@ -71,24 +165,30 @@ def emit(data, machine, *, pretty=False):
             for row in data["attempts"]:
                 q = (row["scores"] or {}).get("Q")
                 score = (
-                    f"Q {q:.2f}"
+                    "в работе"
+                    if row.get("in_progress")
+                    else f"Q {q:.2f}"
                     if q is not None
                     else "без оценки"
                     if row["success"]
                     else _no_solution(row)
                 )
                 console.print(
-                    f"  {row['task']}  {row['model']}  №{row['run']}  {score}", markup=False
+                    f"  {row['task']}  {row['model']}  №{row['run']}  {score}{_repetitions(row)}",
+                    markup=False,
                 )
     elif "errors" in data:
         if not data["errors"]:
             console.print("  Ошибок не найдено")
         for row in data["errors"]:
             reason = _no_solution(row) if not row["success"] else "не все тесты пройдены"
-            console.print(f"  {row['task']}  {row['model']}  №{row['run']}  {reason}", markup=False)
+            console.print(
+                f"  {row['task']}  {row['model']}  №{row['run']}  {reason}{_repetitions(row)}",
+                markup=False,
+            )
     elif "tokens" in data:
         console.print(
-            f"  {data['id']}  ·  токенов {data['tokens']:,}  ·  поиск {data['search_tokens']:,}  ·  ≈ {data['cost_rub']:.4f} ₽",
+            f"  {data['id']}  ·  всего за прогон {_number(data['tokens'])} ток.  ·  поиск {_number(data['search_tokens'])}  ·  код {_number(data['code_tokens'])}  ·  {_cost(data)}",
             markup=False,
         )
     elif "events" in data:

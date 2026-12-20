@@ -161,3 +161,108 @@ def test_resume_checks_retry_budget_before_any_call(tmp_path):
     with pytest.raises(ValueError, match="протокол генерации"):
         runner.run_experiment(**ARGS, runs=1, resume=exp.experiment_name)
     assert len(wire.calls) == 2
+
+
+@pytest.mark.parametrize("stage", ["metadata", "code"])
+def test_payment_required_pauses_new_trials_and_resume_keeps_evidence(tmp_path, stage):
+    denied = HttpResponse(402, {"error": {"message": "insufficient credits"}})
+    wire = (
+        Wire(denied, answer("решение"))
+        if stage == "code"
+        else Wire(answer("решение"), search=denied)
+    )
+    runner = runner_for(tmp_path, wire)
+    exp = runner.run_experiment(**ARGS)
+    (first,) = exp.task_results[0].runs
+    assert first.outcome == "unresolved"
+    assert first.api_requests[-1]["stage"] == stage
+    assert first.api_requests[-1]["status"] == 402
+    assert len(wire.calls) == (2 if stage == "code" else 1)
+    summary = tmp_path / f"{exp.experiment_name}.json"
+    status = inspect_run(summary)["generation"]
+    assert status["http_402"] == status["unstarted"] == 1
+    wire.search = None
+    before = len(wire.calls)
+    resumed = runner.run_experiment(**ARGS, resume=exp.experiment_name)
+    old, new = resumed.task_results[0].runs
+    assert old == first and new.completed
+    assert len(wire.calls) == before + 2
+    assert inspect_run(summary)["generation"]["unresolved"] == 1
+
+
+def test_timeout_without_confirmation_does_not_retry_or_block_next_trial(tmp_path):
+    class TimeoutWire(Wire):
+        def request(self, method, url, *, json, **kwargs):
+            if len(self.calls) == 1:
+                self.calls.append(json)
+                raise TimeoutError("timeout")
+            return super().request(method, url, json=json, **kwargs)
+
+    wire = TimeoutWire(answer("решение"))
+    runner = runner_for(tmp_path, wire)
+    exp = runner.run_experiment(**ARGS)
+    failed, completed = exp.task_results[0].runs
+    assert failed.outcome == "unresolved" and completed.completed
+    assert failed.api_requests[-1]["error_type"] == "TimeoutError"
+    runner.run_experiment(**ARGS, resume=exp.experiment_name)
+    assert len(wire.calls) == 4
+
+
+def test_parallel_payment_failure_preserves_inflight_responses(tmp_path, monkeypatch):
+    from threading import Barrier, Event
+
+    from harness.generate.usage.budget import CostMeter
+
+    started = Barrier(4, timeout=10)
+    paused = Event()
+    pause = CostMeter.pause
+
+    def notify(meter):
+        pause(meter)
+        paused.set()
+
+    monkeypatch.setattr(CostMeter, "pause", notify)
+
+    class ParallelWire(Wire):
+        def request(self, method, url, *, json, **kwargs):
+            self.calls.append(json)
+            if "tools" in json:
+                return answer("Поиск завершён")
+            if started.wait() == 0:
+                return HttpResponse(402, {})
+            assert paused.wait(timeout=10)
+            return answer("решение")
+
+    wire = ParallelWire()
+    runner = runner_for(tmp_path, wire)
+    runner.concurrency = 4
+    exp = runner.run_experiment(**{**ARGS, "task_ids": None})
+    assert len(wire.calls) == 8
+    runs = [r for pair in exp.task_results for r in pair.runs]
+    assert len(runs) == 4 and sum(r.completed for r in runs) == 3
+    assert sum(r.api_requests[-1]["status"] == 402 for r in runs) == 1
+
+
+@pytest.mark.parametrize("effort", [None, "high"])
+def test_gpt_oss_core_profile_on_both_stages(tmp_path, effort):
+    from harness.generate.runner.openrouter_route import RoutedRunner
+
+    wire = Wire(answer("решение"), answer("решение"))
+    runner = RoutedRunner(
+        "coreweave",
+        reasoning_effort=effort,
+        results_dir=tmp_path,
+        adapter_factory=lambda *_: OpenAICompatAdapter("https://example.test", transport=wire),
+    )
+    exp = runner.run_experiment(**{**ARGS, "model_keys": ["gpt_oss120b_or"]})
+    assert len(wire.calls) == 4
+    assert [r["max_tokens"] for r in wire.calls] == [8192, 65536] * 2
+    assert [r["temperature"] for r in wire.calls] == [0, 0.1] * 2
+    assert all(r["reasoning_effort"] == (effort or "medium") for r in wire.calls)
+    assert all(not r.get("stream") for r in wire.calls)
+    assert all(
+        r["provider"]
+        == {"only": ["coreweave"], "allow_fallbacks": False, "require_parameters": True}
+        for r in wire.calls
+    )
+    assert all(r.reasoning_effort == (effort or "medium") for r in exp.task_results[0].runs)

@@ -2,11 +2,12 @@
 
 import math
 import sys
+from contextlib import ExitStack
 from time import sleep
 
 from harness.bank import holdout
 from harness.cli.commands.generation import configured_runner
-from harness.cli.output import emit
+from harness.cli.output import emit, status_panel
 from harness.experiments import registry as reg
 from harness.experiments.lifecycle import execute, stop
 from harness.generate.usage.pricing import RUB_PER_USD
@@ -76,6 +77,16 @@ def install(sub, ge):
         if name in ("experiments", "status"):
             p.add_argument("--release", help="фильтр по ID выпуска из prism releases")
         if name == "resume":
+            p.add_argument(
+                "--extend",
+                action="store_true",
+                help="перенести ответы в новый запуск с текущим составом задач",
+            )
+            p.add_argument(
+                "--dry-run",
+                action="store_true",
+                help="показать объём дополнения без записи и запросов",
+            )
             p.add_argument("--concurrency", type=int, help="потоки генерации при продолжении")
             p.add_argument("--score-concurrency", type=int, help="потоки оценки при продолжении")
             p.add_argument(
@@ -205,6 +216,10 @@ def run(a):
         for key in ("concurrency", "score_concurrency"):
             saved.pop(key)
         vars(a).update(saved)
+        if getattr(a, "extend", False):
+            a.tasks = None
+        elif getattr(a, "dry_run", False):
+            raise ValueError("Для предпросмотра дополнения укажите --extend")
         diag.bind(release=a.release)
         resume = path.stem
     elif getattr(a, "resume", None):
@@ -218,6 +233,13 @@ def run(a):
             raise ValueError("Другой выпуск или категория эксперимента")
         resume = legacy.stem
     generator, plan, estimate = prepare(a)
+    extending = a.command == "resume" and getattr(a, "extend", False)
+    if extending:
+        from harness.generate.runner.extension import extend
+
+        preview = extend(path, generator, plan, preview=True)
+        if a.dry_run:
+            return preview
     if getattr(a, "dry_run", False):
         return estimate
     if not getattr(a, "yes", False) and not (a.command == "generate" and a.mock):
@@ -228,7 +250,7 @@ def run(a):
     def notice(key):
         print(f"PRISM · {key}  ·  prism status {key} --follow", file=sys.stderr, flush=True)
 
-    if not a.mock:
+    if not a.mock and (not extending or preview["new_attempts"]):
         from harness.generate.adapters.registry import ADAPTER_REQUIRED_KEYS
         from harness.settings import credentials_env
 
@@ -243,6 +265,8 @@ def run(a):
         ]
         if missing:
             raise ValueError("Не настроены ключи для " + ", ".join(missing))
+    if extending:
+        resume = extend(path, generator, plan, preview=False)
     if a.command == "generate" and resume:
         generator.run_experiment(
             a.category,
@@ -315,7 +339,8 @@ def lookup(a):
             errors=[
                 x
                 for x in data["attempts"]
-                if not x["success"] or (x["scores"] and x["scores"].get("M") != 10)
+                if not x.get("in_progress")
+                and (not x["success"] or (x["scores"] and x["scores"].get("M") != 10))
             ],
         )
     return data
@@ -325,16 +350,41 @@ def dispatch(a):
     if a.command == "logs" and (a.level or a.component) and not a.diagnostics:
         raise ValueError("--level и --component требуют --diagnostics")
     a.offsets = {}
+    watch = a.command == "status" and a.follow and not a.json
+    last = None
+    live = None
     try:
-        while True:
-            data = lookup(a)
-            if not (a.command == "logs" and not data["events"] and a.follow):
-                emit(data, a.json, pretty=bool(data.get("diagnostics") and not a.follow))
-            if not getattr(a, "follow", False) or (
-                a.command in ("status", "logs") and data["status"] not in ("running", "stopping")
-            ):
-                break
-            sleep(2)
+        with ExitStack() as stack:
+            if watch:
+                from rich.live import Live
+
+                from harness.cli.ui import console
+
+                if console.is_terminal and not console.is_dumb_terminal:
+                    live = stack.enter_context(
+                        Live(
+                            console=console,
+                            auto_refresh=False,
+                            redirect_stdout=False,
+                            redirect_stderr=False,
+                        )
+                    )
+            while True:
+                data = lookup(a)
+                if live:
+                    if data != last:
+                        live.update(status_panel(data), refresh=True)
+                elif not (watch and data == last) and not (
+                    a.command == "logs" and not data["events"] and a.follow
+                ):
+                    emit(data, a.json, pretty=bool(data.get("diagnostics") and not a.follow))
+                last = data
+                if not getattr(a, "follow", False) or (
+                    a.command in ("status", "logs")
+                    and data["status"] not in ("running", "stopping")
+                ):
+                    break
+                sleep(2)
     except KeyboardInterrupt:
         return 130
     return int(

@@ -3,10 +3,12 @@
 import hashlib
 import json
 
-from harness.bank import holdout
+from harness import PRISM
+from harness.bank import holdout, releases
 from harness.bank.tasks import Task
 from harness.evaluation.protocol import snapshot
 from harness.experiments.revisions import check_manifest
+from harness.experiments.revisions import digest as fingerprint
 
 from .checkpoints import Checkpoints
 from .results import TaskResult
@@ -40,6 +42,36 @@ def prepare_plan(
 
     audit = snapshot(tasks, release)
     if audit:
+        if category == "B" and release and (PRISM / "releases" / f"{release}.yaml").is_file():
+            data = releases.manifest(PRISM, release)
+            if data["status"] == "collecting" or data.get("integrity"):
+                audit["collection"] = {
+                    "version": 1,
+                    "settings": fingerprint(
+                        {
+                            "files": {
+                                k: v
+                                for k, v in audit["generation"].items()
+                                if k != f"releases/{release}.yaml"
+                            },
+                            "generation": data["generation"],
+                            "family": data["family"],
+                            "version": data["version"],
+                            "environment": data["evaluation"]["environment_profile"],
+                        }
+                    ),
+                    "tasks": {
+                        t.id: fingerprint(
+                            {
+                                "prompt": t.prompt,
+                                "schema": audit["packages"][t.id].get("config_spec.yaml"),
+                                "limits": t.metadata_search.model_dump(),
+                                "open": t.dir.resolve().is_relative_to(PRISM.resolve()),
+                            }
+                        )
+                        for t in tasks
+                    },
+                }
         audit.update(
             repeat_reason=repeat_reason,
             planned_runs=planned_runs,
@@ -110,6 +142,10 @@ def _check_resume(
             or prior_audit.get("planned_runs") != audit["planned_runs"]
         ):
             raise ValueError("resume: изменился план генерации, создайте новый эксперимент")
+        if prior_audit.get("collection") != audit.get("collection"):
+            raise ValueError("resume: изменились закреплённые входы")
+        if "parent" in prior_audit:
+            audit["parent"] = prior_audit["parent"]
         if not audit["repeat_reason"]:
             audit["repeat_reason"] = prior_audit.get("repeat_reason")
         for tid, version in audit["packages"].items():
