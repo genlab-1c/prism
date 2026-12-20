@@ -6,6 +6,7 @@ import json
 import math
 import re
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 from harness import PRISM
@@ -29,11 +30,11 @@ from harness.generate.hashing import compute_hash
 from harness.report.publications import admit
 from harness.schemas.environment import EnvironmentProfile
 from harness.schemas.inference import reported_quantization
-from harness.score.acceptance import accepted
+from harness.score.acceptance import accepted, solved
 from harness.score.metrics import evaluation_for
 from harness.score.optimization import o_correctness_gate
 from harness.score.quality import coverage
-from harness.stats.leaderboard import AXES, display_score, model_ranks, summarize_runs
+from harness.stats.leaderboard import AXES, display_score, model_ranks, stability, summarize_runs
 
 
 def _check_environment(result, manifest, tasks):
@@ -150,6 +151,39 @@ def _verified_runs(pair, scored, n, task, const, gate):
     return list(runs.values())
 
 
+def _preview(groups, answers, timestamp):
+    """Только агрегаты банка. Для ΔQ нужны два замера, для решения — два испытания."""
+    stats = stability({"runs": runs} for runs in groups)
+    successes = Counter(sum(solved(r["scores"]) for r in runs) for runs in groups)
+
+    def numeric(key, *, total=False):
+        values = [r.get(key) for r in answers]
+        if not values or not all(
+            type(v) in (float, int) and math.isfinite(v) and v >= 0 for v in values
+        ):
+            return None
+        if key != "temperature" and not all(type(v) is int for v in values):
+            return None
+        return sum(values) if total else values[0] if len(set(values)) == 1 else None
+
+    try:
+        day = date.fromisoformat(str(timestamp)[:10]).isoformat()
+    except ValueError:
+        day = None
+    return {
+        "date": day,
+        "temperature": numeric("temperature"),
+        "max_tokens": numeric("max_tokens"),
+        "search_tokens": numeric("context_tokens_total", total=True),
+        "code_tokens": numeric("tokens_total", total=True),
+        "spread": display_score(stats["spread"], 4),
+        "pairs": stats["pairs"],
+        "successes": [successes[i] for i in (2, 1, 0)]
+        if all(len(g) == 2 for g in groups)
+        else None,
+    }
+
+
 def aggregate(experiment, result, models, sections, tasks, const, *, gate=5, min_o=6, precise=None):
     expected = {(mid, tid) for mid in models for tid in sections["all"]}
     raw = _index(experiment["task_results"], expected)
@@ -230,6 +264,11 @@ def aggregate(experiment, result, models, sections, tasks, const, *, gate=5, min
             "reasoning_efforts": dict(efforts),
             "requested_quantization": reported_quantization(profile.get("quantization")),
             "quantization_by_request": dict(observations),
+            "preview": _preview(
+                list(verified.values()),
+                [r for tid in verified for r in raw[mid, tid]["runs"]],
+                experiment.get("timestamp"),
+            ),
             **summary,
         }
     return [rows[mid] for mid in model_ranks(ranking)]
