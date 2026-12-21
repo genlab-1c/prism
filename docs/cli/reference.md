@@ -400,7 +400,7 @@
 | Аргумент | Назначение |
 |---|---|
 | `-h, --help` | показать эту справку и выйти |
-| `--experiment ID_OR_AUTO_L1` | ID из prism experiments --split all или путь к оценке AUTO_L1 · **Обязательно** |
+| `--experiment ID_OR_AUTO_L1` | ID из prism experiments --release RELEASE --split all или путь к оценке AUTO_L1 · **Обязательно** |
 | `--collecting` | сводка текущего состава в results/collecting/ без допуска в официальный рейтинг |
 | `--dry-run` | предпросмотр без записи |
 | `--write` | записать сводку локально (по умолчанию в results/public/) |
