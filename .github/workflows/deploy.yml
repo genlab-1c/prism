@@ -21,6 +21,7 @@ on:
       - 'tasks/**'
       - 'README.md'
       - 'pyproject.toml'
+      - 'uv.lock'
       - '.github/workflows/deploy.yml'
   pull_request:
     paths: *site-inputs
@@ -45,10 +46,16 @@ jobs:
         with:
           fetch-depth: 0        # нужны теги: из них собирается лента релизов в журнале изменений
           persist-credentials: false
-      # build-data.mjs вызывает python3 для каталога и статистики расходов.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Python dependencies for site data
+        working-directory: .
+        run: |
+          uv sync --locked --python 3.14 --no-dev --no-install-project
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "PYTHON=$GITHUB_WORKSPACE/.venv/bin/python" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
