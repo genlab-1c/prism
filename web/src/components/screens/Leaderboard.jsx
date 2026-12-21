@@ -915,7 +915,7 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
       {next ? <section className="bank11-summary" aria-label="Сводка PRISM-1.1">
         <LeaderTabs>
           <Tab label="Сводка" sub="кто лучше в целом" compact={isMobile} active />
-          {['Экономика','Профили','Где ломается'].map(label=>
+          {['Экономика','Профили'].map(label=>
             <Tab key={label} label={label} sub="скоро" compact={isMobile} disabled />)}
         </LeaderTabs>
         {rows11.length ? <>
