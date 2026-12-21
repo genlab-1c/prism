@@ -12,6 +12,352 @@
   },
   "models": [
     {
+      "model": "gemini-4-hydrogen@openrouter",
+      "reasoning_efforts": {
+        "medium": 52
+      },
+      "requested_quantization": null,
+      "quantization_by_request": {
+        "unknown": 177
+      },
+      "analytics": {
+        "outcomes": {
+          "solved": 47,
+          "wrong": 3,
+          "runtime": 2
+        },
+        "tests": {
+          "passed": 593,
+          "total": 646,
+          "attempts": 52
+        },
+        "stages": {
+          "metadata": {
+            "requests": 125,
+            "input": 102355,
+            "output": 22422,
+            "cached": 0,
+            "reasoning": 15890,
+            "usd": 0.3216975,
+            "seconds": 268.825,
+            "limit": 8192
+          },
+          "code": {
+            "requests": 52,
+            "input": 28882,
+            "output": 333227,
+            "cached": 0,
+            "reasoning": 271688,
+            "usd": 2.5425255,
+            "seconds": 1309.885,
+            "limit": 65536
+          }
+        },
+        "verified": 177,
+        "fingerprints": null,
+        "seed": null,
+        "median_seconds": 29.453,
+        "search": {
+          "limits": {
+            "rounds": 12,
+            "structures": 10
+          },
+          "stops": {
+            "finish_research": 52
+          },
+          "tools": {
+            "search_objects": 25,
+            "get_object_structures": 55,
+            "finish_research": 18,
+            "list_objects": 97
+          },
+          "repeats": 0,
+          "objects": 222
+        }
+      },
+      "preview": {
+        "date": "2026-12-21",
+        "temperature": 0.1,
+        "max_tokens": 65536,
+        "search_tokens": 124777,
+        "code_tokens": 362109,
+        "spread": 0.8515,
+        "pairs": 26,
+        "successes": [
+          21,
+          5,
+          0
+        ]
+      },
+      "open": {
+        "tasks": 16,
+        "attempts": 32,
+        "solutions": 32,
+        "refused": 0,
+        "token_limit": 0,
+        "axes_done": 124,
+        "axes_total": 126,
+        "coverage": 0.984127,
+        "solved": 31,
+        "accepted": 29,
+        "cost_usd": 1.675614,
+        "cost_source": "api",
+        "estimated_cost_usd": 1.675614,
+        "scores": {
+          "S": 10.0,
+          "M": 9.6875,
+          "O": 9.1724,
+          "P": 10.0,
+          "Q": 9.6563
+        },
+        "measured_tasks": {
+          "S": 16,
+          "M": 16,
+          "O": 15,
+          "P": 16,
+          "Q": 16
+        }
+      },
+      "holdout": {
+        "tasks": 10,
+        "attempts": 20,
+        "solutions": 20,
+        "refused": 0,
+        "token_limit": 0,
+        "axes_done": 76,
+        "axes_total": 80,
+        "coverage": 0.95,
+        "solved": 16,
+        "accepted": 16,
+        "cost_usd": 1.188609,
+        "cost_source": "api",
+        "estimated_cost_usd": 1.188609,
+        "scores": {
+          "S": 10.0,
+          "M": 8.505,
+          "O": 10.0,
+          "P": 8.9474,
+          "Q": 9.093
+        },
+        "measured_tasks": {
+          "S": 10,
+          "M": 10,
+          "O": 10,
+          "P": 10,
+          "Q": 10
+        }
+      },
+      "all": {
+        "tasks": 26,
+        "attempts": 52,
+        "solutions": 52,
+        "refused": 0,
+        "token_limit": 0,
+        "axes_done": 200,
+        "axes_total": 206,
+        "coverage": 0.970874,
+        "solved": 47,
+        "accepted": 45,
+        "cost_usd": 2.864223,
+        "cost_source": "api",
+        "estimated_cost_usd": 2.864223,
+        "scores": {
+          "S": 10.0,
+          "M": 9.2327,
+          "O": 9.4783,
+          "P": 9.6,
+          "Q": 9.4396
+        },
+        "measured_tasks": {
+          "S": 26,
+          "M": 26,
+          "O": 25,
+          "P": 26,
+          "Q": 26
+        }
+      },
+      "model_key": "gemini-4-hydrogen",
+      "provider": "openrouter",
+      "inference": "google-ai-studio",
+      "inference_status": "verified",
+      "open_details": "e34a008c4df633041e84c8e386d8b6f9a2d300793de120e4d64307736f161313"
+    },
+    {
+      "model": "glm-5.4@openrouter",
+      "reasoning_efforts": {
+        "medium": 52
+      },
+      "requested_quantization": null,
+      "quantization_by_request": {
+        "unknown": 219
+      },
+      "analytics": {
+        "outcomes": {
+          "wrong": 21,
+          "compile": 9,
+          "runtime": 12,
+          "solved": 10
+        },
+        "tests": {
+          "passed": 252,
+          "total": 544,
+          "attempts": 43
+        },
+        "stages": {
+          "metadata": {
+            "requests": 167,
+            "input": 160628,
+            "output": 9249,
+            "cached": 10944,
+            "reasoning": 1660,
+            "usd": 0.25309864,
+            "seconds": 776.08,
+            "limit": 8192
+          },
+          "code": {
+            "requests": 52,
+            "input": 27028,
+            "output": 64149,
+            "cached": 0,
+            "reasoning": 6246,
+            "usd": 0.3200948,
+            "seconds": 898.382,
+            "limit": 65536
+          }
+        },
+        "verified": 219,
+        "fingerprints": null,
+        "seed": null,
+        "median_seconds": 29.757,
+        "search": {
+          "limits": {
+            "rounds": 12,
+            "structures": 10
+          },
+          "stops": {
+            "finish_research": 50,
+            "no_calls": 2
+          },
+          "tools": {
+            "search_objects": 167,
+            "get_object_structures": 77,
+            "list_objects": 62,
+            "finish_research": 11
+          },
+          "repeats": 2,
+          "objects": 172
+        }
+      },
+      "preview": {
+        "date": "2026-12-21",
+        "temperature": 0.1,
+        "max_tokens": 65536,
+        "search_tokens": 169877,
+        "code_tokens": 91177,
+        "spread": 3.4019,
+        "pairs": 26,
+        "successes": [
+          0,
+          10,
+          16
+        ]
+      },
+      "open": {
+        "tasks": 16,
+        "attempts": 32,
+        "solutions": 32,
+        "refused": 0,
+        "token_limit": 0,
+        "axes_done": 94,
+        "axes_total": 126,
+        "coverage": 0.746032,
+        "solved": 4,
+        "accepted": 1,
+        "cost_usd": 0.33709608,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.3405252,
+        "scores": {
+          "S": 9.25,
+          "M": 3.1313,
+          "O": 7.0,
+          "P": 5.9818,
+          "Q": 5.7809
+        },
+        "measured_tasks": {
+          "S": 16,
+          "M": 16,
+          "O": 8,
+          "P": 15,
+          "Q": 16
+        }
+      },
+      "holdout": {
+        "tasks": 10,
+        "attempts": 20,
+        "solutions": 20,
+        "refused": 0,
+        "token_limit": 0,
+        "axes_done": 65,
+        "axes_total": 80,
+        "coverage": 0.8125,
+        "solved": 6,
+        "accepted": 2,
+        "cost_usd": 0.23609736,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.2451444,
+        "scores": {
+          "S": 9.4,
+          "M": 4.985,
+          "O": 6.0,
+          "P": 8.125,
+          "Q": 6.765
+        },
+        "measured_tasks": {
+          "S": 10,
+          "M": 10,
+          "O": 8,
+          "P": 9,
+          "Q": 10
+        }
+      },
+      "all": {
+        "tasks": 26,
+        "attempts": 52,
+        "solutions": 52,
+        "refused": 0,
+        "token_limit": 0,
+        "axes_done": 159,
+        "axes_total": 206,
+        "coverage": 0.771845,
+        "solved": 10,
+        "accepted": 3,
+        "cost_usd": 0.57319344,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.5856696,
+        "scores": {
+          "S": 9.3077,
+          "M": 3.8442,
+          "O": 6.4706,
+          "P": 6.8842,
+          "Q": 6.1594
+        },
+        "measured_tasks": {
+          "S": 26,
+          "M": 26,
+          "O": 16,
+          "P": 24,
+          "Q": 26
+        }
+      },
+      "advertised_quantization": "fp8",
+      "catalog_date": "2026-12-21",
+      "model_key": "glm-5.4",
+      "provider": "openrouter",
+      "inference": "z-ai",
+      "inference_status": "verified",
+      "open_details": "2092affb257ac47bbb96aea4ffe9c98739bf3632d9e4f4da548db2a522e8a704"
+    },
+    {
       "model": "deepseek-v4.1-flash-1214@openrouter",
       "reasoning_efforts": {
         "medium": 52
@@ -361,5 +707,5 @@
       "open_details": "811d43dd93f28ac644f6da1807e3687c6880024d7b3410b0b7691c05756950cb"
     }
   ],
-  "revision": "038e42a58eb607fdfb03bc153395a092e306f35532771c5bd6b7e691eb537aa3"
+  "revision": "2f617b5a52669533724d085e41f262e07c48a0d51e26d5660caecc868d14b751"
 }
