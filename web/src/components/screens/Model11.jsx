@@ -50,7 +50,7 @@ export default function Model11({model, models}) {
   }
   return <ModelDetailLayout className="md11" model={model} ranked={models}
     idx={models.findIndex(m=>m.id===model.id)} navigate={navigate} sharePath={'m/1.1/'+model.id+'/'}
-    summary={<ModelSummary model={model} total={model.rankedCount ?? models.length}/>}>
+    summary={<ModelSummary model={model} models={models} total={model.rankedCount ?? models.length}/>}>
     {model.report && <nav className="md-tabs" aria-label="Разделы карточки">
       {Object.entries(sections).map(([key,label]) =>
         <CodeTab key={key} label={label} active={current===key} onClick={()=>switchSection(key)}/>)}

@@ -11,7 +11,7 @@ import { useIsMobile } from '../../lib/useMediaQuery.js';
 const BASE = import.meta.env.BASE_URL;
 
 // строка-вердикт: ярлык слева, чипы-модели справа
-function VerdictRow({ label, color, names, mHref }) {
+export function VerdictRow({ label, color, names, mHref }) {
   if (!names?.length) return null;
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
@@ -26,7 +26,7 @@ function VerdictRow({ label, color, names, mHref }) {
 }
 
 // категория по-человечески: что это + «решает X% задач» (понятнее, чем «Q 9.78»)
-function CatBlock({ title, desc, solved, s, q }) {
+export function CatBlock({ title, desc, solved, s, q, result }) {
   const pct = solved != null ? Math.round(solved * 100) : null;
   const good = pct != null ? pct >= 65 : (q ?? 0) >= 7;
   const line = pct != null ? `решает ${pct}% задач` : (q != null ? `оценка ${q.toFixed(1)} из 10` : 'не измерялось');
@@ -34,13 +34,13 @@ function CatBlock({ title, desc, solved, s, q }) {
     <div style={{ flex: 1, minWidth: 200, background: 'var(--surface-sunken)', border: '1px solid var(--line)', borderRadius: 'var(--radius-md)', padding: '10px 13px' }}>
       <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-100)' }}>{title}</div>
       <div style={{ fontSize: 11.5, color: 'var(--ink-400)', marginTop: 2, lineHeight: 1.35 }}>{desc}</div>
-      <div style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 14, fontWeight: 700, color: good ? 'var(--axis-o)' : 'var(--axis-p)', marginTop: 7 }}>{line}</div>
+      <div style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 14, fontWeight: 700, color: good ? 'var(--axis-o)' : 'var(--axis-p)', marginTop: 7 }}>{result ?? line}</div>
     </div>
   );
 }
 
 // значение экономики + человеческий смысл под ним (не голая цифра)
-function EconStat({ label, value, meaning, tone, icon }) {
+export function EconStat({ label, value, meaning, tone, icon }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 3, minWidth: 0 }}>
       <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--ink-400)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>{icon && <Icon name={icon} size={11} />}{label}</span>
@@ -181,10 +181,7 @@ export function NarrativeCard({ model, models = [], tagLabels = {} }) {
   const mHref = (name) => (idByName[name] ? `${BASE}m/${idByName[name]}` : null);
 
   return (
-    <div id="prism-verdict-card" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
-      {/* акцентная полоса призмы сверху */}
-      <div style={{ height: 3, background: 'var(--prism)', opacity: podium ? 1 : 0.4 }} />
-      <div style={{ padding: isMobile ? '16px 14px' : '20px 22px' }}>
+    <NarrativeFrame podium={podium}>
         {/* шапка */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-400)' }}>разбор оценки · L1</span>
@@ -268,6 +265,18 @@ export function NarrativeCard({ model, models = [], tagLabels = {} }) {
             </div>
           </div>
         )}
+    </NarrativeFrame>
+  );
+}
+
+export function NarrativeFrame({children, podium}) {
+  const isMobile = useIsMobile();
+  return (
+    <div id="prism-verdict-card" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+      {/* акцентная полоса призмы сверху */}
+      <div style={{ height: 3, background: 'var(--prism)', opacity: podium ? 1 : 0.4 }} />
+      <div style={{ padding: isMobile ? '16px 14px' : '20px 22px' }}>
+        {children}
       </div>
     </div>
   );

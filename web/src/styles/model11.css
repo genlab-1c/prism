@@ -134,29 +134,15 @@ body:has(.md-full[open]) { overflow:hidden; }
 .mr-bar b { font:600 12px var(--font-mono); }
 .md11 .mr-table :is(td,th) { padding:10px 12px 10px 0; border-bottom:1px solid var(--line); font-size:13px; }
 .mr-table td:last-child { color:var(--brand); font-weight:600; }
-.md11 .mr-heat button { padding:10px 0; color:var(--ink-100); }
-.mr-heat > span:first-child { text-align:left; }
 .md11 > nav.md-tabs { padding:0; }
 .md11 > nav.md-tabs button { font-size:14px !important; color:var(--ink-300) !important; }
 .md11 > nav.md-tabs button[aria-pressed=true] { color:var(--brand) !important; }
-.mr-hist { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; align-items:end; text-align:center; font:13px var(--font-mono); }
-.mr-hist > div > div { background:var(--brand); opacity:.72; margin:6px auto; max-width:110px; min-height:1px; border-radius:3px 3px 0 0; }
 @media(max-width:720px) {
   .md11 > nav.md-tabs { display:flex; flex-wrap:wrap; justify-content:space-between; }
   .md11 > nav.md-tabs button { font-size:12px !important; flex:1 0 auto !important; margin:0 !important; }
-  .md11 .mr-heat > span:first-child { text-align:center; }
 }
 
 /* Сводка модели PRISM-1.1 */
-.ms-card {
-  position:relative; border:1px solid var(--line); border-radius:var(--radius-lg);
-  background:var(--surface); padding:22px; font:13px var(--font-mono);
-  font-variant-numeric:tabular-nums; color:var(--ink-200);
-}
-.ms-card::before {
-  content:""; position:absolute; inset:0 0 auto; height:3px; background:var(--prism);
-  border-radius:var(--radius-lg) var(--radius-lg) 0 0;
-}
 .ms-card [role=group]:focus-visible { outline:2px solid var(--brand); outline-offset:3px; border-radius:4px; }
 .ms-caption,.ms-identity,.ms-route { display:flex; align-items:center; gap:16px; }
 .ms-caption { justify-content:space-between; color:var(--ink-300); font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
@@ -166,25 +152,20 @@ body:has(.md-full[open]) { overflow:hidden; }
 .ms-identity h1 { margin-bottom:4px; overflow-wrap:anywhere; }
 .ms-identity h1 > span { font-size:.78em; font-weight:500; color:var(--ink-200); }
 .ms-identity > span:last-child { display:grid; justify-items:end; gap:4px; }
-.ms-route,.ms-axes,.ms-stats { display:grid; gap:16px; grid-template-columns:repeat(5,minmax(0,1fr)); }
+.ms-route,.ms-stats { display:grid; gap:16px; grid-template-columns:repeat(5,minmax(0,1fr)); }
+.ms-route > span,.ms-stats > span { display:grid; gap:5px; min-width:0; align-content:start; }
 .ms-route { grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); margin-bottom:18px; }
-.ms-route > span,.ms-axes > span,.ms-stats > span { display:grid; gap:5px; min-width:0; align-content:start; }
 .ms-label { font:14px/1.35 var(--font-sans); color:var(--ink-300); }
 .ms-detail { color:var(--ink-300); font-size:12px; }
 .ms-card strong { color:var(--ink-100); overflow-wrap:anywhere; }
-.ms-axes,.ms-stats { padding:18px 0; border-top:1px solid var(--line); }
-.ms-axes { align-items:end; }
-.ms-axes b { font:700 15px var(--font-mono); margin-right:4px; }
-.ms-axes strong { font-size:24px; line-height:34px; }
-.ms-axes > :first-child strong { font-size:32px; color:var(--brand); }
+.ms-stats { padding:18px 0; border-top:1px solid var(--line); }
 .ms-stats strong { font-size:18px; }
-.md11 .ms-summary { font:15px/1.55 var(--font-sans); color:var(--ink-200); border-top:1px solid var(--line); padding-top:14px; margin:0; }
+.md11 .ms-summary { font:15px/1.55 var(--font-sans); color:var(--ink-200); margin:0; }
 @media(max-width:820px) {
-  .ms-card { padding:18px 14px; }
+
   .ms-identity { gap:10px; font-size:11px; }
-  .ms-route,.ms-axes,.ms-stats { gap:14px 10px; }
+  .ms-route,.ms-stats { gap:14px 10px; }
   .ms-label { font-size:13px; }
-  .ms-axes b { display:block; }
 }
 @media(max-width:680px) {
   .ms-route { grid-template-columns:repeat(3,minmax(0,1fr)); font-size:12px; }
@@ -193,12 +174,8 @@ body:has(.md-full[open]) { overflow:hidden; }
   .ms-stats > span { grid-template-columns:1.55fr 1fr 1fr; align-items:center; }
   .ms-stats strong { font-size:15px; }
   .ms-stats .ms-detail { text-align:right; }
-  .ms-axes { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .ms-axes,.ms-stats { padding:14px 0; }
+  .ms-stats { padding:14px 0; }
   .ms-route > span { align-self:start; }
-  .ms-axes b { display:inline; }
-  .ms-axes > :first-child { grid-column:1/-1; }
-  .ms-axes strong { font-size:20px; line-height:1.15; }
   .ms-identity > div { font-size:11px; }
   .ms-caption { font-size:10px; letter-spacing:.02em; }
   .ms-detail { font-size:11px; }
@@ -238,4 +215,15 @@ button.mo-row:is(:hover,:focus-visible) { color:var(--brand); background:var(--s
   .mo-track { grid-row:2; grid-column:1/-1; height:4px; }
   .mo-row b { grid-column:2; }
   .mo-spread { padding-top:12px; gap:8px; }
+}
+.ms-card { font:13px var(--font-mono); color:var(--ink-200); font-variant-numeric:tabular-nums; }
+.ms-scores,.ms-splits { display:flex; flex-wrap:wrap; gap:12px; margin:14px 0; }
+.ms-scores { justify-content:space-between; }
+.ms-splits { margin-bottom:18px; }
+.ms-econ { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.ms-econ,.ms-neighbors { border-top:1px solid var(--line); padding-top:16px; }
+.ms-neighbors { margin-top:16px; display:grid; gap:8px; }
+@media(max-width:720px) {
+  .ms-econ { grid-template-columns:repeat(2,1fr); }
+  .ms-scores { display:grid; grid-template-columns:1fr 1fr; font-size:12px; }
 }

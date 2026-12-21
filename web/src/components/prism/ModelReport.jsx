@@ -1,6 +1,6 @@
 import React from 'react';
 import { TrialOverview } from './TrialOverview.jsx';
-import { SkillPanel } from './ModelPanels.jsx';
+import { SkillPanel, CategoryPanel } from './ModelPanels.jsx';
 import { num, mean, percent, tools, stops } from './Attempts.jsx';
 
 export const sections = {
@@ -97,7 +97,9 @@ function Passport({model:m}) {
       ['Разработчик',m.family],['Выпуск модели',m.released],['Веса',({open:'открытые',proprietary:'закрытые'})[m.weights]],
       ['Провайдер',m.provider],['Инференс',m.inference],
       ['Подтверждено запросов',r.status==='direct' ? 'прямой API' : r.verified+' / '+total],
-      ['Квантование',m.quantization || null],['Различных отпечатков сервера',r.fingerprints],
+      ['Квантование в ответах API',m.quantization || null],
+      ['Запрошено',m.requestedQuantization || null],
+      ...(m.advertisedQuantization ? [['В каталоге на '+m.catalogDate,m.advertisedQuantization.toUpperCase()]] : []),['Различных отпечатков сервера',r.fingerprints],
     ]}/>
     <Facts title="Условия эксперимента" rows={[
       ['Банк',r.release],['Дата запуска',m.preview.date],['Испытаний на задачу',m.attempts/r.all.tasks],
@@ -116,34 +118,13 @@ function Overview({model:m,tasks,choose}) {
     return [tag,{n:group.length,total:tasks.length,value:mean(group.map(t=>t.stats.Q))}];
   }));
   tags.sort((a,b)=>profile[b].n-profile[a].n || a.localeCompare(b,'ru'));
-  const bins = [0,0,0,0,0];
-  for (const task of tasks) bins[Math.min(4,Math.floor(task.stats.Q/2))]++;
   return <>
     <TrialOverview model={m} tasks={tasks} choose={choose}/>
-    <section className="md-box"><h2>Результаты по составу банка</h2>
-      <div className="md-scroll md-usage mr-table"><table><thead><tr>{['Задачи','Попытки','Решено','S','M','O','P','Q'].map(k=><th key={k}>{k}</th>)}</tr></thead>
-        <tbody>{[['Открытые',open],['Закрытые',holdout],['Все',all]].map(([label,g])=>
-          <tr key={label}><td>{label} · {g.tasks}</td><td>{g.attempts}</td><td>{g.solved}</td>
-          {[...'SMOPQ'].map(k=><td key={k}>{score(g.scores[k])}</td>)}</tr>)}</tbody></table></div>
-      <p>Прочерк означает, что ось не измерена. Каждая задача имеет одинаковый вес в Q.</p>
-    </section>
-    <section className="md-box"><h2>Карта открытых задач</h2>
-      <p>Балл Q по каждой попытке. Нажмите на ячейку, чтобы открыть решение и диагностику.</p>
-      <div className="md-scroll"><div className="md-matrix mr-heat" style={{gridTemplateColumns:'80px repeat('+tasks.length+', minmax(46px,1fr))'}}>
-        <span>Задача</span>{tasks.map(t=><span key={t.id} title={t.name}>{t.id.split('-').pop()}</span>)}
-        {[0,1].map(i=><React.Fragment key={i}><span>Попытка {i+1}</span>{tasks.map(t=>{
-          const q = t.runs[i].scores.Q;
-          return <button key={t.id} aria-label={t.name+', попытка '+(i+1)+', Q '+(q ?? 'не измерен')} onClick={()=>choose(t.id,i)}
-            style={{background:q==null ? undefined : 'color-mix(in srgb, '+(q<5?'var(--danger)':'var(--axis-o)')+' '+(9+Math.abs(q-5)*4)+'%, var(--surface))'}}>{score(q)}</button>;
-        })}</React.Fragment>)}
-      </div></div>
-    </section>
-    <section className="md-box"><h2>Распределение Q по открытым задачам</h2>
-      <p>Для каждой задачи берём среднее двух попыток. Верхняя граница включена только в последний интервал.</p>
-      <div className="mr-hist">{bins.map((n,i)=><div key={i}>
-        <b>{n}</b><div style={{height:Math.round(70*n/Math.max(...bins))}}/><small>{i*2}–{i*2+2}</small>
-      </div>)}</div>
-    </section>
+    <div className="md-pair">
+      {[[open,'Открытые задачи'],[holdout,'Закрытые задачи']].map(([g,title])=>
+        <CategoryPanel key={title} compact title={title} sub={'Задач — '+g.tasks+' из '+all.tasks} q={g.scores.Q}
+          scores={{...g.scores,axesDone:g.axes_done,axesTotal:g.axes_total}} axisOrder={[...'SMOP']}/>)}
+    </div>
     {tags.length>0 && <section className="md-box"><SkillPanel flat title="Механизмы платформы" sub="Средний Q открытых задач по тегам. Одна задача может включать несколько механизмов."
       cols={tags} labels={Object.fromEntries(tags.map(t=>[t,t.replaceAll('-',' ')]))} profile={profile}/></section>}
   </>;
