@@ -56,7 +56,8 @@ class Lifecycle:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise ValueError("Эксперимент уже запущен") from None
-        if not path.stat().st_size:
+        new_plan = not path.stat().st_size
+        if new_plan:
             import json
 
             json.dump(self.plan, lock)
@@ -100,6 +101,10 @@ class Lifecycle:
             },
         )
         self.notice(key)
+        if new_plan and not self.plan.get("mock") and not self.header.get("task_results"):
+            from harness.experiments.endpoint_catalog import capture
+
+            capture(files.parts, self.header)
 
     def stopped(self):
         return self.signal.exists() or any(f.done() and f.exception() for f in self.pending)

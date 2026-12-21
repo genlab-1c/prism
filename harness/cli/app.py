@@ -622,6 +622,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("--provider требует --models")
             if args.models:
                 args.models = resolve_keys(load_generation().models, args.models, provider)
+        if args.command == "status" and split != "open" and not args.id and not args.release:
+            args.release = releases.defaults().default_release
         if split != "open" and not (
             getattr(args, "release", None)
             or getattr(args, "experiment", None)

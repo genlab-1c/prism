@@ -88,6 +88,9 @@ def configured_runner(args, *, display=False):
             **options,
         )
         if display:
+            from functools import partial
+
+            runner.progress_factory = partial(GenerationProgress, journal=runner.journal)
             console.print(f"  {gateway} · {provider} · без fallback", markup=False)
         if display and metadata_limit:
             console.print(f"  Метаданные · до {metadata_limit} токенов на ответ")

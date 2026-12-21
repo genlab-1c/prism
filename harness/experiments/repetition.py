@@ -40,3 +40,24 @@ def repetition_signals(run):
             position, rule, period = hit
             signals.append(dict(field=field, position=position, rule=rule, period=period))
     return signals
+
+
+def repeated_reasoning(run):
+    """Сигнал длинного цикла. Не влияет на исход попытки и не хранит текст."""
+    import re
+    from collections import deque
+
+    text = run.get("reasoning")
+    if not isinstance(text, str) or len(text) < 1024:
+        return None
+    window = deque(maxlen=30)
+    seen = set()
+    count = 0
+    for word in re.finditer(r"\w+", text.casefold()):
+        window.append(word[0])
+        if len(window) == 30:
+            seen.add(hash(tuple(window)))
+            count += 1
+    if count < 500 or len(seen) * 2 >= count:
+        return None
+    return round(1 - len(seen) / count, 4)
