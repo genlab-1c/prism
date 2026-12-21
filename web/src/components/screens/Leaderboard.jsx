@@ -2,12 +2,12 @@
 import React from 'react';
 import { compareRank } from '../../lib/modelRank.js';
 import { oLowCover } from '../../lib/coverage.js';
-import { columns11, tips } from '../leaderboard/columns.jsx';
+import { columns11, tips, solvedColor } from '../leaderboard/columns.jsx';
 import { ModelPreview } from '../prism/ModelPreview.jsx';
 import { BankSwitch } from '../prism/BankSwitch.jsx';
 import { Hint, Tooltip } from '../chrome/Hint.jsx';
 import { Icon } from '../chrome/Chrome.jsx';
-import { EmptyNote, useLeaderFilters } from '../leaderboard/LeaderFilters.jsx';
+import { EmptyNote, useBankSlice, useLeaderFilters } from '../leaderboard/LeaderFilters.jsx';
 import { Avatar } from '../core/Avatar.jsx';
 import { Badge } from '../core/Badge.jsx';
 import { Tag } from '../core/Tag.jsx';
@@ -483,8 +483,6 @@ export function OverallTable({ cat, models, navigate, rankSource, spreadLabel = 
 }
 
 /* ===================== вид: Сводка ===================== */
-// доля решённых: цвет по уровню — мгновенно виден разрыв A/B
-const solvedColor = (s) => (s == null ? 'var(--ink-400)' : s >= 0.8 ? 'var(--axis-o)' : s >= 0.4 ? 'var(--ink-100)' : 'var(--ink-300)');
 
 export function SolvedStat({ solved, compact = false }) {
   if (solved == null) return <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink-400)' }}>не измерялось</span>;
@@ -850,7 +848,7 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
     tokens: usage10.tokens + usage11.tokens,
   };
   const ranks11 = Object.fromEntries(rows11.map(m => [m.id, m.rank]));
-  const summary11 = useLeaderFilters(rows11, { showPrice: false });
+  const summary11 = useBankSlice(rows11);
   React.useEffect(() => {
     const sync = () => {
       const url = new URL(location.href);

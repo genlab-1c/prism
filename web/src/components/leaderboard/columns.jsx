@@ -16,12 +16,14 @@ export const tips = {
 };
 const percent = v => v == null ? '—' : v.toLocaleString('ru-RU', {style:'percent', maximumFractionDigits:1});
 const score = v => v == null ? '—' : v.toFixed(2);
+export const solvedColor = s => s == null ? 'var(--ink-400)' :
+  s >= .7 ? 'var(--axis-o)' : s >= .4 ? 'var(--warn)' : 'var(--danger)';
 const ratio = (key, label, count, total = 'attempts') => ({
   key, label, width:'78px',
   exportCell: m => [percent(m[key]), m[total] ? m[count] + '/' + m[total] : ''],
   render(m) {
     const [value, note] = this.exportCell(m);
-    return <><b>{value}</b><small className="bank11-coverage">{note}</small></>;
+    return <><b style={{color:key==='coverage' ? undefined : solvedColor(m[key])}}>{value}</b><small className="bank11-coverage">{note}</small></>;
   },
 });
 
@@ -39,11 +41,7 @@ export function columns11(ScoreCell) {
     {key:'spread', label:'ΔQ', width:'60px',
       exportCell:m => [score(m.spread)],
       render:m => m.spread == null ? <Hint focusable text="Нет пар испытаний с двумя измеренными оценками Q.">—</Hint>
-        : <><b>{score(m.spread)}</b><small className="bank11-coverage">{m.pairs} {['пар','пара','пары'][plural(m.pairs)]}</small></>},
+        : <Hint focusable text={tips.spread+' Измерено пар — '+m.pairs+'.'}><b>{score(m.spread)}</b></Hint>},
     ratio('coverage', 'Охват', 'axesDone', 'axesTotal'),
   ];
-}
-function plural(n) {
-  if (n % 100 >= 11 && n % 100 <= 14) return 0;
-  return n % 10 === 1 ? 1 : n % 10 >= 2 && n % 10 <= 4 ? 2 : 0;
 }

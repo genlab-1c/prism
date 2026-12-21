@@ -1,3 +1,4 @@
+import { fieldsFor } from "../src/lib/slices11.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { summaryRows } from './official.mjs';
@@ -78,4 +79,16 @@ test('Аналитика только в карточке и по всем по�
   assert.deepEqual(summaryRows(bank,source,catalog,true)[0].report.outcomes,analytics.outcomes);
   analytics.outcomes.compile--;
   assert.throws(()=>project(source),/Аналитика/);
+});
+
+test('Срезы по квантованию используют только ответ API, расходы считаются на попытку', () => {
+  const [m] = project({...snapshot,models:[{...row,advertised_quantization:'fp8',catalog_date:'2026-12-21'}]});
+  const fields = Object.fromEntries(fieldsFor([m]).map(f=>[f.key,f.read]));
+  assert.equal(m.advertisedQuantization,'fp8');
+  assert.equal(fields.quant(m),'нет данных');
+  assert.equal(fields.time(m),'нет данных');
+  assert.equal(fields.tokens({...m,tokens:m.attempts*20000-1}),'low');
+  assert.equal(fields.tokens({...m,tokens:m.attempts*20000}),'high');
+  assert.equal(fields.coverage({...m,coverage:null}),'нет данных');
+  assert.equal(fields.limit({...m,attempts:52,metrics:{limits:19}}),'high');
 });
