@@ -167,6 +167,7 @@ def _join(
     return {
         "experiment_id": name,
         "inference_audit": audit_routes(exp),
+        "image_id": (au.get("execution_environment") or {}).get("image_id"),
         "category": category,
         "records": records,
         "meta": {

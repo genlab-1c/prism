@@ -13,6 +13,7 @@ from harness import PRISM
 from harness.bank import holdout, releases
 from harness.bank.tasks import load_tasks
 from harness.evaluation.inference import require_verified_routes
+from harness.evaluation.load_failure import confirmed_load_failure
 from harness.evaluation.protocol import snapshot
 from harness.evaluation.validation import (
     check_scores,
@@ -107,7 +108,7 @@ def _attempts(row, n):
     return attempts
 
 
-def _verified_runs(pair, scored, n, task, const, gate):
+def _verified_runs(pair, scored, n, task, const, gate, confirmed):
     if (pair.get("route") or {}) != (scored.get("route") or {}):
         raise ValueError("Маршрут оценки не соответствует генерации")
     answers = _attempts(pair, n)
@@ -154,7 +155,7 @@ def _verified_runs(pair, scored, n, task, const, gate):
             infra_failed(run)
             or scores["Q"] is None
             or missing_measurements(run, task.category)
-            or profile_issues(run)
+            or (i not in confirmed and profile_issues(run))
             or scores.get("S") is None
             or scores.get("M") is None
             or any(
@@ -163,7 +164,12 @@ def _verified_runs(pair, scored, n, task, const, gate):
                 for a in "SMP"
             )
             or (not task.optimization_applicable and scores.get("O") is not None)
-            or (task.optimization_applicable and scores["M"] >= gate and scores.get("O") is None)
+            or (
+                i not in confirmed
+                and task.optimization_applicable
+                and scores["M"] >= gate
+                and scores.get("O") is None
+            )
         ):
             raise ValueError("Не все попытки оценены")
     return list(runs.values())
@@ -206,13 +212,39 @@ def aggregate(experiment, result, models, sections, tasks, const, *, gate=5, min
     expected = {(mid, tid) for mid in models for tid in sections["all"]}
     raw = _index(experiment["task_results"], expected)
     scored = _index(result["tasks"], expected)
+    image = (result.get("execution_environment") or {}).get("image_id")
+    confirmed = {
+        key: {
+            run["run_index"]
+            for run in row["runs"]
+            if confirmed_load_failure(run, tasks[key[1]], result.get("release"), image, gate)
+        }
+        for key, row in scored.items()
+    }
+    incomplete = sum(
+        1
+        for key, row in scored.items()
+        for run in row["runs"]
+        if (run.get("detail", {}).get("O") or {}).get("unmeasured") == "incomplete_profiles"
+        and run["run_index"] not in confirmed[key]
+        and profile_issues(run)
+    )
+    if incomplete:
+        raise ValueError(
+            f"Не все попытки оценены полностью. Неполные нагрузочные профили оси O "
+            f"у {incomplete} из {sum(len(row['runs']) for row in scored.values())} попыток. "
+            "Проверьте detail.O.profiles в AUTO_L1. Счётчик SMOP показывает число "
+            "обработанных попыток."
+        )
     rows = {}
     ranking = {}
     for mid, (key, n) in models.items():
         if type(n) is not int or n < 1:
             raise ValueError("Нет плана генераций")
         verified = {
-            tid: _verified_runs(raw[mid, tid], scored[mid, tid], n, tasks[tid], const, gate)
+            tid: _verified_runs(
+                raw[mid, tid], scored[mid, tid], n, tasks[tid], const, gate, confirmed[mid, tid]
+            )
             for tid in sections["all"]
         }
         summary = {}

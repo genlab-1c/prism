@@ -440,6 +440,15 @@ def test_publish_preview_only_for_complete_experiment(banks, monkeypatch):
     with pytest.raises(ValueError, match="Q не соответствует"):
         publish.publish(path, dry_run=False)
     run["scores"]["Q"] = 6.67
+    run["detail"] = {
+        "O": {
+            "unmeasured": "incomplete_profiles",
+            "profiles": {"main": {"score": None, "unmeasured": "execution_failed"}},
+        }
+    }
+    path.write_text(json.dumps(result))
+    with pytest.raises(ValueError, match="Неполные нагрузочные профили оси O у 1 из"):
+        publish.publish(path, dry_run=False)
     for detail in ({"status": "infra_error"}, {"reason": "исполнение не состоялось"}):
         run["detail"] = {"M": detail}
         path.write_text(json.dumps(result))

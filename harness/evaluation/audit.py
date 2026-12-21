@@ -22,8 +22,10 @@ from pathlib import Path
 
 from harness import PRISM
 from harness.bank import holdout, releases
+from harness.bank.tasks import load_tasks
 from harness.evaluation.corpus import load_corpus as load_corpus
 from harness.evaluation.corpus import select_corpora
+from harness.evaluation.load_failure import confirmed_load_failure
 from harness.evaluation.results import record_release
 from harness.evaluation.validation import infra_failed, missing_measurements, profile_issues
 from harness.execute.onec.runner import platform_subclass, platform_verdict
@@ -406,12 +408,40 @@ def _section_optimization(corpora: list[dict]) -> Section:
     recs = [r for r in all_records if _has_profile(r)]
     items.append(("ok", f"ось O неприменима по условию задачи — {len(all_records) - len(recs)}"))
 
+    confirmed = set()
+    for corpus in corpora:
+        release = corpus["meta"].get("release")
+        if not release or not corpus.get("image_id"):
+            continue
+        tasks = None
+        for record in corpus["records"]:
+            if (record["detail"].get("O") or {}).get("unmeasured") not in {
+                "execution_failed",
+                "incomplete_profiles",
+            }:
+                continue
+            if tasks is None:
+                tasks = {t.id: t for t in load_tasks(release=release)}
+            if confirmed_load_failure(
+                record,
+                tasks.get(record["task_id"]),
+                release,
+                corpus["image_id"],
+                gates.get(record["cat"]),
+            ):
+                confirmed.add(id(record))
+    if confirmed:
+        items.append(
+            ("ok", f"Ответ не прошёл проверку под нагрузкой, O не измерена — {len(confirmed)}")
+        )
     broke = []
     failures = []
     for r in recs:
         o = r["detail"].get("O") or {}
         note = _o_note(r)
         m = r["scores"].get("M")
+        if id(r) in confirmed:
+            continue
         issues = profile_issues(r)
         code = o.get("unmeasured")
         missing = r["scores"].get("O") is None
