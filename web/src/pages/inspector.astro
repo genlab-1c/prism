@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Inspector from '../components/screens/Inspector.jsx';
+import { bank11 } from '../../scripts/open-models.mjs';
+
+const models = bank11(undefined,true).models.filter(m=>m.slug).map(m=>({
+  id:m.id, slug:m.slug, name:m.name, vendor:m.vendor, family:m.family,
+  effort:m.effort, provider:m.provider, inference:m.inference, quantization:m.quantization,
+  temperature:m.preview.temperature, limit:m.preview.max_tokens, date:m.preview.date,
+  closed:m.report?.holdout.tasks ?? 0, closedScore:m.report?.holdout.scores.Q,
+}));
+---
+<Base active="inspector" title="Инспектор · PRISM-1.1" description="Разбор открытых решений PRISM-1.1. Код, метаданные, трассы, результаты тестов и оценки SMOP.">
+  <Inspector client:load models={models}/>
+</Base>

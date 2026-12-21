@@ -1,4 +1,6 @@
 import React from 'react';
+import { trialOutcomes } from '../../lib/trialMap.js';
+import { Hint } from '../chrome/Hint.jsx';
 import { ScoreBar } from './ScoreBar.jsx';
 import { useIsMobile } from '../../lib/useMediaQuery.js';
 
@@ -10,23 +12,16 @@ const AXC = {
 // человеческие названия осей — рядом с буквой, чтобы карточка читалась без знания SMOP
 const AXIS_NAME = { S: 'синтаксис', M: 'логика', O: 'оптимальность', P: 'платформа 1С' };
 
-// исходы попыток (воронка «где ломается») — цвет на каждый, от лучшего к худшему
-const OUTCOME_BUCKETS = [
-  ['решено', 'var(--axis-o)'],
-  ['неверный ответ', '#d8b13e'],
-  ['ошибка выполнения', '#dd7a3b'],
-  ['не компилируется', 'var(--danger)'],
-];
-
 // одна воронка исходов модели по категории: доля решённых + полоса + расшифровка + частая поломка
 export function FunnelPanel({ title, sub, funnel, flat=false }) {
   const isMobile = useIsMobile();
   if (!funnel?.n) return null;
   const f = funnel;
-  const buckets = [...OUTCOME_BUCKETS];
-  if (f.buckets['лимит ответа']) buckets.push(['лимит ответа','var(--axis-s)']);
-  if (f.buckets['отказ']) buckets.push(['отказ','var(--ink-400)']);
-  const pct = Math.round((f.buckets['решено'] || 0) / f.n * 100);
+  const buckets = Object.entries(trialOutcomes)
+    .filter(([key,[label]])=> !['token_limit','refused'].includes(key) || f.buckets[label])
+    .map(([,entry])=>entry);
+  const share = (f.buckets['решено'] || 0) / f.n * 100;
+  const pct = flat ? share : Math.round(share);
   return (
     <div id={flat ? "trials" : undefined} className={flat ? "md-flat" : undefined} style={flat ? undefined : { flex: 1, minWidth: isMobile ? 0 : 300, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', padding: isMobile ? 15 : 20 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
@@ -35,12 +30,18 @@ export function FunnelPanel({ title, sub, funnel, flat=false }) {
           <div style={{ fontSize: 12, color: 'var(--ink-400)', marginTop: 2 }}>{sub}</div></>}
         </div>
         <div style={{ textAlign: 'right', flex: 'none' }}>
-          <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 22, fontWeight: 700, color: pct >= 70 ? 'var(--axis-o)' : pct >= 40 ? 'var(--warn)' : 'var(--danger)' }}>{pct}%</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 22, fontWeight: 700, color: pct >= 70 ? 'var(--axis-o)' : pct >= 40 ? 'var(--warn)' : 'var(--danger)' }}>{flat ? pct.toLocaleString('ru-RU',{maximumFractionDigits:1}) : pct}%</span>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-400)', marginLeft: 5 }}>решено</span>
         </div>
       </div>
       <div style={{ display: 'flex', width: '100%', height: 16, borderRadius: 'var(--radius-pill)', overflow: 'hidden', background: 'var(--track-bg)', border: '1px solid var(--line)' }}>
-        {buckets.map(([k, c]) => { const w = (f.buckets[k] || 0) / f.n * 100; return w ? <div key={k} title={`${k}: ${f.buckets[k]} из ${f.n}`} style={{ width: `${w}%`, background: c }} /> : null; })}
+        {buckets.map(([k,c])=>{
+          const count=f.buckets[k];
+          if (!count) return null;
+          const style={width:count/f.n*100+'%',background:c};
+          const text=k+' · '+count+' из '+f.n;
+          return flat ? <Hint key={k} text={text} style={style}/> : <div key={k} title={text} style={style}/>;
+        })}
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px 14px', marginTop: 12 }}>
         {buckets.map(([k, c]) => {
@@ -79,6 +80,9 @@ export function SkillPanel({ title, sub, profile, cols, labels, axis, flat=false
             <div style={{ flex: 1, height: 7, borderRadius: 'var(--radius-pill)', background: 'var(--track-bg)', overflow: 'hidden' }}>
               <div style={{ width: `${(r.v / 10) * 100}%`, height: '100%', background: col, borderRadius: 'var(--radius-pill)' }} />
             </div>
+            {!flat && profile[r.key].total!=null && <Hint focusable text={r.label+' · задач с измерением — '+profile[r.key].n+' из '+profile[r.key].total}>
+              <small>{profile[r.key].n}/{profile[r.key].total}</small>
+            </Hint>}
             {flat && <span className="md-skill-count">{profile[r.key].n}/{profile[r.key].total} задач</span>}
             <span style={{ width: 34, flex: 'none', textAlign: 'right', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: flat ? 14 : 12.5, fontWeight: 600, color: 'var(--ink-100)' }}>{r.v.toFixed(1)}</span>
           </div>

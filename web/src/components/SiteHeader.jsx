@@ -9,6 +9,7 @@ const NAV = [
   { key: 'leaderboard', label: 'лидерборд', href: BASE },
   { key: 'methodology', label: 'методология', href: `${BASE}methodology` },
   { key: 'tasks', label: 'задачи', href: `${BASE}tasks` },
+  { key: 'inspector', label: 'инспектор', href: `${BASE}inspector/` },
   { key: 'docs', label: 'документация', href: `${BASE}docs` },
 ];
 
@@ -139,10 +140,8 @@ export default function SiteHeader({ active = 'leaderboard', version = '', repo 
           <a href={BASE} style={{ display: 'flex', alignItems: 'center' }}>
             <img src={logo} alt="PRISM" style={{ height: 26, width: 'auto', display: 'block' }} />
           </a>
-          <span className="hide-mobile" style={{ color: 'var(--line)', fontSize: 18 }}>/</span>
-          <a href={BASE} className="hide-mobile crumb-link" style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--ink-400)' }}>
-            <span style={{ color: 'var(--ink-300)' }}>genlab-1c</span><span> / </span><span style={{ color: 'var(--ink-200)' }}>prism</span>
-          </a>
+          <span aria-hidden="true" className="hide-mobile" style={{ color:'var(--line)',fontSize:18 }}>/</span>
+          <a href={BASE} className="hide-mobile crumb-link" style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--ink-300)' }}>genlab-1c</a>
         </div>
         <nav className="nav-bar site-header-nav">
           {NAV.map((n) => <NavLink key={n.key} label={n.label} href={(n.key === 'leaderboard' || n.key === 'tasks') ? `${n.href}?bank=${bank11 ? '1.1' : '1.0'}` : n.href} active={active === n.key} />)}

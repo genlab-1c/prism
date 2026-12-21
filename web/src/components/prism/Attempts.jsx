@@ -1,8 +1,13 @@
 import React from 'react';
 import { ConfigView } from './ConfigView.jsx';
-import { CodePane, PaneHead, TaskItem, MobileTaskPicker } from './SolutionPane.jsx';
+import { PanelDivider } from './PanelDivider.jsx';
+import { FilterDropdown } from '../chrome/FilterDropdown.jsx';
+import { Segmented } from '../leaderboard/ProfileGrid.jsx';
+import { ErrorTrace, CodePane, PaneHead, TaskItem, MobileTaskPicker } from './SolutionPane.jsx';
 import { useMediaQuery } from '../../lib/useMediaQuery.js';
-import { CodeTab, CodeView, PerfChart, GenParams } from './ModelPanels.jsx';
+import { ScoreVector } from './ScoreVector.jsx';
+import { Tag } from '../core/Tag.jsx';
+import { CodeTab, CodeView, GenParams, ScoreBreakdown } from './ModelPanels.jsx';
 
 const root = import.meta.env.BASE_URL + 'data/';
 export const num = n => Math.round(n).toLocaleString('ru-RU');
@@ -28,7 +33,7 @@ export function useFile(path) {
     fetch(url, { signal:controller.signal }).then(r => {
       if (!r.ok) throw Error(r.status);
       return r.json();
-    }).then(data => set({path,data})).catch(() => {
+    }).then(data => { if (!controller.signal.aborted) set({path,data}); }).catch(() => {
       if (!controller.signal.aborted) set({path,error:true});
     });
     return () => controller.abort();
@@ -68,7 +73,7 @@ export function Usage({runs, totals=usageTotals(runs), showShare=true}) {
   </div>;
 }
 
-export function Trace({ detail, run }) {
+export function Trace({ detail, run, onObject }) {
   const counts = Object.keys(tools).filter(k => k !== 'finish_research').map(k =>
     [k,detail.trace.filter(e => e.name === k).length]).filter(([,n])=>n);
   return <div className="md-trace">
@@ -78,6 +83,8 @@ export function Trace({ detail, run }) {
       e.kind === 'tool' ? <details key={i}>
         <summary>{e.name}({e.arguments?.name ?? e.arguments?.names?.join?.(', ') ?? e.arguments?.query ?? e.arguments?.kind ?? ''})
           {e.duplicate && ' · повтор'} {e.elapsed_time != null && ' · ' + (e.elapsed_time*1000).toFixed(2) + ' мс'}</summary>
+        {onObject && detail.loaded.filter(name=>e.arguments?.name===name || e.arguments?.names?.includes?.(name))
+          .map(name=><button type="button" className="ix-object" key={name} onClick={()=>onObject(name)}>{name}</button>)}
         <pre>{JSON.stringify(e.arguments,null,2)}</pre>
         {e.name !== 'finish_research' && <pre>{e.result ?? 'Результат вызова не сохранён.'}</pre>}
       </details> : <p key={i}>Ошибка запроса · раунд {e.iteration}</p>)}
@@ -119,9 +126,13 @@ function profileName(key,p) {
 export function Load({ profiles }) {
   const measured = Object.entries(profiles).filter(([,p]) => p.sizes?.length > 1 && p.counts?.length === p.sizes.length);
   if (!measured.length) return <p>Замеров нагрузки нет.</p>;
-  return measured.map(([key,p]) => <div key={key}>
+  return measured.map(([key,p]) => <div className="md-usage ix-load" key={key}>
     <p><b>{profileName(key,p)}</b> · балл {p.score ?? '—'} · показатель роста {p.growth?.toFixed(2) ?? '—'}</p>
-    <PerfChart chartOnly perf={{...p, series:p.counts, unit:['sdbl','reg_reads'].includes(p.metric) ? 'обращений к СУБД' : 'строк', xlabel:'размер профиля'}} />
+    <table aria-label={profileName(key,p)}>
+      <thead><tr><th>Размер профиля</th>{p.sizes.map((size,i)=><th key={i} scope="col">{num(size)}</th>)}</tr></thead>
+      <tbody><tr><th scope="row">{['sdbl','reg_reads'].includes(p.metric) ? 'Обращения к СУБД' : 'Строки'}</th>
+        {p.counts.map((count,i)=><td key={i}>{count==null?'—':num(count)}</td>)}</tr></tbody>
+    </table>
   </div>);
 }
 
@@ -154,10 +165,21 @@ function FullView({title,children}) {
   </>;
 }
 
-function Pane({ model, task, index, select, info, tab, setTab, comparing, onClose }) {
+function Pane({ model, task, index, select, info, tab, setTab, comparing, onClose, inspector, secondary=false }) {
   const [details,error] = useFile(task.open ? 'runs/' + model.slug + '/' + task.id : null);
   const [focus,setFocus] = React.useState(null);
   const pane = React.useRef(null);
+  const [object,setObject]=React.useState(null);
+  const [expanded,expand]=React.useState(false);
+  const narrow=useMediaQuery('(max-width: 1099px)');
+  const split=inspector && !inspector.hideContext && !comparing && !narrow;
+  const target=object?.index===index ? object.name : null;
+  const config=info?.config;
+  function showObject(name) {
+    setObject({name,index});
+    if (!split) setTab('Метаданные');
+    else expand(false);
+  }
   React.useEffect(() => {
     if (focus?.index === index) pane.current?.querySelector('.code-focus-line')?.scrollIntoView({block:'center'});
   },[focus]);
@@ -201,24 +223,110 @@ function Pane({ model, task, index, select, info, tab, setTab, comparing, onClos
     {labels.map(([label,count]) => <CodeTab key={label} active={tab === label} onClick={() => setTab(label)}
       label={<>{label}{count != null && <span>{count}</span>}</>} />)}
   </div>;
-  const content = <div className="md-content">
-    {tab === 'Код модели' && (noCode
-      ? <p>{outcomes[d.outcome]}. Решение не получено. Вклад испытания в Q задачи равен нулю.</p>
-      : <CodeView key={index} html={d.codeHtml} errorLines={lines} focus={focus?.index===index ? focus : null} />)}
-    {tab === 'Трасса' && <><Usage runs={[r]} /><GenParams meta={view.meta} /><Trace key={index} detail={d} run={r} /></>}
-    {tab === 'База 1С' && (info?.config ? <>
-      <div className="md-config-note">
-        <div className="prism-eyebrow">Метаданные конфигурации</div>
-        <p>{d.loaded.length ? 'Модель загрузила в контекст ' + d.loaded.length + ' из ' +
-          Object.values(info.config).reduce((n,group) => n + Object.keys(group).length,0) +
-          ' объектов. Они отмечены и раскрыты в дереве.' : 'Модель не загрузила ни одной структуры объекта.'}</p>
-      </div>
-      <ConfigView key={index} config={info.config} loaded={d.loaded} />
-    </> : <p>Метаданные конфигурации недоступны.</p>)}
-    {tab === 'Условие' && <p className="md-prompt">{info?.signature && <><code>{info.signature}</code>{'\n\n'}</>}{info?.prompt || 'Условие недоступно'}</p>}
-    {tab === 'Тесты' && <TestResults d={d} r={r}/> }
-    {tab === 'Нагрузка' && <Load profiles={d.profiles} />}
+  const code=noCode
+    ? <p>{outcomes[d.outcome]}. Решение не получено. Вклад испытания в Q задачи равен нулю.</p>
+    : <CodeView key={index} html={d.codeHtml} errorLines={lines} focus={focus?.index===index ? focus : null}/>;
+  const prompt=<p className="md-prompt">{info?.signature && <><code>{info.signature}</code>{!inspector && '\n\n'}</>}{(inspector ? info?.prompt?.replace(/([^\n])\n(?=[^\n])/g,'$1 ') : info?.prompt) || 'Условие недоступно'}</p>;
+  const tree=config ? <>
+    {!inspector && <div className="md-config-note">
+      <div className="prism-eyebrow">Метаданные конфигурации</div>
+      <p>{d.loaded.length ? 'Модель загрузила в контекст ' + d.loaded.length + ' из ' +
+        Object.values(config).reduce((n,group) => n + Object.keys(group).length,0) +
+        ' объектов. Они отмечены и раскрыты в дереве.' : 'Модель не загрузила ни одной структуры объекта.'}</p>
+    </div>}
+    {inspector && <div className="ix-tree-filter">
+      <FilterDropdown grow ariaLabel="Объекты в контексте" value={target ?? ''}
+        onChange={name=>setObject({index,name:name || null})}
+        options={[{key:'',label:'Вся конфигурация · в контексте '+d.loaded.length},
+          ...d.loaded.map(name=>({key:name,label:name}))]}/>
+    </div>}
+    <ConfigView key={index+':'+target} config={config} loaded={d.loaded} only={target}/>
+  </> : <p>{info?'Метаданные конфигурации недоступны.':'Загружаем метаданные…'}</p>;
+  const issuesPanel=<div className="md-problems">
+        <b>{noCode ? outcomes[d.outcome] + ' · вклад в Q равен 0' : r.accepted ? 'Принято' : 'Не принято'}</b>
+        {!noCode && <small> · Q = ({measured.join(' + ')}) / {measured.length} = {r.scores.Q.toFixed(2)}</small>}
+        {issues.length > 0 && <details key={index} open={issues.length <= 2}>
+          <summary>Диагностика 1С · {issues.length}</summary>
+          {issues.map(({message,line,tests},i) => <div key={i}>
+            {line && <button onClick={()=>{if(!inspector)setTab('Код модели');setFocus({index,line});}}>Строка {line} ↗</button>}
+            {' '}{message}{tests && <small> · тесты {tests.join(', ')}</small>}
+          </div>)}
+        </details>}
+      </div>;
+  const trace=<Trace key={index} detail={d} run={r} onObject={inspector ? showObject : null}/>;
+  const usage=<><Usage runs={[r]}/>{!inspector && <GenParams meta={view.meta}/>}</>;
+  const content = <div key={index+tab} className="md-content">
+    {tab==='Код модели' && code}
+    {tab==='Трасса' && <>{!inspector && usage}{trace}</>}
+    {tab==='Расходы' && usage}
+    {tab==='Оценка' && <>
+      <ErrorTrace errors={issues} goToLine={line=>setFocus({index,line})}/>
+      {noCode ? <p>{outcomes[d.outcome]}. Вклад в балл задачи равен нулю.</p> :
+        <ScoreBreakdown items={view.breakdown.map(item=>{
+          if (item.ax==='S' && tests.compile_errors?.length) return {...item,metric:'Ошибка компиляции'};
+          if (item.ax==='M' && d.errors.length) return {...item,metric:item.metric.split(' · ')[0]};
+          return item;
+        })}/>}
+    </>}
+    {(tab==='База 1С' || tab==='Метаданные') && tree}
+    {tab==='Условие' && prompt}
+    {tab==='Тесты' && <TestResults d={d} r={r}/>}
+    {tab==='Нагрузка' && <Load profiles={d.profiles}/>}
   </div>;
+  if (inspector) {
+    const passed=r.scores.M===10;
+    const reasons=[];
+    if (passed && !r.accepted) {
+      if (r.scores.O!=null && r.scores.O<6) reasons.push('O = '+r.scores.O+' при минимуме 6');
+      if (r.scores.P!==10) reasons.push('P = '+(r.scores.P ?? '—')+' при требовании 10');
+    }
+    const dock=[['Трасса',r.calls],['Оценка',issues.length || null],labels[2],labels[3],['Расходы',null]];
+    if (!split || ['Условие','Метаданные'].includes(tab)) dock.push(['Условие',null],['Метаданные',d.loaded.length]);
+    return <section ref={pane} className={'ix-pane'+(split?' split':'')+(expanded?' code-only':'')}>
+      <div className="ix-center">
+        <div className="ix-editor">
+          {comparing && <PaneHead name={model.name} vendor={model.vendor} onClose={onClose}/>}
+          <div className="ix-title">
+            <div><Tag color="p">{task.id}</Tag><h2 title={task.name}>{task.name}</h2></div>
+            <ScoreVector scores={r.scores} precision={2} style={{gap:12}}/>
+          </div>
+          <div className="md-runbar">
+            <Segmented compact value={index} onChange={select}
+              items={task.runs.map((_,i)=>({key:i,label:'Попытка '+(i+1)}))}/>
+            <button className="md-expand" onClick={()=>expand(!expanded)}>{expanded?'Все панели':'Только код'}</button>
+          </div>
+          <div className="ix-status">
+            <b className={r.accepted?'pass':r.scores.M===10?'part':'fail'}>{r.accepted?'Принято':passed?'Тесты пройдены':outcomes[d.outcome]}</b>
+            {tests.total>0 && <button onClick={()=>{expand(false);setTab('Тесты');}}>Тесты {tests.passed}/{tests.total}</button>}
+            {passed && !r.accepted && <button onClick={()=>{expand(false);setTab('Оценка');}}>
+              {reasons.join(' · ') || 'Проверить критерии приёмки'}
+            </button>}
+            <span>{num(view.meta.tokens)} ток.</span><span>{view.meta.time.toFixed(1)} с</span><span>{view.meta.costLabel}</span>
+            {issues.length>0 && <button onClick={()=>{expand(false);setTab('Оценка');}}>Диагностика · {issues.length}</button>}
+          </div>
+          <details className="ix-generation">
+            <summary>Параметры генерации · {view.meta.generatedAt?.slice(0,10).split('-').reverse().join('.')} · {view.meta.reasoningEffort ?? 'по умолчанию'}</summary>
+            <GenParams meta={view.meta}/>
+          </details>
+          <div className="ix-code">{code}</div>
+        </div>
+        {!expanded && <PanelDivider rows name={secondary?'second':'editor'} label="Высота редактора" save={inspector.save}/>}
+        {!expanded && <section className="ix-dock">
+          <div className="md-tabs" aria-label="Материалы попытки">
+            {dock.map(([name,count])=><CodeTab key={name} active={tab===name} onClick={()=>setTab(name)}
+              label={<>{name}{count!=null && <span>{count}</span>}</>}/>)}
+          </div>
+          {content}
+        </section>}
+      </div>
+      {split && !expanded && <PanelDivider name="context" label="Ширина редактора" save={inspector.save}/>}
+      {split && !expanded && <div className="ix-context">
+        <section><h3>Условие задачи</h3><div className="md-content">{prompt}</div></section>
+        <PanelDivider rows name="prompt" label="Высота условия" save={inspector.save}/>
+        <section><h3>Метаданные 1С</h3><div key={index+':'+target} className="md-content">{tree}</div></section>
+      </div>}
+    </section>;
+  }
   return <section className="md-pane" ref={pane}>
     {comparing && <PaneHead name={model.name} vendor={model.vendor} onClose={onClose} />}
     <CodePane task={view} selector={selector(
@@ -226,26 +334,19 @@ function Pane({ model, task, index, select, info, tab, setTab, comparing, onClos
         {tabs}{content}
       </FullView>
     )}>
-      <div className="md-problems">
-        <b>{noCode ? outcomes[d.outcome] + ' · вклад в Q равен 0' : r.accepted ? 'Принято' : 'Не принято'}</b>
-        {!noCode && <small> · Q = ({measured.join(' + ')}) / {measured.length} = {r.scores.Q.toFixed(2)}</small>}
-        {issues.length > 0 && <details key={index} open={issues.length <= 2}>
-          <summary>Диагностика 1С · {issues.length}</summary>
-          {issues.map(({message,line,tests},i) => <div key={i}>
-            {line && <button onClick={()=>{setTab('Код модели');setFocus({index,line});}}>Строка {line} ↗</button>}
-            {' '}{message}{tests && <small> · тесты {tests.join(', ')}</small>}
-          </div>)}
-        </details>}
-      </div>
+      {issuesPanel}
       {tabs}
       {content}
     </CodePane>
   </section>;
 }
 
-export function Attempts({ tasks, model, models, task, run, choose, filterKey, tab, setTab }) {
+export function Attempts({ tasks, model, models, task, run, choose, filterKey, tab, setTab, inspector }) {
   const mobile = useMediaQuery('(max-width: 850px)');
-  const [other,setOther] = React.useState('');
+  const [localOther,setLocalOther] = React.useState('');
+  const hidden=!mobile && inspector?.hideTasks;
+  const other=inspector?.other ?? localOther;
+  const setOther=inspector?.compare ?? setLocalOther;
   const [second,setSecond] = React.useState(null);
   const [specs] = useFile('tasks_11');
   const [comparison,error] = useFile(other && other !== model.slug ? 'models/' + other : null);
@@ -253,7 +354,7 @@ export function Attempts({ tasks, model, models, task, run, choose, filterKey, t
   const compare = other === model.slug ? model : models.find(m => m.slug === other);
   const paired = compare === model ? selected : comparison?.find(t => t.id === task);
   const alt = second?.task === task && second.model === other ? second.index : null;
-  const secondIndex = compare === model ? (run+1)%selected.runs.length : alt ?? 0;
+  const secondIndex = compare === model ? (run+1)%selected.runs.length : inspector?.second ?? alt ?? 0;
   const filter = Object.hasOwn(filters,filterKey) && matchIndex(selected,filterKey)>=0 ? filterKey : 'all';
   const shown = filteredTasks(tasks,filter);
   const picker = React.useRef(null);
@@ -267,7 +368,7 @@ export function Attempts({ tasks, model, models, task, run, choose, filterKey, t
       container.scrollTop += item.top - bounds.top;
     if (item.left < bounds.left || item.right > bounds.right)
       container.scrollLeft += item.left - bounds.left;
-  }, [task,other,filter]);
+  }, [task,other,filter,inspector?.closed,hidden,mobile]);
   const items = shown.map(t => ({
     taskId:t.id, taskName:t.name, scores:t.stats, category:'B',
     marks:<span className="md-marks">{t.runs.map((r,i) =>
@@ -279,42 +380,60 @@ export function Attempts({ tasks, model, models, task, run, choose, filterKey, t
     setSecond(null);
     choose(id,matchIndex(tasks.find(t=>t.id===id),filter),filter);
   }
-  const common = {comparing:!!other,info:specs?.[task],tab,setTab};
+  const common = {inspector,comparing:!!other,info:specs?.[task],tab,setTab};
+  const closed=inspector?.closed;
+  const slots=Array.from({length:inspector && filter==='all' ? model.closed : 0},(_,i)=>({
+    taskId:'H'+(i+1),taskName:'Закрытая задача',category:'H',scores:{},marks:<span style={{width:16}}/>,slot:i+1,
+  }));
+  const current=closed ? slots[closed-1] : items.find(t=>t.taskId===task);
+  const groups=[['B','Открытые задачи'],['H','Закрытые задачи']];
+  function changeFilter(next) {
+    const list=filteredTasks(tasks,next);
+    const first=next!=='spread' && list.includes(selected) ? selected : list[0];
+    if (!first) return;
+    setSecond(null);
+    choose(first.id,first===selected && !Object.hasOwn(outcomes,next) ? run : matchIndex(first,next),next);
+  }
   return <>
     <div className="md-controls">
-      <select aria-label="Фильтр задач" value={filter} onChange={e => {
-        const next=e.target.value;
-        const list=filteredTasks(tasks,next);
-        const first=next!=='spread' && list.includes(selected) ? selected : list[0];
-        if (!first) return;
-        setSecond(null);
-        choose(first.id,first===selected && !Object.hasOwn(outcomes,next) ? run : matchIndex(first,next),next);
-      }}>{Object.entries(filters).map(([key,label])=>
-        <option key={key} value={key} disabled={!tasks.some(t=>matchIndex(t,key)>=0)}>{label}</option>)}</select>
-      {filter!=='all' && <span>Открытых задач · {shown.length} из {tasks.length}</span>}
-      <label>Сравнить с <select value={other} onChange={e => {setOther(e.target.value);setSecond(null);}}>
-        <option value="">— одна модель —</option>
-        <option value={model.slug} disabled={selected.runs.length<2}>Другой попыткой</option>
-        {models.filter(m => m.slug !== model.slug).map(m => <option key={m.id} value={m.slug}>{m.name}</option>)}
-      </select></label>
+      <FilterDropdown grow ariaLabel="Фильтр задач" value={filter} onChange={changeFilter}
+        options={Object.entries(filters).map(([key,label])=>({key,label,disabled:!tasks.some(t=>matchIndex(t,key)>=0)}))}/>
+      <FilterDropdown grow ariaLabel="Сравнить с" value={other} onChange={v=>{setOther(v);setSecond(null);}}
+        options={[{key:'',label:'Без сравнения'},
+          ...(!closed && selected.runs.length>1 ? [{key:model.slug,label:'Другая попытка'}] : []),
+          ...models.filter(m=>m.slug!==model.slug).map(m=>({key:m.slug,label:m.name}))]}/>
     </div>
-    <div className={'md-work' + (other ? ' comparing' : '')}>
+    <div className={'md-work' + (other ? ' comparing' : '')+(hidden?' without-tasks':'')}>
       {mobile ?
-        <MobileTaskPicker gen={{tasks:items}} groups={[['B','Платформенные задачи']]}
-          sel={task} setSel={selectTask} current={items.find(t=>t.taskId===task)} />
-        : <aside ref={picker} className="md-box">
-          <div className="prism-eyebrow">Платформенные задачи · {shown.length}</div>
-          {items.map(t => <TaskItem key={t.taskId} active={task===t.taskId} onClick={() => selectTask(t.taskId)}
+        <MobileTaskPicker gen={{tasks:[...items,...slots]}} groups={groups}
+          sel={current?.taskId} setSel={id=>id.startsWith('H') ? inspector.showClosed(Number(id.slice(1))) : selectTask(id)} current={current} />
+        : !hidden && <aside ref={picker} className="md-box">
+          <div className="prism-eyebrow">Открытые задачи · {shown.length}</div>
+          {items.map(t => <TaskItem key={t.taskId} active={!closed && task===t.taskId} onClick={() => selectTask(t.taskId)}
             t={{...t, taskId:t.taskId.replace('P1-1-','')}} marks={t.marks}/>)}
+          {!!slots.length && <div className="prism-eyebrow">Закрытые задачи · {slots.length}</div>}
+          {slots.map(t=><TaskItem key={t.taskId} active={closed===t.slot} t={t} marks={t.marks}
+            onClick={()=>inspector.showClosed(t.slot)}/>)}
         </aside>}
+      {inspector && !mobile && !hidden && <PanelDivider name="tasks" label="Ширина списка задач" save={inspector.save}/>}
       <div className="md-comparison">
-
-        <div className="md-pair">
+        <div className={closed ? "md-pair closed" : "md-pair"}>
+          {closed ? [model,compare].filter(Boolean).map(m=>
+            <section key={m.id} className="md-box">
+              <PaneHead name={m.name} vendor={m.vendor} onClose={m!==model ? ()=>setOther('') : undefined}/>
+              <div className="md-line">
+                <h3>За все закрытые задачи · {m.closed}</h3>
+                <Tag color="p">Q {m.closedScore?.toFixed(2) ?? '—'}</Tag>
+              </div>
+              <p>Индивидуальные оценки и условия закрытых задач не публикуются.</p>
+            </section>) : <>
           <Pane key={task} model={model} task={selected} index={run} select={i => choose(task,i)} {...common} />
+          {inspector && other && !closed && <PanelDivider name="compare" label="Ширина сравниваемых решений" save={inspector.save}/>}
           {other && (compare === model && selected.runs.length < 2 ? <p>Для этой задачи нет второй попытки.</p> :
-            paired ? <Pane key={other+task} model={compare} task={paired} index={secondIndex} {...common} onClose={()=>setOther('')}
-              select={i => {if (compare === model && i===run) choose(task,secondIndex);setSecond({task,model:other,index:i});}} />
+            paired ? <Pane secondary key={other+task} model={compare} task={paired} index={secondIndex} {...common} onClose={()=>setOther('')}
+              select={i => {if (compare === model && i===run) choose(task,secondIndex);if(compare!==model && inspector) inspector.setSecond(i);else setSecond({task,model:other,index:i});}} />
               : <p>{error || comparison ? 'Для этой задачи сравнение недоступно.' : 'Загружаем сравнение…'}</p>)}
+          </>}
         </div>
       </div>
     </div>

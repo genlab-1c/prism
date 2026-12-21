@@ -25,7 +25,7 @@ export function TaskItem({ t, active, onClick, marks }) {
   return (
     <button aria-pressed={active} title={marks ? t.taskName : undefined} onClick={onClick} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       style={{
-        display: 'grid', gridTemplateColumns: marks ? 'auto 38px minmax(0,1fr) auto' : '8px 40px 1fr auto', gap: 9, alignItems: 'center', width: '100%',
+        display: 'grid', gridTemplateColumns: marks ? 'auto minmax(38px,max-content) minmax(0,1fr) auto' : '8px 40px 1fr auto', gap: 9, alignItems: 'center', width: '100%',
         textAlign: 'left', cursor: 'pointer', border: 'none', borderLeft: `2px solid ${active ? 'var(--brand)' : 'transparent'}`,
         background: active ? 'var(--surface-raised)' : (hover ? 'var(--hover-overlay)' : 'transparent'),
         padding: '9px 12px', transition: 'background var(--dur-fast) var(--ease)',
@@ -112,24 +112,7 @@ export function CodePane({ task, info = {}, selector, children }) {
       {/* разбор оценки — по каждой оси, за что балл */}
       <ScoreBreakdown items={task.breakdown} />
 
-      {/* трейсбек — что и где упало (детали ошибок M/P) */}
-      {d.errors?.length > 0 && (
-        <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--line)', background: 'var(--surface-sunken)' }}>
-          <div className="prism-eyebrow" style={{ marginBottom: 8, color: 'var(--danger)' }}>что и где упало</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-            {d.errors.map((e, i) => {
-              const lm = String(e).match(/строка\s+(\d+)/);
-              const ln = lm ? Number(lm[1]) : null;
-              return (
-                <div key={i} onClick={ln ? () => goToLine(ln) : undefined} title={ln ? 'показать строку в коде' : undefined}
-                  style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, lineHeight: 1.5, color: 'var(--ink-200)', background: 'var(--danger-soft)', borderLeft: '2px solid var(--danger)', borderRadius: '0 var(--radius-xs) var(--radius-xs) 0', padding: '7px 10px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', cursor: ln ? 'pointer' : 'default' }}>
-                  {e}{ln ? <span style={{ color: 'var(--ink-400)' }}>  → к строке {ln}</span> : null}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      <ErrorTrace errors={d.errors} goToLine={goToLine} />
 
       {children ?? <>
       {/* вкладки: код модели · условие задачи · скрытые тесты (на мобиле — горизонтальный скролл, до 5 не влезают) */}
@@ -228,5 +211,28 @@ export function MobileTaskPicker({ gen, groups, sel, setSel, current }) {
         </>
       )}
     </div>
+  );
+}
+
+export function ErrorTrace({errors,goToLine}) {
+  if (!errors?.length) return null;
+  return (
+        <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--line)', background: 'var(--surface-sunken)' }}>
+          <div className="prism-eyebrow" style={{ marginBottom: 8, color: 'var(--danger)' }}>что и где упало</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+            {errors.map((e, i) => {
+              const lm = String(e.message ?? e).match(/строка\s+(\d+)/);
+              const ln = e.line ?? (lm ? Number(lm[1]) : null);
+              return (
+                <div key={i} role={ln ? 'button' : undefined} tabIndex={ln ? 0 : undefined}
+                  onKeyDown={event=>{if(ln && ['Enter',' '].includes(event.key)){event.preventDefault();goToLine(ln);}}}
+                  onClick={ln ? () => goToLine(ln) : undefined} title={ln ? 'показать строку в коде' : undefined}
+                  style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, lineHeight: 1.5, color: 'var(--ink-200)', background: 'var(--danger-soft)', borderLeft: '2px solid var(--danger)', borderRadius: '0 var(--radius-xs) var(--radius-xs) 0', padding: '7px 10px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', cursor: ln ? 'pointer' : 'default' }}>
+                  {e.message ?? e}{e.tests?.length ? ' · тесты ' + e.tests.join(', ') : ''}{ln ? <span style={{ color: 'var(--ink-400)' }}>  → к строке {ln}</span> : null}
+                </div>
+              );
+            })}
+          </div>
+        </div>
   );
 }
