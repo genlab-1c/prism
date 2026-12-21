@@ -1,108 +1,58 @@
 import React from 'react';
 import { BankSwitch } from '../prism/BankSwitch.jsx';
 import { useFile } from '../prism/Attempts.jsx';
-import { ConfigView } from '../prism/ConfigView.jsx';
+import TaskHeatmap from '../prism/TaskHeatmap.jsx';
+import { TaskRow, TaskCatalogHeading } from '../prism/TaskRow.jsx';
+import { TaskFilter, catalog } from '../prism/TaskFilter.jsx';
 import '../../styles/tasks11.css';
 
-const names = {'документ-движения':'движения документа','план-видов-характеристик':'план видов характеристик','регистр-сведений':'регистр сведений','регистр-накопления':'регистр накопления'};
-const label = key => names[key] || key.replaceAll('-',' ');
 const reset = {task:null,model:null,run:null,tab:null,panel:null,compare:null,second:null};
-function useRoute() {
-  const [query,set]=React.useState(location.search);
-  React.useEffect(()=>{
-    const sync=()=>set(location.search);
-    window.addEventListener('popstate',sync);
-    return ()=>window.removeEventListener('popstate',sync);
-  },[]);
-  const go=(changes,replace=false)=>{
-    const url=new URL(location.href);
-    for(const [k,v] of Object.entries(changes)){
-      if(v==null||v==='') url.searchParams.delete(k);
-      else url.searchParams.set(k,v);
-    }
-    if(url.search===location.search) return;
-    history[replace?'replaceState':'pushState'](null,'',url);
-    set(url.search);
-    if('task' in changes) window.scrollTo(0,0);
-  };
-  return [Object.fromEntries(new URLSearchParams(query)),go];
-}
-function TaskName({row,go,compact}) {
-  return <button className="t-name" onClick={e=>{e.stopPropagation();go({...reset,task:row.id});}}>
-    <span>{row.id}</span><strong>{row.name}</strong>
-    {!compact&&<small>{row.tags.slice(0,3).map(label).join(' · ')}</small>}
-  </button>;
+function inspectorLink(task,column) {
+  const params=new URLSearchParams({task,model:column.model,run:column.run});
+  return import.meta.env.BASE_URL+'inspector/?'+params;
 }
 
-function TaskCard({row, go}) {
-  const [copied, setCopied] = React.useState('');
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      setCopied('Ссылка скопирована');
-    } catch {
-      setCopied('Скопируйте адрес страницы');
-    }
-  }
-  return <article className="collection t-card-detail">
-    <div className="t-options">
-      <button onClick={() => go(reset)}>← Каталог</button>
-      <button onClick={copyLink}>{copied || 'Скопировать ссылку'}</button>
-    </div>
-    <p>PRISM-1.1 · {row.id}</p>
-    <h1>{row.name}</h1>
-    <div className="t-tags">{row.tags.map(tag => <span key={tag}>{label(tag)}</span>)}</div>
-    <p className="t-prompt">{row.prompt}</p>
-    {row.signature && <pre>{row.signature}</pre>}
-    {row.authors?.map(a => <p key={a.name}>Автор · {a.github ? <a href={a.github}>{a.name} ↗</a> : a.name}</p>)}
-    {row.config && <details><summary>Конфигурация 1С</summary><ConfigView config={row.config}/></details>}
-  </article>;
-}
-
-export default function Tasks11({releases,selectBank}) {
+export default function Tasks11({releases,selectBank,matrix,state,go,panel}) {
   const [specs,error] = useFile('tasks_11');
-  const [state,go] = useRoute();
-  const rows = React.useMemo(() => Object.entries(specs || {}).map(([id,t]) => ({
-    ...t, id, tags:[...new Set([...(t.tags.platform || []), ...(t.tags.skill || [])])],
-  })), [specs]);
-  const tags = [...new Set(rows.flatMap(r => r.tags))].sort((a,b) => a.localeCompare(b,'ru'));
-  const selected = rows.find(t => t.id === state.task);
-  const byTests = state.sort === 'tests';
-  const visible = rows.filter(t => (!state.tag || t.tags.includes(state.tag)) &&
-      [t.id,t.name,...t.tags.map(label)].join(' ').toLowerCase().includes((state.q || '').trim().toLowerCase()))
-    .sort((a,b) => (state.dir === 'desc' ? -1 : 1) *
-      (byTests ? (a.testsCount ?? 0) - (b.testsCount ?? 0) : a.id.localeCompare(b.id)));
+  const current=React.useRef(null);
+  const {visible,labels,filter}=catalog(specs,state,go);
+  const stats=Object.fromEntries(matrix.tasks.map(t=>[t.id,t]));
   const release = releases.find(r => r.version === '1.1');
-  return <main className="t11">
+  function open(id,columnId) {
+    const column=matrix.models.find(c=>c.id===columnId);
+    if (id.startsWith('H')) {
+      const params=new URLSearchParams({closed:id.slice(1)});
+      if (column) params.set('model',column.model);
+      location.assign(import.meta.env.BASE_URL+'inspector/?'+params);
+    }
+    else if (column) location.assign(inspectorLink(id,column));
+    else if (state.task===id && current.current) current.current.scrollIntoView({block:'start'});
+    else go({...reset,task:id,q:null,tag:null});
+  }
+  React.useEffect(()=>{
+    if (state.task && specs) current.current?.scrollIntoView({block:'start'});
+  },[state.task,specs]);
+  return <main className="tasks-page t11">
     <BankSwitch releases={releases} active select={selectBank}/>
-    {error ? <p>Не удалось загрузить каталог.</p> : !specs ? <p>Загрузка…</p> :
-      selected ? <TaskCard key={selected.id} row={selected} go={go}/> : <>
-        <h1>Открытые задачи PRISM-1.1</h1>
-        <p>В каталоге {release.open} задач. Ещё {release.closed} входят в закрытую часть банка.</p>
-        <div className="t-filter">
-          <input aria-label="Поиск задачи" type="search" placeholder="Поиск по названию или ID…" value={state.q || ''} onChange={e => go({q:e.target.value},true)}/>
-          <select aria-label="Механизм" value={state.tag || ''} onChange={e => go({tag:e.target.value})}>
-            <option value="">Все механизмы</option>
-            {tags.map(k => <option key={k} value={k}>{label(k)}</option>)}
-          </select>
-          {(state.tag || state.q) && <button onClick={() => go({q:null,tag:null})}>Сбросить</button>}
-          <span>Задач {visible.length} из {rows.length}</span>
-        </div>
-        {!visible.length ? <p>Нет задач с такими параметрами.</p> :
-          <div className="t-scroll"><table className="t-list catalog">
-            <thead><tr>{[['id','Задача'],['tests','Тесты']].map(([key,title]) => {
-              const active = (byTests ? 'tests' : 'id') === key;
-              const desc = state.dir === 'desc';
-              return <th key={key} aria-sort={active ? desc ? 'descending' : 'ascending' : 'none'}>
-                <button onClick={() => go({sort:key,dir:active && !desc ? 'desc' : 'asc'})}>
-                  {title} {active ? desc ? '↓' : '↑' : '↕'}
-                </button>
-              </th>;
-            })}<th/></tr></thead>
-            <tbody>{visible.map(row => <tr key={row.id} onClick={() => go({...reset, task:row.id})}>
-              <td><TaskName row={row} go={go}/></td><td>{row.testsCount ?? '—'}</td><td>→</td>
-            </tr>)}</tbody>
-          </table></div>}
-      </>}
+    {matrix.tasks.length ? <TaskHeatmap data={matrix} closedCount={release.closed} onOpenTask={open}/> :
+      <section className="bank-stats"><div className="bank-stats-head"><h2>Карта прогона</h2><p>Пока нет данных.</p></div></section>}
+    <section className="bank-stats"><div className="bank-stats-head">
+      <h2>Статистика по банку задач</h2>
+      <p>Пока нет данных для статистики по банку.</p>
+    </div></section>
+    <TaskCatalogHeading release={release}/>
+    {error ? <p>Не удалось загрузить каталог.</p> : !specs ? <p>Загрузка…</p> : <>
+      <TaskFilter {...filter}/>
+      {visible.map(t=><TaskRow key={t.id} t={t} info={t} stat={stats[t.id]} tagLabels={labels}
+        ref={state.task===t.id ? current : null} unit="попыток" open={state.task===t.id}
+        onToggle={()=>go({...reset,task:state.task===t.id?null:t.id})}>
+        {matrix.models.length>0 && <div className="task-links">
+          <span>В инспекторе</span>
+          {matrix.models.filter(m=>m.run===1).map(m=>
+            <a key={m.id} href={inspectorLink(t.id,m)}>{m.name}</a>)}
+        </div>}
+      </TaskRow>)}
+    </>}
+    {panel}
   </main>;
 }

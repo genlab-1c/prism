@@ -71,24 +71,29 @@
   .bank-line { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .bank-name { display: flex; align-items: center; gap: 10px; font-size: 13px; }
 }
-@media (min-width: 861px) and (max-width: 960px), (max-width: 780px) {
+@media (min-width: 861px) and (max-width: 960px), (min-width: 721px) and (max-width: 780px) {
   .bank-options button { padding-bottom: 34px; }
   .bank-counts { padding-right: 0; }
   .bank-passport { left: 14px; right: auto; }
 }
-@media (max-width: 640px) {
-  .bank-options { gap: 7px; }
-  .bank-options button { padding: 9px 9px 33px; font-size: 12px; }
-  .bank-passport { left: 9px; bottom: 9px; }
-  .bank-title { font-size: 13px; }
-  .bank-counts { gap: 2px 6px; font-size: 11px; }
-  .bank-counts b { width: 100%; }
-  .bank-counts > span { border: 0; padding: 0; }
+@media (max-width: 720px) {
+  .bank-options { grid-auto-flow:row; grid-template-columns:minmax(0,1fr); gap:8px; }
+  .bank-options button { padding:10px 12px; font-size:13px; }
+  .bank-passport { right:12px; bottom:10px; }
+  .bank-title { font-size:14px; }
+  .bank-counts { gap:3px 7px; padding-right:68px; }
+  .bank-counts > span { padding-left:7px; }
 }
-@media (max-width: 440px) {
-  .bank-line:first-of-type .bank-title { flex-direction: column; align-items: flex-start; }
+@media (max-width: 380px) {
+  .bank-counts { font-size:11px; gap:3px 5px; }
+  .bank-counts > span { padding-left:5px; }
 }
 
+@media (max-width: 348px) {
+  .bank-counts { padding-right:58px; gap:3px 4px; }
+  .bank-counts > span { border:0; padding:0; }
+  .bank-passport { font-size:11px; }
+}
 .bank-title { width: 100%; }
 .bank-upcoming {
   display: flex;
