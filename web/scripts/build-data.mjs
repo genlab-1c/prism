@@ -774,15 +774,23 @@ function loadTaskInfo() {
       const yml = path.join(base, dir, 'tests.yaml');
       let testsHtml = '';
       let tests = null;
+      let testsCount = null;
       if (fs.existsSync(bsl)) {
         const txt = fs.readFileSync(bsl, 'utf8');
         testsHtml = highlightAs(txt, 'bsl');
-        cases += (txt.match(/^\s*(?:Процедура|Функция)\b/gim) || []).length;
+        testsCount = countBslTests(txt);
+        cases += testsCount;
       } else if (fs.existsSync(yml)) {
         tests = readYAML(yml).tests || [];
-        cases += tests.length;
+        testsCount = tests.length;
+        cases += testsCount;
       }
       info[t.id] = {
+        // У исходных 35 пакетов PRISM-1.0 автор указан по истории добавления в Git.
+        authors: (t.authors ?? [{name:'Данила Андреев',github:'https://github.com/4dand'}])
+          .map(({name,github})=>({name,github})),
+        source: path.relative(REPO,path.dirname(tp)).split(path.sep).join('/'),
+        testsCount,
         name: t.name || t.id,
         category: cat.toUpperCase(),
         prompt: (t.prompt || '').trim(),
@@ -803,18 +811,15 @@ fs.writeFileSync(path.join(WEB, 'public', 'data', 'tasks.json'), JSON.stringify(
 
 /* ---- 5c. Мета страницы задач: параметры генерации + системные промпты ---- */
 const execution = readYAML(path.join(REPO, 'config', 'execution.yaml'));
-const generation = readYAML(path.join(REPO, 'releases', legacy + '.yaml')).generation;
-const readProfile = (folder, {profile, version}) => {
-  const data = readYAML(path.join(REPO, 'generation', folder, profile, version + '.yaml'));
-  if (data.id !== profile || data.version !== version) throw new Error(`Invalid profile ${folder}/${profile}/${version}`);
-  return data;
-};
-const generationParams = readProfile('params', generation.params);
-const promptsCfg = readProfile('prompts/code', generation.prompts);
+const conditions = JSON.parse(await new Promise((resolve,reject)=>execFile(process.env.PYTHON || 'python3',
+  ['-m','web.scripts.generation_info',legacy,manifest.id],{cwd:REPO,encoding:'utf8'},
+  (err,stdout)=>err ? reject(err) : resolve(stdout))));
+const {params:generationParams,code:promptsCfg} = conditions[legacy];
 const mp = [generationParams, ...Object.values(generationParams.overrides || {})];
 const temps = [...new Set(Object.values(mp).map((m) => m.temperature).filter((v) => v != null))];
 const runsSet = [...new Set(Object.values(mp).map((m) => m.runs).filter((v) => v != null))];
 const tasksMeta = {
+  conditions,
   params: {
     max_tokens: generationParams.max_tokens ?? null,
     concurrency: execution.concurrency.generation,
@@ -1125,6 +1130,7 @@ for (const dir of manifest.tasks) {
     ? countBslTests(fs.readFileSync(tests, 'utf8'))
     : readYAML(testsYaml).tests.length;
   tasks11[t.id] = {
+    source: dir,
     authors: (t.authors || []).map(({ name, github }) => ({ name, github })),
     name: t.name || t.id, category: t.category || 'B', prompt: (t.prompt || '').trim(),
     signature: t.signature || '', difficulty: t.difficulty || '', tags: t.tags || {},

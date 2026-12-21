@@ -2,7 +2,7 @@ import { fieldsFor } from "../src/lib/slices11.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { summaryRows } from './official.mjs';
-import { projectModel } from "./open-models.mjs";
+import { projectModel, attemptMatrix } from "./open-models.mjs";
 
 const bank = {id:'bank', status:'collecting', tasks:['open'], holdout:{count:1,target:1}, open_target:1};
 const catalog = {test:{name:'Model', vendor:'vendor', released:'2026-01-02', weights:'open'}};
@@ -91,4 +91,33 @@ test('Срезы по квантованию используют только �
   assert.equal(fields.tokens({...m,tokens:m.attempts*20000}),'high');
   assert.equal(fields.coverage({...m,coverage:null}),'нет данных');
   assert.equal(fields.limit({...m,attempts:52,metrics:{limits:19}}),'high');
+});
+
+test('Индекс открытых решений содержит теги и первую диагностику без кода и трассы', () => {
+  const runs = [
+    {index:0,scores:{Q:1},detail:{outcome:'compile',tests:{compile_errors:['Ошибка','Другая']},code:'BSL'}},
+    {index:1,scores:{Q:null},detail:{outcome:'token_limit',meta:{tokens_reasoning:900},trace:['tool']}},
+  ];
+  const [index] = projectModel('digest',[{id:'open',runs}],['open'],{open:{tags:{skill:['запрос']}}});
+  const [task]=index.data;
+  assert.deepEqual(task.skill,['запрос']);
+  assert.deepEqual(task.runs,[
+    {index:0,scores:{Q:1},outcome:'compile',issue:'Ошибка'},
+    {index:1,scores:{Q:null},outcome:'token_limit',reasoning:900},
+  ]);
+});
+
+test('Карта открытых задач разделяет попытки и учитывает нулевой вклад без кода', () => {
+  const data=attemptMatrix([{id:'one',name:'One'},{id:'two',name:'Two'}],
+    [8,4].map(Q=>[{id:'T1',name:'Task',stats:{Q:Q/2},runs:[
+      {scores:{Q},outcome:'solved',checks:[5,5],issue:'Не экспортировать'},
+      {scores:{Q:null},outcome:'token_limit'},
+    ]}]));
+  assert.deepEqual(data.models.map(m=>m.id),['one:1','one:2','two:1','two:2']);
+  const [task]=data.tasks;
+  assert.equal(task.n,4);
+  assert.equal(task.solved,2);
+  assert.equal(task.avg.Q,'3.00');
+  assert.deepEqual(task.cells.map(c=>c.Q),[8,null,4,null]);
+  assert.ok(!JSON.stringify(data).includes('Не экспортировать'));
 });
