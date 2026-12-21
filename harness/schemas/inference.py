@@ -51,6 +51,13 @@ class InferenceProfile(BaseModel):
             return "unverified"
         expected = self.endpoint.casefold()
         actual = actual.strip().casefold()
+        # OpenRouter принимает slug, но может вернуть отображаемое имя площадки.
+        if self.gateway == "openrouter":
+            aliases = {"z.ai": "z-ai", "google ai studio": "google-ai-studio"}
+            name, sep, suffix = actual.partition("/")
+            slug = aliases.get(name)
+            if slug == expected.partition("/")[0]:
+                actual = slug + sep + suffix
         if actual == expected or actual.startswith(expected + "/"):
             return "verified"
         if expected.startswith(actual + "/"):

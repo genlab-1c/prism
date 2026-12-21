@@ -500,6 +500,14 @@ routes:
         context_window: 1048576
         supports_seed: false
         supports_tools: true
+  glm-5.4:
+    openrouter:
+      api_id: z-ai/glm-5.4
+      reasoning_effort: medium
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
   glm-5.3:
     aitunnel:
       # канал — AITUNNEL (openai_compat); id сверен по странице модели
@@ -661,6 +669,14 @@ routes:
       capabilities:
         context_window: 1100000
         supports_seed: false
+        supports_tools: true
+  gemini-4-hydrogen:
+    openrouter:
+      api_id: google/gemini-4-hydrogen
+      reasoning_effort: medium
+      capabilities:
+        context_window: 1048576
+        supports_seed: true
         supports_tools: true
   gemini-4-argon:
     aitunnel:

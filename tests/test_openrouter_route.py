@@ -109,3 +109,30 @@ def test_resume_checks_route_before_request(tmp_path, provider, limit):
     second = RoutedRunner(provider, limit, results_dir=tmp_path, adapter_factory=offline)
     with pytest.raises(ValueError, match="маршрут"):
         second.run_experiment(**args, resume=exp.experiment_name)
+
+
+def test_z_ai_display_name_matches_only_openrouter_slug():
+    from harness.schemas.inference import InferenceProfile
+
+    route = InferenceProfile(gateway="openrouter", endpoint="z-ai")
+    assert route.status("Z.AI") == "verified"
+    assert route.status("Z.AI/fp8") == "verified"
+    assert route.status("Z.AI-other") == "mismatch"
+    assert route.status("Nebius") == "mismatch"
+    assert route.model_copy(update={"gateway": "aitunnel"}).status("Z.AI") == "mismatch"
+    fp8 = route.model_copy(update={"quantization": "fp8"})
+    assert fp8.status("Z.AI") == "unverified"
+    assert fp8.status("Z.AI", "fp8") == "verified"
+    assert fp8.status("Z.AI", "fp4") == "mismatch"
+
+
+def test_google_ai_studio_does_not_confirm_vertex_or_flex():
+    from harness.schemas.inference import InferenceProfile
+
+    route = InferenceProfile(gateway="openrouter", endpoint="google-ai-studio")
+    assert route.status("Google AI Studio") == "verified"
+    assert route.status("Google") == "mismatch"
+    assert route.status("google-vertex/global") == "mismatch"
+    flex = route.model_copy(update={"endpoint": "google-ai-studio/flex"})
+    assert flex.status("Google AI Studio") == "unverified"
+    assert flex.status("Google AI Studio/flex") == "verified"
