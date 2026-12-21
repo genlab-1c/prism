@@ -52,7 +52,7 @@ uv run prism usage "$ID" --json
 отказы и исчерпание лимита без кода входят в `completed` и `without_code`.
 
 Для закрытого запуска используйте тот же `--split` при просмотре списка и статуса.
-Например, `uv run prism experiments --split all` показывает эксперименты по полному банку.
+Например, `uv run prism experiments --release prism-1.1-1226 --split all` показывает эксперименты по полному банку.
 
 `usage.tokens` накапливается с начала эксперимента, включая продолжения.
 Это сумма входа и выхода поиска (`search_tokens`) и запроса кода (`code_tokens`).

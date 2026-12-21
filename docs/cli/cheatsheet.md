@@ -41,6 +41,20 @@ uv run prism results "$ID"
 
 Ctrl+C завершает просмотр журнала. [Остановка и возобновление эксперимента](../guides/troubleshooting.md).
 
+## Проверить публикацию активного банка
+
+Найдите ID полного прогона и подставьте его вместо `experiment_id`.
+Команда с `--dry-run` проверяет сводку без записи.
+
+```bash
+uv run prism experiments --release prism-1.1-1226 --split all
+ID=experiment_id
+uv run prism status "$ID" --split all
+uv run prism publish --experiment "$ID" --collecting --dry-run
+```
+
+[Публикация сводки и открытых решений](../guides/publication.md)
+
 ## Сравнить результаты
 
 ```bash

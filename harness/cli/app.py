@@ -529,7 +529,7 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         required=True,
         metavar="ID_OR_AUTO_L1",
-        help="ID из prism experiments --split all или путь к оценке AUTO_L1",
+        help="ID из prism experiments --release RELEASE --split all или путь к оценке AUTO_L1",
     )
     pub.add_argument(
         "--collecting",
