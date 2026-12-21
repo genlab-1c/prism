@@ -9,11 +9,14 @@
    Размер клетки живёт в heatmap.css — на SSR ширину знает только CSS. */
 import React from 'react';
 
+const shortId = id => id.replace(/^P1-1-/, '');
 const OUTCOME = {
   solved: ['решено', 'var(--axis-o)'],
   wrong: ['неверный ответ', '#d8b13e'],
   runtime: ['ошибка выполнения', '#dd7a3b'],
   compile: ['не компилируется', 'var(--danger)'],
+  token_limit:['лимит ответа','var(--axis-s)'],
+  refused:['отказ','var(--ink-400)'],
   unknown: ['—', 'var(--ink-400)'],
 };
 const Q_STEPS = [20, 40, 58, 78, 100]; // соседние уровни остаются различимы и внизу шкалы
@@ -80,7 +83,8 @@ function cellOf(task, col) {
   };
 }
 
-export default function TaskHeatmap({ data, onOpenTask }) {
+export default function TaskHeatmap({ data, onOpenTask, closedCount=0 }) {
+  const paired=data.separateRuns;
   const models = data.models || [];
   const tasks = data.tasks || [];
   const [mode, setMode] = React.useState('q');
@@ -104,7 +108,7 @@ export default function TaskHeatmap({ data, onOpenTask }) {
   }, []);
 
   // состав столбцов больше не переключают руками: узкий экран сам сворачивает модели в семейства
-  const view = narrow ? 'fam' : 'models';
+  const view = narrow && !paired ? 'fam' : 'models';
   const cols = React.useMemo(() => buildCols(models, view, open), [models, view, open]);
   const famCount = React.useMemo(() => new Set(models.map((m) => m.family)).size, [models]);
   const gens = React.useMemo(() => tasks.reduce((sum, t) => sum + (t.n || 0), 0), [tasks]);
@@ -114,33 +118,48 @@ export default function TaskHeatmap({ data, onOpenTask }) {
     return a;
   }, [tasks, sortBy]);
 
+  // Номера H — позиции в публичной сетке. Порядок и ID закрытых задач неизвестны.
+  const closedCells=closedCount*cols.length;
+  const displayRows=React.useMemo(()=>rows.concat(Array.from({length:closedCount},(_,i)=>({
+    id:'H'+(i+1),name:'Закрытая задача',closed:true,
+  }))),[rows,closedCount]);
+
   const legend = React.useMemo(() => {
     const all = [];
     for (const t of rows) for (const c of cols) { const v = cellOf(t, c); if (v) all.push(v); }
-    return mode === 'q'
+    const entries = mode === 'q'
       ? [[0, 'Q 0–2'], [1, 'Q 2–5'], [2, 'Q 5–7'], [3, 'Q 7–9'], [4, 'Q 9–10']]
         .map(([b, label]) => ({ key: b, label, color: qFill([1, 3.5, 6, 8, 10][b]), n: all.filter((c) => qBand(c.Q) === b).length }))
-      : Object.entries(OUTCOME).filter(([k]) => k !== 'unknown')
+      : Object.entries(OUTCOME).filter(([k]) => k !== 'unknown' && (paired || !['token_limit','refused'].includes(k)))
         .map(([k, [label, color]]) => ({ key: k, label, color, n: all.filter((c) => c.o === k).length }));
-  }, [rows, cols, mode]);
+    const empty=all.filter(c=>c.Q==null).length;
+    if (paired && mode==='q' && empty) entries.push({key:'na',label:'Без кода',color:'var(--ink-400)',n:empty});
+    if (closedCells) entries.push({key:'closed',label:'Закрытые попытки',n:closedCells});
+    return entries;
+  }, [rows, cols, mode, paired,closedCells]);
 
   const useSheet = () => touch.current || narrow;
 
   const describe = (task, col) => {
+    if (task.closed) {
+      const m=models[col.idx[0]];
+      return {title:task.id+' · '+task.name,who:m.name+' · попытка '+m.run,
+        line:'В инспекторе доступен общий балл за закрытые задачи.',modelId:m.id};
+    }
     const c = cellOf(task, col);
     if (!c) return null;
     const who = c.group
       ? `${col.fam} · ${c.group} моделей · решили ${c.solved}`
-      : `${models[col.idx[0]].name} · #${col.idx[0] + 1}`;
+      : paired ? models[col.idx[0]].name+' · попытка '+models[col.idx[0]].run : `${models[col.idx[0]].name} · #${col.idx[0] + 1}`;
     const line = c.group
       ? `средний Q ${c.Q ?? '—'} · чаще всего ${(OUTCOME[c.o] || OUTCOME.unknown)[0]}`
       : `Q ${c.Q ?? '—'} · ${(OUTCOME[c.o] || OUTCOME.unknown)[0]}${c.t ? ` · тесты ${c.p}/${c.t}` : ''}${c.sec != null ? ` · ${c.sec} с` : ''}`;
     const why = !c.group && c.o !== 'solved' ? c.why : null;
-    return { title: `${task.id} · ${task.name}`, who, line, why, modelId: c.group ? null : models[col.idx[0]].id };
+    return { title: `${shortId(task.id)} · ${task.name}`, who, line, why, modelId: c.group ? null : models[col.idx[0]].id };
   };
 
   const cellAt = (el) => {
-    const t = rows.find((x) => x.id === el.dataset.t);
+    const t = displayRows.find((x) => x.id === el.dataset.t);
     const col = cols[Number(el.dataset.c)];
     return t && col ? { task: t, col } : null;
   };
@@ -175,23 +194,24 @@ export default function TaskHeatmap({ data, onOpenTask }) {
   const solvedRange = tasks.length ? `${Math.min(...tasks.map(pct))}% до ${Math.max(...tasks.map(pct))}%` : '—';
 
   return (
-    <section className={data.attemptsPerCell ? 'hm-panel-compact' : undefined} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', marginBottom: 26 }}>
+    <section className={paired ? 'hm-panel-compact' : undefined} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', marginBottom: 26 }}>
       <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--line)' }}>
         <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--ink-100)' }}>Карта прогона</h2>
         <p style={{ margin: '4px 0 0', fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>
-          {data.attemptsPerCell ? `${gens * data.attemptsPerCell} попыток` : `${gens} ${plural(gens, 'генерация', 'генерации', 'генераций')}`} · {tasks.length} {plural(tasks.length, 'задача', 'задачи', 'задач')} × {models.length} {plural(models.length, 'модель', 'модели', 'моделей')}
-          {narrow ? ` · сгруппированы в ${famCount} ${plural(famCount, 'семейство', 'семейства', 'семейств')}` : ''} · одна клетка — {data.attemptsPerCell ? `${data.attemptsPerCell} попытки модели; решено = все успешны` : 'одна генерация'}
+          {paired ? <>{gens+closedCells} попыток · {displayRows.length} задач × {models.length/2} {plural(models.length/2,'модель','модели','моделей')} × 2 попытки · одна клетка — одна попытка</> :
+            <>{gens} {plural(gens, 'генерация', 'генерации', 'генераций')} · {tasks.length} {plural(tasks.length, 'задача', 'задачи', 'задач')} × {models.length} {plural(models.length, 'модель', 'модели', 'моделей')}
+              {narrow ? ` · сгруппированы в ${famCount} ${plural(famCount, 'семейство', 'семейства', 'семейств')}` : ''} · одна клетка — одна генерация</>}
         </p>
         <div className="hm-toolbar">
           <Segmented label="цвет:" value={mode} onChange={(v) => { setMode(v); setHi(null); }}
             items={[
               { key: 'q', label: 'по баллу', hint: 'итоговый балл SMOP за генерацию: 0–10' },
-              { key: 'o', label: 'по исходу', hint: 'решено · неверный ответ · ошибка выполнения · не компилируется' },
+              { key: 'o', label: 'по исходу', hint: 'по результату попытки' },
             ]} />
           <Segmented label="порядок:" value={sortBy} onChange={setSortBy}
             items={[
-              { key: 'solved', label: 'трудные сверху', hint: 'по доле моделей, прошедших все скрытые тесты задачи' },
-              { key: 'id', label: 'по номеру', hint: 'A1…A15, затем B1…B20' },
+              { key: 'solved', label: 'трудные сверху', hint: 'по доле успешных попыток' },
+              { key: 'id', label: 'по номеру', hint: 'по идентификатору задачи' },
             ]} />
         </div>
       </div>
@@ -207,28 +227,34 @@ export default function TaskHeatmap({ data, onOpenTask }) {
       )}
 
       <div className="hm-scroll">
-        <div className={`hm${data.attemptsPerCell ? " is-compact" : ""}${narrow ? (open ? ' hm-models' : ' hm-families') : ''}`} style={gridStyle} role="img"
-          aria-label={`Карта прогона: ${tasks.length} задач на ${models.length} моделях, решаемость от ${solvedRange}`}
+        <div className={`hm${paired ? " is-compact" : ""}${narrow && !paired ? (open ? ' hm-models' : ' hm-families') : ''}`} style={gridStyle} role={paired ? "group" : "img"}
+          aria-label={`Карта прогона: ${displayRows.length} задач на ${paired?models.length/2:models.length} моделях, решаемость от ${solvedRange}`}
           onMouseMove={onMove} onMouseLeave={() => setTip(null)} onClick={onClick}>
           <div className="hm-corner" />
-          {cols.map((c) => (
+          {cols.map((c,i) => (
             <div key={c.key} className={`hm-colhead${c.fam ? ' is-group' : ''}`} data-fam={c.fam || undefined}
-              title={c.fam ? `${c.fam} · ${c.idx.length} моделей — раскрыть` : c.label}>
-              {!data.attemptsPerCell && !narrow && c.label.length > 17 ? `${c.label.slice(0, 16)}…` : c.label}
+              title={paired ? c.label+' · попытка '+models[i].run : c.fam ? `${c.fam} · ${c.idx.length} моделей — раскрыть` : c.label}>
+              {paired ? <>№{models[i].run} · {c.label.length>14 ? c.label.slice(0,13)+'…' : c.label}</> : !narrow && c.label.length > 17 ? `${c.label.slice(0, 16)}…` : c.label}
             </div>
           ))}
-          {rows.map((t, ri) => (
+          {displayRows.map((t, ri) => (
             <React.Fragment key={t.id}>
-              {sortBy === 'id' && ri > 0 && rows[ri - 1].cat !== t.cat && <div className="hm-sep" />}
+              {(ri===rows.length || (sortBy==='id' && ri>0 && displayRows[ri-1].cat!==t.cat)) && <div className="hm-sep" />}
               <a className="hm-rowlab" href="#" data-task={t.id} title={`${t.id} · ${t.name}`}>
-                <span className="tid">{t.id}</span>
+                <span className="tid">{shortId(t.id)}</span>
                 <span className="nm">{t.name}</span>
-                <span className="pc">{pct(t)}%</span>
+                <span className="pc">{t.closed ? "—" : pct(t)+"%"}</span>
               </a>
               {cols.map((c, ci) => {
+                if (t.closed) return <button key={c.key} type="button" className="hm-cell hm-closed"
+                  data-t={t.id} data-c={ci} aria-label={t.id+' · '+c.label+' · попытка '+models[ci].run+' · сводка закрытой части'}
+                  style={{opacity:hi!=null && hi!=='closed' ? .13 : 1}}/>;
                 const v = cellOf(t, c);
                 const color = !v ? null : mode === 'q' ? qFill(v.Q) : (OUTCOME[v.o] || OUTCOME.unknown)[1];
                 const dim = hi != null && v && !(mode === 'q' ? hi === qBand(v.Q) : hi === v.o);
+                if (paired) return <button key={c.key} type="button" className="hm-cell" data-t={t.id} data-c={ci}
+                  aria-label={t.name+' · '+c.label+' · попытка '+models[ci].run+' · '+describe(t,c).line}
+                  style={{background:color || 'var(--ink-400)',opacity:dim ? .13 : 1}}/>;
                 return <div key={c.key} className={`hm-cell${color ? '' : ' is-empty'}`} data-t={t.id} data-c={ci}
                   style={{ background: color || undefined, opacity: dim ? 0.13 : undefined }} />;
               })}
@@ -240,11 +266,12 @@ export default function TaskHeatmap({ data, onOpenTask }) {
       <div className="hm-legend">
         {legend.map((it) => (
           <button key={it.key} type="button" onClick={() => setHi(hi === it.key ? null : it.key)} aria-pressed={hi === it.key}>
-            <span className="sw" style={{ background: it.color }} />
+            <span className={it.key==='closed' ? 'sw hm-closed' : 'sw'} style={{ background: it.color }} />
             {it.label} · {it.n}
           </button>
         ))}
       </div>
+      {paired && <p className="hm-hint">Нажмите на ячейку, чтобы открыть попытку в инспекторе. Для закрытых задач доступен только общий балл модели.</p>}
       {cols[0]?.idx.length > 1 && (
         <p className="hm-hint">
           {mode === 'q' ? 'клетка — средний балл семейства; нажатие на его метку раскрывает модели поимённо' : 'клетка — самый частый исход в семействе'}
@@ -270,7 +297,7 @@ export default function TaskHeatmap({ data, onOpenTask }) {
             <div className="row">
               <button type="button" onClick={() => { const s = sheet; setSheet(null); onOpenTask?.(s.taskId, s.modelId); }}
                 style={{ flex: 1, background: 'var(--brand)', color: 'var(--brand-ink)', border: 'none', borderRadius: 'var(--radius-sm)', padding: '8px 14px', fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-                открыть задачу {sheet.taskId} →
+                {paired ? (sheet.taskId.startsWith('H')?'Сводка закрытой части':'Открыть в инспекторе') : 'открыть задачу '+sheet.taskId} →
               </button>
               <button type="button" onClick={() => setSheet(null)}
                 style={{ background: 'var(--chip-bg)', border: '1px solid var(--line)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink-300)', cursor: 'pointer' }}>
