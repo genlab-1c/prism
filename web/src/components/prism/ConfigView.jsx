@@ -11,7 +11,7 @@ const KIND_LABEL = {
 const kindPrefix = {
   catalogs: 'Справочник', documents: 'Документ', accumulation_registers: 'РегистрНакопления',
   information_registers: 'РегистрСведений', accounting_registers: 'РегистрБухгалтерии',
-  charts_of_accounts: 'ПланСчетов', chart_of_characteristic_types: 'ПланВидовХарактеристик',
+  charts_of_accounts: 'ПланСчетов', chart_of_characteristic_types: 'ПланВидовХарактеристик', charts_of_characteristic_types:'ПланВидовХарактеристик',
   constants: 'Константа', enums: 'Перечисление',
 };
 const GROUP_LABEL = { dimensions: 'Измерения', resources: 'Ресурсы', attributes: 'Реквизиты' };
@@ -82,7 +82,7 @@ function ObjectNode({ depth, name, def = {}, loaded }) {
   );
 }
 
-export function ConfigView({ config, loaded }) {
+export function ConfigView({ config, loaded, only }) {
   const isMobile = useIsMobile();
   const known = Object.keys(KIND_LABEL);
   const keys = [...known.filter((k) => config[k]), ...Object.keys(config).filter((k) => !known.includes(k) && config[k] && typeof config[k] === 'object')];
@@ -91,9 +91,11 @@ export function ConfigView({ config, loaded }) {
       {keys.map((k) => {
         const objs = config[k];
         if (!objs || typeof objs !== 'object' || !Object.keys(objs).length) return null;
+        const entries=Object.entries(objs).filter(([name])=>!only || kindPrefix[k]+'.'+name===only);
+        if (!entries.length) return null;
         return (
           <TreeNode key={k} depth={0} name={KIND_LABEL[k] || k} nameColor="var(--ink-100)">
-            {Object.entries(objs).map(([name, def]) => <ObjectNode key={name} depth={1} name={name} def={def || {}}
+            {entries.map(([name, def]) => <ObjectNode key={name} depth={1} name={name} def={def || {}}
               loaded={loaded?.includes(`${kindPrefix[k]}.${name}`)} />)}
           </TreeNode>
         );
