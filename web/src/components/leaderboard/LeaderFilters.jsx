@@ -1,4 +1,5 @@
 import React from 'react';
+import { fieldsFor } from '../../lib/slices11.js';
 import { Icon } from '../chrome/Chrome.jsx';
 import { FilterDropdown } from '../chrome/FilterDropdown.jsx';
 import { useIsMobile } from '../../lib/useMediaQuery.js';
@@ -48,7 +49,7 @@ export const EmptyNote = () => (
   </div>
 );
 
-function LeaderFilters({ priceBands, models, q, setQ, vendors, setVendors, price, setPrice, age, setAge, weights, setWeights, shown, total }) {
+function LeaderFilters({ extra, priceBands, models, q, setQ, vendors, setVendors, price, setPrice, age, setAge, weights, setWeights, shown, total }) {
   const isMobile = useIsMobile();
   const [open, setOpen] = React.useState(false); // мобила: селекты и поставщики спрятаны за кнопкой «фильтры»
   // поставщики из данных (не хардкод): по убыванию числа моделей
@@ -58,11 +59,11 @@ function LeaderFilters({ priceBands, models, q, setQ, vendors, setVendors, price
     return [...cnt.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [models]);
   const toggleVendor = (v) => setVendors((prev) => { const n = new Set(prev); if (n.has(v)) n.delete(v); else n.add(v); return n; });
-  const activeCount = (q.trim() ? 1 : 0) + (vendors.size ? 1 : 0) + (price !== 'all' ? 1 : 0) + (age !== 'all' ? 1 : 0) + (weights !== 'all' ? 1 : 0);
+  const activeCount = (extra?.count ?? 0) + (q.trim() ? 1 : 0) + (vendors.size ? 1 : 0) + (price !== 'all' ? 1 : 0) + (age !== 'all' ? 1 : 0) + (weights !== 'all' ? 1 : 0);
   const active = activeCount > 0;
   const countLabel = priceBands ? `${total} моделей` : new Intl.NumberFormat('ru-RU').format(total)
     + ' ' + ({ one:'модель', few:'модели', many:'моделей' }[new Intl.PluralRules('ru').select(total)] || 'моделей');
-  const reset = () => { setQ(''); setVendors(new Set()); setPrice('all'); setAge('all'); setWeights('all'); };
+  const reset = () => { if (extra) return extra.reset(); setQ(''); setVendors(new Set()); setPrice('all'); setAge('all'); setWeights('all'); };
 
   const searchBox = (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: 'var(--surface-sunken)', border: '1px solid var(--line)', borderRadius: 'var(--radius-sm)', padding: '0 10px', height: 30, flex: '1 1 170px', maxWidth: isMobile ? 'none' : 250, minWidth: 0 }}>
@@ -106,6 +107,8 @@ function LeaderFilters({ priceBands, models, q, setQ, vendors, setVendors, price
             {priceBands && <FilterDropdown grow label="цена" value={price} onChange={setPrice} options={priceBands} />}
             <FilterDropdown grow label="релиз" value={age} onChange={setAge} options={AGE_BANDS} />
             <FilterDropdown grow label="веса" value={weights} onChange={setWeights} options={WEIGHTS_BANDS} />
+            {extra?.primary}
+            {extra?.advanced}
             {/* поставщики — одна строка с горизонтальной прокруткой, не съедают пол-экрана */}
             <div style={{ display: 'flex', gap: 6, alignItems: 'center', overflowX: 'auto', paddingBottom: 2, WebkitOverflowScrolling: 'touch' }}>
               {vendorList.map(vendorChip)}
@@ -129,6 +132,7 @@ function LeaderFilters({ priceBands, models, q, setQ, vendors, setVendors, price
         {priceBands && <FilterDropdown label="цена" value={price} onChange={setPrice} options={priceBands} />}
         <FilterDropdown label="релиз" value={age} onChange={setAge} options={AGE_BANDS} />
         <FilterDropdown label="веса" value={weights} onChange={setWeights} options={WEIGHTS_BANDS} />
+        {extra?.primary}
         <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 10, fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>
           {active ? `${shown} из ${total}` : countLabel}
           {active ? resetBtn : null}
@@ -137,7 +141,9 @@ function LeaderFilters({ priceBands, models, q, setQ, vendors, setVendors, price
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--ink-400)', marginRight: 2 }}>поставщик</span>
         {vendorList.map(vendorChip)}
+        {extra?.toggle}
       </div>
+      {extra?.advanced}
     </div>
   );
 }
@@ -167,4 +173,60 @@ export function useLeaderFilters(pool, { showPrice = true } = {}) {
         weights={fltWeights} setWeights={setFltWeights}
         shown={filtered.length} total={pool.length} />);
   return { filtered, filters };
+}
+
+// У 1.1 состояние фильтров доступно по ссылке. URL хранит только выбранные значения.
+export function useBankSlice(pool) {
+  const mobile = useIsMobile();
+  const [expanded,expand] = React.useState(false);
+  const fields = React.useMemo(()=>fieldsFor(pool),[pool]);
+  const [state,setState] = React.useState({});
+  React.useEffect(()=>{
+    function read() {
+      const params = new URLSearchParams(location.search);
+      const next = {};
+      for (const {key,options} of [...fields,{key:'age',options:AGE_BANDS},{key:'weights',options:WEIGHTS_BANDS}]) {
+        const val=params.get(key);
+        if (val && val!=='all' && options.some(o=>o.key===val)) next[key]=val;
+      }
+      next.model=params.get('model')||'';
+      next.vendor=[...new Set(pool.map(m=>m.family))].filter(v=>params.getAll('vendor').includes(v));
+      setState(next);
+      expand(fields.slice(1).some(f=>next[f.key]));
+    }
+    read();
+    window.addEventListener('popstate',read);
+    return ()=>window.removeEventListener('popstate',read);
+  },[pool,fields]);
+  const vendors = new Set(state.vendor);
+  function save(next) {
+    const url=new URL(location.href);
+    for(const key of ['model','vendor','age','weights',...fields.map(f=>f.key)]) {
+      url.searchParams.delete(key);
+      for(const v of [].concat(next[key] || [])) if(v && v!=='all') url.searchParams.append(key,v);
+    }
+    history.replaceState(history.state,'',url);
+    setState(next);
+  }
+  const set = key=>value=>save({...state,[key]:value==='all' && key!=='model' ? undefined : value});
+  const filtered=pool.filter(m=>
+    (!vendors.size || vendors.has(m.family)) &&
+    (!state.weights || state.weights===m.weights) &&
+    inAgeBand(AGE_BANDS.find(b=>b.key===state.age) || AGE_BANDS[0],m.released) &&
+    [m.name,m.family,m.provider,m.inference].join(' ').toLowerCase().includes((state.model||'').trim().toLowerCase()) &&
+    fields.every(f=>!state[f.key] || f.read(m)===state[f.key]));
+  const dropdown = f=><FilterDropdown key={f.key} label={f.label} grow={mobile} labelWidth={130}
+    options={f.options} value={state[f.key]||'all'} onChange={set(f.key)}/>;
+  const n=fields.slice(1).filter(f=>state[f.key]).length;
+  const extra={
+    primary:dropdown(fields[0]), count:n+Number(!!state.effort), reset:()=>save({}),
+    toggle:<button className="more11" aria-expanded={expanded} onClick={()=>expand(!expanded)}>
+      {expanded?'Свернуть':'Ещё фильтры'}{n ? ' · '+n:''} {expanded?'−':'+'}</button>,
+    advanced:(mobile || expanded) && <div className="filters11">{fields.slice(1).map(dropdown)}</div>,
+  };
+  return {filtered,
+    filters:<LeaderFilters extra={extra} models={pool} q={state.model||''} setQ={set('model')}
+      vendors={vendors} setVendors={fn=>set('vendor')([...fn(vendors)])} price="all"
+      age={state.age||'all'} setAge={set('age')} weights={state.weights||'all'} setWeights={set('weights')}
+      shown={filtered.length} total={pool.length}/>};
 }

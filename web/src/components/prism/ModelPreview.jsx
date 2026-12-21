@@ -79,6 +79,7 @@ function Preview({model:m}) {
     </header>
     <dl>{fields.map(([name,value]) => <div key={name}><dt>{name}</dt><dd>{value ?? '—'}</dd></div>)}</dl>
     {m.requestedQuantization && <small>Запрошено квантование {m.requestedQuantization}</small>}
+    {m.advertisedQuantization && <small>В каталоге на {m.catalogDate} · {m.advertisedQuantization.toUpperCase()}</small>}
     {successes && <section>
       <div className="lb-preview-line">Решено хотя бы раз <b>{successes[0]+successes[1]} из {m.attempts/2} задач</b></div>
       <div className="lb-preview-meter" aria-hidden="true">
