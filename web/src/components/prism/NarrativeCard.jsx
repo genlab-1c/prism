@@ -26,7 +26,7 @@ export function VerdictRow({ label, color, names, mHref }) {
 }
 
 // категория по-человечески: что это + «решает X% задач» (понятнее, чем «Q 9.78»)
-export function CatBlock({ title, desc, solved, s, q, result }) {
+function CatBlock({ title, desc, solved, s, q }) {
   const pct = solved != null ? Math.round(solved * 100) : null;
   const good = pct != null ? pct >= 65 : (q ?? 0) >= 7;
   const line = pct != null ? `решает ${pct}% задач` : (q != null ? `оценка ${q.toFixed(1)} из 10` : 'не измерялось');
@@ -34,13 +34,13 @@ export function CatBlock({ title, desc, solved, s, q, result }) {
     <div style={{ flex: 1, minWidth: 200, background: 'var(--surface-sunken)', border: '1px solid var(--line)', borderRadius: 'var(--radius-md)', padding: '10px 13px' }}>
       <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-100)' }}>{title}</div>
       <div style={{ fontSize: 11.5, color: 'var(--ink-400)', marginTop: 2, lineHeight: 1.35 }}>{desc}</div>
-      <div style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 14, fontWeight: 700, color: good ? 'var(--axis-o)' : 'var(--axis-p)', marginTop: 7 }}>{result ?? line}</div>
+      <div style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 14, fontWeight: 700, color: good ? 'var(--axis-o)' : 'var(--axis-p)', marginTop: 7 }}>{line}</div>
     </div>
   );
 }
 
 // значение экономики + человеческий смысл под ним (не голая цифра)
-export function EconStat({ label, value, meaning, tone, icon }) {
+function EconStat({ label, value, meaning, tone, icon }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 3, minWidth: 0 }}>
       <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--ink-400)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>{icon && <Icon name={icon} size={11} />}{label}</span>

@@ -27,38 +27,44 @@ export function ModelPreview({model, children}) {
     const outside = e => {
       if (!el.contains(e.target) && !anchor.current?.contains(e.target)) close();
     };
+    const scroll = e => {
+      // Прокрутка к кнопке может завершиться уже после открытия превью.
+      const current = anchor.current?.getBoundingClientRect();
+      if (current?.top !== rect.top || current?.left !== rect.left) outside(e);
+    };
     const escape = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', escape);
     document.addEventListener('pointerdown', outside);
     window.addEventListener('resize', close);
-    window.addEventListener('scroll', outside, true);
+    window.addEventListener('scroll', scroll, true);
     return () => {
       document.removeEventListener('keydown', escape);
       document.removeEventListener('pointerdown', outside);
       window.removeEventListener('resize', close);
-      window.removeEventListener('scroll', outside, true);
+      window.removeEventListener('scroll', scroll, true);
     };
   }, [open]);
-  const href = model.slug ? import.meta.env.BASE_URL+'m/1.1/'+encodeURIComponent(model.id)+'/' : null;
-  const Anchor = href ? 'a' : 'button';
+  const leave = e => {
+    clearTimeout(timer.current);
+    if (e.pointerType === 'mouse') timer.current=setTimeout(close,180);
+  };
   return <>
-    <Anchor className="lb-preview-anchor" href={href || undefined} ref={anchor}
+    <button type="button" className="lb-preview-anchor" ref={anchor}
       aria-expanded={open} aria-describedby={open ? id : undefined}
       onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setOpen(true); }}
       onBlur={e => { if (!box.current?.contains(e.relatedTarget)) close(); }}
       onClick={e => {
-        if (href && (!window.matchMedia('(pointer:coarse)').matches || open || e.detail === 0)) return;
-        e.preventDefault();
         clearTimeout(timer.current);
         setOpen(true);
+        if (e.detail === 0) requestAnimationFrame(() => box.current?.querySelector('a')?.focus());
       }}
       onPointerEnter={e => { if (e.pointerType === 'mouse') timer.current = setTimeout(() => setOpen(true),230); }}
-      onPointerLeave={e => { if (e.pointerType === 'mouse') close(); }}>
+      onPointerLeave={leave}>
       {children}
-    </Anchor>
-    {open && createPortal(<aside ref={box} id={id} role="tooltip" className="lb-preview">
+    </button>
+    {open && createPortal(<aside ref={box} id={id} role="group" aria-label={model.name} className="lb-preview" onPointerEnter={()=>clearTimeout(timer.current)} onPointerLeave={leave} onBlur={close}>
       <Preview model={model}/>
-      {href && <a className="lb-details" href={href}>Открыть решения →</a>}
+      {model.slug && <a className="lb-details" href={import.meta.env.BASE_URL+'inspector/?model='+encodeURIComponent(model.id)}>Открыть в инспекторе</a>}
     </aside>,document.body)}
   </>;
 }

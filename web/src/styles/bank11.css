@@ -17,11 +17,13 @@
   gap: 10px 6px;
 }
 @media (max-width: 720px) {
-  .bank11-summary > div:has(> .lb-row) {
+  .lb-model-cards { display:grid; gap:10px; }
+  .lb-model-cards .lb-row {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
   }
+  .lb-model-cards .lb-preview-anchor { width:100%; overflow-wrap:anywhere; }
   .summary-metric { font-size: 11px; }
 }
 
@@ -41,6 +43,9 @@
   .leader-tabs > button { border-bottom-width:3px !important; }
   .summary-mobile-metrics { padding-top:10px; border-top:1px solid var(--line); }
   .summary-mobile-metrics .summary-metric { align-items:center; }
+  .summary-mobile-metrics :is([data-metric="S"],[data-metric="M"],[data-metric="O"],[data-metric="P"]) {
+    flex-direction:row; justify-content:center; gap:6px; align-items:baseline;
+  }
   .summary-mobile-metrics [data-metric="spread"] { grid-row:1; grid-column:3; }
   .summary-mobile-metrics [data-metric="coverage"] { grid-row:1; grid-column:4; }
   .summary-metric b { font-size:13px; }
@@ -48,7 +53,7 @@
 }
 .lb-preview-anchor { width:fit-content; max-width:100%; min-width:0; }
 .lb-preview {
-  position:fixed; z-index:2000; pointer-events:none; width:min(356px,calc(100vw - 24px));
+  position:fixed; z-index:2000; pointer-events:auto; width:min(356px,calc(100vw - 24px));
   background:var(--surface-raised); color:var(--ink-200); border:1px solid var(--line);
   box-shadow:0 12px 36px #0004; padding:16px 18px; border-radius:var(--radius-lg);
   font:13px/1.45 var(--font-sans); overflow:auto; max-height:calc(100dvh - 24px);
@@ -86,15 +91,12 @@
   .lb-preview { animation:lb-preview-in .13s ease-out; }
   @keyframes lb-preview-in { from { opacity:0; transform:translateY(3px); } }
 }
-a.lb-preview-anchor { text-decoration:none; }
-a.lb-preview-anchor:hover { text-decoration:none; }
-.lb-details { display:none; }
-@media (pointer:coarse) {
-  .lb-details { display:block; margin-top:12px; color:var(--brand); }
-}
+.lb-details { display:block; margin-top:12px; color:var(--brand); }
 
 .more11 {
   color:var(--brand); cursor:pointer; padding:4px 0; background:none;
   margin-left:auto; border:0; font:12px var(--font-mono);
 }
 .filters11 { display:flex; flex-wrap:wrap; gap:9px; border-top:1px solid var(--line); padding-top:10px; }
+
+.bank11-summary .leader-tabs button:disabled { cursor:default !important; }

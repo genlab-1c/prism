@@ -1,6 +1,5 @@
 import React from 'react';
 import { TrialOverview } from './TrialOverview.jsx';
-import { SkillPanel, CategoryPanel } from './ModelPanels.jsx';
 import { num, mean, percent, tools, stops } from './Attempts.jsx';
 
 export const sections = {
@@ -110,29 +109,9 @@ function Passport({model:m}) {
   </div>;
 }
 
-function Overview({model:m,tasks,choose}) {
-  const {open,holdout,all} = m.report;
-  const tags = [...new Set(tasks.flatMap(t=>t.platform || []))];
-  const profile = Object.fromEntries(tags.map(tag=>{
-    const group = tasks.filter(t=>t.platform.includes(tag));
-    return [tag,{n:group.length,total:tasks.length,value:mean(group.map(t=>t.stats.Q))}];
-  }));
-  tags.sort((a,b)=>profile[b].n-profile[a].n || a.localeCompare(b,'ru'));
-  return <>
-    <TrialOverview model={m} tasks={tasks} choose={choose}/>
-    <div className="md-pair">
-      {[[open,'Открытые задачи'],[holdout,'Закрытые задачи']].map(([g,title])=>
-        <CategoryPanel key={title} compact title={title} sub={'Задач — '+g.tasks+' из '+all.tasks} q={g.scores.Q}
-          scores={{...g.scores,axesDone:g.axes_done,axesTotal:g.axes_total}} axisOrder={[...'SMOP']}/>)}
-    </div>
-    {tags.length>0 && <section className="md-box"><SkillPanel flat title="Механизмы платформы" sub="Средний Q открытых задач по тегам. Одна задача может включать несколько механизмов."
-      cols={tags} labels={Object.fromEntries(tags.map(t=>[t,t.replaceAll('-',' ')]))} profile={profile}/></section>}
-  </>;
-}
-
 export function ModelReport(props) {
   if (props.section==='usage') return <Efficiency {...props}/>;
   if (props.section==='passport') return <Passport {...props}/>;
   if (!props.tasks) return <p>{props.error ? 'Не удалось загрузить результаты.' : 'Загружаем результаты…'}</p>;
-  return props.section==='search' ? <Search {...props}/> : <Overview {...props}/>;
+  return props.section==='search' ? <Search {...props}/> : <TrialOverview {...props}/>;
 }
