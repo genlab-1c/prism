@@ -4,6 +4,33 @@
 import React from 'react';
 import { Icon } from './chrome/Chrome.jsx';
 
+const ReleaseTour = React.lazy(() => import('./ReleaseTour.jsx'));
+const tourVersion = '2.0.0';
+// Просмотр черновика не закрывает анонс релиза.
+const tourSeen = 'prism:tour:' + tourVersion + ':release';
+
+function ReleaseButton({version,home}) {
+  const [open,setOpen]=React.useState(false);
+  React.useEffect(()=>{
+    if (!home || version !== tourVersion || location.hash) return;
+    if (location.pathname.replace(/\/$/,'') !== BASE.replace(/\/$/,'')) return;
+    try {
+      if (localStorage.getItem(tourSeen)) return;
+    } catch { /* Хранилище может быть отключено. */ }
+    setOpen(true);
+  },[home,version]);
+  function close(){
+    try { localStorage.setItem(tourSeen,'1'); } catch {}
+    setOpen(false);
+  }
+  if(version !== tourVersion) return <span className="hide-mobile">v{version || '—'}</span>;
+  return <>
+    <button type="button" aria-haspopup="dialog" title="Что нового в PRISM 2.0" onClick={()=>setOpen(true)}
+      style={{font:'12px var(--font-mono)',color:'var(--brand)',padding:'6px 0',background:'none',border:0,cursor:'pointer'}}>v{version}</button>
+    {open && <React.Suspense fallback={null}><ReleaseTour close={close}/></React.Suspense>}
+  </>;
+}
+
 const BASE = import.meta.env.BASE_URL;
 const NAV = [
   { key: 'leaderboard', label: 'лидерборд', href: BASE },
@@ -147,7 +174,7 @@ export default function SiteHeader({ active = 'leaderboard', version = '', repo 
           {NAV.map((n) => <NavLink key={n.key} label={n.label} href={(n.key === 'leaderboard' || n.key === 'tasks') ? `${n.href}?bank=${bank11 ? '1.1' : '1.0'}` : n.href} active={active === n.key} />)}
         </nav>
         <div className="site-header-right">
-          <span className="hide-mobile" style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink-400)' }}>v{version || '—'}</span>
+          <ReleaseButton version={version} home={active==='leaderboard'}/>
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <StarButton repo={repo} />
         </div>
