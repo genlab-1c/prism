@@ -21,6 +21,7 @@ from harness.evaluation.validation import (
     missing_measurements,
     profile_issues,
 )
+from harness.experiments.endpoint_catalog import public_entry
 from harness.experiments.paths import generation_path, is_run, local
 from harness.experiments.revisions import check_manifest
 from harness.experiments.revisions import digest as record_digest
@@ -429,7 +430,9 @@ def publish(
             if key == "mock":
                 continue
             entry = catalog[key]
-            profile = experiment["audit"]["generation_routes"][key].get("inference_profile")
+            route = experiment["audit"]["generation_routes"][key]
+            profile = route.get("inference_profile")
+            row.update(public_entry(source.with_suffix(".parts"), key, route))
             row.update(
                 model_key=entry.model_key,
                 provider=entry.provider,

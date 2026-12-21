@@ -31,7 +31,8 @@ def _no_solution(row):
 
 def _repetitions(row):
     labels = {"reasoning": "рассуждения", "response": "ответ"}
-    return "".join(
+    fraction = row.get("repeated_reasoning_share")
+    return (f" · повторяются {fraction:.1%} фрагментов рассуждений" if fraction else "") + "".join(
         f" · повтор ({labels[item['field']]}, символ {item['position']})"
         for item in row.get("repetitions", [])
     )
@@ -82,6 +83,16 @@ def status_panel(row, *, compact=False):
         f"\n  Поиск {_number(u['search_tokens'])} · код {_number(u['code_tokens'])} · запросов API {u['requests']}",
         style="dim",
     )
+    if waits := row.get("waiting_api_seconds"):
+        result.append(
+            "\n  Ожидание API · " + ", ".join(f"{t} с" for t in waits) + " · токены после ответа",
+            style="dim",
+        )
+    if row.get("reasoning_repeats"):
+        result.append(
+            f"\n  Признаки зацикливания рассуждений · {row['reasoning_repeats']} из {g['completed']}",
+            style="yellow",
+        )
     if g.get("without_code"):
         result.append(
             f"\n  Из завершённых без кода · {g['without_code']} (отказ или лимит)", style="dim"

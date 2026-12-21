@@ -17,7 +17,7 @@ from rich.text import Text
 
 from harness.cli.dashboard import DIM, GREEN, VIOLET, Dashboard, clock, header, line, metrics, rule
 from harness.cli.ui import console
-from harness.generate.usage.pricing import rubles
+from harness.generate.usage.pricing import RUB_PER_USD, rubles
 
 
 @dataclass
@@ -27,6 +27,7 @@ class ActivePair:
     model_name: str
     runs: int
     started: float
+    stage_started: float = 0
     run: int = 0
     stage: str = "ожидает"
     tokens_input: int = 0
@@ -51,6 +52,7 @@ class GenerationProgress(Dashboard):
         tokens_input: int = 0,
         tokens_output: int = 0,
         cost: float = 0.0,
+        journal=None,
     ) -> None:
         super().__init__()
         self.subtitle, self.release, self.details = subtitle, release, details
@@ -63,6 +65,7 @@ class GenerationProgress(Dashboard):
         self.tokens_input = tokens_input
         self.tokens_output = tokens_output
         self.cost = cost
+        self.journal = journal
         self.active: dict[tuple[str, str], ActivePair] = {}
         self.recent: deque[str] = deque(maxlen=3)
 
@@ -100,6 +103,7 @@ class GenerationProgress(Dashboard):
                     pair.cost = 0
                     pair.tools.clear()
                 pair.run = run
+                pair.stage_started = time.monotonic()
                 pair.stage = stage
                 if not self.live and (stage == "исследует метаданные" or stage == "пишет решение"):
                     console.print(
@@ -162,7 +166,7 @@ class GenerationProgress(Dashboard):
                     ("Выход · токены", _number(self.tokens_output)),
                 ]
             )
-        stats.append(("Цена ≈", rubles(self.cost)))
+        stats.append(("Тариф ≈", rubles(self.cost)))
         rows = [
             header(
                 "Генерация",
@@ -186,6 +190,13 @@ class GenerationProgress(Dashboard):
         active = list(self.active.values())
         common = active and all(pair.task_id == active[0].task_id for pair in active)
         budget = height - 8 - int(compact) - int(bool(self.failed_runs))
+        if self.journal is not None and budget >= 5:
+            with self.journal.lock:
+                amount = self.journal.cost * RUB_PER_USD + self.journal.rub
+                missing = self.journal.unknown
+            label = f"API за сеанс · {amount:.4f} ₽" + (f" · без цены {missing}" if missing else "")
+            rows.append(line(label, "Токены после ответа" if width >= 64 else "", GREEN, DIM))
+            budget -= 1
         if not active:
             rows.append(
                 Text(
@@ -207,11 +218,7 @@ class GenerationProgress(Dashboard):
                     name = pair.model_name.removesuffix(" (OpenRouter)")
                     label = name if common else f"{pair.task_id} · {name}"
                     rows.append(line(label, _attempt(pair), "bold", VIOLET))
-                    rows.append(
-                        line(
-                            "  " + _stage(pair), clock(time.monotonic() - pair.started), VIOLET, DIM
-                        )
-                    )
+                    rows.append(line("  " + _stage(pair), _timer(pair), VIOLET, DIM))
                 budget -= 2 * min(len(active), limit)
             else:
                 limit = max(1, budget - 3)
@@ -230,7 +237,7 @@ class GenerationProgress(Dashboard):
                     "Сейчас",
                     "Время",
                     "Токены",
-                    "Цена ≈",
+                    "Тариф ≈",
                 ]
                 grid.add_row(*(Text(c, DIM) for c in columns))
                 for pair in active[:limit]:
@@ -240,7 +247,7 @@ class GenerationProgress(Dashboard):
                         Text(pair.model_name.removesuffix(" (OpenRouter)"), "bold"),
                         _attempt(pair),
                         Text(_stage(pair), VIOLET),
-                        clock(time.monotonic() - pair.started),
+                        _timer(pair),
                         _number(pair.tokens_input + pair.tokens_output),
                         rubles(pair.cost),
                     )
@@ -283,5 +290,14 @@ def _stage(pair):
     if pair.stage == "исследует метаданные":
         return "Изучает метаданные"
     if pair.stage in ("Генерация BSL · ожидание API", "пишет решение"):
-        return "Пишет код 1С"
+        return "Ожидание API · код"
     return pair.stage
+
+
+def _timer(pair):
+    start = (
+        pair.stage_started
+        if "ожидание API" in pair.stage or pair.stage.startswith("Метаданные · раунд")
+        else pair.started
+    )
+    return clock(time.monotonic() - (start or pair.started))

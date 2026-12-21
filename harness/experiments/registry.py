@@ -2,13 +2,14 @@
 
 import json
 import re
+from datetime import datetime
 from hashlib import sha256
 
 from harness.bank import holdout
 from harness.evaluation.orchestrate import release_of
 from harness.evaluation.results import auto_path
 from harness.experiments import paths
-from harness.experiments.repetition import repetition_signals
+from harness.experiments.repetition import repeated_reasoning, repetition_signals
 from harness.experiments.revisions import check_manifest, digest
 from harness.generate.usage.pricing import RUB_PER_USD
 from harness.stats.leaderboard import ranked_models
@@ -127,6 +128,7 @@ def _incident(run, history):
 def _live_requests(path, release, running, guards):
     """Отделяем активные попытки от расходов, сохранённых до прерывания."""
     pending = {}
+    waiting = {}
     last = {}
     if running and guards:
         for event in events(path, release, {}):
@@ -135,10 +137,18 @@ def _live_requests(path, release, running, guards):
             key = event.get("task_id"), event.get("model_key")
             if event["event"] == "resume_start":
                 pending.clear()
+                waiting.clear()
             elif event["event"] == "stage" and event.get("run"):
                 pending[key] = event["run"]
+                waiting.pop(key, None)
+                stage = event.get("stage", "")
+                if "ожидание API" in stage or stage.startswith("Метаданные · раунд"):
+                    waiting[key] = event.get("at")
+            elif event["event"] == "usage":
+                waiting.pop(key, None)
             elif event["event"] in ("run_done", "pair_done"):
                 pending.pop(key, None)
+                waiting.pop(key, None)
     if guards:
         for channel in ("openrouter", "aitunnel"):
             log = paths.journal(path, channel)
@@ -160,7 +170,12 @@ def _live_requests(path, release, running, guards):
                     key = call.get("task_id"), call.get("model_key"), call.get("run")
                     if key in guards:
                         guards[key].append(call)
-    return pending, last
+    timers = []
+    for stamp in waiting.values():
+        if stamp:
+            start = datetime.fromisoformat(stamp)
+            timers.append(max(0, int((datetime.now(start.tzinfo) - start).total_seconds())))
+    return pending, last, sorted(timers, reverse=True)
 
 
 def _usage(attempts, calls, estimate, rate, missing_history):
@@ -191,7 +206,7 @@ def _usage(attempts, calls, estimate, rate, missing_history):
     )
 
 
-def inspect_run(path, *, details=False):
+def inspect_run(path, *, details=False, diagnose=False):
     data = read(path)
     check_manifest(path, data)
     holdout.check_record(data)
@@ -239,7 +254,7 @@ def inspect_run(path, *, details=False):
         for r in pairs[key]["runs"]
         if _guard(r)
     }
-    live, last_request = _live_requests(path, release, running, guards)
+    live, last_request, waiting = _live_requests(path, release, running, guards)
     unresolved = http_402 = without_code = 0
     attempts = []
     calls = []
@@ -304,6 +319,11 @@ def inspect_run(path, *, details=False):
                     finish_reason=r.get("finish_reason"),
                     seconds=round(r.get("elapsed_time", 0) + r.get("context_elapsed_time", 0), 1),
                 )
+            loop = (
+                repeated_reasoning(r)
+                if (details or diagnose) and not pending and not running
+                else None
+            )
             attempts.append(
                 dict(
                     task=task,
@@ -313,6 +333,7 @@ def inspect_run(path, *, details=False):
                     outcome=r.get("outcome"),
                     finish_reason=r.get("finish_reason"),
                     incident=None if pending else _incident(r, requests),
+                    repeated_reasoning_share=loop,
                     repetitions=repetition_signals(r) if details and not pending else [],
                     scores=s.get("scores"),
                     tokens=code + context,
@@ -361,6 +382,12 @@ def inspect_run(path, *, details=False):
         evaluation=dict(completed=scored, total=total),
         usage=_usage(attempts, calls, cost, data.get("rub_per_usd", RUB_PER_USD), missing_history),
     )
+    if waiting:
+        summary["waiting_api_seconds"] = waiting
+    if (diagnose or details) and not running:
+        summary["reasoning_repeats"] = sum(
+            a["repeated_reasoning_share"] is not None for a in attempts
+        )
     if last_request:
         summary["last_request"] = last_request
     if latest:

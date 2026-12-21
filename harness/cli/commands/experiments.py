@@ -322,7 +322,7 @@ def lookup(a):
                 holdout.storage(), reg.short(path.stem), a.offsets, a.level, a.component
             ),
         )
-    data = reg.inspect_run(path, details=key in ("errors", "results"))
+    data = reg.inspect_run(path, details=key in ("errors", "results"), diagnose=key == "status")
     if getattr(a, "release", None) and a.release != data["release"]:
         raise ValueError("Другой выпуск")
     if key == "stop":

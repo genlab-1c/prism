@@ -31,6 +31,8 @@ uv run prism run --tasks P1-1-001 --models deepseek-v4-flash@openrouter --dry-ru
 uv run prism experiments
 ID=experiment_id
 uv run prism status "$ID"
+# Полный прогон основного выпуска, из закрытого хранилища
+uv run prism status --split all --follow
 uv run prism logs "$ID" --follow
 uv run prism errors "$ID"
 uv run prism usage "$ID"
