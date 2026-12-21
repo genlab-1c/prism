@@ -67,6 +67,8 @@ prices:
   "gemini-3.7-flash@aitunnel":              { input: 0.75, output: 3.75 }   # Google (ai.google.dev), ВВОДНАЯ цена до 2027-01-01 (вдвое дешевле 3.6 Flash); с 01.01.2027 → 1.50/7.50
   "qwen3.8-flash@aitunnel":                 { input: 0.15, output: 0.47 }   # нет прямого прайса провайдера — розница AITUNNEL 30/94 ₽ ÷200
   "glm-5.3-flash@aitunnel":                 { input: 0.08, output: 0.25 }   # нет прямого прайса провайдера — розница AITUNNEL 15/50 ₽ ÷200
+  "gemini-4-hydrogen@openrouter": { input: 1.5, output: 7.5 }  # Google AI Studio, OpenRouter /endpoints, 2026-12-21, без кеша
+  "glm-5.4@openrouter": { input: 1.4, output: 4.4 }  # Z.AI FP8, OpenRouter /endpoints, 2026-12-21, без кеша
   "glm-5.3-flash@openrouter":            { input: 0.105, output: 0.34 } # OpenRouter /api/v1/models, 2026-12-12
   "glm-5.3@aitunnel":                       { input: 1.4,  output: 4.4 }    # нет прямого прайса провайдера — розница AITUNNEL 280/880 ₽ ÷200
   "qwen3.8-27b@aitunnel":                   { input: 0.4,  output: 3.0 }    # нет прямого прайса провайдера — розница AITUNNEL 80/600 ₽ ÷200
