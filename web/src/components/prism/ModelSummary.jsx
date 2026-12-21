@@ -1,38 +1,57 @@
 import React from 'react';
 import { Hint } from '../chrome/Hint.jsx';
-import { tips } from '../leaderboard/columns.jsx';
+import { tips, solvedColor } from '../leaderboard/columns.jsx';
 import { VendorLogo } from './VendorLogo.jsx';
 import { ModelRank } from './ModelLayout.jsx';
-import { NarrativeFrame, CatBlock, EconStat, VerdictRow } from './NarrativeCard.jsx';
+import { NarrativeFrame, VerdictRow } from './NarrativeCard.jsx';
 import { formatCost } from '../../lib/insights.js';
 
 const percent = (n,digits=1) => n == null ? '—' : n.toLocaleString('ru-RU',{maximumFractionDigits:digits,style:'percent'});
-const axes = {Q:'Итог', S:'Синтаксис', M:'Семантика', O:'Оптимальность', P:'Платформа'};
+const axes = {Q:'Итоговый балл', S:'Синтаксис', M:'Семантика', O:'Оптимальность', P:'Платформа'};
 const weightLabels = {open:'Открытые веса',proprietary:'Закрытые веса'};
-function Datum({label,value,detail,tip}) {
+function Datum({label,value,detail,tip,color}) {
   return <Hint text={tip} focusable>
     <span className="ms-label">{label}</span>
-    <strong>{value}</strong>
+    <strong style={{color}}>{value}</strong>
     {detail && <span className="ms-detail">{detail}</span>}
   </Hint>;
 }
 
-function SummaryText({model:m}) {
-  const f = m.report?.outcomes;
-  if (!f) return null;
-  const counts = {compile:'Ошибки компиляции',runtime:'Ошибки выполнения',wrong:'Неверные ответы',
-    token_limit:'Достижение лимита ответа',refused:'Отказы модели'};
-  const most = Object.keys(counts).filter(k=>f[k]).sort((a,b)=>f[b]-f[a])[0];
-  const lead = m.passed ? 'Все функциональные проверки пройдены в '+m.passed+' из '+m.attempts+' попыток.'
-    : 'Ни одна из '+m.attempts+' попыток не прошла все функциональные проверки.';
-  return <p className="ms-summary">{lead}
-    {most && ' '+counts[most]+' — '+f[most]+' из '+m.attempts+' ('+percent(f[most]/m.attempts)+').'}
-    {m.O==null && ' Оптимальность не измерена.'}
-  </p>;
+const scoreColor = value => solvedColor(value == null ? null : value/10);
+
+function ScoreProfile({model:m}) {
+  return <div className="ms-scores" role="group" aria-label="Итоговый балл и оценки SMOP из 10">
+    {Object.entries(axes).map(([axis,label])=>{
+      const overall = axis==='Q';
+      const value = overall ? m.qOverall : m[axis];
+      const measured = m.report?.all.measured_tasks?.[axis];
+      const detail = value==null ? ' Нет измерений.' :
+        !overall && measured!=null ? ' Задач с измерением — '+measured+' из '+m.report.all.tasks+'.' : '';
+      return <Hint key={axis} focusable text={tips[overall?'qOverall':axis]+detail}
+        style={{'--axis':overall?'var(--brand)':'var(--axis-'+axis.toLowerCase()+')'}}>
+        <span className="ms-label"><b>{axis}</b>{label}</span>
+        <strong style={{color:scoreColor(value)}}>{value?.toFixed(2) ?? '—'}{overall && <small> / 10</small>}</strong>
+        {value==null ? <small>нет замера</small> :
+          <span aria-hidden="true" className="ms-track"><span style={{width:value*10+'%'}}/></span>}
+      </Hint>;
+    })}
+  </div>;
 }
 
+function BankPart({group:g,title}) {
+  const solved=g.attempts ? g.solved/g.attempts : null;
+  return <div className="ms-part">
+    <div><b>{title}</b><span className="ms-detail">Решено {g.solved} из {g.attempts} · принято {g.accepted}</span></div>
+    <Hint focusable text={tips.solved}><strong style={{color:solvedColor(solved)}}>{percent(solved)}</strong></Hint>
+    <Hint focusable text={tips.qOverall+' Здесь учтены только задачи этой части банка.'}>
+      Q <strong style={{color:scoreColor(g.scores.Q)}}>{g.scores.Q?.toFixed(2) ?? '—'}</strong>
+    </Hint>
+  </div>;
+}
+
+
 export function ModelSummary({model:m, models, total}) {
-  const r=m.report, tests=r?.tests;
+  const r=m.report;
   const requests = r && r.stages.metadata.requests+r.stages.code.requests;
   const verified = requests>0 && r.status==='verified' && r.verified===requests;
   const weights=weightLabels[m.weights];
@@ -61,36 +80,24 @@ export function ModelSummary({model:m, models, total}) {
           requests ? 'Маршрут подтверждён для '+r.verified+' из '+requests+' успешных запросов API.' : 'Сведения о подтверждении маршрута отсутствуют.')}/>
       {m.quantization && m.quantization!=='нет данных' && <Datum label="Квантование" value={m.quantization} tip="Точность весов, которую исполнитель сообщил в ответах API."/>}
     </div>
-    <SummaryText model={m}/>
-    <div className="ms-scores">
-      {[...'SMOP'].map(axis=><Hint key={axis} text={tips[axis]+' Задач с измерением — '+(r?.all.measured_tasks?.[axis] ?? '—')+'.'} focusable>
-        <b style={{color:'var(--axis-'+axis.toLowerCase()+')'}}>{axis}</b> {axes[axis]} <strong>{m[axis]?.toFixed(2) ?? '—'}</strong>
-      </Hint>)}
-    </div>
-    {r && <div className="ms-splits">{[[r.open,'Открытые задачи'],[r.holdout,'Закрытые задачи']].map(([g,title])=>
-      <CatBlock key={title} title={title} desc={'Решено попыток — '+g.solved+' из '+g.attempts+' · принято '+g.accepted}
-        solved={g.solved/g.attempts} result={<Hint focusable text={tips.solved+' '+tips.qOverall}>{percent(g.solved/g.attempts)} решено · Q {g.scores.Q?.toFixed(2) ?? '—'}</Hint>}/>
-    )}</div>}
+    <ScoreProfile model={m}/>
     <div className="ms-stats">
-      <Datum label="Решено" value={percent(m.solved)} detail={m.passed+' / '+m.attempts} tip={tips.solved}/>
-      <Datum label="Пройдено тестов" value={tests?.total ? percent(tests.passed/tests.total,2) : '—'}
-        detail={tests?.total ? tests.passed+' / '+tests.total : 'нет измерений'}
-        tip={tests?.total ? 'Пройденные функциональные тесты среди фактически учтённых. Попыток с тестами — '+tests.attempts+' из '+m.attempts+'. Проверка блокировки и нагрузка сюда не входят.' : 'Нет зарегистрированных функциональных тестов.'}/>
-      <Datum label="Принято" value={percent(m.accepted)} detail={m.acceptedCount+' / '+m.attempts} tip={tips.accepted}/>
-      <Datum label="Охват SMOP" value={percent(m.coverage)} detail={m.axesDone+' / '+m.axesTotal} tip={tips.coverage}/>
-      <Datum label="Разброс ΔQ" value={m.spread?.toFixed(2) ?? '—'} detail={(m.pairs ?? '—')+' / '+m.attempts/2+' пар'} tip={tips.spread}/>
+      <Datum label="Решено" color={solvedColor(m.solved)} value={percent(m.solved)} detail={m.passed+' из '+m.attempts+' попыток'} tip={tips.solved}/>
+      <Datum label="Принято" color={solvedColor(m.accepted)} value={percent(m.accepted)} detail={m.acceptedCount+' из '+m.attempts+' попыток'} tip={tips.accepted}/>
+      <Datum label="Охват SMOP" value={percent(m.coverage)} detail={m.axesDone+' из '+m.axesTotal+' оценок по осям'} tip={tips.coverage}/>
+      <Datum label="Разброс ΔQ" value={m.spread?.toFixed(2) ?? '—'} detail={m.spread==null ? 'недостаточно данных' : 'средняя разница в баллах'} tip={tips.spread}/>
     </div>
+    {r && <div className="ms-splits">
+      <BankPart group={r.open} title="Открытые задачи"/>
+      <BankPart group={r.holdout} title="Закрытые задачи"/>
+    </div>}
     <div className="ms-econ">
-      <Hint focusable text="Затраты на поиск и генерацию за весь прогон, делённые на число испытаний.">
-        <EconStat label="Цена попытки" icon="zap" value={formatCost(r?.all.cost_usd/m.attempts)} meaning={r?.all.cost_usd==null?'нет данных':r.all.cost_source==='api'?'по данным API':'по тарифу'}/>
-      </Hint>
-      <Hint focusable text="Медиана длительности попытки с учётом поиска метаданных и генерации.">
-        <EconStat label="Время" icon="clock" value={r?.median_seconds!=null ? r.median_seconds.toFixed(1)+' с':'—'} meaning="медиана"/>
-      </Hint>
-      <Hint focusable text="Все входные и выходные токены поиска и генерации, включая рассуждения.">
-        <EconStat label="Токены" value={m.tokens==null?'—':Math.round(m.tokens/m.attempts).toLocaleString('ru-RU')} meaning="в среднем за попытку"/>
-      </Hint>
-      <Hint focusable text={tips.qOverall}><EconStat label="Общая оценка" value={m.qOverall?.toFixed(2)+' / 10'} meaning={m.axesDone+' из '+m.axesTotal+' осей'} tone="var(--brand)"/></Hint>
+      <Datum label="Цена попытки" value={formatCost(r?.all.cost_usd/m.attempts)}
+        tip={'Затраты на поиск и генерацию за весь прогон, делённые на число испытаний. '+(r?.all.cost_usd==null?'Нет данных.':r.all.cost_source==='api'?'По данным API.':'Расчёт по тарифу.')}/>
+      <Datum label="Медиана времени" value={r?.median_seconds!=null ? r.median_seconds.toFixed(1)+' с':'—'}
+        tip="Медиана длительности попытки с учётом поиска метаданных и генерации."/>
+      <Datum label="Токены за попытку" value={m.tokens==null?'—':Math.round(m.tokens/m.attempts).toLocaleString('ru-RU')}
+        tip="Среднее число входных и выходных токенов поиска и генерации, включая рассуждения."/>
     </div>
     {models.length>1 && <div className="ms-neighbors">
       {models.filter(x=>Math.abs(x.rank-m.rank)===1).map(x=>

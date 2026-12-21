@@ -10,7 +10,8 @@ import { Icon } from '../chrome/Chrome.jsx';
 import { EmptyNote, useBankSlice, useLeaderFilters } from '../leaderboard/LeaderFilters.jsx';
 import { Avatar } from '../core/Avatar.jsx';
 import { Badge } from '../core/Badge.jsx';
-import { Tag } from '../core/Tag.jsx';
+import { ProfileGrid, heat, Segmented, card, colHead } from '../leaderboard/ProfileGrid.jsx';
+export { Segmented, colHead };
 import { RankBadge } from '../prism/RankBadge.jsx';
 import { VendorLogo } from '../prism/VendorLogo.jsx';
 import { EconomyView } from './Economy.jsx';
@@ -24,7 +25,6 @@ import '../../styles/bank11.css';
 const BASE = import.meta.env.BASE_URL;
 
 // закреплённая слева колонка (имя модели остаётся видимым при горизонтальной прокрутке)
-const stickyLeft = (bg) => ({ position: 'sticky', left: 0, zIndex: 1, background: bg });
 
 // **жирный** внутри строки журнала → <b> (единственная разметка, которую поддерживаем).
 // links — {имя модели: адрес карточки}: такое жирное имя становится ссылкой на карточку.
@@ -237,13 +237,13 @@ function QuickStart({ repo }) {
   );
 }
 
-export function Tab({ label, short, sub, active, onClick, compact }) {
+export function Tab({ label, short, sub, active, onClick, compact, disabled=false }) {
   return (
-    <button aria-pressed={active} onClick={onClick} style={{ background: 'none', border: 'none', borderBottom: `2px solid ${active ? 'var(--brand)' : 'transparent'}`, cursor: 'pointer',
+    <button disabled={disabled} aria-pressed={active} onClick={onClick} style={{ background: 'none', border: 'none', borderBottom: `2px solid ${active ? 'var(--brand)' : 'transparent'}`, cursor: 'pointer',
       padding: compact ? '0 2px 10px' : '0 2px 12px', display: 'flex', flexDirection: 'column', gap: 2, marginBottom: -1,
       flex: compact ? 1 : 'none', alignItems: compact ? 'center' : 'flex-start', textAlign: compact ? 'center' : 'left' }}>
       <span style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? 12.5 : 13.5, fontWeight: 600, whiteSpace: 'nowrap', color: active ? 'var(--ink-100)' : 'var(--ink-400)' }}>{compact ? (short || label) : label}</span>
-      {sub && !compact && <span style={{ fontSize: 11.5, color: 'var(--ink-400)' }}>{sub}</span>}
+      {sub && (!compact || disabled) && <span style={{ fontSize: 11.5, color: 'var(--ink-400)' }}>{sub}</span>}
     </button>
   );
 }
@@ -256,18 +256,12 @@ export function LeaderTabs({ children }) {
   </div>;
 }
 
-export function Segmented({ items, value, onChange }) {
-  return (
-    <div style={{ display: 'inline-flex', gap: 2, padding: 3, background: 'var(--surface-sunken)', border: '1px solid var(--line)', borderRadius: 'var(--radius-md)' }}>
-      {items.map((it) => {
-        const on = it.key === value;
-        return <button key={it.key} onClick={() => onChange(it.key)} style={{ border: 'none', cursor: 'pointer', borderRadius: 'var(--radius-sm)', padding: '7px 15px', fontFamily: 'var(--font-mono)', fontSize: 12.5, fontWeight: on ? 600 : 500, background: on ? 'var(--surface-raised)' : 'transparent', color: on ? 'var(--ink-100)' : 'var(--ink-400)', transition: 'background var(--dur-fast) var(--ease)' }}>{it.label}</button>;
-      })}
-    </div>
-  );
-}
-
 export function Identity({ m, size = 38, gap = 13, wrap = false, nameSize = 15, openHint = false }) {
+  const compact = wrap && m.preview;
+  const subtitle = compact
+    ? [m.inference || m.provider, m.effort].filter(Boolean).join(' · ')
+    : [m.family, m.provider].filter(Boolean).join(' · ') +
+      (m.preview && m.inference && m.inference !== m.provider ? ' → ' + m.inference : '');
   // wrap — имя переносится в 2 строки вместо обрезки многоточием (мобила: узкая колонка, длинные имена)
   const nameStyle = wrap
     ? { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.2 }
@@ -283,15 +277,14 @@ export function Identity({ m, size = 38, gap = 13, wrap = false, nameSize = 15, 
             <span className="lb-arrow" aria-hidden="true">→</span>
           </div>
         ) : (
-          <div style={{ fontFamily: 'var(--font-sans)', fontSize: nameSize, fontWeight: 600, color: 'var(--ink-100)', ...nameStyle }}>{m.name}{m.effort && <span className="lb-effort"> ({m.effort})</span>}</div>
+          <div style={{ fontFamily: 'var(--font-sans)', fontSize: nameSize, fontWeight: 600, color: 'var(--ink-100)', ...nameStyle }}>{m.name}{!compact && m.effort && <span className="lb-effort"> ({m.effort})</span>}</div>
         )}
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: m.preview ? 'var(--ink-300)' : 'var(--ink-400)', marginTop: 1 }}>{m.family}{m.provider && ' · ' + m.provider}{m.preview && m.inference !== m.provider && ' → ' + m.inference}{m.reasoning?.label && <span title={m.reasoning.description}> · {m.reasoning.label}</span>}</div>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? 11 : 11.5, color: m.preview ? 'var(--ink-300)' : 'var(--ink-400)', marginTop: compact ? 4 : 1 }}>{subtitle}{m.reasoning?.label && <span title={m.reasoning.description}> · {m.reasoning.label}</span>}</div>
       </div>
     </div>
   );
 }
 
-const card = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)' };
 // скруглённая шапка таблицы (без sticky — иначе ломается внутри горизонтального скролла)
 const headStick = { borderRadius: 'var(--radius-lg) var(--radius-lg) 0 0' };
 // обёртка плотной таблицы: на узких экранах едет горизонтально, не ломая страницу
@@ -338,7 +331,6 @@ export function ListRow({ grid, i, top, onClick, tip, label, gap = 18, pad = '14
     </div>
   );
 }
-export const colHead = (extra = {}) => ({ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-400)', ...extra });
 
 /* ===================== вид: Баллы (overall, плотная сортируемая таблица) ===================== */
 function SortHead({ label, axis, sortKey, dir, onSort }) {
@@ -586,13 +578,13 @@ function SummaryRows({ rows, ranks, navigate, columns, sortKey, dir, onSort, isM
   if (isMobile) {
     // мобила: строка без горизонтального скролла — ранг + модель + Q + компактные A/B + шеврон (тап → код)
     return (
-      <div>
+      <div className={columns ? 'lb-model-cards' : undefined}>
         {rows.map((m, i) => (
-          <ListRow key={m.id} grid="26px 1fr auto" gap={8} pad="11px 12px" i={i} top={rankOf(m, i) === 1} onClick={navigate && (() => navigate('model', m.id))}>
-            <RankBadge rank={rankOf(m, i)} size={26} />
-            {identity(m, { size:30, gap:9, wrap:true, nameSize:14 })}
+          <ListRow key={m.id} grid={columns ? "24px minmax(0,1fr) auto" : "26px 1fr auto"} gap={columns ? 6 : 8} pad={columns ? "12px 10px" : "11px 12px"} i={i} top={rankOf(m, i) === 1} onClick={navigate && (() => navigate('model', m.id))}>
+            <RankBadge rank={rankOf(m, i)} size={columns ? 24 : 26} />
+            {identity(m, { size:columns ? 26 : 30, gap:columns ? 7 : 9, wrap:true, nameSize:14 })}
             {columns ? <>
-              <Hint text={tips.qOverall} focusable><QCell q={m.qOverall} /></Hint>
+              <Hint text={tips.qOverall} focusable style={{display:"grid",justifyItems:"end",gap:2}}><span style={colHead()}>Балл Q</span><QCell q={m.qOverall} /></Hint>
               <div className="summary-mobile-metrics">{metrics(m)}</div>
             </> : <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
               <MobPct label="A" solved={m.A?.solved} />
@@ -759,10 +751,6 @@ export function ProfileView({ cat, models, cols, labels, navigate }) {
   const rows = models.filter((m) => m[qKey] != null && m[cat]?.profile).sort((a, b) => compareRank(a, b, cat));
   if (!cols.length) return <p style={{ color: 'var(--ink-400)', fontFamily: 'var(--font-mono)', fontSize: 13 }}>нет тегов с достаточным числом задач.</p>;
   if (!rows.length) return <EmptyNote />;
-  const heat = (v) => v == null
-    ? { background: 'transparent', color: 'var(--ink-400)' }
-    : { background: `color-mix(in srgb, var(--axis-${axis}) ${Math.round(10 + (v / 10) * 36)}%, transparent)`, color: v >= 4 ? 'var(--ink-100)' : 'var(--ink-300)' };
-
   if (isMobile) {
     // мобила: сетка не влезает — карточка на модель, теги с баллами чипами (та же тепловая подсветка)
     return (
@@ -774,7 +762,7 @@ export function ProfileView({ cat, models, cols, labels, navigate }) {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 7 }}>
                 {cols.map((c) => {
                   const v = m[cat].profile[c]?.value;
-                  const st = heat(v);
+                  const st = heat(v,axis);
                   const { n, total } = m[cat].profile[c] || {};
                   return (
                     <span key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 8px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--line)', fontFamily: 'var(--font-mono)', fontSize: 11, background: st.background }}>
@@ -792,31 +780,9 @@ export function ProfileView({ cat, models, cols, labels, navigate }) {
     );
   }
 
-  const grid = `minmax(180px,1.4fr) ${cols.map(() => 'minmax(64px,1fr)').join(' ')}`;
-  return (
-    <>
-      <div style={{ ...card, overflowX: 'auto' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: grid, alignItems: 'center', background: 'var(--surface-sunken)', borderBottom: '1px solid var(--line)' }}>
-          <span style={{ ...colHead(), padding: '12px 20px', ...stickyLeft('var(--surface-sunken)'), zIndex: 2 }}>модель</span>
-          {cols.map((c) => <span key={c} style={{ padding: '10px 6px', display: 'grid', placeItems: 'center' }}><Tag color={cat === 'A' ? 'm' : 'p'}>{labels[c] || c}</Tag></span>)}
-        </div>
-        {rows.map((m, i) => (
-          <div key={m.id} onClick={navigate && (() => navigate('model', m.id))}
-            style={{ display: 'grid', gridTemplateColumns: grid, alignItems: 'stretch', borderTop: '1px solid var(--line)', cursor: navigate ? 'pointer' : 'default', background: i === 0 ? 'var(--top-tint)' : 'transparent' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--hover-overlay)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = i === 0 ? 'var(--top-tint)' : 'transparent')}>
-            <div style={{ padding: '10px 20px', ...stickyLeft(i === 0 ? 'var(--top-tint)' : 'var(--surface)') }}><Identity m={m} size={30} /></div>
-            {cols.map((c) => {
-              const v = m[cat].profile[c]?.value;
-              const st = heat(v);
-              const { n, total } = m[cat].profile[c] || {};
-              return <span key={c} style={{ margin: 5, borderRadius: 'var(--radius-sm)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 14, fontWeight: 600, ...st }}>{v != null ? v.toFixed(1) : '—'}{total != null && <small className="bank11-coverage"> {n}/{total}</small>}</span>;
-            })}
-          </div>
-        ))}
-      </div>
-    </>
-  );
+  return <ProfileGrid rows={rows} cols={cols} labels={labels} axis={axis}
+    heading="модель" rowLabel={m=><Identity m={m} size={30}/>}
+    cell={(m,c)=>m[cat].profile[c]} onRow={navigate && (m=>navigate('model',m.id))}/>;
 }
 
 const summaryColumns = columns11(ScoreCell);
@@ -927,7 +893,7 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
           <Shield label="генераций всего" value={meta.gens + usage11.attempts} />
           <TokenBadge total usage={combined} />
         </div>
-        <div className="lb-badges" role="group" aria-label="Выбранный выпуск">
+        <div className="lb-badges lb-bank-badges" role="group" aria-label="Выбранный выпуск">
           <Shield label="банк" value={next ? 'PRISM-1.1' : 'PRISM-1.0'} tone="brand" />
           <Shield label="задач" value={next ? count11 : totalTasks} />
           {next && <>
@@ -942,11 +908,16 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
             value={next ? rows11.length : meta.models} />
         </div>
         <WhatsNew entries={meta.changelog || []} releases={meta.releases || []} />
-        <div style={{ marginTop: 16, maxWidth: 720 }}><QuickStart repo={meta.repo} /></div>
+        <div className="lb-quick-start" style={{ marginTop: 16, maxWidth: 720 }}><QuickStart repo={meta.repo} /></div>
       </section>
 
       <BankSwitch releases={meta.bankReleases} active={next} select={select} />
       {next ? <section className="bank11-summary" aria-label="Сводка PRISM-1.1">
+        <LeaderTabs>
+          <Tab label="Сводка" sub="кто лучше в целом" compact={isMobile} active />
+          {['Экономика','Профили','Где ломается'].map(label=>
+            <Tab key={label} label={label} sub="скоро" compact={isMobile} disabled />)}
+        </LeaderTabs>
         {rows11.length ? <>
           {summary11.filters}
           <SummaryView models={summary11.filtered} ranks={ranks11} columns={summaryColumns}
