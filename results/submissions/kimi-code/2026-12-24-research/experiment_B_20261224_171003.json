@@ -1,0 +1,616 @@
+{
+  "experiment_name": "experiment_B_prism-1.1-1226-kimi-code_20261224_171003",
+  "category": "B",
+  "release": "prism-1.1-1226-kimi-code",
+  "audit": {
+    "smop_profile": "atomic",
+    "scorer": "atomic",
+    "split": "open",
+    "integrity": null,
+    "holdout_sha256": null,
+    "packages": {
+      "P1-1-004": {
+        "config_spec.yaml": "cbdc666545b130144ab1af00a8c1c3dee9c813293429e0304c5ad9094992d84b",
+        "controls/manifest.yaml": "11dcf70c467c205932dd84bb73955e89bc292424bdfd73292d3213d4ff5317f9",
+        "fixtures.yaml": "794442fa47d43fc8b506503685dcbb5ec1ceca5dd3d07c47056d5e0e0a297858",
+        "profiles/main.yaml": "bffd36e8f97e1a45f581088162e0bef32f20d064a6d8c25ae1101d2a15591100",
+        "profiles/rows.yaml": "fb1d345a57ecff1127e2289b09919dcb6ad6246892c5b8cb669e6af01b7934c6",
+        "task.yaml": "3307b6303abbcb296265db7e640553bc6bbb5e12072155aa9743708f692154a8",
+        "canonical.bsl": "0fcec5bb7a30e03384bb03e9f3fc5aa91c980f32bd8abee08697dc83768868ca",
+        "controls/wrong_fifo.bsl": "8fa951f3d1e2d483a9cb828769256ce1135ed887a92f2bd4df0cc30f3c6b8759",
+        "controls/wrong_metadata.bsl": "7928e1d2ee4197ac4f74444a84059c1ab16afe57e9fdcfe2e5b1c738c0283190",
+        "controls/wrong_no_advance.bsl": "3f00a5669a747f3dac78982f1681e2e7d6b3b67da545851e4a5b360db8bc15fc",
+        "controls/wrong_rate.bsl": "169eec3fbdc1ce4df9df1dc64a1f2da757b11fc90deb09d071338a4fbc599efc",
+        "profiles/main_baseline.bsl": "0c16726d67cb3d5d1663840767a3a0b251b89f494abc295b7c788b9639d9abce",
+        "profiles/rows_baseline.bsl": "2c77118188eb874e9a7429f66fda18998be4e47e0cd6b506a49855f12013158f",
+        "tests.bsl": "ccb17543f13db9882e91315331c6869d049c5b06eaef17d192bca970ee0b5a73"
+      }
+    },
+    "generation": {
+      "generation/prompts/code/atomic/2.0.0.yaml": "1af757f096f17229ab916f82ccaa13fbbb6ebfa3dce580b6cbbcc8582c67fc95",
+      "generation/params/atomic/2.1.0.yaml": "98b5d3870e7746ebb0b4f739a17c5b5e617b05e9d979ea1d35451b18a58875ed",
+      "generation/context/metadata-discovery/2.1.0.yaml": "d878fe32c16e80288c9528527e2b8f5db9b145dd7f594d1316bfd61a022deaae",
+      "generation/prompts/discovery/batch/2.0.0.yaml": "ef2cfb996bd4d2da1c65d5c2263bf0e9b44abafef433add2f2ebf5e52cdf9184",
+      "environments/atomic-2.yaml": "51cec26d3b9a7376032cde1957f825b3251e5fb56be4d1c271b1417464128f5f",
+      "harness/bank/conditions.py": "c87bb367e223a599c0a24ed7dc94ec1e000a054a8ce8bee7ad3609878ebd6074",
+      "harness/schemas/environment.py": "fae8889d50f00661386579fe0eec5eab43f7137f77287883186ed683343e4d62",
+      "releases/prism-1.1-1226-kimi-code.yaml": "05d173d7f810d945af2fa94d9bc3b5550c2e6117df326a4e59b3c740004ba097",
+      "tasks/prism-1/family.yaml": "47bc95f0d1d11371ffc04ac013ac7fca7b9b84518022d6966abe90dab4ae9c92",
+      "harness/generate/__init__.py": "f87000e65ea256cb8fdfb10f4655fa174784524e14c0d9f7624d9298f4fb03ce",
+      "harness/generate/adapters/__init__.py": "d9539b7e0a754c58e270b790cc77a662e320fb40f0c674df65e2fd69d23a57fe",
+      "harness/generate/adapters/base.py": "0c4b30db38c7131af2f1a2c1edf5480ab8e3f0b9617d096f2a4d27420856aa0c",
+      "harness/generate/adapters/gigachat.py": "90026bdce6944a1eff0a2191e0fb939fb831df33ace77444bd0156ebc285390e",
+      "harness/generate/adapters/mock.py": "da28f40899eccb2364d015ce96d1f5331668ff2b10f970115ae09f077803ed4f",
+      "harness/generate/adapters/naparnik.py": "8de0a6207f5f04f63693aab285045798f601526a5980161260015655314cfba3",
+      "harness/generate/adapters/openai_compat.py": "13ba101e669a84aa9b120a0331c230037fb2f7aea808c724e0d3b2b8e5cf1d46",
+      "harness/generate/adapters/registry.py": "1d52dd163d2ff1e7c0facb8f535a976a97c3cc52d517e156a7f8cacc9f9a8e11",
+      "harness/generate/adapters/retry.py": "11ab3866f0263588a2cbef768d1d32df8210ff9ed78dfc4ec13b7b1f76807237",
+      "harness/generate/adapters/transport.py": "71986d4a3d8e3d5effda9833518dff5738f5d9b0d992709712bbf2e2f454c5e4",
+      "harness/generate/adapters/yandex.py": "daf769494cdc855389d4be3b6ad02f402c311c56e8b3ad7c61aa227a06b82890",
+      "harness/generate/adapters/yandex_responses.py": "81d4d16f17d9a28ac7010f16fe7dabd6fdc86accf700323042da43c7ab68be78",
+      "harness/generate/adapters/yandexgpt.py": "7dd5599157b6810b5c3d51eef077e8fd81d661f90a41ac5b6813bc802c5bf0b2",
+      "harness/generate/catalog.py": "0f7043c4f1017583f3878617670b6858c758ebc77bc9785d97ef7786bfe5c2c3",
+      "harness/generate/config.py": "a30a0dfac831525832921d5b273f9d46d80dd4f76c9890ee58ab38352c2ccb97",
+      "harness/generate/context/__init__.py": "46e15c66d645b70affa16f12e78261cd681861ff45bd51c3a4cdd07df1539d92",
+      "harness/generate/context/base.py": "e0bb86c8f371ed5db648383b4059fde033b54bde0af885a4bf63f3f1b40c9399",
+      "harness/generate/context/batch.py": "9d372c02cff2387dc19da45a335bab53e89ddb0e8b95bca2d99c8a620282002e",
+      "harness/generate/context/batch_loader.py": "fcdf4c97bb7c085fa9f22eb14631113a545074dc3a4ca0cb0488c834245bdc92",
+      "harness/generate/context/discovery.py": "6d736167c1bc610ff362a2e858c37ca203f61e13d8cfa5177e836cd607b3aaa7",
+      "harness/generate/context/loader.py": "71e593587468100eee0ff87917bbf2a5e73108d736193dc7fc16617267d14015",
+      "harness/generate/context/registry.py": "8d77fcb979304ae9be32227bdb968f5a6ed5ce806c55070a6e1ccbf41bd84d27",
+      "harness/generate/context/spec_provider.py": "0f7929f435d3f3b53f640340233efd9762e546888ced9a2496742f999a17ebda",
+      "harness/generate/hashing.py": "c5362bfb412ef7c8673073c55b3f5bf3f5231ae618132a4f44233be985f8d11c",
+      "harness/generate/runner/__init__.py": "3f3724c0bae7655bbf4a9df3b02e5d06d4297146f2e76542f97010b2d0faa35b",
+      "harness/generate/runner/checkpoints.py": "135816cee191c6f4128975581455d4768c48d75dff05c627e898ad660df388cf",
+      "harness/generate/runner/engine.py": "43ed8dace8be38083c9946eab218315a9aac54cf173361e60e51368b36cda4a3",
+      "harness/generate/runner/events.py": "f6496da3e5ac69a87887113fb53cf815492745c094a4128284c20e2abdca0222",
+      "harness/generate/runner/extension.py": "a780e61b6282a1d8f511b0ce35052f885962a262476ef8d732f06b12a78687e8",
+      "harness/generate/runner/mock.py": "435a8e518e8ae56727c72fdf2c858aea3871b9c66b9b8c4dddb86399330d3cc3",
+      "harness/generate/runner/openrouter_route.py": "c7a88ccac068ec6f8ae651e86e1eef8e7dd850de94b70b4665da3b0a5973f6b8",
+      "harness/generate/runner/plan.py": "937d76fb6ca662e359f770b0557feb3228f6669e4659a752a6b371e1052a869d",
+      "harness/generate/runner/rebuild.py": "6cdc83223584a98b2db13230de4d8d9bf67065b0aa9a431af38385975bb9bc86",
+      "harness/generate/runner/results.py": "a28604f334404e4e32a4cf3805eba0fa012e0c1ce531b568b1c02d6a714dd2b3",
+      "harness/generate/types.py": "58d373a522213205a1733ec00cd4764f9b739d82265f97aedd8665893c87f393",
+      "harness/generate/usage/__init__.py": "ae2e96c0da035551ecbbf41b98c1b90db765c2c0b749b43b190583f4f6725420",
+      "harness/generate/usage/budget.py": "17d81c4a30615220ba8f2a97c3de0c6c5c6071b66f51b8f8e1d4e15be05c2787",
+      "harness/generate/usage/pricing.py": "662c5f95f411704a8dadc006406003fcc69e2901ed260ffeb3706f7052346f87",
+      "harness/generate/usage/requests.py": "58df888b66a6142d91d5dfc8b233e452ae4625e63ef3dcf9ddde4fcb1d9da549",
+      "harness/generate/usage/tokens.py": "c34a2949aacd044513e5dbb42a0555365bccee741d2ac64b535a46ed06019b2c",
+      "harness/synthconfig/__init__.py": "f77e0e8e2e9c5050cf2392a46be03cb03d11fec8eea05f81a2711bb6e2d33368",
+      "harness/synthconfig/build_config.py": "d5922a35a885f17cc37adcd9198a09c6a867b2e980092967b883f62f10abc691",
+      "harness/synthconfig/synth.py": "1085d69c598dd3d65b721cdb1178f9de3514abb317679baf1c8748f55546bbe5",
+      "harness/__init__.py": "bf7804c0380675496f4042b098131b7250891e83f1152e7a62e1835f744d163b",
+      "harness/bank/__init__.py": "6c2e280c9d256ce557a53112638e119898ee75cf3c10952a56be7c1fde227c47",
+      "harness/bank/tasks.py": "b7f1aec9e93964e1a6fb00e49e34b6d5b3b05c391f3b7923d6a9b101e3ef6efb",
+      "harness/bank/tags.py": "95a5f6ea3cd236b465ffbd61a4579d6a3df1eca0f4deaa53dc85a6f8fa8594bc",
+      "harness/bank/task_yaml.py": "f8640668d594759a845cb133ae7d5c3bcae47e23d4bf80373028b32420278fec",
+      "harness/schemas/tasks.py": "14fe46c490a14a2659a3f7a97ff02ccdc77254acc0cc0a1733d81ccb0b33cb12",
+      "harness/schemas/generation.py": "a44db4972f600836e0f1ce914091a860308b2d2f593f82887416cb0a53c94ad4",
+      "harness/schemas/profiles.py": "33816ddba79c97573cfd2ee9c3b8079c830e7775003d107305f8c100bdb11ed6",
+      "harness/bank/holdout.py": "2694f7eb9f6e4764aeac45af42d7c9ed5c9e7208c5c7b423091f0017d0dd8459",
+      "harness/bank/integrity.py": "01228d8be245dc25f4a3a2a1d0de3f637b4050a72e88f269827e34bf43ddfd70",
+      "harness/bank/releases.py": "2b609dc3cc136d1e849424def96d53462a8f5f44767ee9712c06a158a5244c9a",
+      "harness/schemas/releases.py": "f0ef14e03b8ecb7cfa96373d64d2f9737581e199912985a8fb5b86b2f266ed5c",
+      "harness/utils/yaml.py": "bf7d6c8b05d87638b0a13637e58cb20acff68b168e7156d8b1cec5aab833b2aa"
+    },
+    "scoring": {
+      "metrics/smop/atomic/l1/1.5.0.yaml": "1b31579fe8d424eacf418824c51771ef6b870864ddf865869e9166553a7bafcf",
+      "metrics/smop/atomic/constitution/1.4.0.yaml": "dd72553ec3f0933e4731cc1b099e7e46b2265f29345ba75f2e26bb50a99ef5b7",
+      "metrics/error_taxonomy.yaml": "58945319d6ee0a26cbc9336cb4f1024404c791f39944fb904d23921ae319c4c5",
+      "releases/prism-1.1-1226-kimi-code.yaml": "05d173d7f810d945af2fa94d9bc3b5550c2e6117df326a4e59b3c740004ba097",
+      "editions/core.yaml": "26fc730349784df0f1024f5587df63566ef44ce0e5a9e6878831f4c5e374d4bb",
+      "harness/score/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "harness/score/acceptance.py": "10bddb574830a4ee5f1410219a85d59ff9da33580d17eb6bca2168d930b63ec9",
+      "harness/score/cost_model.py": "aacf5172fbf55876d0901b158ee5cd14ef55b5eeb3fbaaae29eeeca85221391d",
+      "harness/score/meaning.py": "f0baeae35590a7a62192e04366648eaecfa3e8487f18db67f823d620d204321c",
+      "harness/score/metrics.py": "cacafa67df2f50ded30cf2eb04fd43dc77f6eaaf86e698609c5b928bb85b2e77",
+      "harness/score/optimization.py": "16590cf48d880277580f34215438fcfa96adfee79eba782ab5c934198ad75926",
+      "harness/score/optimization_b_exec.py": "8409637c6e46a4b519f6d5ccc97ea1f4f2f256a0191c54a5c8c04f6acfb03abe",
+      "harness/score/optimization_exec.py": "eb5e8f6910c42274e3f299ad30e209b8d6897ffea8c60c71555164fa33164d52",
+      "harness/score/platform.py": "ed950701026526ae1e20f595cb7a08e5f33ffe1b9bc537848c861502dcf95adc",
+      "harness/score/quality.py": "39e1c3caced0846170b76117a55179419072ab314d4d25bc674dd9adba32a7ac",
+      "harness/score/registry.py": "91bc3de4dcc6e40a78271a5424eca485cc0033777557c6f198fe8d2b5a8b85b4",
+      "harness/score/syntax.py": "c4254aa242804b7a740f01d88019ff80a2a4c81b9a71d70ea6f817919fced8dd",
+      "harness/generate/config.py": "a30a0dfac831525832921d5b273f9d46d80dd4f76c9890ee58ab38352c2ccb97",
+      "harness/execute/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "harness/execute/bsl_ls.py": "832aac2df1cc45537ae73ca3c0f9f13967d974b41581916d447f9825d95c885c",
+      "harness/execute/docker.py": "1e244b7adcb0b26658f09b9022510856084034644bc398812e9fd1508e1e4f53",
+      "harness/execute/environment.py": "05fb198ddf0046cab3f5af0c988e4785bed741be4f757f15635e6497d2aa3666",
+      "harness/execute/measure_cache.py": "783ddc8f82fbcdba5fd7bbfacf2741cd4e93cdf65c06432d762ae54e795ba23d",
+      "harness/execute/onec/__init__.py": "ac24a03e4816fcb121ffc41137d7e4fc3e6d556d44babbfc9ede54d10aee44ea",
+      "harness/execute/onec/assemble.py": "f617db78133b8587f00187f76130662fd7263784c06f1b91425e541d179aa06c",
+      "harness/execute/onec/cache.py": "c35f39ca4bda6eef6d1418e9a34587e6035257ca10d9d07596db068c485f3f34",
+      "harness/execute/onec/fixtures_gen.py": "79d903217a3a5f98e6817f52b3d5e02a3f1a574161ff555e3b19577c27fc4c10",
+      "harness/execute/onec/image.py": "3f0302eecd3278a24e3b7d3a54dfdcd9f6dca932efb920684c47c59048d17155",
+      "harness/execute/onec/lock_trace.py": "a0c5f8bb2ba2ad8865696ebe389da751ff5c2083ecd82b7b35664edc5ef55a85",
+      "harness/execute/onec/perf_run.py": "c7838c5fda02cfcfff96423f49fd3a0b49909e37c10571c766ac3965de7b131a",
+      "harness/execute/onec/runner.py": "869df8726ad268f98d0fce101d7c2c1e281bb28c6a701054e6060b36a7803fdf",
+      "harness/execute/onec/techlog.py": "27d2c8e8fd93ddea42a08cced5a3c8af2dc7b4c061f661e23b28a83dc844a230",
+      "harness/execute/runner.py": "824df697ea68f89b75e57c802e2e954b8fba198853dd81ec1d7d0864e6bd24c2",
+      "environments/atomic-2.yaml": "51cec26d3b9a7376032cde1957f825b3251e5fb56be4d1c271b1417464128f5f",
+      "harness/schemas/environment.py": "fae8889d50f00661386579fe0eec5eab43f7137f77287883186ed683343e4d62",
+      "harness/bank/conditions.py": "c87bb367e223a599c0a24ed7dc94ec1e000a054a8ce8bee7ad3609878ebd6074",
+      "harness/evaluation/orchestrate.py": "22cf5a15188216ea123a4ae30b9622ed5879bbe8fcd50ffe43a279fd35334419",
+      "harness/evaluation/store.py": "62ab30b5d3cd3ea7f24aa7730fa8b816cc50d7e863637c3cb368ac5fdf21aadf",
+      "harness/stats/leaderboard.py": "c18e24564a1fd3a67bf8218f87bdde78ca7c6d6c950ebd444c5e7f5ef72cbf97",
+      "harness/utils/bsl.py": "c2ec29fb6e2c08f744d499d36f0f1ecbc99cf8d504e4ec9104bde8f5ec09572a",
+      "harness/evaluation/protocol.py": "49dbdfc467a9df2ca4fe0b6eed535731f8f0d45753493b90e3121379bb4e5fba",
+      "harness/synthconfig/__init__.py": "f77e0e8e2e9c5050cf2392a46be03cb03d11fec8eea05f81a2711bb6e2d33368",
+      "harness/synthconfig/build_config.py": "d5922a35a885f17cc37adcd9198a09c6a867b2e980092967b883f62f10abc691",
+      "harness/synthconfig/synth.py": "1085d69c598dd3d65b721cdb1178f9de3514abb317679baf1c8748f55546bbe5",
+      "harness/__init__.py": "bf7804c0380675496f4042b098131b7250891e83f1152e7a62e1835f744d163b",
+      "harness/bank/__init__.py": "6c2e280c9d256ce557a53112638e119898ee75cf3c10952a56be7c1fde227c47",
+      "harness/bank/tasks.py": "b7f1aec9e93964e1a6fb00e49e34b6d5b3b05c391f3b7923d6a9b101e3ef6efb",
+      "harness/bank/tags.py": "95a5f6ea3cd236b465ffbd61a4579d6a3df1eca0f4deaa53dc85a6f8fa8594bc",
+      "harness/bank/task_yaml.py": "f8640668d594759a845cb133ae7d5c3bcae47e23d4bf80373028b32420278fec",
+      "harness/schemas/tasks.py": "14fe46c490a14a2659a3f7a97ff02ccdc77254acc0cc0a1733d81ccb0b33cb12",
+      "harness/schemas/generation.py": "a44db4972f600836e0f1ce914091a860308b2d2f593f82887416cb0a53c94ad4",
+      "harness/schemas/profiles.py": "33816ddba79c97573cfd2ee9c3b8079c830e7775003d107305f8c100bdb11ed6",
+      "harness/bank/holdout.py": "2694f7eb9f6e4764aeac45af42d7c9ed5c9e7208c5c7b423091f0017d0dd8459",
+      "harness/bank/integrity.py": "01228d8be245dc25f4a3a2a1d0de3f637b4050a72e88f269827e34bf43ddfd70",
+      "harness/bank/releases.py": "2b609dc3cc136d1e849424def96d53462a8f5f44767ee9712c06a158a5244c9a",
+      "harness/schemas/releases.py": "f0ef14e03b8ecb7cfa96373d64d2f9737581e199912985a8fb5b86b2f266ed5c",
+      "harness/utils/yaml.py": "bf7d6c8b05d87638b0a13637e58cb20acff68b168e7156d8b1cec5aab833b2aa"
+    },
+    "accepted_min_o": 6,
+    "repeat_reason": "Отдельный повтор после ReadTimeout 900 исходной попытки K3.1 Pro",
+    "planned_runs": {
+      "kimi-k3.1-pro@kimi_code": 1
+    },
+    "inclusion": "all_planned_attempts",
+    "distractors": null,
+    "generation_routes": {
+      "kimi-k3.1-pro@kimi_code": {
+        "model": "kimi-k3.1-pro",
+        "provider": "kimi_code",
+        "api_id": "k3.1-pro",
+        "hosting": "cloud",
+        "type": "llm",
+        "adapter": "kimi_code",
+        "endpoint_sha256": "48de74d6dde99f537df5820d787f2508dae8d96dc3beab493cba6a2882485416",
+        "inference": {},
+        "reasoning_effort": "high",
+        "capabilities": {
+          "context_window": 262144,
+          "supports_seed": false,
+          "supports_tools": true
+        },
+        "max_tokens": 65536,
+        "temperature": 1.0
+      }
+    },
+    "limits": {
+      "rounds": 12,
+      "structures": 10,
+      "unique_structures": true
+    },
+    "system_prompt_sha256": "b43e6409d8ed1b844a9c0ea588202f14f87af1b4b9295885310100f52ecb4d8e",
+    "missing": []
+  },
+  "prompt_profile": {
+    "id": "atomic",
+    "version": "2.0.0",
+    "params": {
+      "profile": "atomic",
+      "version": "2.1.0"
+    },
+    "environment_profile": "atomic-2",
+    "system": "Разработайте решение на встроенном языке 1С:Предприятие 8.5.4.\nИспользуйте русский синтаксис и соблюдайте интерфейс из условия задачи.\nОбращайтесь только к объектам и реквизитам предоставленной конфигурации.\nВерните только готовый к выполнению код без пояснений и Markdown-разметки.\n",
+    "system_sha256": "b43e6409d8ed1b844a9c0ea588202f14f87af1b4b9295885310100f52ecb4d8e",
+    "trial_policy": "independent-v1",
+    "context": {
+      "id": "metadata-discovery",
+      "version": "2.1.0",
+      "strategy": {
+        "id": "metadata-discovery-batch",
+        "version": "2.0.0"
+      },
+      "prompt": {
+        "profile": "batch",
+        "version": "2.0.0"
+      },
+      "limits": {
+        "rounds": 12,
+        "structures": 10,
+        "unique_structures": true,
+        "max_tokens": 8192,
+        "temperature": 1.0
+      }
+    },
+    "platform_version": "8.5.4",
+    "metadata_search": "Изучите метаданные конфигурации 1С:Предприятие 8.5.4 с помощью доступных инструментов. Определите, какие объекты необходимы для решения задачи. Запрашивайте одну или несколько структур через get_object_structures. Для завершения передайте finish=true в последнем пакете или вызовите finish_research отдельно.",
+    "metadata_search_sha256": "747c7ab7c931cb2cd52a7141f0937232f108ec8ecdf1df5e6b455fea11b5d6bd",
+    "metadata_user": "Задача:\n{task}\n\nНайдите необходимые объекты метаданных.",
+    "metadata_user_sha256": "2dc1bdb81ed46cee0abc52d6dbfd6c69aefe8875069faa0477204899d591f069",
+    "code_retries": 3,
+    "metadata_retries": 5,
+    "metadata_max_tokens": 8192
+  },
+  "task_hashes": {
+    "P1-1-004": "814618b6a225322d24550a5634d63e29a9fe2afb17d46640ef1ae1f6796abb66"
+  },
+  "timestamp": "2026-12-24T17:10:04.160455",
+  "models_used": [
+    "Kimi K3.1 Pro (Kimi Code (membership))"
+  ],
+  "tasks_count": 1,
+  "runs_per_task": 1,
+  "task_results": [
+    {
+      "task_id": "P1-1-004",
+      "task_name": "Пени при изменении задолженности и ставки",
+      "model_id": "kimi-k3.1-pro@kimi_code",
+      "model_name": "Kimi K3.1 Pro (Kimi Code (membership))",
+      "route": {
+        "model": "kimi-k3.1-pro",
+        "provider": "kimi_code",
+        "api_id": "k3.1-pro",
+        "hosting": "cloud",
+        "type": "llm",
+        "adapter": "kimi_code",
+        "endpoint_sha256": "48de74d6dde99f537df5820d787f2508dae8d96dc3beab493cba6a2882485416",
+        "inference": {},
+        "reasoning_effort": "high",
+        "capabilities": {
+          "context_window": 262144,
+          "supports_seed": false,
+          "supports_tools": true
+        },
+        "max_tokens": 65536,
+        "temperature": 1.0
+      },
+      "context_loaded": true,
+      "context_objects": [
+        "Документ.ОперацияВзаиморасчётов",
+        "Справочник.Договоры",
+        "Справочник.ВидыСтавок",
+        "РегистрНакопления.Взаиморасчёты",
+        "РегистрНакопления.ПланПлатежей",
+        "РегистрСведений.КлючеваяСтавка",
+        "РегистрСведений.ШтрафыПоДоговорам"
+      ],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": "solution",
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "f8535c52c6ad933b3fbf7f783394d025a8101600",
+            "python_version": "3.14.4",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "kimi_code",
+              "stage": "metadata",
+              "session_id": null,
+              "requested_model": "k3.1-pro",
+              "temperature": 1.0,
+              "max_tokens": 8192,
+              "reasoning_effort": "high",
+              "elapsed_s": 6.729,
+              "before_generation": false,
+              "reported_model": "k3.1-pro",
+              "model_version": null,
+              "finish_reason": "tool_calls",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-TjSeyZ0zF2JkMRmniaoTiYtm",
+              "tokens_input": 946,
+              "tokens_output": 240,
+              "tokens_cached": 512,
+              "tokens_fresh": 434,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 50,
+              "cost_usd": null,
+              "cost_rub": null
+            },
+            {
+              "channel": "kimi_code",
+              "stage": "metadata",
+              "session_id": null,
+              "requested_model": "k3.1-pro",
+              "temperature": 1.0,
+              "max_tokens": 8192,
+              "reasoning_effort": "high",
+              "elapsed_s": 4.678,
+              "before_generation": false,
+              "reported_model": "k3.1-pro",
+              "model_version": null,
+              "finish_reason": "tool_calls",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-yvCIMrSgagSBJimfnR2Pp5mm",
+              "tokens_input": 1428,
+              "tokens_output": 181,
+              "tokens_cached": 946,
+              "tokens_fresh": 482,
+              "tokens_cache_write": null,
+              "reasoning_tokens": null,
+              "cost_usd": null,
+              "cost_rub": null
+            },
+            {
+              "channel": "kimi_code",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "k3.1-pro",
+              "temperature": 1.0,
+              "max_tokens": 65536,
+              "reasoning_effort": "high",
+              "elapsed_s": 181.669,
+              "before_generation": false,
+              "reported_model": "k3.1-pro",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-ENQyAsYEYdzq5ywzomDIPqgk",
+              "tokens_input": 968,
+              "tokens_output": 7342,
+              "tokens_cached": null,
+              "tokens_fresh": null,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 5256,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработайте решение на встроенном языке 1С:Предприятие 8.5.4.\nИспользуйте русский синтаксис и соблюдайте интерфейс из условия задачи.\nОбращайтесь только к объектам и реквизитам предоставленной конфигурации.\nВерните только готовый к выполнению код без пояснений и Markdown-разметки.\n\n\n# Метаданные конфигурации:\nДокумент.ОперацияВзаиморасчётов\n  движения по регистрам: Взаиморасчёты\n\n---\n\nСправочник.Договоры\n  не иерархический\n  реквизиты: ОтсрочкаДней (Число 3.0)\n\n---\n\nСправочник.ВидыСтавок\n  не иерархический\n  реквизиты: Основная (Булево)\n\n---\n\nРегистрНакопления.Взаиморасчёты\n  вид: остатки\n  измерения: Договор (СправочникСсылка.Договоры)\n  ресурсы: Сумма (Число 15.2)\n\n---\n\nРегистрНакопления.ПланПлатежей\n  вид: обороты\n  измерения: Контрагент (СправочникСсылка.Контрагенты)\n  ресурсы: Сумма (Число 15.2)\n\n---\n\nРегистрСведений.КлючеваяСтавка\n  периодический: Day, независимый\n  измерения: ВидСтавки (СправочникСсылка.ВидыСтавок)\n  ресурсы: Процент (Число 5.2)\n\n---\n\nРегистрСведений.ШтрафыПоДоговорам\n  периодический: Day, независимый\n  измерения: Договор (СправочникСсылка.Договоры)\n  ресурсы: Процент (Число 5.2)"
+            },
+            {
+              "role": "user",
+              "content": "Рассчитайте пени по договору на указанную дату. Отгрузка увеличивает долг,\nоплата закрывает самые ранние неоплаченные отгрузки; переплата учитывается как аванс и погашает будущие отгрузки,\nне образуя отрицательного долга. Срок оплаты каждой отгрузки — дата отгрузки плюс отсрочка\nпо договору. Пени начисляются со следующего дня после срока по дату расчёта\nвключительно. Оплата уменьшает долг с начала дня оплаты: на оплаченную сумму\nза этот день пени уже не начисляются. Ставка берётся действующая на каждый\nдень. Дневная сумма: просроченный долг × ставка (%) / 100 / 300.\nРасчёт ведётся по основной ключевой ставке. Если она ещё не задана, дневная\nсумма равна нулю. Округлите только конечный результат до двух знаков.\nРеализуйте серверную функцию РассчитатьПени(Договор, ДатаРасчёта),\nвозвращающую число. Информационную базу изменять нельзя.\n"
+            }
+          ],
+          "context_stop": "finish_research",
+          "context_trace": [
+            {
+              "iteration": 1,
+              "kind": "model",
+              "tokens_input": 946,
+              "tokens_output": 240,
+              "tokens_total": 1186,
+              "tokens_cached": 512,
+              "tokens_cache_write": 0,
+              "tokens_reasoning": 50,
+              "finish_reason": "tool_calls",
+              "provider": null,
+              "request_id": "chatcmpl-TjSeyZ0zF2JkMRmniaoTiYtm",
+              "elapsed_time": 6.7294404069999985,
+              "success": true
+            },
+            {
+              "iteration": 1,
+              "kind": "tool",
+              "name": "list_objects",
+              "arguments": {
+                "kind": "Документ"
+              },
+              "result": "Документ.ОперацияВзаиморасчётов\nДокумент.ЗаказКлиента",
+              "elapsed_time": 1.6490999996676692e-05
+            },
+            {
+              "iteration": 1,
+              "kind": "tool",
+              "name": "list_objects",
+              "arguments": {
+                "kind": "Справочник"
+              },
+              "result": "Справочник.Договоры\nСправочник.ВидыСтавок\nСправочник.КалендарныеМаркеры\nСправочник.Контрагенты\nСправочник.ДоговорыПоставщиков",
+              "elapsed_time": 1.1139000008597577e-05
+            },
+            {
+              "iteration": 1,
+              "kind": "tool",
+              "name": "list_objects",
+              "arguments": {
+                "kind": "РегистрНакопления"
+              },
+              "result": "РегистрНакопления.Взаиморасчёты\nРегистрНакопления.ПланПлатежей",
+              "elapsed_time": 8.546000003661902e-06
+            },
+            {
+              "iteration": 1,
+              "kind": "tool",
+              "name": "list_objects",
+              "arguments": {
+                "kind": "РегистрСведений"
+              },
+              "result": "РегистрСведений.КлючеваяСтавка\nРегистрСведений.СтавкиПоставщиков\nРегистрСведений.ШтрафыПоДоговорам",
+              "elapsed_time": 1.0322999997924853e-05
+            },
+            {
+              "iteration": 1,
+              "kind": "tool",
+              "name": "list_objects",
+              "arguments": {
+                "kind": "Константа"
+              },
+              "result": "(объектов нет)",
+              "elapsed_time": 6.225999982234498e-06
+            },
+            {
+              "iteration": 2,
+              "kind": "model",
+              "tokens_input": 1428,
+              "tokens_output": 181,
+              "tokens_total": 1609,
+              "tokens_cached": 946,
+              "tokens_cache_write": 0,
+              "tokens_reasoning": 0,
+              "finish_reason": "tool_calls",
+              "provider": null,
+              "request_id": "chatcmpl-yvCIMrSgagSBJimfnR2Pp5mm",
+              "elapsed_time": 4.677759110000011,
+              "success": true
+            },
+            {
+              "iteration": 2,
+              "kind": "tool",
+              "name": "get_object_structures",
+              "arguments": {
+                "names": [
+                  "Документ.ОперацияВзаиморасчётов",
+                  "Справочник.Договоры",
+                  "Справочник.ВидыСтавок",
+                  "РегистрНакопления.Взаиморасчёты",
+                  "РегистрНакопления.ПланПлатежей",
+                  "РегистрСведений.КлючеваяСтавка",
+                  "РегистрСведений.ШтрафыПоДоговорам"
+                ],
+                "finish": true
+              },
+              "items": [
+                {
+                  "name": "Документ.ОперацияВзаиморасчётов",
+                  "object": "Документ.ОперацияВзаиморасчётов"
+                },
+                {
+                  "name": "Справочник.Договоры",
+                  "object": "Справочник.Договоры"
+                },
+                {
+                  "name": "Справочник.ВидыСтавок",
+                  "object": "Справочник.ВидыСтавок"
+                },
+                {
+                  "name": "РегистрНакопления.Взаиморасчёты",
+                  "object": "РегистрНакопления.Взаиморасчёты"
+                },
+                {
+                  "name": "РегистрНакопления.ПланПлатежей",
+                  "object": "РегистрНакопления.ПланПлатежей"
+                },
+                {
+                  "name": "РегистрСведений.КлючеваяСтавка",
+                  "object": "РегистрСведений.КлючеваяСтавка"
+                },
+                {
+                  "name": "РегистрСведений.ШтрафыПоДоговорам",
+                  "object": "РегистрСведений.ШтрафыПоДоговорам"
+                }
+              ],
+              "result": "Документ.ОперацияВзаиморасчётов\n  движения по регистрам: Взаиморасчёты\n\n---\n\nСправочник.Договоры\n  не иерархический\n  реквизиты: ОтсрочкаДней (Число 3.0)\n\n---\n\nСправочник.ВидыСтавок\n  не иерархический\n  реквизиты: Основная (Булево)\n\n---\n\nРегистрНакопления.Взаиморасчёты\n  вид: остатки\n  измерения: Договор (СправочникСсылка.Договоры)\n  ресурсы: Сумма (Число 15.2)\n\n---\n\nРегистрНакопления.ПланПлатежей\n  вид: обороты\n  измерения: Контрагент (СправочникСсылка.Контрагенты)\n  ресурсы: Сумма (Число 15.2)\n\n---\n\nРегистрСведений.КлючеваяСтавка\n  периодический: Day, независимый\n  измерения: ВидСтавки (СправочникСсылка.ВидыСтавок)\n  ресурсы: Процент (Число 5.2)\n\n---\n\nРегистрСведений.ШтрафыПоДоговорам\n  периодический: Day, независимый\n  измерения: Договор (СправочникСсылка.Договоры)\n  ресурсы: Процент (Число 5.2)",
+              "elapsed_time": 7.784700000001976e-05
+            }
+          ],
+          "context_objects": [
+            "Документ.ОперацияВзаиморасчётов",
+            "Справочник.Договоры",
+            "Справочник.ВидыСтавок",
+            "РегистрНакопления.Взаиморасчёты",
+            "РегистрНакопления.ПланПлатежей",
+            "РегистрСведений.КлючеваяСтавка",
+            "РегистрСведений.ШтрафыПоДоговорам"
+          ],
+          "context_tokens_input": 2374,
+          "context_tokens_output": 421,
+          "context_tokens_total": 2795,
+          "context_elapsed_time": 11.442438965999997,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 1.0,
+          "response": "Функция РассчитатьПени(Договор, ДатаРасчёта) Экспорт\n\t\n\tДатаРасчётаДень = НачалоДня(ДатаРасчёта);\n\tКонецДатыРасчёта = КонецДня(ДатаРасчёта);\n\tОтсрочкаДней = Договор.ОтсрочкаДней;\n\t\n\tЗапрос = Новый Запрос;\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ ПЕРВЫЕ 1\n\t|\tВидыСтавок.Ссылка КАК Ссылка\n\t|ИЗ\n\t|\tСправочник.ВидыСтавок КАК ВидыСтавок\n\t|ГДЕ\n\t|\tВидыСтавок.Основная\";\n\t\n\tВыборка = Запрос.Выполнить().Выбрать();\n\tЕсли Не Выборка.Следующий() Тогда\n\t\tВозврат 0;\n\tКонецЕсли;\n\tОсновнойВидСтавки = Выборка.Ссылка;\n\t\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ\n\t|\tНАЧАЛОПЕРИОДА(Взаиморасчёты.Период, ДЕНЬ) КАК День,\n\t|\tСУММА(ВЫБОР\n\t|\t\tКОГДА Взаиморасчёты.ВидДвижения = ЗНАЧЕНИЕ(ВидДвиженияНакопления.Приход)\n\t|\t\t\tТОГДА Взаиморасчёты.Сумма\n\t|\t\tИНАЧЕ 0\n\t|\tКОНЕЦ) КАК Отгрузка,\n\t|\tСУММА(ВЫБОР\n\t|\t\tКОГДА Взаиморасчёты.ВидДвижения = ЗНАЧЕНИЕ(ВидДвиженияНакопления.Расход)\n\t|\t\t\tТОГДА Взаиморасчёты.Сумма\n\t|\t\tИНАЧЕ 0\n\t|\tКОНЕЦ) КАК Оплата\n\t|ИЗ\n\t|\tРегистрНакопления.Взаиморасчёты КАК Взаиморасчёты\n\t|ГДЕ\n\t|\tВзаиморасчёты.Договор = &Договор\n\t|\tИ Взаиморасчёты.Период <= &КонецДатыРасчёта\n\t|\n\t|СГРУППИРОВАТЬ ПО\n\t|\tНАЧАЛОПЕРИОДА(Взаиморасчёты.Период, ДЕНЬ)\n\t|\n\t|УПОРЯДОЧИТЬ ПО\n\t|\tДень\";\n\tЗапрос.УстановитьПараметр(\"Договор\", Договор);\n\tЗапрос.УстановитьПараметр(\"КонецДатыРасчёта\", КонецДатыРасчёта);\n\tДвиженияПоДням = Запрос.Выполнить().Выгрузить();\n\t\n\tЕсли ДвиженияПоДням.Количество() = 0 Тогда\n\t\tВозврат 0;\n\tКонецЕсли;\n\t\n\tЗапрос.Текст =\n\t\"ВЫБРАТЬ\n\t|\tКлючеваяСтавка.Период КАК Период,\n\t|\tКлючеваяСтавка.Процент КАК Процент\n\t|ИЗ\n\t|\tРегистрСведений.КлючеваяСтавка КАК КлючеваяСтавка\n\t|ГДЕ\n\t|\tКлючеваяСтавка.ВидСтавки = &ВидСтавки\n\t|\tИ КлючеваяСтавка.Период <= &КонецДатыРасчёта\n\t|\n\t|УПОРЯДОЧИТЬ ПО\n\t|\tПериод\";\n\tЗапрос.УстановитьПараметр(\"ВидСтавки\", ОсновнойВидСтавки);\n\tСтавки = Запрос.Выполнить().Выгрузить();\n\t\n\tОтгрузки = Новый Массив;\n\tАванс = 0;\n\tПени = 0;\n\tТекущаяСтавка = Неопределено;\n\tИндексДвижения = 0;\n\tИндексСтавки = 0;\n\tДень = ДвиженияПоДням[0].День;\n\t\n\tПока День <= ДатаРасчётаДень Цикл\n\t\t\n\t\tОтгрузка = 0;\n\t\tОплата = 0;\n\t\t\n\t\tПока ИндексДвижения < ДвиженияПоДням.Количество() Цикл\n\t\t\tСтрокаДвижения = ДвиженияПоДням[ИндексДвижения];\n\t\t\tЕсли СтрокаДвижения.День <> День Тогда\n\t\t\t\tПрервать;\n\t\t\tКонецЕсли;\n\t\t\t\n\t\t\tОтгрузка = Отгрузка + СтрокаДвижения.Отгрузка;\n\t\t\tОплата = Оплата + СтрокаДвижения.Оплата;\n\t\t\tИндексДвижения = ИндексДвижения + 1;\n\t\tКонецЦикла;\n\t\t\n\t\tЕсли Отгрузка > 0 Тогда\n\t\t\tСрокОплаты = День + ОтсрочкаДней * 86400;\n\t\t\tОтгрузки.Добавить(Новый Структура(\"СрокОплаты, Остаток\", СрокОплаты, Отгрузка));\n\t\tКонецЕсли;\n\t\t\n\t\tАванс = Аванс + Оплата;\n\t\tЕсли Аванс > 0 Тогда\n\t\t\tДля Каждого СтрокаОтгрузки Из Отгрузки Цикл\n\t\t\t\tЕсли Аванс <= 0 Тогда\n\t\t\t\t\tПрервать;\n\t\t\t\tКонецЕсли;\n\t\t\t\t\n\t\t\t\tЕсли СтрокаОтгрузки.Остаток > 0 Тогда\n\t\t\t\t\tСуммаПогашения = Мин(Аванс, СтрокаОтгрузки.Остаток);\n\t\t\t\t\tСтрокаОтгрузки.Остаток = СтрокаОтгрузки.Остаток - СуммаПогашения;\n\t\t\t\t\tАванс = Аванс - СуммаПогашения;\n\t\t\t\tКонецЕсли;\n\t\t\tКонецЦикла;\n\t\tКонецЕсли;\n\t\t\n\t\tПока ИндексСтавки < Ставки.Количество() Цикл\n\t\t\tСтрокаСтавки = Ставки[ИндексСтавки];\n\t\t\tЕсли СтрокаСтавки.Период > День Тогда\n\t\t\t\tПрервать;\n\t\t\tКонецЕсли;\n\t\t\t\n\t\t\tТекущаяСтавка = СтрокаСтавки.Процент;\n\t\t\tИндексСтавки = ИндексСтавки + 1;\n\t\tКонецЦикла;\n\t\t\n\t\tЕсли ТекущаяСтавка <> Неопределено Тогда\n\t\t\tПросроченныйДолг = 0;\n\t\t\t\n\t\t\tДля Каждого СтрокаОтгрузки Из Отгрузки Цикл\n\t\t\t\tЕсли СтрокаОтгрузки.Остаток > 0 И День > СтрокаОтгрузки.СрокОплаты Тогда\n\t\t\t\t\tПросроченныйДолг = ПросроченныйДолг + СтрокаОтгрузки.Остаток;\n\t\t\t\tКонецЕсли;\n\t\t\tКонецЦикла;\n\t\t\t\n\t\t\tПени = Пени + ПросроченныйДолг * ТекущаяСтавка / 100 / 300;\n\t\tКонецЕсли;\n\t\t\n\t\tДень = День + 86400;\n\tКонецЦикла;\n\t\n\tВозврат Окр(Пени, 2);\n\t\nКонецФункции",
+          "response_hash": "26f9c5ec318da4ea60375fca31629e8da3b594eb2fdc65428f6102467c7a95aa",
+          "tokens_input": 968,
+          "tokens_output": 7342,
+          "tokens_total": 8310,
+          "tokens_reasoning": 5256,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 181.66927424100004,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 65536,
+          "reasoning_effort": "high",
+          "generated_at": "2026-12-24T17:13:17",
+          "provenance": "",
+          "discovery": {
+            "rounds": 2,
+            "calls": 6,
+            "results_known": 6,
+            "duplicate_calls": 0,
+            "duplicate_rate": 0.0,
+            "searches": 0,
+            "blank_queries": 0,
+            "search_results_known": 0,
+            "empty_searches": null,
+            "empty_search_rate": null,
+            "structures": 7,
+            "structure_results_known": 7,
+            "unique_objects": 7,
+            "repeated_objects": 0,
+            "limit_reached": false,
+            "repeat_only_rounds": 0,
+            "repeat_only_tokens": 0,
+            "finish_only_rounds": 0,
+            "finish_only_tokens": 0
+          }
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "26f9c5ec318da4ea60375fca31629e8da3b594eb2fdc65428f6102467c7a95aa",
+        "most_common_count": 1,
+        "hashes": [
+          "26f9c5ec318da4ea60375fca31629e8da3b594eb2fdc65428f6102467c7a95aa"
+        ]
+      },
+      "total_tokens": 11105,
+      "total_cost": 0.0,
+      "avg_time": 181.669
+    }
+  ],
+  "total_tokens": 11105,
+  "total_cost": 0.0,
+  "total_time": 0.0,
+  "api_usage": {
+    "kimi_code": {
+      "metadata": {
+        "requests": 2,
+        "cache_known": 2,
+        "tokens_cached": 1458,
+        "tokens_fresh": 916,
+        "cache_read_ratio": 0.6141533277169334,
+        "write_known": 0,
+        "tokens_cache_write": null,
+        "cost_known": 0,
+        "rub_known": 0,
+        "known_cost_rub": null,
+        "known_cost_usd": null
+      },
+      "code": {
+        "requests": 1,
+        "cache_known": 0,
+        "tokens_cached": null,
+        "tokens_fresh": null,
+        "cache_read_ratio": null,
+        "write_known": 0,
+        "tokens_cache_write": null,
+        "cost_known": 0,
+        "rub_known": 0,
+        "known_cost_rub": null,
+        "known_cost_usd": null
+      }
+    }
+  },
+  "rub_per_usd": 85.0
+}

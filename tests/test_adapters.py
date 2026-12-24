@@ -14,13 +14,14 @@ import pytest
 from harness.generate.adapters import (
     AdapterConfigError,
     GigaChatAdapter,
+    NaparnikAdapter,
     OpenAICompatAdapter,
     YandexGPTAdapter,
     YandexResponsesAdapter,
     build_adapter,
 )
 from harness.generate.adapters.registry import ADAPTERS
-from harness.generate.transport import HttpResponse
+from harness.generate.adapters.transport import HttpResponse
 from harness.generate.types import ChatMessage, ToolCall
 
 
@@ -303,11 +304,21 @@ def test_registry_builds_each_adapter_from_env():
         "GIGACHAT_AUTH_KEY": "gc",
         "YANDEX_API_KEY": "yk",
         "YANDEX_FOLDER_ID": "fld",
+        "ONEC_NAPARNIK_API_KEY": "1c-key",
+        "TAOTOKEN_CODING_API_KEY": "tt-key",
+        "KIMI_CODE_API_KEY": "kc-key",
     }
     assert isinstance(build_adapter("openrouter", env=env), OpenAICompatAdapter)
     assert isinstance(build_adapter("gigachat", env=env), GigaChatAdapter)
     assert isinstance(build_adapter("yandexgpt", env=env), YandexGPTAdapter)
     assert isinstance(build_adapter("yandex_responses", env=env), YandexResponsesAdapter)
+    assert isinstance(build_adapter("naparnik", env=env), NaparnikAdapter)
+    tt = build_adapter("taotoken_coding", env=env)
+    assert isinstance(tt, OpenAICompatAdapter) and tt.base_url.endswith("coding/v1")
+    kc = build_adapter("kimi_code", env=env, reasoning_effort="high")
+    assert isinstance(kc, OpenAICompatAdapter)
+    assert kc.base_url == "https://api.kimi.ai/coding/v1"
+    assert kc.reasoning_effort == "high" and kc.timeout >= 900
     local = build_adapter("openai_compat", endpoint="http://localhost:11434/v1", env={})
     assert isinstance(local, OpenAICompatAdapter) and local.base_url.endswith("11434/v1")
 
@@ -318,6 +329,8 @@ def test_registry_missing_creds_and_unknown_adapter():
     with pytest.raises(AdapterConfigError):
         build_adapter("openai_compat", env={})  # нет endpoint
     with pytest.raises(AdapterConfigError):
+        build_adapter("kimi_code", env={})  # нет ключа подписки
+    with pytest.raises(AdapterConfigError):
         build_adapter("несуществующий", env={})
     assert set(ADAPTERS) == {
         "openrouter",
@@ -325,16 +338,20 @@ def test_registry_missing_creds_and_unknown_adapter():
         "gigachat",
         "yandexgpt",
         "yandex_responses",
+        "naparnik",
+        "taotoken_coding",
+        "kimi_code",
     }
 
 
 def test_registry_proxy_selected_by_adapter_group():
-    """RU-прокси → Yandex/GigaChat, INTL-прокси → OpenRouter; локальный — без прокси."""
+    """RU-прокси → Yandex/GigaChat, INTL-прокси → OpenRouter/Kimi Code; локальный — без."""
     env = {
         "OPENROUTER_API_KEY": "or",
         "GIGACHAT_AUTH_KEY": "gc",
         "YANDEX_API_KEY": "yk",
         "YANDEX_FOLDER_ID": "fld",
+        "KIMI_CODE_API_KEY": "kc-key",
         "PRISM_PROXY_RU": "http://ru-proxy:3128",
         "PRISM_PROXY_INTL": "http://intl-proxy:3128",
     }
@@ -344,6 +361,112 @@ def test_registry_proxy_selected_by_adapter_group():
     assert build_adapter("yandexgpt", env=env).transport.proxies == ru
     assert build_adapter("gigachat", env=env).transport.proxies == ru
     assert build_adapter("openrouter", env=env).transport.proxies == intl
+    assert build_adapter("kimi_code", env=env).transport.proxies == intl
     # без прокси-переменных транспорт не подменяется (proxies отсутствуют/None)
     bare = build_adapter("yandexgpt", env={"YANDEX_API_KEY": "k", "YANDEX_FOLDER_ID": "f"})
     assert getattr(bare.transport, "proxies", None) is None
+
+
+@pytest.mark.parametrize(
+    "usage",
+    [
+        {
+            "prompt_tokens": 20,
+            "completion_tokens": 4,
+            "cached_tokens": 8,
+            "cache_write_tokens": 2,
+            "completion_tokens_details": {"reasoning_tokens": 3},
+        },
+        {
+            "input_tokens": "20",
+            "output_tokens": "4",
+            "input_tokens_details": {"cached_tokens": 8, "cache_write_tokens": 2},
+            "output_tokens_details": {"reasoning_tokens": 3},
+        },
+    ],
+)
+def test_usage_breakdown_without_total(usage):
+    body = {"choices": [{"message": {"content": "BSL"}}], "usage": usage}
+    result = OpenAICompatAdapter("https://example.test", transport=FakeTransport([ok(body)])).chat(
+        "m", MSGS
+    )
+    assert (result.tokens_input, result.tokens_output, result.tokens_total) == (20, 4, 24)
+    assert (result.tokens_cached, result.tokens_cache_write, result.tokens_reasoning) == (8, 2, 3)
+
+
+def test_yandex_token_details():
+    for adapter, body in [
+        (
+            YandexGPTAdapter,
+            {
+                "result": {
+                    "usage": {
+                        "inputTextTokens": "20",
+                        "completionTokens": "4",
+                        "completionTokensDetails": {"reasoningTokens": "3"},
+                    }
+                }
+            },
+        ),
+        (
+            YandexResponsesAdapter,
+            {
+                "usage": {
+                    "input_tokens": 20,
+                    "output_tokens": 4,
+                    "input_tokens_details": {"cached_tokens": 8},
+                    "output_tokens_details": {"reasoning_tokens": 3},
+                }
+            },
+        ),
+    ]:
+        result = adapter("key", "folder", transport=FakeTransport([ok(body)])).chat("m", MSGS)
+        assert result.success
+        assert (result.tokens_total, result.tokens_reasoning) == (24, 3)
+        if adapter is YandexResponsesAdapter:
+            assert result.tokens_cached == 8
+
+
+def test_usage_preserves_unknown_and_explicit_zero():
+    from harness.generate.usage.tokens import parse_tokens
+
+    assert parse_tokens(None).tokens_cached is None
+    assert parse_tokens({"prompt_tokens": 20, "cached_tokens": 0}).fresh == 20
+    assert parse_tokens({"prompt_tokens": 20, "cached_tokens": 21}).fresh is None
+    assert parse_tokens({"prompt_tokens": True, "completion_tokens": -1}).tokens_total is None
+    assert parse_tokens({"totalTokens": "123"}).tokens_total == 123
+
+
+def test_empty_timeout_and_invalid_response_do_not_raise():
+    wire = FakeTransport([TimeoutError(), ok(["private"]), ok({"choices": ["private"]})])
+    adapter = OpenAICompatAdapter("https://example.test", transport=wire)
+    first = adapter.chat("m", MSGS)
+    assert not first.success and "TimeoutError" in first.error
+    for _ in range(2):
+        result = adapter.chat("m", MSGS)
+        assert not result.success and "private" not in result.error
+
+
+def test_tool_arguments_in_both_formats():
+    args = {"name": "Платежи"}
+    for value in (args, json.dumps(args)):
+        call = ToolCall(function={"arguments": value})
+        assert call.arguments == args and json.loads(call.arguments_raw) == args
+    assert ToolCall(function={"arguments": "[1]"}).arguments == {}
+
+
+def test_request_spacing_across_adapters(monkeypatch):
+    from types import SimpleNamespace
+
+    from harness.generate.adapters import base
+
+    waits = []
+    monkeypatch.setattr(base, "time", SimpleNamespace(monotonic=lambda: 10.0, sleep=waits.append))
+    monkeypatch.setattr(base, "_NEXT_SEND_AT", 0.0)
+    monkeypatch.setenv("PRISM_API_MIN_INTERVAL", "1.5")
+    wire = FakeTransport([ok({}), ok({}), ok({})])
+    OpenAICompatAdapter("https://example.test", transport=wire).chat("m", MSGS)
+    YandexGPTAdapter("key", "folder", transport=wire).chat("m", MSGS)
+    monkeypatch.setenv("PRISM_API_MIN_INTERVAL", "inf")
+    OpenAICompatAdapter("https://example.test", transport=wire).chat("m", MSGS)
+    assert waits == [1.5]
