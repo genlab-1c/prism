@@ -500,6 +500,14 @@ routes:
         context_window: 1048576
         supports_seed: false
         supports_tools: true
+  hy4.1-flash:
+    openrouter:
+      api_id: tencent/hy4.1-flash
+      reasoning_effort: high
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
   glm-5.4:
     openrouter:
       api_id: z-ai/glm-5.4
@@ -610,6 +618,12 @@ routes:
         supports_seed: false
         supports_tools: true
   mimo-v2.6-pro:
+    openrouter:
+      api_id: xiaomi/mimo-v2.6-pro
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
     aitunnel:
       # канал — AITUNNEL (openai_compat); id сверен по GET /v1/models
       # веса на HF: XiaomiMiMo/MiMo-V2.6-Pro-RL

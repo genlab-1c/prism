@@ -183,6 +183,180 @@
       "open_details": "e34a008c4df633041e84c8e386d8b6f9a2d300793de120e4d64307736f161313"
     },
     {
+      "model": "mimo-v2.6-pro@openrouter",
+      "reasoning_efforts": {
+        "medium": 52
+      },
+      "requested_quantization": null,
+      "quantization_by_request": {
+        "unknown": 261
+      },
+      "analytics": {
+        "outcomes": {
+          "solved": 40,
+          "runtime": 2,
+          "wrong": 8,
+          "compile": 2
+        },
+        "tests": {
+          "passed": 527,
+          "total": 612,
+          "attempts": 50
+        },
+        "stages": {
+          "metadata": {
+            "requests": 209,
+            "input": 267814,
+            "output": 51309,
+            "cached": 186240,
+            "reasoning": 37261,
+            "usd": 0.080793984,
+            "seconds": 1136.53,
+            "limit": 8192
+          },
+          "code": {
+            "requests": 52,
+            "input": 34473,
+            "output": 973956,
+            "cached": 3712,
+            "reasoning": 880060,
+            "usd": 0.8607361182,
+            "seconds": 14470.159,
+            "limit": 65536
+          }
+        },
+        "verified": 261,
+        "fingerprints": null,
+        "seed": null,
+        "median_seconds": 254.965,
+        "search": {
+          "limits": {
+            "rounds": 12,
+            "structures": 10
+          },
+          "stops": {
+            "finish_research": 52
+          },
+          "tools": {
+            "search_objects": 211,
+            "get_object_structures": 88,
+            "finish_research": 30,
+            "list_objects": 69
+          },
+          "repeats": 0,
+          "objects": 224
+        }
+      },
+      "preview": {
+        "date": "2026-12-24",
+        "temperature": 0.1,
+        "max_tokens": 65536,
+        "search_tokens": 319123,
+        "code_tokens": 1008429,
+        "spread": 1.7431,
+        "pairs": 26,
+        "successes": [
+          16,
+          8,
+          2
+        ]
+      },
+      "open": {
+        "tasks": 16,
+        "attempts": 32,
+        "solutions": 32,
+        "refused": 0,
+        "token_limit": 0,
+        "axes_done": 115,
+        "axes_total": 126,
+        "coverage": 0.912698,
+        "solved": 24,
+        "accepted": 18,
+        "cost_usd": 0.5541582594,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.597947085,
+        "scores": {
+          "S": 10.0,
+          "M": 8.0563,
+          "O": 8.25,
+          "P": 9.2593,
+          "Q": 8.6128
+        },
+        "measured_tasks": {
+          "S": 16,
+          "M": 16,
+          "O": 14,
+          "P": 15,
+          "Q": 16
+        }
+      },
+      "holdout": {
+        "tasks": 10,
+        "attempts": 20,
+        "solutions": 20,
+        "refused": 0,
+        "token_limit": 0,
+        "axes_done": 74,
+        "axes_total": 80,
+        "coverage": 0.925,
+        "solved": 16,
+        "accepted": 15,
+        "cost_usd": 0.3873718428,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.42552831,
+        "scores": {
+          "S": 9.6,
+          "M": 8.5,
+          "O": 8.4706,
+          "P": 10.0,
+          "Q": 8.7335
+        },
+        "measured_tasks": {
+          "S": 10,
+          "M": 10,
+          "O": 10,
+          "P": 10,
+          "Q": 10
+        }
+      },
+      "all": {
+        "tasks": 26,
+        "attempts": 52,
+        "solutions": 52,
+        "refused": 0,
+        "token_limit": 0,
+        "axes_done": 189,
+        "axes_total": 206,
+        "coverage": 0.917476,
+        "solved": 40,
+        "accepted": 33,
+        "cost_usd": 0.9415301022,
+        "cost_source": "api",
+        "estimated_cost_usd": 1.023475395,
+        "scores": {
+          "S": 9.8462,
+          "M": 8.2269,
+          "O": 8.3415,
+          "P": 9.5455,
+          "Q": 8.6592
+        },
+        "measured_tasks": {
+          "S": 26,
+          "M": 26,
+          "O": 24,
+          "P": 25,
+          "Q": 26
+        }
+      },
+      "advertised_quantization": "fp8",
+      "catalog_date": "2026-12-24",
+      "model_key": "mimo-v2.6-pro",
+      "provider": "openrouter",
+      "inference": "xiaomi",
+      "inference_status": "verified",
+      "open_details": "d0306dde17b3fc9e3d04a8465d8554bd03f376062afba54b8accbeaff2960aa3"
+    },
+    {
       "model": "glm-5.4@openrouter",
       "reasoning_efforts": {
         "medium": 52
@@ -533,6 +707,183 @@
       "open_details": "88e4367f9ebb317021308cc6d434e71d5323c071a43db110ad1104745a50a21d"
     },
     {
+      "model": "hy4.1-flash@openrouter",
+      "reasoning_efforts": {
+        "high": 52
+      },
+      "requested_quantization": null,
+      "quantization_by_request": {
+        "unknown": 315
+      },
+      "analytics": {
+        "outcomes": {
+          "compile": 30,
+          "token_limit": 1,
+          "solved": 4,
+          "wrong": 7,
+          "runtime": 10
+        },
+        "tests": {
+          "passed": 51,
+          "total": 236,
+          "attempts": 21
+        },
+        "stages": {
+          "metadata": {
+            "requests": 263,
+            "input": 348398,
+            "output": 48401,
+            "cached": 284544,
+            "reasoning": 33437,
+            "usd": 0.0094620465,
+            "seconds": 766.661,
+            "limit": 8192
+          },
+          "code": {
+            "requests": 52,
+            "input": 39129,
+            "output": 1039097,
+            "cached": 7616,
+            "reasoning": 971175,
+            "usd": 0.1471075075,
+            "seconds": 5973.757,
+            "limit": 65536
+          }
+        },
+        "verified": 315,
+        "fingerprints": null,
+        "seed": null,
+        "median_seconds": 129.996,
+        "search": {
+          "limits": {
+            "rounds": 12,
+            "structures": 10
+          },
+          "stops": {
+            "object_limit": 19,
+            "finish_research": 32,
+            "round_limit": 1
+          },
+          "tools": {
+            "search_objects": 140,
+            "list_objects": 267,
+            "get_object_structures": 106,
+            "finish_research": 5
+          },
+          "repeats": 1,
+          "objects": 383
+        }
+      },
+      "preview": {
+        "date": "2026-12-24",
+        "temperature": 0.1,
+        "max_tokens": 65536,
+        "search_tokens": 396799,
+        "code_tokens": 1078226,
+        "spread": 1.188,
+        "pairs": 25,
+        "successes": [
+          1,
+          2,
+          23
+        ]
+      },
+      "open": {
+        "tasks": 16,
+        "attempts": 32,
+        "solutions": 31,
+        "refused": 0,
+        "token_limit": 1,
+        "axes_done": 75,
+        "axes_total": 126,
+        "coverage": 0.595238,
+        "solved": 2,
+        "accepted": 1,
+        "cost_usd": 0.094873205,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.100593397,
+        "scores": {
+          "S": 7.871,
+          "M": 0.7258,
+          "O": 5.0,
+          "P": 2.9545,
+          "Q": 3.7341
+        },
+        "measured_tasks": {
+          "S": 16,
+          "M": 16,
+          "O": 1,
+          "P": 9,
+          "Q": 16
+        }
+      },
+      "holdout": {
+        "tasks": 10,
+        "attempts": 20,
+        "solutions": 20,
+        "refused": 0,
+        "token_limit": 0,
+        "axes_done": 46,
+        "axes_total": 80,
+        "coverage": 0.575,
+        "solved": 2,
+        "accepted": 2,
+        "cost_usd": 0.061696349,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.065763517,
+        "scores": {
+          "S": 6.7,
+          "M": 1.035,
+          "O": 10.0,
+          "P": 5.175,
+          "Q": 3.7065
+        },
+        "measured_tasks": {
+          "S": 10,
+          "M": 10,
+          "O": 2,
+          "P": 3,
+          "Q": 10
+        }
+      },
+      "all": {
+        "tasks": 26,
+        "attempts": 52,
+        "solutions": 51,
+        "refused": 0,
+        "token_limit": 1,
+        "axes_done": 121,
+        "axes_total": 206,
+        "coverage": 0.587379,
+        "solved": 4,
+        "accepted": 3,
+        "cost_usd": 0.156569554,
+        "cost_source": "api",
+        "estimated_cost_usd": 0.166356914,
+        "scores": {
+          "S": 7.4118,
+          "M": 0.8471,
+          "O": 7.5,
+          "P": 3.5467,
+          "Q": 3.7235
+        },
+        "measured_tasks": {
+          "S": 26,
+          "M": 26,
+          "O": 3,
+          "P": 12,
+          "Q": 26
+        }
+      },
+      "advertised_quantization": "fp8",
+      "catalog_date": "2026-12-24",
+      "model_key": "hy4.1-flash",
+      "provider": "openrouter",
+      "inference": "tencent",
+      "inference_status": "verified",
+      "open_details": "a854b38022fdcbff3046dcb8f944962d8d5c06314f97307e9a894525614ff460"
+    },
+    {
       "model": "gpt_oss120b_or",
       "reasoning_efforts": {
         "medium": 52
@@ -707,5 +1058,5 @@
       "open_details": "811d43dd93f28ac644f6da1807e3687c6880024d7b3410b0b7691c05756950cb"
     }
   ],
-  "revision": "2f617b5a52669533724d085e41f262e07c48a0d51e26d5660caecc868d14b751"
+  "revision": "cb335f0154838a8e70658cf86b911b418a0a6f2973a729b90d8bcfc0bc6f411e"
 }
