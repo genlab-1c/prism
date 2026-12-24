@@ -1,0 +1,51 @@
+id: prism-1.1-1226-kimi-code
+family: prism-1
+version: "1.1"
+title: PRISM-1.1 · Kimi Code research
+subtitle: Исследовательская генерация через подписку Kimi Code
+description: >-
+  Те же открытые задачи и среда исполнения, что у PRISM-1.1, но отдельный
+  профиль температуры 1.0 для поиска и генерации. Это ограничение Kimi Code;
+  результат не является официальным Core-прогоном PRISM-1.1.
+
+month: "2026-12"
+status: draft
+opened_at: null
+closed_at: null
+category: B
+
+generation:
+  prompts: {profile: atomic, version: "2.0.0"}
+  params: {profile: atomic, version: "2.1.0"}
+  context: {profile: metadata-discovery, version: "2.1.0"}
+
+evaluation:
+  environment_profile: atomic-2
+  methodology: SMOP
+  smop_profile: atomic
+  protocol_version: "1.5.0"
+  constitution_version: "1.4.0"
+  hidden_tests: true
+  audit: true
+  environments:
+    B: 1c-enterprise
+
+open_target: 16
+
+tasks:
+  - tasks/prism-1/1.1/P1-1-001_price-list-matching
+  - tasks/prism-1/1.1/P1-1-002_manager-commissions
+  - tasks/prism-1/1.1/P1-1-003_bom-explosion
+  - tasks/prism-1/1.1/P1-1-004_late-payment-interest
+  - tasks/prism-1/1.1/P1-1-009_delivery-cost
+  - tasks/prism-1/1.1/P1-1-010_inventory-discrepancies
+  - tasks/prism-1/1.1/P1-1-012_exchange-settings
+  - tasks/prism-1/1.1/P1-1-013_order-reservation
+  - tasks/prism-1/1.1/P1-1-014_stock-writeoff-posting
+  - tasks/prism-1/1.1/P1-1-015_unused-items
+  - tasks/prism-1/1.1/P1-1-016_counterparty-search
+  - tasks/prism-1/1.1/P1-1-017_payment-recipient-tax-id
+  - tasks/prism-1/1.1/P1-1-018_reconciliation-act
+  - tasks/prism-1/1.1/P1-1-019_currency-revaluation
+  - tasks/prism-1/1.1/P1-1-022_sales-accounting-postings
+  - tasks/prism-1/1.1/P1-1-026_order-json-export

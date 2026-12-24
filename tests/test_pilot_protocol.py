@@ -213,3 +213,28 @@ def test_batch_search_wire(tmp_path):
     for search, code in zip(wire.requests[::2], wire.requests[1::2], strict=True):
         assert len(search["messages"]) == 2 and "finish=true" in search["messages"][0]["content"]
         assert "Справочник.Номенклатура" in code["messages"][0]["content"]
+
+
+def test_kimi_code_research_temperature(tmp_path):
+    from harness.evaluation.inference import audit_routes
+
+    wire = Wire()
+    adapter = OpenAICompatAdapter(
+        "https://api.kimi.ai/coding/v1", transport=wire, reasoning_effort="high"
+    )
+    runner = GenerationRunner(adapter_factory=lambda *_: adapter, results_dir=tmp_path)
+    exp = runner.run_experiment(
+        "B",
+        ["kimi-k3@kimi_code"],
+        ["P1-1-001"],
+        release="prism-1.1-1226-kimi-code",
+        runs=2,
+        write=False,
+    )
+    assert exp.prompt_profile["params"] == dict(profile="atomic", version="2.1.0")
+    assert exp.prompt_profile["context"]["limits"]["temperature"] == 1
+    assert len(wire.requests) == 4
+    for search, code in zip(wire.requests[::2], wire.requests[1::2], strict=True):
+        assert search["temperature"] == 1 and code["temperature"] == 1
+        assert search["reasoning_effort"] == code["reasoning_effort"] == "high"
+    assert audit_routes(exp.model_dump()) == {"direct": 2}

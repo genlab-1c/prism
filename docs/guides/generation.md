@@ -74,6 +74,27 @@ uv run prism generate --category B --models deepseek-v4-flash@openrouter --tasks
 Ключи API задаются в `.env` (копия `.env.example`) — он подхватывается автоматически.
 Какой ключ нужен для модели — по `access.adapter` в `generation/models.yaml`.
 
+### Подключение Kimi Code по подписке
+
+Создайте API-ключ в Kimi Code Console и задайте `KIMI_CODE_API_KEY`. Этот ключ отличается
+от ключа Kimi Open Platform. Маршрут использует международный адрес `https://api.kimi.ai/coding/v1`
+и [модели Kimi Code](https://www.kimi.com/code/docs/en/kimi-code/models.html) с явным
+`reasoning_effort: high`.
+
+Kimi Code принимает только `temperature: 1`. Поэтому для него выделен исследовательский выпуск
+`prism-1.1-1226-kimi-code`: задачи, SMOP и среда совпадают с PRISM-1.1, но температура поиска
+и генерации равна 1 вместо штатных 0 и 0.1. Это отдельное условие эксперимента, а не официальный
+Core-прогон.
+
+```bash
+uv run prism run --release prism-1.1-1226-kimi-code --models kimi-k3@kimi_code kimi-k3.1-pro@kimi_code kimi-k3.2-flash@kimi_code --tasks P1-1-001 --dry-run
+```
+
+Доступность моделей и размер контекста зависят от уровня подписки. Нулевые тарифы означают
+отсутствие отдельной помегатокенной оплаты; фактический расход идёт против квоты подписки.
+`--max-cost` не ограничивает эту квоту. Результат маршрута `kimi_code` не смешивается с
+результатами Kimi Open Platform, AITUNNEL или агента Kimi Code CLI.
+
 ### Подключение 1С:Напарника
 
 Ключ модели для `--models` — `naparnik`. Задайте в `.env` переменную

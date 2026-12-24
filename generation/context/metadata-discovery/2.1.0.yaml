@@ -1,0 +1,15 @@
+id: metadata-discovery
+version: "2.1.0"
+# Исследовательский профиль Kimi Code: та же batch-стратегия, но температура 1.
+strategy:
+  id: metadata-discovery-batch
+  version: "2.0.0"
+prompt:
+  profile: batch
+  version: "2.0.0"
+limits:
+  max_tokens: 8192
+  temperature: 1.0
+  rounds: 12
+  structures: 10
+  unique_structures: true
