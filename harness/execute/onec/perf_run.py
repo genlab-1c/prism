@@ -28,16 +28,20 @@ import copy
 import re
 import shutil
 import subprocess
-import uuid
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel
 
+from harness.bank.task_yaml import read_task_yaml
 from harness.execute import measure_cache
-from harness.execute.onec.assemble import assemble_run_config
+from harness.execute.docker import run_container
+from harness.execute.onec.assemble import CAND_CONTEXT, assemble_run_config, module_marker
+from harness.execute.onec.cache import assembly_inputs
 from harness.execute.onec.fixtures_gen import NOW_MARKER
-from harness.execute.onec.runner import DOCKER_IMAGE, _empty_cfg_cache, detect_entry_point
+from harness.execute.onec.runner import _empty_cfg_cache, detect_entry_point, image_ref
+from harness.execute.onec.techlog import belongs_to, events, fields
+from harness.utils.yaml import read_yaml
 
 # logcfg: все события → /work/techlog. Включаем ТОЛЬКО перед сессией замера.
 LOGCFG = """<?xml version="1.0"?>
@@ -49,11 +53,6 @@ LOGCFG = """<?xml version="1.0"?>
 </config>
 """
 
-CAND_CONTEXT = "КодКандидата.Модуль"  # кадр стека = код кандидата (атрибуция обращений к данным)
-_EVENT_HEAD = re.compile(r"^\d\d:\d\d\.\d+-\d+,([A-Za-z0-9]+),")
-# Rows=N в событии — число строк, ВОЗВРАЩЁННЫХ оператором приложению (не просканированных
-# внутри подзапроса: скан журнал не квантифицирует, см. память cat-b-o-rows-metric).
-ROWS_RE = re.compile(r"[,\s]Rows=(\d+)")
 STEP_TIMEOUT_S = 180
 
 # Замерочный харнесс: подменяет tests.bsl. Строит (растимую) базу и зовёт кандидата ОДИН раз
@@ -79,6 +78,7 @@ class DbOpsResult(BaseModel):
     result: str = ""  # строка result.txt (маркер, что прогон состоялся)
     ok: bool = False
     note: str = ""
+    unmeasured: str | None = None
 
 
 def _subst_unit(value, ref: str):
@@ -96,10 +96,39 @@ def scale_fixtures(fixtures: dict, n: int, grow: dict) -> dict:
       accumulation: {register, registrar, record}           — движение регистра накопления
       information:  {register, record}                       — запись независимого РС
       accounting:   {register, registrar, record}            — проводка регистра бухгалтерии
+      fixed:        {size, grow}                             — постоянная часть нагрузки
+      extra_movements: список дополнительных блоков accumulation
+    В information.record значение "$index" заменяется порядковым номером единицы.
     record — шаблон записи (ключ→значение как в fixtures.yaml); "$unit" подставляется новым элементом.
     """
-    fx = copy.deepcopy(fixtures)
+    # Ошибка в имени блока не должна превращать замер в прогон на неизменной базе.
+    unknown = grow.keys() - {
+        "name_prefix",
+        "catalog",
+        "accumulation",
+        "information",
+        "accounting",
+        "extra_movements",
+        "fixed",
+    }
+    if unknown:
+        raise ValueError(f"grow: неизвестные блоки {sorted(unknown)}")
+    # Постоянная часть с отдельным префиксом создаётся до растущего фона.
+    fixed = grow.get("fixed")
+    if "fixed" in grow and (
+        not isinstance(fixed, dict)
+        or type(fixed.get("size")) is not int
+        or fixed["size"] < 1
+        or not isinstance(fixed.get("grow"), dict)
+    ):
+        raise ValueError("grow.fixed: требуются положительный целый size и словарь grow")
+    fx = (
+        scale_fixtures(fixtures, fixed["size"], fixed["grow"]) if fixed else copy.deepcopy(fixtures)
+    )
     prefix = grow.get("name_prefix", "Перф")
+    movements = list(grow.get("extra_movements", []))
+    if primary := grow.get("accumulation"):
+        movements.insert(0, primary)
     for i in range(1, n + 1):
         ref = f"{prefix}{i}"
         cat = grow.get("catalog")
@@ -112,8 +141,7 @@ def scale_fixtures(fixtures: dict, n: int, grow: dict) -> dict:
             for k, v in (cat.get("attrs") or {}).items():
                 item[k] = _subst_unit(v, ref)
             fx.setdefault("catalogs", {}).setdefault(cat["name"], []).append(item)
-        acc = grow.get("accumulation")
-        if acc:
+        for acc in movements:
             block = fx.setdefault("register_records", {}).setdefault(acc["register"], {})
             block["registrar"] = acc["registrar"]
             block.setdefault("records", []).append(
@@ -122,7 +150,13 @@ def scale_fixtures(fixtures: dict, n: int, grow: dict) -> dict:
         inf = grow.get("information")
         if inf:
             fx.setdefault("info_records", {}).setdefault(inf["register"], []).append(
-                {"Период": NOW_MARKER, **{k: _subst_unit(v, ref) for k, v in inf["record"].items()}}
+                {
+                    "Период": NOW_MARKER,
+                    **{
+                        k: (i if v == "$index" else _subst_unit(v, ref))
+                        for k, v in inf["record"].items()
+                    },
+                }
             )
         acn = grow.get("accounting")
         if acn:
@@ -134,6 +168,11 @@ def scale_fixtures(fixtures: dict, n: int, grow: dict) -> dict:
     return fx
 
 
+def _render_call(call: str, n: int) -> str:
+    """Размер известен при создании базы. Имя {{ENTRY}} подставит сборщик модуля."""
+    return call.replace("{{N}}", str(n))
+
+
 def _synth_perf_task(task_dir: Path, perf: dict, n: int, dest: Path) -> Path:
     """Собрать временный каталог задачи для замера: config_spec (копия) + растимые фикстуры +
     tests.bsl, подменённый на замерочный харнесс с perf.call."""
@@ -141,14 +180,14 @@ def _synth_perf_task(task_dir: Path, perf: dict, n: int, dest: Path) -> Path:
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
     shutil.copy(task_dir / "config_spec.yaml", dest / "config_spec.yaml")
-    fixtures = yaml.safe_load((task_dir / "fixtures.yaml").read_text(encoding="utf-8"))
+    if (task_dir / "task.yaml").exists():
+        shutil.copy(task_dir / "task.yaml", dest / "task.yaml")
+    fixtures = read_yaml(task_dir / "fixtures.yaml")
     grown = scale_fixtures(fixtures, n, perf["grow"])
     (dest / "fixtures.yaml").write_text(
         yaml.safe_dump(grown, allow_unicode=True, sort_keys=False), encoding="utf-8"
     )
-    harness = _PERF_HARNESS.format(
-        call=perf["call"]
-    )  # perf.call содержит {{ENTRY}} — заменит assemble
+    harness = _PERF_HARNESS.format(call=_render_call(perf["call"], n))
     (dest / "tests.bsl").write_text(harness, encoding="utf-8")
     return dest
 
@@ -166,76 +205,54 @@ timeout 120 xvfb-run-1c "$BIN" ENTERPRISE /IBConnectionString "File=/work/ib;" /
 sleep 2
 chmod -R a+rwX /work 2>/dev/null; true
 """
-    name = f"prism-operf-{uuid.uuid4().hex[:12]}"
-    try:
-        subprocess.run(
-            [
-                "docker",
-                "run",
-                "--rm",
-                "--name",
-                name,
-                "--network=none",
-                "-v",
-                f"{work_dir}:/work",
-                DOCKER_IMAGE,
-                "bash",
-                "-lc",
-                script,
-            ],
-            capture_output=True,
-            text=True,
-            timeout=STEP_TIMEOUT_S * 3,
-        )
-    except subprocess.TimeoutExpired:
-        subprocess.run(["docker", "kill", name], capture_output=True)
-        raise
+    run_container(
+        ["-v", f"{work_dir}:/work", image_ref(), "bash", "-lc", script],
+        prefix="operf",
+        timeout=STEP_TIMEOUT_S * 3,
+    )
 
 
-def _iter_events(log_text: str):
-    """Событие = строка-заголовок «время-длит,ИМЯ,…» + строки-продолжения (многострочный Context)."""
-    name, block = None, []
-    for line in log_text.splitlines():
-        m = _EVENT_HEAD.match(line)
-        if m:
-            if name is not None:
-                yield name, "\n".join(block)
-            name, block = m.group(1), [line]
-        else:
-            block.append(line)
-    if name is not None:
-        yield name, "\n".join(block)
-
-
-def _parse_db_ops(work_dir: Path, size: int) -> DbOpsResult:
+def _parse_db_ops(work_dir: Path, size: int, candidate_marker: str = CAND_CONTEXT) -> DbOpsResult:
     res = DbOpsResult(size=size)
     rf = work_dir / "result.txt"
     res.result = rf.read_text(encoding="utf-8-sig", errors="replace").strip() if rf.exists() else ""
     res.ok = "PASSED=" in res.result
     logs = list((work_dir / "techlog").rglob("*.log"))
     if not logs:
-        res.note = TECHLOG_EMPTY
-        return res
+        return DbOpsResult(size=size, unmeasured="techlog_missing", note=TECHLOG_EMPTY)
     reg_re = re.compile(r"FROM\s+(_AccumRg\w*|_InfoRg\w*|_AccRg\w*|_AccntRg\w*)")
-    for lf in logs:
-        for name, block in _iter_events(lf.read_text(encoding="utf-8-sig", errors="replace")):
-            if name == "SDBL":
-                res.total_sdbl += 1
-            if CAND_CONTEXT in block:
+    seen = False
+    try:
+        for path in logs:
+            for name, block in events(path):
+                if name not in ("SDBL", "DBV8DBEng"):
+                    continue
+                seen = True
+                if name == "SDBL":
+                    res.total_sdbl += 1
+                if candidate_marker not in block:
+                    continue
+                data = fields(block)
+                if not belongs_to(data.get("Context", ""), candidate_marker):
+                    continue
                 if name == "SDBL":
                     res.cand_sdbl += 1
-                elif name == "DBV8DBEng":
-                    res.cand_dbeng += 1
-                    hits = len(reg_re.findall(block))
-                    res.cand_reg_reads += hits
-                    # Rows — сколько строк оператор ВЕРНУЛ приложению. Отдельный от числа
-                    # обращений сигнал: «сложи в запросе» против «подними строки и сложи
-                    # в коде» даёт одинаковое число походов и разный объём (см. ROWS_RE).
-                    rows = ROWS_RE.search(block)
-                    if rows:
-                        res.cand_rows += int(rows.group(1))
-                        if hits:
-                            res.cand_reg_rows += int(rows.group(1))
+                    continue
+                res.cand_dbeng += 1
+                hits = len(reg_re.findall(data.get("Sql", "")))
+                res.cand_reg_reads += hits
+                # Rows считает возвращённые приложению строки.
+                rows = data.get("Rows", "")
+                if rows.isdecimal():
+                    res.cand_rows += int(rows)
+                    if hits:
+                        res.cand_reg_rows += int(rows)
+    except OSError:
+        seen = False
+    if not seen:
+        return DbOpsResult(size=size, unmeasured="techlog_missing", note=TECHLOG_EMPTY)
+    if not res.ok:
+        res.unmeasured = "execution_failed" if res.result else "no_result"
     return res
 
 
@@ -245,17 +262,16 @@ def _parse_db_ops(work_dir: Path, size: int) -> DbOpsResult:
 #
 # Почему руками, а не хешем исходника модуля. Первая версия ключа включала
 # `Path(__file__).read_text()`, и кэш обнулялся от любой правки в файле, включая
-# запятую в комментарии: 948 сохранённых замеров пропадали ни за что. Хеш чужого
-# файла (assemble.py) оставлен — он собирает базу целиком, и его правка действительно
-# меняет замер.
-# Единственный исход, который НЕ кэшируется: техжурнала нет вовсе — это отказ окружения.
+# запятую в комментарии: 948 сохранённых замеров пропадали ни за что.
+# Общие зависимости сборки учитывает assembly_inputs.
+# Отсутствие техжурнала лишает замер свидетельств о работе с базой.
 TECHLOG_EMPTY = "техжурнал пуст"
 
 # ВЕРСИЮ ПОДНИМАТЬ, ТОЛЬКО ЕСЛИ СТАРЫЕ ЗАПИСИ СТАЛИ НЕВЕРНЫ. Расширение условия «что
 # кладём в кэш» к ним не относится: формат тот же, а всё, что уже лежит, — успешные замеры,
 # и они остаются правильными. Подняв версию на такой правке, я выбросил 948 посчитанных
 # замеров и продлил пересчёт на часы. Ошибка стоила дороже самой правки.
-PERF_CACHE_VERSION = "1"
+PERF_CACHE_VERSION = "2"  # Context, Sql и Rows читаются как отдельные поля события.
 
 
 def _perf_key(candidate_code: str, task_dir: Path, perf: dict, n: int, entry: str) -> str | None:
@@ -266,18 +282,28 @@ def _perf_key(candidate_code: str, task_dir: Path, perf: dict, n: int, entry: st
     чем пересчитать при смене парсера.
     """
     try:
+        # Старые замеры с буквальным {{N}} не подходят для вызова с числом.
+        rendered = dict(perf)
+        if "call" in rendered:
+            rendered["call"] = _render_call(rendered["call"], n)
         parts = [
             PERF_CACHE_VERSION,
             candidate_code,
             entry,
-            DOCKER_IMAGE,
+            image_ref(),
             str(n),
-            repr(sorted(perf.items())),
+            repr(sorted(rendered.items())),
         ]
         for name in ("config_spec.yaml", "fixtures.yaml", "tests.bsl"):
             path = task_dir / name
             parts.append(path.read_text(encoding="utf-8") if path.exists() else "")
-        parts.append((Path(__file__).parent / "assemble.py").read_text(encoding="utf-8"))
+        meta_path = task_dir / "task.yaml"
+        task_meta = read_task_yaml(meta_path) if meta_path.exists() else {}
+        if task_meta.get("candidate_object_document"):
+            parts.append(task_meta["candidate_object_document"])
+        parts.extend(
+            assembly_inputs(task_dir, scale=lambda fx: scale_fixtures(fx, n, perf.get("grow", {})))
+        )
         return measure_cache.key("onec_perf", *parts)
     except OSError:
         return None
@@ -292,37 +318,38 @@ def measure_db_ops(
     entry_patterns: list[str],
 ) -> DbOpsResult:
     """Замерить обращения кандидата к данным на базе размера n (техжурнал + атрибуция по Context)."""
-    entry = detect_entry_point(candidate_code, entry_patterns)
+    object_document = read_task_yaml(task_dir / "task.yaml").get("candidate_object_document")
+    entry = detect_entry_point(candidate_code, entry_patterns, document=bool(object_document))
     if entry is None:
-        return DbOpsResult(size=n, note="в коде кандидата нет функции")
+        return DbOpsResult(size=n, unmeasured="no_entry", note="не найдена точка входа кандидата")
 
     # Замер детерминирован по входу, а стоит он дороже всех прочих: поднимается база
     # растущего размера и пишется техжурнал. Без кэша каждый пересчёт правил (оси S, P, Q)
     # заново гонял 1С по всем 676 записям задач с perf.yaml — часы вместо минут.
     ckey = _perf_key(candidate_code, task_dir, perf, n, entry) if measure_cache.enabled() else None
     cached = measure_cache.get(ckey) if ckey else None
-    if cached is not None:
+    if cached is not None and cached.get("ok"):
         return DbOpsResult(**cached)
 
     work_dir.mkdir(parents=True, exist_ok=True)
     empty = work_dir / "empty-cfg"
     cache = _empty_cfg_cache()
     if cache is None:
-        return DbOpsResult(size=n, note="нет пустой конфы")
+        return DbOpsResult(size=n, unmeasured="tool_unavailable", note="нет пустой конфы")
     shutil.copytree(cache, empty, dirs_exist_ok=True)
     synth = _synth_perf_task(task_dir, perf, n, work_dir / "perf-task")
     assemble_run_config(
         synth, candidate_code, entry, empty, work_dir / "run-cfg", result_path="/work/result.txt"
     )
     (work_dir / "logcfg.xml").write_text(LOGCFG, encoding="utf-8")
-    _run_container(work_dir)
-    res = _parse_db_ops(work_dir, n)
-    # Кэшируем всё, что дало ПРОЧИТАННЫЙ техжурнал, включая сорванный замер: если падает
-    # сам код кандидата, это свойство кода и повторяется один в один. Раньше условие было
-    # `res.ok` («в result.txt есть PASSED=»), и 358 записей корпуса поднимали 1С заново при
-    # каждом пересчёте — около часа впустую на прогон.
-    # Не кэшируем только пустой техжурнал: вот это действительно окружение (контейнер не
-    # дожил, права на лог root:640), и закреплять случайный сбой навсегда нельзя.
-    if ckey and res.note != TECHLOG_EMPTY:
+    try:
+        _run_container(work_dir)
+    except subprocess.TimeoutExpired:
+        return DbOpsResult(size=n, unmeasured="timeout", note="истёк лимит времени контейнера")
+    candidate_marker = module_marker(object_document)
+    res = _parse_db_ops(work_dir, n, candidate_marker)
+    # Без завершённого сценария причину сбоя нельзя надёжно установить.
+    # Повторный запуск должен заново получить недостающий замер.
+    if ckey and res.ok:
         measure_cache.put(ckey, res.model_dump())
     return res

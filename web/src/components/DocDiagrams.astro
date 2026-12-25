@@ -1,0 +1,62 @@
+{/* sync-docs сохраняет исходник Mermaid. Загружаем движок на страницах со схемами. */}
+<script>
+  const blocks = document.querySelectorAll('pre.mermaid');
+  if (blocks.length) {
+    const { default: mermaid } = await import('mermaid');
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      htmlLabels: false,
+      themeVariables: {
+        fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
+        fontSize: '15px',
+      },
+      themeCSS: `
+        .node rect {
+          fill: var(--surface-raised);
+          stroke: var(--border-strong);
+          rx: 8px;
+        }
+        .node.command rect {
+          fill: var(--axis-m-soft);
+          stroke: var(--axis-m);
+        }
+        .node.artifact rect {
+          fill: var(--axis-o-soft);
+          stroke: var(--axis-o);
+        }
+        .node .label text { fill: var(--ink-100); }
+        .edgeLabel text { fill: var(--ink-100); }
+        .edgeLabel rect { fill: var(--surface-sunken); opacity: 1; }
+        .flowchart-link { stroke: var(--ink-300); }
+        marker path { fill: var(--ink-300); stroke: var(--ink-300); }
+      `,
+      flowchart: {
+        curve: 'monotoneY',
+        useMaxWidth: true,
+        nodeSpacing: 18,
+        rankSpacing: 25,
+        padding: 10,
+      },
+    });
+    await document.fonts.ready;
+    await mermaid.run({ nodes: blocks });
+  }
+</script>
+
+<style is:global>
+  .prose pre.mermaid {
+    padding: clamp(8px, 2vw, 16px);
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-sunken);
+  }
+
+  .prose pre.mermaid svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+</style>

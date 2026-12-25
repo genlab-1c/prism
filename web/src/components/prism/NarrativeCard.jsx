@@ -3,7 +3,7 @@
    Рядом — ShareBar: ссылка на модель + готовый текст поста. */
 import React from 'react';
 import { Icon } from '../chrome/Chrome.jsx';
-import { Button } from '../core/Button.jsx';
+import { ModelRank } from './ModelLayout.jsx';
 import { VendorLogo } from './VendorLogo.jsx';
 import { buildInsights } from '../../lib/insights.js';
 import { useIsMobile } from '../../lib/useMediaQuery.js';
@@ -11,7 +11,7 @@ import { useIsMobile } from '../../lib/useMediaQuery.js';
 const BASE = import.meta.env.BASE_URL;
 
 // строка-вердикт: ярлык слева, чипы-модели справа
-function VerdictRow({ label, color, names, mHref }) {
+export function VerdictRow({ label, color, names, mHref }) {
   if (!names?.length) return null;
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
@@ -171,12 +171,7 @@ function VGroup({ title, tone, mark, items }) {
 export function NarrativeCard({ model, models = [], tagLabels = {} }) {
   const isMobile = useIsMobile();
   const ins = buildInsights(model, models, tagLabels);
-  // два ранга рядом: по Q (пилюля-акцент) и по решаемости (метрика вкладки «Сводка»). Расходятся,
-  // когда модель дожимает меньше задач, но средний балл SMOP выше — см. insights.js. Каждый со своей
-  // подписью, чтобы не путались и не дублировали друг друга.
-  // единый сквозной рейтинг — по Q (средний балл SMOP); та же метрика сортирует сводку
   const podium = ins.rankOverall <= 3;
-  const rankText = podium ? `ТОП-${ins.rankOverall}` : `#${ins.rankOverall}`;
   const costTier = tier(models, 'genCost', model.econ?.genCost, 'cost');
   const timeTier = tier(models, 'avgTime', model.econ?.avgTime, 'time');
   const tokTier = tier(models, 'tokPerGen', model.econ?.tokPerGen, 'tokens');
@@ -186,10 +181,7 @@ export function NarrativeCard({ model, models = [], tagLabels = {} }) {
   const mHref = (name) => (idByName[name] ? `${BASE}m/${idByName[name]}` : null);
 
   return (
-    <div id="prism-verdict-card" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
-      {/* акцентная полоса призмы сверху */}
-      <div style={{ height: 3, background: 'var(--prism)', opacity: podium ? 1 : 0.4 }} />
-      <div style={{ padding: isMobile ? '16px 14px' : '20px 22px' }}>
+    <NarrativeFrame podium={podium}>
         {/* шапка */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-400)' }}>разбор оценки · L1</span>
@@ -201,10 +193,10 @@ export function NarrativeCard({ model, models = [], tagLabels = {} }) {
           <VendorLogo vendor={model.vendor} name={model.name} size={isMobile ? 44 : 52} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: isMobile ? 18 : 22, fontWeight: 700, color: 'var(--ink-100)', letterSpacing: '-0.01em', lineHeight: 1.15, ...(isMobile ? { whiteSpace: 'normal', wordBreak: 'break-word' } : { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }) }}>{model.name}</div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5, color: 'var(--ink-400)', marginTop: 2 }}>{model.family}</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5, color: 'var(--ink-400)', marginTop: 2 }}>{model.family}{model.reasoning && <span title={model.reasoning.description}> · Уровень рассуждений · {model.reasoning.detail || model.reasoning.label || 'нет данных'}</span>}</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', height: 30, padding: '0 14px', borderRadius: 'var(--radius-pill)', background: podium ? 'var(--prism)' : 'var(--surface-sunken)', border: podium ? 'none' : '1px solid var(--line)', color: podium ? 'var(--brand-ink)' : 'var(--ink-200)', fontFamily: 'var(--font-mono)', fontSize: 14, fontWeight: 700, letterSpacing: '0.02em' }}>{rankText}</span>
+            <ModelRank rank={ins.rankOverall} />
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-400)' }}>из {ins.total} моделей · по Q</span>
           </div>
         </div>
@@ -273,31 +265,19 @@ export function NarrativeCard({ model, models = [], tagLabels = {} }) {
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </NarrativeFrame>
   );
 }
 
-/* Панель действий: ссылка на модель + готовый текст поста (тот формат, что заходит).
-   В пост зашиваем версию бенчмарка и канонический адрес — атрибуция авторства. */
-export function ShareBar({ model }) {
-  const [doneLink, setDoneLink] = React.useState(false);
-  const url = (typeof window !== 'undefined' ? window.location.origin : '') + BASE + 'm/' + model.id;
-
-  const flash = (set) => { set(true); setTimeout(() => set(false), 1400); };
-  const shareLink = async () => {
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      try { await navigator.share({ title: `${model.name} · prism`, url }); return; } catch (e) { /* отменили — копируем */ }
-    }
-    try { await navigator.clipboard.writeText(url); } catch (e) { /* нет буфера */ }
-    flash(setDoneLink);
-  };
-
+export function NarrativeFrame({children, podium}) {
+  const isMobile = useIsMobile();
   return (
-    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-      <Button variant="primary" size="sm" iconLeft={<Icon name={doneLink ? 'check' : 'share'} size={15} />} onClick={shareLink}>
-        {doneLink ? 'ссылка скопирована' : 'Поделиться'}
-      </Button>
+    <div id="prism-verdict-card" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+      {/* акцентная полоса призмы сверху */}
+      <div style={{ height: 3, background: 'var(--prism)', opacity: podium ? 1 : 0.4 }} />
+      <div style={{ padding: isMobile ? '16px 14px' : '20px 22px' }}>
+        {children}
+      </div>
     </div>
   );
 }

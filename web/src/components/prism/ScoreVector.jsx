@@ -11,7 +11,7 @@ const AXIS_COLOR = { S: 'var(--axis-s)', M: 'var(--axis-m)', O: 'var(--axis-o)',
  *  - layout="compact" → inline mini meters + mono values (leaderboard rows)
  * `scores` is { S, M, O, P } (a null/undefined axis renders as «—», "не измерено").
  */
-export function ScoreVector({ scores = {}, layout = 'compact', axes = AXES, style = {}, ...rest }) {
+export function ScoreVector({ scores = {}, layout = 'compact', axes = AXES, precision = 1, style = {}, ...rest }) {
   if (layout === 'bars') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, ...style }} {...rest}>
@@ -37,7 +37,7 @@ export function ScoreVector({ scores = {}, layout = 'compact', axes = AXES, styl
             <span title={has ? undefined : 'ось не измерена: проверка не состоялась'} style={{
               fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums',
               fontSize: 13, fontWeight: 600, color: has ? 'var(--ink-100)' : 'var(--ink-400)',
-            }}>{has ? v.toFixed(1) : '—'}</span>
+            }}>{has ? v.toFixed(precision) : '—'}</span>
             <div style={{ width: 30, height: 4, borderRadius: 'var(--radius-pill)', background: 'var(--track-bg)', overflow: 'hidden' }}>
               <div style={{
                 width: has ? `${Math.max(0, Math.min(1, v / 10)) * 100}%` : 0,

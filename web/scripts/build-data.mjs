@@ -1,8 +1,8 @@
 /* ============================================================
    PRISM web — сборка данных лидерборда + генераций.
    Источник правды — results/ бенчмарка. Здесь только проекция:
-     · results/auto/*_auto_l1.json    → оценки S/M/O/P/Q
-     · results/experiment_*.json      → код, который писали модели
+     · results/auto/<release>/*_auto_l1.json    → оценки S/M/O/P/Q
+     · results/archive/<release>/experiment_*.json      → код, который писали модели
      · generation/{models,pricing}.yaml → имя, вендор, цена
    На выходе (всё статическое, бэкенда нет):
      · src/data/leaderboard.json          — таблица (грузится сразу)
@@ -11,11 +11,14 @@
    ============================================================ */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFile, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { createHighlighter } from 'shiki';
+import { highlightAs } from './highlight.mjs';
+import { reasoningSummary } from './reasoning.mjs';
 
+import { countBslTests } from './test-count.mjs';
+import { vendorName } from './official.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)); // web/scripts
 const REPO = path.resolve(HERE, '..', '..'); // корень prism/
 const AUTO = path.join(REPO, 'results', 'auto');
@@ -26,25 +29,14 @@ const readJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const readYAML = (p) => yaml.load(fs.readFileSync(p, 'utf8'));
 
 // --- каталог моделей (имя → id, вендор) и цены (id → тариф)
-const catalog = readYAML(path.join(REPO, 'generation', 'models.yaml')).models;
-const byName = {};
-for (const m of Object.values(catalog)) byName[m.name] = { id: m.id, vendor: m.vendor, released: m.released || '', weights: m.weights || '' };
-const pricing = readYAML(path.join(REPO, 'generation', 'pricing.yaml')).prices || {};
+const registries = Object.fromEntries(['models', 'providers', 'routes'].map(key =>
+  [key, readYAML(path.join(REPO, 'generation', key + '.yaml'))[key]]));
+const tariffs = readYAML(path.join(REPO, 'generation', 'pricing.yaml')).prices;
 
-const VENDOR = {
-  anthropic: 'Anthropic', openai: 'OpenAI', google: 'Google', deepseek: 'DeepSeek',
-  alibaba: 'Alibaba', zhipu: 'Zhipu', yandex: 'Yandex', sber: 'Sber',
-  xai: 'xAI', xiaomi: 'Xiaomi', minimax: 'MiniMax', moonshot: 'Moonshot', meta: 'Meta', mistral: 'Mistral',
-};
-// незнакомый вендор — хотя бы с заглавной, а не сырой id вроде «xai»
-const vendorName = (v) => VENDOR[v] || (v ? v[0].toUpperCase() + v.slice(1) : '');
-
-const findFile = (dir, prefix, suffix) =>
-  fs.readdirSync(dir).find((f) => f.startsWith(prefix) && f.endsWith(suffix));
-const autoFile = (cat) => findFile(AUTO, `experiment_${cat}_`, '_auto_l1.json');
-const expFile = (cat) => findFile(RESULTS, `experiment_${cat}_`, '.json');
-
-const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+// Те же результаты и те же правила агрегации, что у prism leaderboard.
+const defaults = readYAML(path.join(REPO, 'releases/config/defaults.yaml'));
+const legacy = defaults.legacy_release;
+const expFile = cat => tables[cat].generation;
 const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
 const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
 // класс роста как настоящая формула: N в степени p, надстрочными знаками (юникод —
@@ -60,8 +52,8 @@ const taskNum = (id) => parseInt(String(id).replace(/\D/g, ''), 10) || 0;
 // B-задачи с нагрузочным замером O (есть perf.yaml) — у них O мерится ИСПОЛНЕНИЕМ,
 // а не статикой; вердикт по O формулируется иначе.
 const PERF_B = new Set(
-  fs.readdirSync(path.join(REPO, 'tasks', 'category_b'))
-    .filter((d) => fs.existsSync(path.join(REPO, 'tasks', 'category_b', d, 'perf.yaml')))
+  fs.readdirSync(path.join(REPO, 'tasks', 'prism-1', '1.0', 'category_b'))
+    .filter((d) => fs.existsSync(path.join(REPO, 'tasks', 'prism-1', '1.0', 'category_b', d, 'perf.yaml')))
     .map((d) => d.split('_')[0]),
 );
 // коды perf/арх-антипаттернов BSL LS → человеческое имя (для оси O статикой)
@@ -81,33 +73,44 @@ const plural = (n, a, b, c) => {
 };
 
 /* ---- 1. Оценки: агрегат по модели + срез по (модель, задача) ----
-   Средние по задачам = те же числа, что `prism leaderboard`. */
+   Агрегация попыток выполняется в том же модуле, что и `prism leaderboard`. */
+const manifest = readYAML(path.join(REPO, 'releases/prism-1.1-1226.yaml'));
+const openSpecs = manifest.tasks.map(dir => {
+  const base = path.join(REPO, dir);
+  const file = path.join(base, 'task.yaml');
+  if (path.dirname(base) !== path.join(REPO, 'tasks', manifest.family, manifest.version) || fs.realpathSync(file) !== file)
+    throw Error('Недопустимый путь открытой задачи');
+  return readYAML(file);
+});
+const openIds = new Set(openSpecs.map(task => task.id));
+if (openIds.size !== openSpecs.length) throw Error('Повтор идентификатора открытой задачи');
+// Явно закрываем stdin после отправки каталога — Python читает JSON до EOF.
+const tables = JSON.parse(await new Promise((resolve, reject) => {
+  const child = execFile(process.env.PYTHON || 'python3', ['-m', 'harness.report.web'],
+    { cwd: REPO, encoding: 'utf8' }, (error, stdout) => error ? reject(error) : resolve(stdout));
+  child.stdin.on('error', reject);
+  child.stdin.end(JSON.stringify({ legacy, catalog: registries }));
+}));
+const catalog = tables.entries;
+const byName = {};
+const pricing = {};
+for (const m of Object.values(catalog)) {
+  byName[m.name] = m;
+  pricing[m.id] = tariffs[m.model_key + '@' + m.provider];
+}
+const channels = new Map();
 function loadAuto(cat) {
-  const auto = readJSON(path.join(AUTO, autoFile(cat)));
-  const agg = {};
-  const perTask = {}; // name → taskId → {scores, detail}
-  for (const t of auto.tasks) {
-    const a = (agg[t.model_name] ||= { id: t.model_id, S: [], M: [], O: [], P: [], Q: [], tasks: new Set() });
-    a.tasks.add(t.task_id);
-    const run = t.runs[0] || {};
-    const scores = run.scores || {};
-    (perTask[t.model_name] ||= {})[t.task_id] = { scores, detail: run.detail || {} };
-    for (const ax of ['S', 'M', 'O', 'P', 'Q']) if (scores[ax] != null) a[ax].push(scores[ax]);
+  const {exp,auto,summary} = tables[cat];
+  const perTask = {};
+  for (const t of readJSON(path.join(AUTO,auto)).tasks) {
+    const channel = t.route?.provider;
+    const sources = channels.get(t.model_name) || new Set();
+    sources.add(channel ? registries.providers[channel]?.name || channel : null);
+    channels.set(t.model_name, sources);
+    const byId = perTask[t.model_name] ||= {};
+    byId[t.task_id] = Object.fromEntries(t.runs.map((r,i) => [r.run_index ?? i, r]));
   }
-  // Ось O имеет смысл, только если измерена на ДОСТАТОЧНОМ числе задач. Слабая модель может решить
-  // 2 тривиальные задачи оптимально → её «O=10» стоит на 2 ячейках и вводит в заблуждение. Требуем
-  // минимум задач с измеренным O, иначе агрегат O = N/A (оптимальность не оцениваем — мало решённого).
-  const MIN_O_TASKS = 3;
-  const summary = {};
-  for (const [name, a] of Object.entries(agg)) {
-    summary[name] = {
-      id: a.id, taskCount: a.tasks.size,
-      S: mean(a.S), M: mean(a.M),
-      O: a.O.length >= MIN_O_TASKS ? mean(a.O) : null,
-      P: mean(a.P), Q: mean(a.Q),
-    };
-  }
-  return { exp: auto.experiment_id, summary, perTask };
+  return {exp,summary,perTask};
 }
 
 const A = loadAuto('A');
@@ -124,38 +127,39 @@ function loadExperiment(cat) {
   const d = readJSON(path.join(RESULTS, expFile(cat)));
   const byModel = {}; // name → [{taskId, taskName, code}]
   for (const t of d.task_results) {
-    const code = extractCode(t.runs[0]?.response);
-    (byModel[t.model_name] ||= []).push({
-      taskId: t.task_id,
-      taskName: t.task_name,
-      code,
-      meta: (() => {
-        // Условия генерации хранятся в самой записи прогона (провенанс, добавленный в
-        // волне 0 аудита). Без них по числам нельзя судить: ответ под потолком 4096 и ответ
-        // под 65536 получены в разных условиях, а кэш и рассуждение объясняют цену и время.
-        const r = t.runs?.[0] || {};
-        return {
-          tokens: t.total_tokens || 0,
-          tokensOut: r.tokens_output || 0, // нужно для честной (по выходу) стоимости прогона
-          tokensIn: r.tokens_input || 0,
-          tokensCached: r.tokens_cached || 0,
-          tokensCacheWrite: r.tokens_cache_write || 0,
-          tokensReasoning: r.tokens_reasoning || 0,
-          reasoningEffort: r.reasoning_effort || '',
-          maxTokens: r.max_tokens ?? null,
-          temperature: r.temperature ?? null,
-          seed: r.seed ?? null,
-          finishReason: r.finish_reason || '',
-          generatedAt: r.generated_at || '',
-          provenance: r.provenance || '',
-          responseHash: (r.response_hash || '').slice(0, 12),
-          cost: t.total_cost || 0,
-          time: t.avg_time || 0,
-          contextLoaded: !!t.context_loaded,
-          contextObjects: (t.context_objects || []).map(String),
-        };
-      })(),
-    });
+    for (const [i,r] of t.runs.entries()) {
+      const code = extractCode(r.response);
+      (byModel[t.model_name] ||= []).push({
+        taskId: t.task_id, runIndex: r.run_index ?? i,
+        taskName: t.task_name,
+        code,
+        meta: (() => {
+          // Условия генерации хранятся в самой записи прогона (провенанс, добавленный в
+          // волне 0 аудита). Без них по числам нельзя судить: ответ под потолком 4096 и ответ
+          // под 65536 получены в разных условиях, а кэш и рассуждение объясняют цену и время.
+          return {
+            tokens: t.runs.length === 1 ? t.total_tokens || 0 : (r.tokens_input||0)+(r.tokens_output||0)+(r.context_tokens_input||0)+(r.context_tokens_output||0),
+            tokensOut: r.tokens_output || 0, // нужно для честной (по выходу) стоимости прогона
+            tokensIn: r.tokens_input || 0,
+            tokensCached: r.tokens_cached || 0,
+            tokensCacheWrite: r.tokens_cache_write || 0,
+            tokensReasoning: r.tokens_reasoning || 0,
+            reasoningEffort: r.reasoning_effort || '',
+            maxTokens: r.max_tokens ?? null,
+            temperature: r.temperature ?? null,
+            seed: r.seed ?? null,
+            finishReason: r.finish_reason || '',
+            generatedAt: r.generated_at || '',
+            provenance: r.provenance || '',
+            responseHash: (r.response_hash || '').slice(0, 12),
+            cost: t.runs.length === 1 ? t.total_cost || 0 : (r.cost_total||0)+(r.context_cost||0),
+            time: r.elapsed_time ?? t.avg_time ?? 0,
+            contextLoaded: !!t.context_loaded,
+            contextObjects: (t.context_objects || []).map(String),
+          };
+        })(),
+      });
+    }
   }
   return byModel;
 }
@@ -163,28 +167,10 @@ const expA = loadExperiment('A');
 const expB = loadExperiment('B');
 
 /* ---- 3. Подсветка BSL (Shiki, на билде). Компактная грамматика: ---- */
-const BSL_GRAMMAR = {
-  name: 'bsl',
-  scopeName: 'source.bsl',
-  patterns: [
-    { name: 'comment.line.double-slash.bsl', match: '//.*$' },
-    { name: 'string.quoted.double.bsl', begin: '"', end: '"', patterns: [{ match: '""' }] },
-    { name: 'constant.other.date.bsl', match: "'[^']*'" },
-    { name: 'keyword.preprocessor.bsl', match: '(?i)(^\\s*#\\s*\\S+|&[A-Za-zА-Яа-яЁё]+)' },
-    { name: 'constant.language.bsl', match: '(?i)(?<![\\p{L}\\d_])(Истина|Ложь|Неопределено|True|False|Undefined|NULL)(?![\\p{L}\\d_])' },
-    { name: 'keyword.control.bsl', match: '(?i)(?<![\\p{L}\\d_])(Если|Тогда|ИначеЕсли|Иначе|КонецЕсли|Для|Каждого|Из|По|Цикл|КонецЦикла|Пока|Функция|КонецФункции|Процедура|КонецПроцедуры|Возврат|Перем|Новый|Прервать|Продолжить|Попытка|Исключение|КонецПопытки|ВызватьИсключение|Экспорт|Знач|If|Then|ElsIf|Else|EndIf|For|Each|In|To|Do|EndDo|While|Function|EndFunction|Procedure|EndProcedure|Return|Var|New|Break|Continue|Try|Except|EndTry|Raise|Export|Val)(?![\\p{L}\\d_])' },
-    { name: 'keyword.operator.word.bsl', match: '(?i)(?<![\\p{L}\\d_])(И|Или|Не|And|Or|Not)(?![\\p{L}\\d_])' },
-    { name: 'constant.numeric.bsl', match: '(?<![\\p{L}_])\\d+(?:\\.\\d+)?' },
-  ],
-};
-
-const hl = await createHighlighter({ themes: ['github-dark', 'github-light'], langs: [BSL_GRAMMAR, 'yaml'] });
-const highlightAs = (code, lang) =>
-  code ? hl.codeToHtml(code, { lang, themes: { dark: 'github-dark', light: 'github-light' }, defaultColor: false }) : '';
 const highlight = (code) => highlightAs(code, 'bsl');
 
 /* ---- 4. Сборка моделей для таблицы ---- */
-const RUB = 85; // курс для отображения (как в pricing.yaml)
+const RUB = readJSON(path.join(REPO, 'generation', 'currency.json')).rub_per_usd;
 const costOf = (id) => {
   const p = pricing[id];
   if (!p) return '—';
@@ -229,17 +215,22 @@ function econOf(name, id) {
   };
 }
 
+function categoryView(summary) {
+  if (!summary) return null;
+  const {Q,taskCount,...view} = summary;
+  return view;
+}
 const names = new Set([...Object.keys(A.summary), ...Object.keys(B.summary)]);
 const models = [...names].map((name) => {
   const a = A.summary[name];
   const b = B.summary[name];
   const meta = byName[name] || {};
-  // общий Q — среднее по A и B со взвешиванием на число задач (как в сводном зачёте)
-  const wA = a ? a.taskCount : 0, wB = b ? b.taskCount : 0;
-  const qOverall = (wA + wB) ? r2(((a?.Q || 0) * wA + (b?.Q || 0) * wB) / (wA + wB)) : null;
+  const qOverall = tables.overall[name];
   return {
     id: slug(name),
     name,
+    reasoning: reasoningSummary([...(expA[name] || []), ...(expB[name] || [])].map(r => r.meta.reasoningEffort)),
+    provider: channels.get(name)?.has(null) ? null : [...(channels.get(name) || [])].join(' · '),
     vendor: meta.vendor || '',
     family: vendorName(meta.vendor),
     released: meta.released || '',
@@ -248,11 +239,14 @@ const models = [...names].map((name) => {
     cost: costOf(meta.id),
     costRub: costNum(meta.id),
     econ: econOf(name, meta.id),
-    A: a ? { S: r1(a.S), M: r1(a.M), O: r1(a.O) } : null,
-    B: b ? { S: r1(b.S), M: r1(b.M), O: r1(b.O), P: r1(b.P) } : null,
-    qA: a ? r2(a.Q) : null,
-    qB: b ? r2(b.Q) : null,
+    A: categoryView(a),
+    B: categoryView(b),
+    axesDone: (a?.axesDone || 0) + (b?.axesDone || 0),
+    axesTotal: (a?.axesTotal || 0) + (b?.axesTotal || 0),
+    qA: a?.Q ?? null,
+    qB: b?.Q ?? null,
     qOverall,
+    rank: tables.ranks[name] ?? null,
     verified: false,
   };
 });
@@ -262,7 +256,11 @@ const models = [...names].map((name) => {
    срез по навыкам (M) / платформе (P). Нет файла → только overall (выше). */
 let profileCols = { A: [], B: [] };
 let tagLabels = {};
-const sdPath = path.join(AUTO, 'site_data.json');
+function autoFile(release, name) {
+  const file = path.join(AUTO, release, name);
+  return fs.existsSync(file) ? file : path.join(AUTO, name);
+}
+const sdPath = autoFile(legacy, 'site_data.json');
 if (fs.existsSync(sdPath)) {
   const sd = readJSON(sdPath);
   profileCols = sd.profileCols || profileCols;
@@ -273,36 +271,17 @@ if (fs.existsSync(sdPath)) {
     if (!s) continue;
     for (const cat of ['A', 'B']) {
       if (m[cat] && s[cat]) {
+        const current = tables[cat].summary[m.name];
+        // Не приклеивать к выбранной оценке воронку от другого эксперимента.
+        if (s[cat].funnel?.n !== current.attempts || Math.abs(s[cat].Q - current.Q) > 0.005001) continue;
         m[cat].margin = s[cat].margin == null ? null : r1(s[cat].margin);
-        m[cat].solved = s[cat].solved;
-        m[cat].oN = s[cat].oN ?? null; // на скольких задачах измерена ось O (покрытие)
-        // Полнота: доля измеренных осей из применимых. Q усредняет только измеренное,
-        // поэтому одинаковый балл при 100% и при 50% — разные утверждения (конституция,
-        // quality_score.coverage_required).
-        m[cat].coverage = s[cat].coverage ?? null;
         m[cat].funnel = s[cat].funnel;
         m[cat].profile = s[cat].profile;
-      }
-      // Охват в штуках, а не в процентах. Доля читается плохо: 99% и 97% на глаз одинаковы,
-      // а разница между «почти всё измерено» и «половины нет» как раз и есть смысл величины.
-      // Применимых осей на запись: в категории A три (S, M, O), в B четыре (плюс P).
-      {
-        const parts = ['A', 'B']
-          .map((c) => ({ cov: m[c]?.coverage, n: m[c]?.funnel?.n, ax: c === 'A' ? 3 : 4 }))
-          .filter((x) => x.cov != null && x.n);
-        for (const x of parts) {
-          m[x.ax === 3 ? 'A' : 'B'].axesTotal = x.n * x.ax;
-          m[x.ax === 3 ? 'A' : 'B'].axesDone = Math.round(x.cov * x.n * x.ax);
-        }
-        const total = parts.reduce((s2, x) => s2 + x.n * x.ax, 0);
-        const done = parts.reduce((s2, x) => s2 + Math.round(x.cov * x.n * x.ax), 0);
-        m.axesTotal = total || null;
-        m.axesDone = total ? done : null;
       }
     }
   }
 } else {
-  console.warn('  ! results/auto/site_data.json не найден — запусти `prism docs` для funnel/profile');
+  console.warn('  ! results/auto/<release>/site_data.json не найден — запусти `prism docs` для funnel/profile');
 }
 
 /* ---- 5. Per-model файлы генераций (ленивая подгрузка по клику) ---- */
@@ -373,7 +352,7 @@ const VT_RESOURCE_SUFFIX = {
 const QUERY_KEYWORD_FIX = { УБЫВАНИЕ: 'УБЫВ', ВОЗРАСТАНИЕ: 'ВОЗР', ГРУППИРОВАТЬ: 'СГРУППИРОВАТЬ' };
 const lowerFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
-// Регистры накопления задачи и их ресурсы — из tasks/category_b/<id>_*/config_spec.yaml.
+// Регистры накопления задачи и их ресурсы — из tasks/prism-1/1.0/category_b/<id>_*/config_spec.yaml.
 // Подсказка про суффикс даётся только если поле и правда ресурс: иначе модель выдумала поле,
 // и совет «допиши Остаток» был бы враньём. У бухгалтерских регистров ресурсы в схеме не
 // перечислены — для них подсказки нет.
@@ -382,7 +361,7 @@ function registerResources(taskId) {
   if (!taskId) return new Map();
   if (schemaCache.has(taskId)) return schemaCache.get(taskId);
   const regs = new Map();
-  const base = path.join(REPO, 'tasks', 'category_b');
+  const base = path.join(REPO, 'tasks', 'prism-1', '1.0', 'category_b');
   const dir = fs.existsSync(base) && fs.readdirSync(base).find((d) => d.startsWith(`${taskId}_`));
   const cfg = dir && path.join(base, dir, 'config_spec.yaml');
   if (cfg && fs.existsSync(cfg)) {
@@ -678,7 +657,7 @@ function breakdown(cat, taskId, scores, detail) {
   if (cat === 'B') {
     // Сначала «не измерено»: у такой записи балла нет вовсе, и ярлык потери («−10») ей не
     // положен — терять нечего там, где проверки не было. Причину берём из detail.P.unmeasured,
-    // её ставит скорер (metrics/smop_l1_auto.yaml, P.pre_check и P.signal.db_access).
+    // её ставит скорер (metrics/smop/atomic/l1/1.4.0.yaml, P.pre_check и P.signal.db_access).
     if (scores.P == null) {
       const why = {
         candidate_error: 'код не запустился — проверять нечего',
@@ -729,10 +708,10 @@ function genTasks(name) {
     const list = exp[name] || [];
     const scores = (cat === 'A' ? A : B).perTask[name] || {};
     for (const t of list) {
-      const s = scores[t.taskId] || {};
+      const s = scores[t.taskId]?.[t.runIndex] || {};
       const sc = s.scores || {};
       out.push({
-        taskId: t.taskId,
+        taskId: t.taskId, runIndex: t.runIndex,
         taskName: t.taskName,
         category: cat,
         scores: { S: pick(sc.S), M: pick(sc.M), O: pick(sc.O), P: pick(sc.P), Q: r2(sc.Q) },
@@ -781,7 +760,7 @@ function loadTaskInfo() {
   const info = {};
   let cases = 0;
   for (const cat of ['a', 'b']) {
-    const base = path.join(REPO, 'tasks', `category_${cat}`);
+    const base = path.join(REPO, 'tasks', 'prism-1', '1.0', `category_${cat}`);
     if (!fs.existsSync(base)) continue;
     for (const dir of fs.readdirSync(base)) {
       const tp = path.join(base, dir, 'task.yaml');
@@ -795,15 +774,23 @@ function loadTaskInfo() {
       const yml = path.join(base, dir, 'tests.yaml');
       let testsHtml = '';
       let tests = null;
+      let testsCount = null;
       if (fs.existsSync(bsl)) {
         const txt = fs.readFileSync(bsl, 'utf8');
         testsHtml = highlightAs(txt, 'bsl');
-        cases += (txt.match(/^\s*(?:Процедура|Функция)\b/gim) || []).length;
+        testsCount = countBslTests(txt);
+        cases += testsCount;
       } else if (fs.existsSync(yml)) {
         tests = readYAML(yml).tests || [];
-        cases += tests.length;
+        testsCount = tests.length;
+        cases += testsCount;
       }
       info[t.id] = {
+        // У исходных 35 пакетов PRISM-1.0 автор указан по истории добавления в Git.
+        authors: (t.authors ?? [{name:'Данила Андреев',github:'https://github.com/4dand'}])
+          .map(({name,github})=>({name,github})),
+        source: path.relative(REPO,path.dirname(tp)).split(path.sep).join('/'),
+        testsCount,
         name: t.name || t.id,
         category: cat.toUpperCase(),
         prompt: (t.prompt || '').trim(),
@@ -823,15 +810,19 @@ const taskInfo = loadTaskInfo();
 fs.writeFileSync(path.join(WEB, 'public', 'data', 'tasks.json'), JSON.stringify(taskInfo.info));
 
 /* ---- 5c. Мета страницы задач: параметры генерации + системные промпты ---- */
-const params = readYAML(path.join(REPO, 'generation', 'params.yaml')) || {};
-const promptsCfg = readYAML(path.join(REPO, 'generation', 'prompts.yaml')) || {};
-const mp = params.defaults?.model_params || params.model_params || {};
+const execution = readYAML(path.join(REPO, 'config', 'execution.yaml'));
+const conditions = JSON.parse(await new Promise((resolve,reject)=>execFile(process.env.PYTHON || 'python3',
+  ['-m','web.scripts.generation_info',legacy,manifest.id],{cwd:REPO,encoding:'utf8'},
+  (err,stdout)=>err ? reject(err) : resolve(stdout))));
+const {params:generationParams,code:promptsCfg} = conditions[legacy];
+const mp = [generationParams, ...Object.values(generationParams.overrides || {})];
 const temps = [...new Set(Object.values(mp).map((m) => m.temperature).filter((v) => v != null))];
 const runsSet = [...new Set(Object.values(mp).map((m) => m.runs).filter((v) => v != null))];
 const tasksMeta = {
+  conditions,
   params: {
-    max_tokens: params.defaults?.max_tokens ?? null,
-    concurrency: params.defaults?.concurrency ?? null,
+    max_tokens: generationParams.max_tokens ?? null,
+    concurrency: execution.concurrency.generation,
     temperature: temps.length === 1 ? temps[0] : temps,        // у всех 0.1 → одно число
     runs: runsSet.length === 1 ? runsSet[0] : runsSet,
   },
@@ -845,7 +836,7 @@ fs.writeFileSync(path.join(WEB, 'public', 'data', 'tasks_meta.json'), JSON.strin
 /* ---- 5d. Карта банка задач: агрегаты по задаче + матрица «задача × модель» ----
    Строки — задачи, столбцы — модели В ПОРЯДКЕ РАНГА (сильнейшая слева): так на карте
    видна «лестница». Клетки — те же генерации, что в gen/<model>.json, только повёрнутые. */
-const ranked = [...models].sort((a, b) => (b.qOverall ?? -1) - (a.qOverall ?? -1));
+const ranked = [...models].sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
 const matrix = {
   tagLabels, // человеческие подписи тегов задач (те же, что в лидерборде)
   models: ranked.map((m) => ({ id: m.id, name: m.name, family: m.family, vendor: m.vendor, q: m.qOverall, qA: m.qA, qB: m.qB })),
@@ -893,7 +884,7 @@ const gens = badgeNum(/badge\/генераций[^-]*-(\d+)/) ?? nodeGens;
 const cases = badgeNum(/badge\/тест--кейсов-(\d+)/) ?? taskInfo.cases;
 
 /* ---- 5d. Журнал изменений витрины (курируемый, человеческий) ----
-   Единственный источник — docs/changelog.md. Питает и ленту «что нового» на лидерборде
+   Единственный источник — docs/archive/changelog.md. Питает и ленту «что нового» на лидерборде
    (верхняя запись), и страницу /changelog. Формат записи:
      ## ГГГГ-ММ-ДД · заголовок          (можно «## ГГГГ-ММ-ДД · v1.10.0 · заголовок»)
      <необязательное пояснение в пару строк>
@@ -912,7 +903,7 @@ const ruDate = (iso) => {
   return { short: `${d} ${mon}`, full: `${d} ${mon} ${m[1]}` };
 };
 function loadChangelog() {
-  const p = path.join(REPO, 'docs', 'changelog.md');
+  const p = path.join(REPO, 'docs', 'archive', 'changelog.md');
   if (!fs.existsSync(p)) return [];
   const lines = fs.readFileSync(p, 'utf8').split('\n');
   const entries = [];
@@ -1023,7 +1014,7 @@ async function loadReleases() {
 const releases = await loadReleases();
 
 /* ---- 5f. RSS-лента журнала (public/feed.xml) ----
-   Те же два потока, что в модалке журнала: записи docs/changelog.md и релизы. У записей
+   Те же два потока, что в модалке журнала: записи docs/archive/changelog.md и релизы. У записей
    журнала нет своей страницы на сайте — ссылка ведёт на лидерборд, где изменение видно;
    guid делаем по дате, он стабилен между сборками. Релиз ведёт на свою страницу GitHub.
    SITE обязан совпадать с `site` в astro.config.mjs. */
@@ -1105,21 +1096,67 @@ const lastRun = /^\d{4}-\d{2}-\d{2}/.test(lastRunIso) ? lastRunIso.slice(0, 10) 
 const tasksA = Math.max(0, ...Object.values(A.summary).map((m) => m.taskCount));
 const tasksB = Math.max(0, ...Object.values(B.summary).map((m) => m.taskCount));
 
-/* ---- 6b. Репозиторий и звёзды (для ссылки/бейджа в шапке) ----
-   Звёзды тянем с GitHub API на билде; офлайн/недоступно → null (бейдж без числа). */
-let repoStars = null;
+/* ---- 6b. Сохраняем последнее подтверждённое число звёзд для офлайн-сборок. */
+const starsPath = path.join(WEB, 'src', 'data', 'github.json');
+const cachedRepo = readJSON(starsPath);
+let repoStars = cachedRepo.repo === GH_REPO ? cachedRepo.stars : null;
 try {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 4000); // не вешать сборку, если сети нет
-  const r = await fetch(`https://api.github.com/repos/${GH_REPO}`, { headers: { 'User-Agent': 'prism-web' }, signal: ctrl.signal });
-  clearTimeout(t);
-  if (r.ok) repoStars = (await r.json()).stargazers_count ?? null;
-} catch { /* офлайн или лимит API — бейдж покажем без числа */ }
+  const r = await fetch(`https://api.github.com/repos/${GH_REPO}`, {
+    headers: { 'User-Agent': 'prism-web' }, signal: AbortSignal.timeout(4000),
+  });
+  const count = r.ok ? (await r.json()).stargazers_count : null;
+  if (Number.isSafeInteger(count) && count >= 0 && count !== repoStars) {
+    repoStars = count;
+    fs.writeFileSync(starsPath, JSON.stringify({ repo: GH_REPO, stars: count }, null, 2) + '\n');
+  }
+} catch { /* Сеть недоступна — оставляем сохранённое значение. */ }
 
+const bankReleases = [readYAML(path.join(REPO, 'releases', legacy + '.yaml')), manifest]
+  .map(({ id, version, month, status, tasks, holdout, open_target }) => ({
+    id, version: String(version), month, status, open: tasks.length, closed: holdout?.count ?? 0,
+    openTarget: open_target ?? tasks.length, closedTarget: holdout?.target ?? 0, current: defaults.default_release === id,
+  }));
+
+/* ---- 6c. Банк задач PRISM-1.1: все условия из манифеста выпуска.
+   Результаты добавляются только для задач, которые действительно оценены. */
+const tasks11 = {};
+for (const dir of manifest.tasks) {
+  const base = path.join(REPO, dir);
+  const t = readYAML(path.join(base, 'task.yaml'));
+  const cfg = path.join(base, 'config_spec.yaml');
+  const tests = path.join(base, 'tests.bsl');
+  const testsYaml = path.join(base, 'tests.yaml');
+  const testCount = fs.existsSync(tests)
+    ? countBslTests(fs.readFileSync(tests, 'utf8'))
+    : readYAML(testsYaml).tests.length;
+  tasks11[t.id] = {
+    source: dir,
+    authors: (t.authors || []).map(({ name, github }) => ({ name, github })),
+    name: t.name || t.id, category: t.category || 'B', prompt: (t.prompt || '').trim(),
+    signature: t.signature || '', difficulty: t.difficulty || '', tags: t.tags || {},
+    config: fs.existsSync(cfg) ? readYAML(cfg) : null, testsCount: testCount,
+  };
+}
+// Для публичной сборки достаточно сводного числа из манифеста.
+let closedCases = manifest.holdout.test_cases;
+if (process.env.PRISM_HOLDOUT_ROOT) {
+  const root = process.env.PRISM_HOLDOUT_ROOT;
+  const closed = readYAML(path.join(root, 'releases', manifest.id + '.yaml'));
+  if (closed.id !== manifest.id || closed.tasks.length !== manifest.holdout.count)
+    throw Error('Закрытая часть не соответствует выпуску');
+  closedCases = closed.tasks.reduce((n, dir) =>
+    n + countBslTests(fs.readFileSync(path.join(root, dir, 'tests.bsl'), 'utf8')), 0);
+  if (closedCases !== manifest.holdout.test_cases)
+    console.warn(`Обновите holdout.test_cases в манифесте выпуска до ${closedCases}`);
+}
+if (!Number.isInteger(closedCases) || closedCases < 0)
+  throw Error('Для подсчёта тест-кейсов укажите holdout.test_cases в паспорте выпуска');
+const cases11 = Object.values(tasks11).reduce((n, task) => n + task.testsCount, closedCases);
+fs.writeFileSync(path.join(WEB, 'public', 'data', 'tasks_11.json'), JSON.stringify(tasks11));
 const OUT = path.join(WEB, 'src', 'data', 'leaderboard.json');
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify({
-  meta: { version, models: models.length, tasksA, tasksB, gens, cases, lastRun, profileCols, tagLabels, changelog, releases, repo: { url: `https://github.com/${GH_REPO}`, stars: repoStars } },
+  meta: { usage: tables.usage, bankReleases, version, models: models.length, tasksA, tasksB, gens, cases, cases11, lastRun, profileCols, tagLabels, changelog, releases, repo: { url: `https://github.com/${GH_REPO}`, stars: repoStars } },
   models,
 }, null, 2) + '\n');
 

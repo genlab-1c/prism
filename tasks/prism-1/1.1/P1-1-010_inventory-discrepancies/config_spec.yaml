@@ -1,0 +1,41 @@
+catalogs:
+  Склады: { hierarchical: false }
+  Номенклатура: { hierarchical: false }
+  ЗоныСклада: { hierarchical: false }
+  Контрагенты: { hierarchical: false }
+documents:
+  Инвентаризация:
+    attributes:
+      Склад: { type: СправочникСсылка.Склады }
+    tabular_sections:
+      Товары:
+        attributes:
+          Номенклатура: { type: СправочникСсылка.Номенклатура }
+          Количество: { type: Число, length: 15, precision: 3 }
+  ВводОстатков:
+    registers: [ТоварыНаСкладах]
+  ПересчетЯчеек:
+    attributes:
+      Склад: { type: СправочникСсылка.Склады }
+    tabular_sections:
+      Товары:
+        attributes:
+          Номенклатура: { type: СправочникСсылка.Номенклатура }
+          Количество: { type: Число, length: 15, precision: 3 }
+  Резервирование:
+    registers: [РезервыТоваров]
+accumulation_registers:
+  ТоварыНаСкладах:
+    register_type: Balance
+    dimensions:
+      Склад: { type: СправочникСсылка.Склады }
+      Номенклатура: { type: СправочникСсылка.Номенклатура }
+    resources:
+      Количество: { type: Число, length: 15, precision: 3 }
+  РезервыТоваров:
+    register_type: Balance
+    dimensions:
+      Склад: { type: СправочникСсылка.Склады }
+      Номенклатура: { type: СправочникСсылка.Номенклатура }
+    resources:
+      Количество: { type: Число, length: 15, precision: 3 }

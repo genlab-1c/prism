@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prism-bench"
-version = "1.10.0"                      # минор: гигиена корпуса — протокол L1 1.4.0 («не измерено» вместо ноля, охват осей, потолок S) плюс правки стенда пяти задач B
+version = "2.0.0"
 description = "PRISM — исполняемый бенчмарк кодогенерации 1С (методика SMOP: Syntax · Meaning · Optimization · Platform)"
 readme = "README.md"
 license = { text = "MIT" }
@@ -20,15 +20,14 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Software Development :: Quality Assurance",
     "Topic :: Software Development :: Testing",
 ]
-requires-python = ">=3.10"             # код идёт на 3.10 (future-annotations); хост сейчас 3.10.x. Соседние подпроекты целятся в 3.11 — выровнять при слиянии в core
+requires-python = ">=3.12"
 
 # Харнесс по факту импортов: стдлиб + PyYAML/pydantic + requests (боевой HTTP-транспорт
 # слоя адаптеров генерации; в тестах транспорт инъектируется, requests не нужен).
@@ -83,7 +82,7 @@ markers = [
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py312"
 
 [tool.ruff.format]
 # ruff format заменяет black: единый стиль кода, гоняется в make lint / pre-commit / CI.
@@ -102,11 +101,11 @@ ignore = ["E501"]
 # Тесты: assert — их рабочий инструмент; ET.fromstring парсит СВОЙ сгенерированный XML.
 "tests/**" = ["S101", "S314"]
 # Контрактные инварианты формы конфига (их же валидирует make check) — это assert по делу.
-"harness/loaders.py" = ["S101"]
+"harness/score/metrics.py" = ["S101"]
 "harness/score/quality.py" = ["S101"]
 # Дистракторы — детерминированный ГПСЧ по seed, не криптография.
 "harness/synthconfig/synth.py" = ["S311"]
 # Песочницы осей легитимно шелятся во внешние инструменты (docker/oscript/java/1cv8) —
 # аргументы формируются из доверенных констант/конфигов, не из пользовательского ввода.
 "harness/execute/**" = ["S603", "S607"]
-"harness/generate/transport.py" = ["S113"]
+"harness/generate/adapters/transport.py" = ["S113"]

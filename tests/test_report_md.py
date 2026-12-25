@@ -51,3 +51,32 @@ def test_replace_region_idempotent_and_requires_marker():
     assert L._replace_region(once, "x", "новое") == once  # повторно — без изменений
     with pytest.raises(SystemExit):
         L._replace_region("нет маркера", "x", "y")
+
+
+def test_public_leaderboard_keeps_first_release(tmp_path, monkeypatch):
+    import json
+    import os
+
+    monkeypatch.setattr(L, "AUTO", tmp_path)
+    old = tmp_path / "experiment_B_old_auto_l1.json"
+    new = tmp_path / "experiment_B_new_auto_l1.json"
+    tasks = [{"model_id": "test", "runs": [{"run_index": 0}]}]
+    old.write_text(json.dumps({"experiment_id": "experiment_B_old", "tasks": tasks}))
+    new.write_text(
+        json.dumps(
+            {"experiment_id": "experiment_B_new", "release": "prism-1.1-1226", "tasks": tasks}
+        )
+    )
+    os.utime(old, (1000, 1000))
+    os.utime(new, (2000, 2000))
+    assert L._newest_auto("B") == old
+
+
+def test_funnel_bar_keeps_rare_buckets_within_width():
+    from harness.stats.funnel import BUCKETS
+
+    buckets = dict.fromkeys(BUCKETS, 1)
+    buckets[BUCKETS[0]] = 96
+    bar = L._emoji_bar(buckets, 100)
+    assert len(bar) == L._FUNNEL_BAR_CELLS
+    assert all(symbol in bar for symbol in L._FUNNEL_EMOJI.values())

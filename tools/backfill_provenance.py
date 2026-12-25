@@ -6,7 +6,7 @@
 модели отдавали пустой ответ, и без этого поля условие прогона восстанавливается только по
 датам файлов. Значит условие надо перенести из файловой системы в данные.
 
-Источник даты — время записи чекпойнта пары (results/experiment_*.parts/<TASK>__<model>.json),
+Источник даты — время записи чекпойнта пары (results/archive/<release>/experiment_*.parts/<TASK>__<model>.json),
 зафиксированное в снимке results/auto/snapshots/*/parts_dates.json. Снимок нужен потому, что
 сама запись в чекпойнт затирает mtime; после записи время файла восстанавливается. Пары,
 появившиеся ПОСЛЕ снимка, берут дату прямо из времени файла — источник тот же.
@@ -37,8 +37,6 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-import yaml
-
 PRISM = Path(__file__).resolve().parent.parent
 
 # Потолок выхода по датам: (действует с даты, значение). Границы подтверждены коммитами
@@ -57,11 +55,20 @@ def cap_for(date: str) -> int:
 
 
 def overrides() -> dict[str, int]:
-    """Переопределения потолка на модель из generation/params.yaml."""
-    params = yaml.safe_load((PRISM / "generation/params.yaml").read_text(encoding="utf-8"))
-    mp = (params.get("defaults") or {}).get("model_params") or {}
+    """Переопределения потолка на модель из профиля исторического выпуска."""
+    sys.path.insert(0, str(PRISM))
+    from harness.bank.releases import defaults, manifest, read_profile
+    from harness.generate.config import load_catalog
+    from harness.schemas.releases import GenerationParams
+
+    legacy = defaults(PRISM).legacy_release
+    profile = manifest(PRISM, legacy)["generation"]["params"]
+    settings = read_profile(PRISM, "params", profile, GenerationParams).overrides
+    # Только явные исключения. Для остальных ответов потолок зависит от даты.
     return {
-        k: v["max_tokens"] for k, v in mp.items() if isinstance(v, dict) and v.get("max_tokens")
+        key: settings[address]["max_tokens"]
+        for key, route in load_catalog(PRISM).items()
+        if "max_tokens" in settings.get(address := f"{route['model_key']}@{route['provider']}", {})
     }
 
 
@@ -80,7 +87,10 @@ def main() -> int:
     per_cap: Counter = Counter()
     skipped = violations = recovered_by_mtime = 0
 
-    for partdir in sorted((PRISM / "results").glob("experiment_*.parts")):
+    sys.path.insert(0, str(PRISM))
+    from harness.experiments.paths import legacy_files
+
+    for partdir in sorted(legacy_files(PRISM / "results", "experiment_*.parts")):
         category = partdir.name.split("_")[1]
         for chunk in sorted(partdir.glob("*.json")):
             task, _, key = chunk.stem.partition("__")

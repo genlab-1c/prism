@@ -1,0 +1,1388 @@
+{
+  "schema_version": 1,
+  "prism_version": "1.10.0",
+  "created": "2026-12-07T00:44:16.490856",
+  "experiment_id": "experiment_B_20261207_002216",
+  "compat_hash": "81a97669b66f7318e1fe0ea7a5f2423cc38a704401b1b7573868b1a9157e98e2",
+  "versions": {
+    "constitution": "1.3.0",
+    "protocol": "1.4.0",
+    "runner": "native-win:8.3.27.2342",
+    "syntax_analyzer": "bsl-ls 0.29.0"
+  },
+  "models": [
+    "DeepSeek Flash (Coding)"
+  ],
+  "result": {
+    "experiment_id": "experiment_B_20261207_002216",
+    "evaluator_id": "auto_l1",
+    "edition": "core",
+    "leaderboard_view": "quality",
+    "runner": "native-win:8.3.27.2342",
+    "onec_executor": "native-win:8.3.27.2342",
+    "syntax_analyzer": "bsl-ls 0.29.0",
+    "protocol_version": "1.4.0",
+    "constitution_version": "1.3.0",
+    "tasks": [
+      {
+        "task_id": "B11",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "77a4df017adc98a679bc616d3cbe2d0b2f763335170c8b047d2482f6a5c78af6",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 4,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(10)}: Ошибка при вызове метода контекста (Выполнить): {(2, 12)}: Поле не найдено \"Остатки.Количество\"\nОстатки.<<?>>Количество КАК Количество; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(10)}: Ошибка при вызове метода контекста (Выполнить): {(2, 12)}: Поле не найдено \"Остатки.Количество\"\nОстатки.<<?>>Количество КАК Количество; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(10)}: Ошибка при вызове метода контекста (Выполнить): {(2, 12)}: Поле не найдено \"Остатки.Количество\"\nОстатки.<<?>>Количество КАК Количество; тест4 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(10)}: Ошибка при вызове метода контекста (Выполнить): {(2, 12)}: Поле не найдено \"Остатки.Количество\"\nОстатки.<<?>>Количество КАК Количество;",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 4,
+                "run_key": "fca89e193a758cf1f20ed857dfdbd38674caaf7252793decb142de85e1fde652",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ДостаточноТовара",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 4,
+                "total": 4,
+                "unverified_tests": 0,
+                "platform_error_tests": 4,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B12",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c2a0dd7d3a7e7313f2d0cdff8fec1765767883ac0213846898ff79fb9ff55e7a",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": null,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "ae0d454a942d267d820fe7d9c450041c44570da95e53c771e73dae5b59867bae",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПроверитьУникальностьИНН",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 80: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B13",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "527cbf4f74fede7358261a3b751e3502b8ffe5ccdba6ee7918cf0bfb09c91979",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "fe9a45bdb53c0c9f6921b020e31042ce4dc3f67dc546f34b8cf7fec35009aa46",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПеревестиКоличествоИзУпаковкиВБазовую",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B15",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "34e9b3b15b647643667cd7b9f940cf62fe49c1812d53ff9d8f24ed29e96f496f",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": null,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "7908bd9d98b8239a2cbe7a8b1dda8afaff29fc3d6cfd45b82bc7b5a91bff34de",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "АБСКлассификацияНоменклатуры",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0 | зачистка хвостов прогона: осиротевших 1cv8=1, stale logcfg.xml снят (копия в work/)",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B3",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "5161611a1aadbdf605d871b3d4526fdf6d917cb91af66fa36b735ea5e8812a33",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(35)}: Ошибка при вызове метода контекста (Выполнить): {(9, 24)}: Неоднозначное поле \"Партия.Ссылка\"\nПО Остатки.Партия = <<?>>Партия.Ссылка; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(35)}: Ошибка при вызове метода контекста (Выполнить): {(9, 24)}: Неоднозначное поле \"Партия.Ссылка\"\nПО Остатки.Партия = <<?>>Партия.Ссылка; тест3 FAIL (исключение без имени номенклатуры: {ОбщийМодуль.КодКандидата.Модуль(35)}: Ошибка при вызове метода контекста (Выполнить): {(9, 24)}: Неоднозначное поле \"Партия.Ссылка\"\nПО Остатки.Партия = <<?>>Партия.Ссылка);",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 0,
+                "run_key": "45d4ec3be6a2c2d502dcfaa0427250ef6b8e70565b2632f7450c556e2ed820af",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СписатьТоварыFIFO",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0 | зачистка хвостов прогона: осиротевших 1cv8=2",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(35)}: Ошибка при вызове метода контекста (Выполнить): {(9, 24)}: Нео",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: код кандидата ни разу не обратился к данным (техжурнал)",
+                "unmeasured": "no_db_access",
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(35)}: Ошибка при вызове метода контекста (Выполнить): {(9, 24)}: Неоднозначное поле \"Партия.Ссылка\"\nПО Остатки.Партия = <<?>>Партия.Ссылка; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(35)}: Ошибка при вызове метода контекста (Выполнить): {(9, 24)}: Неоднозначное поле \"Партия.Ссылка\"\nПО Остатки.Партия = <<?>>Партия.Ссылка; тест3 FAIL (исключ"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B6",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "f39ee20c413cfc6b959b5725b5cbbce61087e7f71ea48743ee4a7fbf16772cc8",
+            "scores": {
+              "S": null,
+              "M": null,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": null,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "reason": "исполнение не состоялось (no_result)"
+              },
+              "M": {
+                "reason": "исполнение не состоялось (no_result)",
+                "infra_detail": "result.txt не создан; сеанс 1С завершился с кодом 4294967295; load.log:  | create=0, load=0, update=4294967295, check=0, enterprise=4294967295 | зачистка хвостов прогона: осиротевших 1cv8=2, stale logcfg.xml снят (копия в work/)"
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  4,
+                  4
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "исполнение не состоялось (no_result): result.txt не создан; сеанс 1С завершился с кодом 4294967295; load.log:  | create=0, load=0, update=4294967295, check=0, enterprise=4294967295 | зачистка хвостов прогона: осиротевших 1cv8=2, stale log"
+              },
+              "coverage": {
+                "measured": 1,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B7",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "b3cdda27c4352a8a5f55cee5b4b54a90cb5c4eccc5e439b09a591227e5a2e68d",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "4d1a6f4d549570935575a5db4eec1070c41f0bd6120a39bf962ec7cc040885a8",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьЦенуЗакупки",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0 | зачистка хвостов прогона: осиротевших 1cv8=3, stale logcfg.xml снят (копия в work/)",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B8",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "654a8c248eea6cbb0e62552569e47eb6d72a45b2ceb10e7458e220f389708317",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 5,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(40)}: Ошибка при вызове метода контекста (Выполнить): {(3, 35)}: Поле не найдено \"ДвиженияТоваровОстаткиИОбороты.НачальныйОстаток\"\nДвиженияТоваровОстаткиИОбороты.<<?>>НачальныйОстаток КАК НачальныйОстаток,; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(40)}: Ошибка при вызове метода контекста (Выполнить): {(3, 35)}: Поле не найдено \"ДвиженияТоваровОстаткиИОбороты.НачальныйОстаток\"\nДвиженияТоваровОстаткиИОбороты.<<?>>НачальныйОстаток КАК НачальныйОстаток,; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(40)}: Ошибка при вызове метода контекста (Выполнить): {(3, 35)}: Поле не найдено \"ДвиженияТоваровОстаткиИОбороты.НачальныйОстаток\"\nДвиженияТоваровОстаткиИОбороты.<<?>>НачальныйОстаток КАК НачальныйОстаток,; тест4 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(40)}: Ошибка при вызове метода контекста (Выполнить): {(3, 35)}: Поле не найдено \"ДвиженияТоваровОстаткиИОбороты.НачальныйОстаток\"\nДвиженияТоваровОстаткиИОбороты.<<?>>НачальныйОстаток КАК НачальныйОстаток,; тест5 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(40)}: Ошибка при вызове метода контекста (Выполнить): {(3, 35)}: Поле не найдено \"ДвиженияТоваровОстаткиИОбороты.НачальныйОстаток\"\nДвиженияТоваровОстаткиИОбороты.<<?>>НачальныйОстаток КАК НачальныйОстаток,;",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 5,
+                "run_key": "4441dbc2d28bdc231b4b35e909fca49de42faec5a1867324202bbf3f136300ae",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьОстаткиДвиженияТоваров",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0 | зачистка хвостов прогона: осиротевших 1cv8=1, stale logcfg.xml снят (копия в work/)",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(40)}: Ошибка при вызове метода контекста (Выполнить): {(3, 35)}: Пол",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 5,
+                "total": 5,
+                "unverified_tests": 0,
+                "platform_error_tests": 5,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B9",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "7f42f075823cd98af27713218b6b48c0caaa93cda1f8748026bb2688516d1025",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 2,
+                "total": 2,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "783e51cdc807f87b848dfbde87ea41e1909d028209fd395f8a74d5542366137a",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СводТЧ",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0 | зачистка хвостов прогона: осиротевших 1cv8=1, stale logcfg.xml снят (копия в work/)",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 2,
+                "judged": 2,
+                "total": 2,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B10",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "e520f7cf3a9cd1aa9f54008755ef5bd08b060d0fb517410c31c19dd49689d6e4",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "eb27d062ed43ebaa03685afaa4366c6e044e0472b083a2f70ace3937f2352542",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьЭлементыНоменклатурыВГруппе",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 80: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B14",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "7cea07331115cfb9d73e3cdf1bc02933bb357aee7d27d70bbda45f4cac7f9561",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "5745f892cf627af661e5210341c4ccaf7c280b6957a9a7828c955b71fe3b8aa6",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьСвободныйОстаток",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(5, 54)}: Нев",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B16",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "e72cbbea13d5f81d824f421d732a41ec33893e20ef21d58fded552d2d5aa9976",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "5c76f37ea9efe5c64e2c0067dabf1c6f62b259ddf4bcc23ef165101d5abf6383",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьДействующийДоговор",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B17",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c2eadae734fcd36b0c5db9bebc1e0b14726d7e46ae3d21b6997e985aa63fd9d7",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "ffad05c6fcebf0d334966982f1589b5d6ed558a9c5eca134c1ad75b12ce4247c",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СуммарныйДолгКонтрагента",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B18",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "d3cab44930433018a04bf9e6757eec4d9e9c3a08088b0e5fa7901515ada56ac3",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "70464ed060068ca6d355c71af22d9eed4211da62b4bfa3b3df2600c6b0055d07",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ВыделитьНДС",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B19",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "d40629c8462c011dfdf1ad7903d99aa7c4c8b972edeeda95070248e35ce91b56",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "d2a503a94a7032e46e7ab5cb4eab341aa8af9967295e7286edebb4855d468308",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьСальдоСчета",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B1",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "e20cb9841cd65decb842e6199cd6558f8d0a451670d2e0e68bc30276ca8625f8",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "b14b6191dcc5793042bfe6743ff89c4b62e452356a3897c597cab72bd999c82b",
+                "db_touched": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьОстаткиПоСкладуИГруппе",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(24)}: Ошибка при вызове метода контекста (Выполнить): {(3, 27)}: Пол",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B20",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "e2f4bd75b4ddf5d39ca1b7dc9bccebbf529335378bbc4e5e57b681b98f35f225",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "901a7e04a31188c1aedc6b80435c06dea91a4eddadd492baedf3a3e263d7940b",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьДебетовыйОборотПоКонтрагенту",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "weighted": 3.0,
+                "count": 2,
+                "codes": [
+                  "LogicalOrInTheWhereSectionOfQuery",
+                  "VirtualTableCallWithoutParameters"
+                ],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B2",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "cbe95b85db0faa37bd8088dea45a1259b55719cbffe2440d8009df4890ac017a",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "c88e87107278989d15efee0ba7b9ae2a2d65d76ce5055e4645b282c3451022fc",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ЗаполнитьЦены",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B4",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "dad1fc40dc7bb80d31098258e73cb1c95756f0ec2973403757bd9479874e1ead",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "1ac00ff8919d4eeb543f90aec6c7a2161ec09bdfb080161f298f163bd570c708",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьСредневзвешеннуюСтоимость",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B5",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "dc4042e86f48656321d0f6f553edf77221d9e4708d6944aedd429101b0d6c5be",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 0,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "622f76011aefd8594efb62660bac0074043a28465c7b5f566c7c934ef08d8886",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПересчитатьСуммыПриСменеВалюты",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: ",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: тесты не исполнились, обращений к метаданным не видно",
+                "unmeasured": "crashed_before_tests",
+                "platform_errors": [],
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -14,16 +14,17 @@
 from __future__ import annotations
 
 import json
-import math
 import re
 from pathlib import Path
 
 from pydantic import BaseModel
 
 from harness.execute.runner import Runner, get_runner
-from harness.loaders import ProtocolL1, TaskPerf
+from harness.schemas.profiles import TaskPerf
 from harness.score.cost_model import HELPERS, HELPERS_LINES, instrument
 from harness.score.meaning import detect_entry_point
+from harness.score.metrics import ProtocolL1
+from harness.score.optimization import growth_exponent
 
 OK_MARKER = "PRISM_O_OK"
 
@@ -45,6 +46,7 @@ class OptExecResult(BaseModel):
     sizes: list[int] = []
     entry_point: str | None = None
     note: str = ""
+    unmeasured: str | None = None
     # Где именно замер сорвался. Номер строки — в координатах КОДА МОДЕЛИ, а не
     # замерочного файла: в файле выше лежит блок хелперов, и сырые номера сбивают с толку.
     fail_size: int | None = None
@@ -107,11 +109,15 @@ def score_o_exec(
     """
     runner = runner or get_runner()
     if not runner.available():
-        return OptExecResult(score=None, note=runner.unavailable_reason())
+        return OptExecResult(
+            score=None, unmeasured="tool_unavailable", note=runner.unavailable_reason()
+        )
 
     entry = detect_entry_point(candidate_code, entry_patterns)
     if entry is None:
-        return OptExecResult(score=None, note="в коде кандидата не найдено ни одной функции")
+        return OptExecResult(
+            score=None, unmeasured="no_entry", note="в коде кандидата не найдено ни одной функции"
+        )
 
     code = HELPERS + "\n" + instrument(candidate_code)  # хелперы + инструментированный кандидат
     candidate_lines = code.count("\n") + 1  # строки тела (генерация входа — ниже)
@@ -138,12 +144,13 @@ def score_o_exec(
                 ops=ops,
                 sizes=sizes,
                 entry_point=entry,
+                unmeasured="timeout",
                 note=f"сторожевой лимит окружения на размере {n} — замер не состоялся",
             )
         if res.cpu_exhausted:
             if ops:  # на меньших размерах считалось, а тут исчерпал бюджет → слишком медленно
                 return OptExecResult(
-                    score=protocol.o_exec_scoring().score_for(99.0),
+                    score=protocol.o_exec_scoring().table[-1].score,
                     growth=None,
                     p_opt=perf.p_opt,
                     ops=ops,
@@ -155,6 +162,7 @@ def score_o_exec(
                 score=None,
                 p_opt=perf.p_opt,
                 entry_point=entry,
+                unmeasured="cpu_exhausted",
                 note=f"бюджет процессорного времени исчерпан уже на размере {n}",
             )
         if OK_MARKER not in res.stdout or not stat.exists():
@@ -168,22 +176,24 @@ def score_o_exec(
                 fail_size=n,
                 fail_line=line,
                 fail_message=message,
+                unmeasured="execution_failed",
                 note=f"не исполнился на размере {n}: {where} · {message}",
             )
         ops.append(_count_ops(stat, candidate_lines))
         sizes.append(n)
 
-    if len(ops) < 2 or ops[0] <= 0:
+    growth = growth_exponent(sizes, ops)
+    if growth is None:
         return OptExecResult(
             score=None,
             ops=ops,
             sizes=sizes,
             p_opt=perf.p_opt,
             entry_point=entry,
+            unmeasured="insufficient_counts",
             note="недостаточно данных для оценки роста",
         )
 
-    growth = math.log(ops[-1] / ops[0]) / math.log(sizes[-1] / sizes[0])
     score = protocol.o_exec_scoring().score_for(growth - perf.p_opt)  # отклонение от оптимума
     return OptExecResult(
         score=score,

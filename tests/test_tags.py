@@ -9,7 +9,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from harness.loaders import Task
+from harness.bank.tags import TagDimension, TagsVocab
+from harness.bank.tasks import Task
 from harness.stats.tags import tag_profile
 
 
@@ -53,3 +54,20 @@ def test_unmeasured_axis_excluded():
     prof = tag_profile([_group("A1", [10])], tasks)
     assert prof["skill"]["даты"]["P"] is None
     assert prof["skill"]["даты"]["n"] == 1
+
+
+def test_duplicate_tag_is_invalid_within_dimension():
+    vocab = TagsVocab(version="1", dimensions={"skill": TagDimension(values=["строки"])})
+    errors = vocab.validate_task_tags({"skill": ["строки", "строки"]}, "A")
+    assert errors == ["skill: повтор тега 'строки'"]
+
+
+def test_duplicate_tag_does_not_inflate_task_weight():
+    tasks = {
+        "A1": _task("A1", {"skill": ["строки", "числа", "строки"]}),
+        "A2": _task("A2", {"skill": ["строки"]}),
+    }
+    profile = tag_profile([_group("A1", [10]), _group("A2", [0])], tasks)["skill"]
+    assert profile["строки"]["M"] == 5
+    assert profile["строки"]["n"] == 2
+    assert profile["числа"]["n"] == 1

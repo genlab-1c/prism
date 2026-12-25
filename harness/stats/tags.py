@@ -18,19 +18,16 @@ from __future__ import annotations
 
 from statistics import mean
 
-from harness.loaders import Task
+from harness.bank.tasks import Task
+from harness.stats.leaderboard import axis_means, runs_by_task
 
 AXES = ("S", "M", "O", "P")
 
 
 def _task_axis_means(runs: list[dict]) -> dict[str, float | None]:
     """Этап 1: прогоны → балл задачи по каждой оси (среднее измеренных, None-исключаются)."""
-    out: dict[str, float | None] = {}
-    for axis in AXES:
-        vals = [r["scores"].get(axis) for r in runs]
-        vals = [v for v in vals if v is not None]
-        out[axis] = mean(vals) if vals else None
-    return out
+    values = axis_means(runs)
+    return {axis: values[axis] for axis in AXES}
 
 
 def tag_profile(model_tasks: list[dict], tasks_by_id: dict[str, Task]) -> dict[str, dict]:
@@ -40,21 +37,21 @@ def tag_profile(model_tasks: list[dict], tasks_by_id: dict[str, Task]) -> dict[s
     Возврат: {измерение: {тег: {axis: среднее|None, "n": число задач}}}.
     """
     # Этап 1: балл каждой задачи по осям
-    per_task = {g["task_id"]: _task_axis_means(g["runs"]) for g in model_tasks}
+    per_task = {tid: _task_axis_means(runs) for tid, runs in runs_by_task(model_tasks).items()}
 
     # Этап 2: макро-среднее по задачам внутри каждого тега каждого измерения
     profile: dict[str, dict] = {}
-    for task_id, axis_means in per_task.items():
+    for task_id, values_by_axis in per_task.items():
         task = tasks_by_id.get(task_id)
         if task is None:
             continue
         for dim, values in (task.tags or {}).items():
             dim_bucket = profile.setdefault(dim, {})
-            for tag in values:
+            for tag in dict.fromkeys(values):
                 tag_bucket = dim_bucket.setdefault(tag, {a: [] for a in AXES})
                 for axis in AXES:
-                    if axis_means[axis] is not None:
-                        tag_bucket[axis].append(axis_means[axis])
+                    if values_by_axis[axis] is not None:
+                        tag_bucket[axis].append(values_by_axis[axis])
 
     # свернуть списки в средние + n (n = число задач с измеренной осью M, опорная ось)
     result: dict[str, dict] = {}

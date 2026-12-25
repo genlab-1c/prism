@@ -19,6 +19,10 @@ tools/*
 !tools/backfill_provenance.py
 !tools/backfill_generated_at.py
 !tools/export_dataset.py
+!tools/check_holdout.py
+!tools/release_docs.py
+!tools/cli_reference.py
+!tools/docs_metadata.py
 
 # Рабочие артефакты прогонов (промежуточные; канонические результаты — в results/).
 # ДВЕ строки, и вторая не лишняя: у части разработчиков work — это СИМЛИНК на быстрый
@@ -29,10 +33,11 @@ work/
 
 # Авто-оценки L1 (дериват из results/ + протокола). Кэш прогонов игнорируем, но
 # КАНОНИЧЕСКИЕ снимки коммитим — чтобы `prism leaderboard` работал сразу после клона.
-results/auto/*
-!results/auto/experiment_A_20260617_031633_auto_l1.json
-!results/auto/experiment_B_20260617_031637_auto_l1.json
-!results/auto/site_data.json
+results/auto/**
+!results/auto/prism-1.0-0626/
+!results/auto/prism-1.0-0626/experiment_A_20260617_031633_auto_l1.json
+!results/auto/prism-1.0-0626/experiment_B_20260617_031637_auto_l1.json
+!results/auto/prism-1.0-0626/site_data.json
 # Промежуточные чекпойнты генерации (для --resume; финал — в experiment_*.json)
 results/*.parts/
 
@@ -63,3 +68,19 @@ results/.measure_cache/
 
 # журналы режима grasp (локальные)
 .grasp/
+
+# Локальные прогоны с ID выпуска. Архивные A и B без ID остаются в Git.
+/results/experiment_*_prism-1.0-*
+/results/experiment_*_prism-1.1-*
+/results/**/.revisions/
+/results/**/*.log
+/results/diagnostics/
+/.playwright-cli/
+
+# Локальные данные закрытого банка на случай ошибочного копирования в проект.
+/.secrets
+/runs
+
+# Локальные запуски и закрытый реестр не публикуются из Git.
+/results/runs/
+/results/registry/

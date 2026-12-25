@@ -1,0 +1,10 @@
+.t11 {color:var(--ink-200);}
+.t11 > p {font:13px/1.6 var(--font-sans); color:var(--ink-300); margin:14px 0;}
+.t11 .task-head {grid-template-columns:76px minmax(0,1fr) 186px 88px 20px;}
+.t11 .task-id {white-space:nowrap;}
+@media(max-width:720px){
+  .t11 .task-head {grid-template-columns:1fr 18px;}
+  .t11 .task-title {grid-column:1/-1;grid-row:2;}
+  .t11 .task-chev {grid-column:2;}
+  .t11 .task-meter-cell {grid-column:1/-1;grid-row:3;}
+}

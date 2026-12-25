@@ -5,6 +5,9 @@
    Тема полотна следует теме сайта (data-theme) и обновляется при переключении.
    Цвета в <svg> — конкретные hex (из палитры темы), не CSS-var: иначе не сериализуются в экспорт. */
 import React from 'react';
+import { Hint } from '../chrome/Hint.jsx';
+import { compareRank } from '../../lib/modelRank.js';
+import { oLowCover } from '../../lib/coverage.js';
 import { vendorGlyph } from './VendorLogo.jsx';
 import { useIsMobile } from '../../lib/useMediaQuery.js';
 import { buildInsights } from '../../lib/insights.js';
@@ -24,7 +27,7 @@ const THEME = {
   dark: { bg: '#0d1a2d', ink: '#eef2f8', sub: '#9aa7bd', grid: '#26374e', muted: '#5f6f88', rowHover: '#182a41',
     brand: '#22d3ee', brandInk: '#04222a', ok: '#34d399', warn: '#fbbf24', danger: '#f87171', head: '#122135', zebra: '#101e33', tint: '#12293a' },
 };
-const solvedHex = (C, s) => (s == null ? C.muted : s >= 0.7 ? C.ok : s >= 0.4 ? C.warn : C.danger);
+const solvedHex = (C, s) => (s == null ? C.muted : s >= 0.8 ? C.ok : s >= 0.4 ? C.ink : C.sub);
 function useTheme() {
   const read = () => (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme')) || 'dark';
   const [t, setT] = React.useState(read);
@@ -311,10 +314,19 @@ function LogoGlyph({ x, cy, size, m, C }) {
 }
 
 /* ── таблица сводки для выгрузки картинкой (доля полностью решённых A/B) ── */
-export function SummaryTableSvg({ svgRef, rows, meta, C }) {
-  const W = 900, headTop = 104, headH = 27, bodyTop = 140, rowH = 46;
+export function SummaryTableSvg({ svgRef, rows, meta, C, columns, ranks }) {
+  const W = columns ? 1060 : 900, headTop = 104, headH = 27, bodyTop = 140, rowH = 46;
   const H = bodyTop + rows.length * rowH + 40;
-  const rankX = 36, logoX = 56, logoSz = 30, nameX = 96, aX = 300, bX = 470, qX = 712, barOff = 52, barW = 104;
+  const rankX = 36, logoX = 56, logoSz = 30, nameX = 96, aX = 300, bX = 470, qX = columns ? 918 : 712, barOff = 52, barW = 104;
+  const columnX = i => aX + 42 + i * 87;
+  const metric = (column, index, m, cy) => {
+    const [value, note] = column.exportCell(m);
+    const color = column.key === 'solved' ? solvedHex(C, m.solved) : AXIS[column.key] || C.ink;
+    return <g key={column.key} textAnchor="middle">
+      <text x={columnX(index)} y={note ? cy : cy + 5} fontSize="14" fontWeight="600" fill={color}>{value}</text>
+      {note && <text x={columnX(index)} y={cy + 14} fontSize="10" fill={C.muted}>{note}</text>}
+    </g>;
+  };
   // «решено %» — контекстная колонка; цвет по уровню, как на витрине
   const cell = (x, s, cy) => {
     if (s == null) return <text x={x} y={cy + 5} fontSize="12" fill={C.muted}>—</text>;
@@ -343,6 +355,11 @@ export function SummaryTableSvg({ svgRef, rows, meta, C }) {
   };
   return (
     <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} style={{ ...svgStyle, background: C.bg }} fontFamily={FONT}>
+      {columns ? <>
+        <text x={24} y={30} fontSize="18" fontWeight="700" fill={C.ink}>PRISM-{meta.version} · Рейтинг моделей · {meta.tasks} задач</text>
+        <text x={24} y={53} fontSize="12.5" fill={C.sub}>Q — средний балл SMOP. «Решено» — доля попыток, прошедших все функциональные тесты.</text>
+        <text x={24} y={74} fontSize="12" fill={C.muted}>ΔQ — средняя абсолютная разница баллов в парах испытаний. Охват — доля измеренных осей среди применимых.</text>
+      </> : <>
       <text x={24} y={30} fontSize="18" fontWeight="700" fill={C.ink}>Рейтинг PRISM — по среднему баллу Q (метрика SMOP)</text>
       <text x={24} y={53} fontSize="12.5" fill={C.sub}>
         <tspan fontWeight="700" fill={C.ink}>Категория A — алгоритмические:</tspan>
@@ -353,24 +370,27 @@ export function SummaryTableSvg({ svgRef, rows, meta, C }) {
         <tspan dx="6"> запросы, регистры, метаданные. Движок — реальная 1С в Docker.</tspan>
       </text>
       <text x={24} y={91} fontSize="11" fill={C.muted}>Q — среднее по ИЗМЕРЕННЫМ осям SMOP (0–10), рядом — сколько осей измерено · «решено» — доля задач со всеми пройденными тестами · {rows.length} моделей</text>
+      </>}
       <rect x={0} y={headTop} width={W} height={headH} fill={C.head} />
       <text x={rankX} y={headTop + 18} textAnchor="middle" fontSize="10" fontWeight="700" letterSpacing="0.06em" fill={C.muted}>#</text>
       <text x={logoX} y={headTop + 18} fontSize="10" fontWeight="700" letterSpacing="0.06em" fill={C.muted}>МОДЕЛЬ</text>
+      {columns ? columns.map((col, i) => <text key={col.key} x={columnX(i)} y={headTop + 18} textAnchor="middle" fontSize="10" fontWeight="700" fill={C.muted}>{col.label.toUpperCase()}</text>) : <>
       <text x={aX} y={headTop + 18} fontSize="10" fontWeight="700" letterSpacing="0.06em" fill={C.muted}>РЕШЕНО · A</text>
       <text x={bX} y={headTop + 18} fontSize="10" fontWeight="700" letterSpacing="0.06em" fill={C.muted}>РЕШЕНО · B</text>
+      </>}
       <text x={qX} y={headTop + 18} fontSize="10" fontWeight="700" letterSpacing="0.06em" fill={C.muted}>БАЛЛ Q</text>
       {rows.map((m, i) => {
-        const y0 = bodyTop + i * rowH; const cy = y0 + rowH / 2; const top = i === 0;
+        const y0 = bodyTop + i * rowH; const cy = y0 + rowH / 2; const rank = ranks?.[m.id] ?? i + 1; const top = rank === 1;
         return (
           <g key={m.id}>
             <rect x={0} y={y0} width={W} height={rowH} fill={top ? C.tint : (i % 2 ? C.zebra : 'transparent')} />
             <rect x={rankX - 13} y={cy - 13} width={26} height={26} rx={7} fill={top ? C.brand : C.head} />
-            <text x={rankX} y={cy + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill={top ? C.brandInk : C.sub}>{i + 1}</text>
+            <text x={rankX} y={cy + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill={top ? C.brandInk : C.sub}>{rank}</text>
             <LogoGlyph x={logoX} cy={cy} size={logoSz} m={m} C={C} />
             <text x={nameX} y={cy - 2} fontSize="14" fontWeight={top ? 700 : 600} fill={C.ink}>{m.name}</text>
             <text x={nameX} y={cy + 13} fontSize="10.5" fill={C.muted}>{m.family || m.vendor || ''}</text>
-            {cell(aX, m.A?.solved, cy)}
-            {cell(bX, m.B?.solved, cy)}
+            {columns ? columns.map((col, index) => metric(col, index, m, cy))
+              : <>{cell(aX, m.A?.solved, cy)}{cell(bX, m.B?.solved, cy)}</>}
             {qCell(qX, m, cy)}
           </g>
         );
@@ -381,12 +401,12 @@ export function SummaryTableSvg({ svgRef, rows, meta, C }) {
 }
 
 /* ── таблица баллов SMOP категории для выгрузки картинкой ── */
-export function ScoresTableSvg({ svgRef, cat, rows, meta, C }) {
+export function ScoresTableSvg({ svgRef, cat, rows, meta, C, showSolved = false }) {
   const qKey = cat === 'A' ? 'qA' : 'qB';
   const axes = CAT_AXES[cat];
   const W = 900, headTop = 84, headH = 25, bodyTop = 116, rowH = 44;
   const H = bodyTop + rows.length * rowH + 40;
-  const rankX = 34, logoX = 52, logoSz = 28, nameX = 90, axStart = 306, axEnd = 772, qX = 838;
+  const rankX = 34, logoX = 52, logoSz = 28, nameX = 90, axStart = showSolved ? 275 : 306, axEnd = showSolved ? 700 : 772, solvedX = 754, qX = 838;
   const colW = (axEnd - axStart) / axes.length;
   const engine = cat === 'A'
     ? 'категория A · алгоритмические — чистый код без базы. Движок — OneScript + BSL LS'
@@ -399,6 +419,7 @@ export function ScoresTableSvg({ svgRef, cat, rows, meta, C }) {
       <rect x={0} y={headTop} width={W} height={headH} fill={C.head} />
       <text x={logoX} y={headTop + 17} fontSize="10" fontWeight="700" letterSpacing="0.06em" fill={C.muted}>МОДЕЛЬ</text>
       {axes.map((a, i) => <text key={a} x={axStart + i * colW + colW / 2} y={headTop + 17} textAnchor="middle" fontSize="11.5" fontWeight="700" fill={AXIS[a]}>{a}</text>)}
+      {showSolved && <text x={solvedX} y={headTop + 17} textAnchor="middle" fontSize="10" fontWeight="700" fill={C.muted}>РЕШЕНО</text>}
       <text x={qX} y={headTop + 17} textAnchor="middle" fontSize="11.5" fontWeight="700" fill={C.ink}>Q</text>
       {rows.map((m, i) => {
         const y0 = bodyTop + i * rowH; const cy = y0 + rowH / 2; const top = i === 0; const q = m[qKey];
@@ -414,15 +435,16 @@ export function ScoresTableSvg({ svgRef, cat, rows, meta, C }) {
               const v = m[cat] && m[cat][a]; const cx = axStart + ai * colW + colW / 2; const cw = Math.min(colW - 10, 70);
               if (v == null) return <text key={a} x={cx} y={cy + 4} textAnchor="middle" fontSize="12" fill={C.muted}>—</text>;
               // O с малым покрытием (замер меньше чем на половине задач) — приглушаем и подписываем
-              const low = a === 'O' && m[cat].oN != null && m[cat].funnel?.n && m[cat].oN < m[cat].funnel.n / 2;
+              const low = a === 'O' && oLowCover({oN:m[cat].oN, n:m[cat].attempts});
               return (
                 <g key={a}>
                   <rect x={cx - cw / 2} y={cy - 13} width={cw} height={26} rx={6} fill={AXIS[a]} fillOpacity={low ? 0.06 : 0.12 + (v / 10) * 0.5} />
                   <text x={cx} y={cy + (low ? 0 : 4)} textAnchor="middle" fontSize="12.5" fontWeight="600" fill={low ? C.muted : (v >= 4 ? C.ink : C.sub)}>{v.toFixed(1)}</text>
-                  {low && <text x={cx} y={cy + 11} textAnchor="middle" fontSize="8" fill={C.muted}>{m[cat].oN}/{m[cat].funnel.n}</text>}
+                  {low && <text x={cx} y={cy + 11} textAnchor="middle" fontSize="8" fill={C.muted}>{m[cat].oN}/{m[cat].attempts}</text>}
                 </g>
               );
             })}
+            {showSolved && <text x={solvedX} y={cy + 5} textAnchor="middle" fontSize="16" fontWeight="700" fill={solvedHex(C, m[cat]?.solved)}>{m[cat]?.solved == null ? '—' : `${Math.round(m[cat].solved * 100)}%`}</text>}
             <text x={qX} y={m[cat]?.axesDone != null && m[cat]?.axesTotal && m[cat].axesDone < m[cat].axesTotal ? cy : cy + 5}
               textAnchor="middle" fontSize="18" fontWeight="700" fill={C.ink}>{q.toFixed(2)}</text>
             {m[cat]?.axesDone != null && m[cat]?.axesTotal && m[cat].axesDone < m[cat].axesTotal && (
@@ -508,11 +530,11 @@ export function EconomyTableSvg({ svgRef, rows, metric, fmt, meta, C }) {
   );
 }
 
-function Btn({ children, onClick, active, primary }) {
+function Btn({ children, onClick, active, primary, disabled = false }) {
   const [h, setH] = React.useState(false);
   return (
-    <button onClick={onClick} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
-      style={{ cursor: 'pointer', borderRadius: 'var(--radius-sm)', padding: '6px 12px', fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap',
+    <button type="button" disabled={disabled} onClick={onClick} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
+      style={{ opacity: disabled ? 0.45 : 1, pointerEvents: disabled ? 'none' : undefined, cursor: 'pointer', borderRadius: 'var(--radius-sm)', padding: '6px 12px', fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap',
         border: `1px solid ${active ? 'var(--brand)' : 'var(--line)'}`,
         background: primary ? (h ? 'var(--brand-strong)' : 'var(--brand)') : active ? 'var(--surface-raised)' : (h ? 'var(--surface-raised)' : 'var(--surface-sunken)'),
         color: primary ? 'var(--brand-ink)' : active ? 'var(--ink-100)' : 'var(--ink-300)' }}>{children}</button>
@@ -555,7 +577,7 @@ export function LeaderChart({ cat, models = [], meta = {}, navigate }) {
   const ref = React.useRef(null);
   const name = `prism_${kind}_${cat}`;
 
-  const ranked = React.useMemo(() => models.filter((m) => m[qKey] != null).sort((a, b) => b[qKey] - a[qKey]), [models, qKey]);
+  const ranked = React.useMemo(() => models.filter((m) => m[qKey] != null).sort((a, b) => compareRank(a, b, cat)), [models, qKey]);
   const shown = scope === 'all' ? ranked : scope === 'top10' ? ranked.slice(0, 10) : ranked.filter((m) => custom.has(m.id));
 
   const tab = (k, label) => (
@@ -584,7 +606,7 @@ export function LeaderChart({ cat, models = [], meta = {}, navigate }) {
 
 /* Панель выгрузки таблицы картинкой. Тумблер охвата живёт у родителя (он же фильтрует
    видимую таблицу), сюда приходит готовый render(ref, C) с нужным SVG — он рисуется скрыто. */
-export function TableExport({ scope, setScope, count, name, render }) {
+export function TableExport({ scope, setScope, count, name, render, disabledReason }) {
   const theme = useTheme();
   const C = THEME[theme];
   const isMobile = useIsMobile();
@@ -598,11 +620,20 @@ export function TableExport({ scope, setScope, count, name, render }) {
         <>
           <span style={{ flex: 1 }} />
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink-400)' }}>скачать:</span>
-          <Btn onClick={() => ref.current && exportSvg(ref.current, name)}>↓ SVG</Btn>
-          <Btn primary onClick={() => ref.current && exportPng(ref.current, name, C.bg)}>↓ PNG</Btn>
-          <div style={{ position: 'absolute', left: -99999, top: 0, width: 900, pointerEvents: 'none' }} aria-hidden="true">
-            {render(ref, C)}
-          </div>
+          {disabledReason ? (
+            <Hint text={disabledReason} focusable style={{ display: 'inline-flex', gap: 8 }}>
+              <Btn disabled>↓ SVG</Btn>
+              <Btn disabled>↓ PNG</Btn>
+            </Hint>
+          ) : (
+            <>
+              <Btn onClick={() => ref.current && exportSvg(ref.current, name)}>↓ SVG</Btn>
+              <Btn primary onClick={() => ref.current && exportPng(ref.current, name, C.bg)}>↓ PNG</Btn>
+              <div style={{ position: 'absolute', left: -99999, top: 0, width: 900, pointerEvents: 'none' }} aria-hidden="true">
+                {render(ref, C)}
+              </div>
+            </>
+          )}
         </>
       )}
     </div>
@@ -835,21 +866,21 @@ function ModelCardSvg({ svgRef, model, ins, meta, C }) {
 }
 
 // Кнопки выгрузки инфографики модели (десктоп, как у таблиц лидерборда). SVG рисуется скрыто.
-export function ModelCardExport({ model, models = [], meta = {}, tagLabels = {} }) {
+export function ModelCardExport({ model, models = [], meta = {}, tagLabels = {}, render }) {
   const theme = useTheme();
   const C = THEME[theme];
   const isMobile = useIsMobile();
   const ref = React.useRef(null);
   if (isMobile || !model) return null; // картинку скачивают с десктопа
-  const ins = buildInsights(model, models, tagLabels);
-  const name = `prism_model_${model.id}`;
+  const ins = render ? null : buildInsights(model, models, tagLabels);
+  const name = render ? `prism_1.1_${model.slug}` : `prism_model_${model.id}`;
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
       <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink-400)' }}>скачать:</span>
       <Btn onClick={() => ref.current && exportSvg(ref.current, name)}>↓ SVG</Btn>
       <Btn onClick={() => ref.current && exportPng(ref.current, name, C.bg)}>↓ PNG</Btn>
       <div style={{ position: 'absolute', left: -99999, top: 0, width: 820, pointerEvents: 'none' }} aria-hidden="true">
-        <ModelCardSvg svgRef={ref} model={model} ins={ins} meta={meta} C={C} />
+        {render ? render(ref, C) : <ModelCardSvg svgRef={ref} model={model} ins={ins} meta={meta} C={C} />}
       </div>
     </div>
   );

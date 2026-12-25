@@ -15,13 +15,15 @@
 ТАМ, ГДЕ ПРОГОН ВПЕРВЫЕ УМЕР, а не на каждой оси отдельно. Колонка воронки — это
 кумулятивная доля доживших до этапа, а не независимые проценты.
 
-Вход — структура auto_l1 (как пишет orchestrate) + словарь ошибок (loaders).
+Вход — структура auto_l1 (как пишет orchestrate) + словарь ошибок (harness.score.metrics).
 """
 
 from __future__ import annotations
 
 import re
 from collections import Counter
+
+from harness.score.acceptance import solved as is_solved
 
 STAGES = ("разбор", "запуск", "верно")
 
@@ -61,9 +63,20 @@ def bucket_of(outcome: dict) -> str:
     return "неверный ответ" if outcome["code"] == "M.WRONG" else "ошибка выполнения"
 
 
-def _category(task_id: str) -> str:
-    """Категория задачи по её id (A1, B10 …) — для выбора набора ворот."""
-    return (task_id or "?")[:1].upper()
+def _category(task_id: str, meaning: dict) -> str:
+    """Категория по контракту результата; префикс ID есть лишь у старого банка.
+
+    Выпуски используют ID вида P1-1-017, поэтому для них выбираем ворота по форме
+    исполнения: 1С даёт status, OneScript — executed.
+    """
+    prefix = (task_id or "?")[:1].upper()
+    if prefix in {"A", "B"}:
+        return prefix
+    if "status" in meaning:
+        return "B"
+    if "executed" in meaning:
+        return "A"
+    return "?"
 
 
 def _classify(text: str, taxonomy: dict) -> tuple[str, str, str] | None:
@@ -118,7 +131,14 @@ def _infra_outcome(run: dict, taxonomy: dict) -> dict | None:
     reasons = " ".join(
         str(x.get("reason") or "") for x in (m, s, det.get("P") or {}, det.get("O") or {})
     )
-    if "генерация не удалась" in reasons:
+    if (
+        m.get("lock_check_required")
+        and m.get("lock_before_read") is None
+        and m.get("passed")
+        and run.get("scores", {}).get("M") is None
+    ):
+        key = "no_result"
+    elif "генерация не удалась" in reasons:
         key = "generation"
     elif m.get("status") in ("infra_error", "no_result") or "исполнение не состоялось" in reasons:
         key = "no_result"
@@ -146,10 +166,10 @@ def run_outcome(run: dict, taxonomy: dict) -> dict | None:
     Сбой окружения больше НЕ выпадает молча: он получает этап INFRA_STAGE и вину infra
     (раньше возвращался None, и доли считались от меньшего знаменателя).
     """
-    cat = _category(run.get("task_id", ""))
     det = run.get("detail") or {}
     s = det.get("S") or {}
     m = det.get("M") or {}
+    cat = _category(run.get("task_id", ""), m)
     scores = run.get("scores") or {}
 
     infra = _infra_outcome(run, taxonomy)
@@ -193,9 +213,12 @@ def run_outcome(run: dict, taxonomy: dict) -> dict | None:
         return {"reached": 1, "died": "запуск", "code": code, "label": label, "blame": blame}
 
     # ── ворота 3: верно (все тесты пройдены) ─────────────────────────────────
-    total = m.get("total") or 0
-    passed = m.get("passed") or 0
-    if total == 0 or passed < total:
+    # M включает дополнительные проверки, например порядок блокировки.
+    # В старых отчётах встречаются только счётчики самих тестов.
+    total = m.get("meaning_total", m.get("total")) or 0
+    passed = m.get("meaning_passed", m.get("passed")) or 0
+    solved = is_solved(scores) if "M" in scores else total > 0 and passed == total
+    if not solved:
         # Платформенная причина (кат. B) — только если тест упал ИМЕННО на метаданных.
         # Сырого `platform_errors` мало: список маркеров включает общий «(Выполнить)», под
         # которым лежит и кривой текст запроса. Без этой проверки воронка вешала бы вину на

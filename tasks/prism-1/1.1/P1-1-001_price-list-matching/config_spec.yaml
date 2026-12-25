@@ -1,0 +1,63 @@
+# Рабочие объекты задачи: Номенклатура и Штрихкоды.
+# Остальные объекты дают правдоподобный фон для поиска по схеме поставщика.
+catalogs:
+  Номенклатура:
+    hierarchical: false
+    attributes:
+      Артикул: { type: Строка, length: 32 }
+  Поставщики:
+    hierarchical: false
+    attributes:
+      КодПоставщика: { type: Строка, length: 16 }
+  ВидыЦенПоставщиков:
+    hierarchical: false
+  ГруппыИмпорта:
+    hierarchical: false
+
+documents:
+  ЗагрузкаПрайса:
+    attributes:
+      Поставщик: { type: СправочникСсылка.Поставщики }
+    tabular_sections:
+      Строки:
+        attributes:
+          Артикул: { type: Строка, length: 32 }
+          Штрихкод: { type: Строка, length: 32 }
+          Цена: { type: Число, length: 15, precision: 2 }
+  ЗаказПоставщику:
+    attributes:
+      Поставщик: { type: СправочникСсылка.Поставщики }
+    tabular_sections:
+      Товары:
+        attributes:
+          Номенклатура: { type: СправочникСсылка.Номенклатура }
+          Количество: { type: Число, length: 15, precision: 3 }
+
+information_registers:
+  Штрихкоды:
+    periodicity: Nonperiodical
+    dimensions:
+      Штрихкод: { type: Строка, length: 32 }
+      Номенклатура: { type: СправочникСсылка.Номенклатура }
+  АртикулыПоставщиков:
+    periodicity: Nonperiodical
+    dimensions:
+      Поставщик: { type: СправочникСсылка.Поставщики }
+      Артикул: { type: Строка, length: 32 }
+    resources:
+      Номенклатура: { type: СправочникСсылка.Номенклатура }
+  ШтрихкодыПоставщиков:
+    periodicity: Nonperiodical
+    dimensions:
+      Поставщик: { type: СправочникСсылка.Поставщики }
+      Штрихкод: { type: Строка, length: 32 }
+    resources:
+      Номенклатура: { type: СправочникСсылка.Номенклатура }
+  ЦеныПоставщиков:
+    periodicity: Day
+    dimensions:
+      Поставщик: { type: СправочникСсылка.Поставщики }
+      Номенклатура: { type: СправочникСсылка.Номенклатура }
+      ВидЦен: { type: СправочникСсылка.ВидыЦенПоставщиков }
+    resources:
+      Цена: { type: Число, length: 15, precision: 2 }

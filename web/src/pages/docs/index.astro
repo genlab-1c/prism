@@ -1,21 +1,77 @@
 ---
-// Документация — хаб: список разделов.
 import Base from '../../layouts/Base.astro';
+import { ResearchLibrary } from '../../components/ResearchLibrary.jsx';
+import DocsSearch from '../../components/DocsSearch.jsx';
+import { about, groups } from '../../lib/docs.js';
+
 const base = import.meta.env.BASE_URL;
-const mods = import.meta.glob('../../content/md/*.md', { eager: true });
-const docs = Object.values(mods)
-  .filter((m) => m.frontmatter.section === 'docs')
-  .map((m) => ({ slug: m.frontmatter.slug, title: m.frontmatter.title }));
 ---
 
-<Base title="Документация" active="docs">
-  <main class="doc-main">
-    <article class="prose">
-      <h1>Документация</h1>
-      <p>Как устроен PRISM — методика оценки, запуск, текущий статус и честные границы.</p>
-      <ul>
-        {docs.map((d) => <li><a href={`${base}docs/${d.slug}`}>{d.title}</a></li>)}
-      </ul>
-    </article>
+<Base title="Документация проекта PRISM" description={about.description} active="docs">
+  <main class="doc-main docs-hub">
+    <header class="docs-intro">
+      <h1>Документация проекта</h1>
+      <p>{about.intro}</p>
+      <p>В документации собраны руководства по запуску и разбору результатов, исследования ИИ в 1С и отчёты проекта.</p>
+      <DocsSearch client:load />
+      <nav class="docs-start" aria-label="Быстрые ссылки">
+        <strong>С чего начать</strong>
+        <a href={base + 'docs/getting-started/'}>Первый запуск</a>
+        <a href={base + 'docs/guide-first-experiment/'}>Первый эксперимент</a>
+        <a href={base + 'docs/smop/'}>Как читать оценки</a>
+        <a href="#research">Библиотека исследований ↓</a>
+      </nav>
+    </header>
+    <nav class="docs-directory" aria-label="Содержание документации">
+      {groups.map(({name, id, links}) => (
+        <section id={id}>
+          <h2>{name}</h2>
+          <ul role="list">
+            {links.slice(0, id === 'adr' ? 2 : undefined).map(page => (
+              <li><a href={page.href}>{id === 'archive' ? 'История выпусков PRISM' : page.label === name ? page.title : page.label}</a></li>
+            ))}
+          </ul>
+          {id === 'adr' && <details>
+            <summary>Все решения ({links.length - 2})</summary>
+            <ul role="list">
+              {links.slice(2).map(page => <li><a href={page.href}>{page.label}</a></li>)}
+            </ul>
+          </details>}
+        </section>
+      ))}
+    </nav>
+    <section class="prose" id="research" aria-labelledby="docs-research-title">
+      <h2 id="docs-research-title">Исследования ИИ для 1С</h2>
+      <p>Научные публикации, независимые эксперименты и практические исследования генерации кода 1С, в том числе работы с PRISM и методологией SMOP.</p>
+      <a href={base + 'research/'}>Открыть библиотеку на отдельной странице ↗</a>
+      <ResearchLibrary client:load embedded />
+    </section>
   </main>
 </Base>
+
+<style>
+  .docs-hub { max-width: 1080px; }
+  .docs-intro h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 38px); line-height: 1.2; letter-spacing: -.025em; font-weight: 600; }
+  .docs-intro p, #research > p { max-width: 78ch; color: var(--ink-200); font-size: 16px; line-height: 1.6; margin: 0 0 24px; }
+  .docs-intro p:first-of-type { margin-bottom: 8px; }
+  .docs-start { margin: 16px 0 34px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 22px; font-size: 14px; }
+  .docs-start strong { font-weight: 500; color: var(--ink-300); }
+  .docs-start a:last-child { margin-left: auto; }
+  .docs-directory { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 26px 56px; }
+  .docs-directory section { border-top: 1px solid var(--border-strong); padding-top: 16px; }
+  .docs-directory h2 { font-size: 21px; font-weight: 600; margin: 0 0 10px; }
+  .docs-directory ul { list-style: none; padding: 0; margin: 0; }
+  .docs-directory a, .docs-directory summary { padding: 4px 0; display: inline-block; line-height: 1.5; }
+  .docs-directory summary { display: list-item; color: var(--brand); cursor: pointer; }
+  .docs-directory details ul { padding-left: 16px; }
+  .docs-hub section { scroll-margin-top: 110px; }
+  #research { max-width: none; }
+  .docs-hub a, .docs-directory summary { color: var(--docs-link); }
+  @media(max-width: 720px) {
+    .docs-directory { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .docs-start { gap: 6px 16px; margin-bottom: 24px; }
+    .docs-start strong { width: 100%; }
+    .docs-start a:last-child { margin-left: 0; }
+    .docs-directory a { padding-block: 6px; }
+  }
+</style>

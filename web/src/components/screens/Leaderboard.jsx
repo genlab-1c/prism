@@ -1,23 +1,30 @@
-/* PRISM web — экран лидерборда. Все виды README, спроектированные по дизайн-системе.
-   Вкладки: Сводка · Категория A · Категория B; в A/B — Баллы · Где ломается · Профиль.
-   Виды собраны из примитивов DS (RankBadge, QScore, Badge, Tag) — не транскрипция таблиц. */
+/* Лидерборд PRISM-1.0 и PRISM-1.1. */
 import React from 'react';
+import { compareRank } from '../../lib/modelRank.js';
+import { oLowCover } from '../../lib/coverage.js';
+import { columns11, tips, solvedColor } from '../leaderboard/columns.jsx';
+import { ModelPreview } from '../prism/ModelPreview.jsx';
+import { BankSwitch } from '../prism/BankSwitch.jsx';
+import { Hint, Tooltip } from '../chrome/Hint.jsx';
 import { Icon } from '../chrome/Chrome.jsx';
+import { EmptyNote, useBankSlice, useLeaderFilters } from '../leaderboard/LeaderFilters.jsx';
 import { Avatar } from '../core/Avatar.jsx';
 import { Badge } from '../core/Badge.jsx';
-import { Tag } from '../core/Tag.jsx';
+import { ProfileGrid, heat, Segmented, card, colHead } from '../leaderboard/ProfileGrid.jsx';
+export { Segmented, colHead };
 import { RankBadge } from '../prism/RankBadge.jsx';
 import { VendorLogo } from '../prism/VendorLogo.jsx';
 import { EconomyView } from './Economy.jsx';
 import { LeaderChart, TableExport, SummaryTableSvg, ScoresTableSvg } from '../prism/LeaderChart.jsx';
 import { useIsMobile } from '../../lib/useMediaQuery.js';
 import { DONATE_URL } from '../../lib/links.js';
-import { EditionNotice } from '../prism/EditionNotice.jsx';
+import '../../styles/support.css';
+
+import '../../styles/bank11.css';
 
 const BASE = import.meta.env.BASE_URL;
 
 // закреплённая слева колонка (имя модели остаётся видимым при горизонтальной прокрутке)
-const stickyLeft = (bg) => ({ position: 'sticky', left: 0, zIndex: 1, background: bg });
 
 // **жирный** внутри строки журнала → <b> (единственная разметка, которую поддерживаем).
 // links — {имя модели: адрес карточки}: такое жирное имя становится ссылкой на карточку.
@@ -175,27 +182,42 @@ function Shield({ label, value, tone = 'neutral', icon }) {
   );
 }
 
+const tokenFormat = new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumFractionDigits: 1 });
+function TokenBadge({ usage, total = false }) {
+  const { tokens, measured, attempts, historical } = usage;
+  const rounded = tokens >= 1000 && tokens < 1e6 ? Math.round(tokens / 1000) * 1000 : tokens;
+  const prefix = measured < attempts ? '≥' : historical || tokens >= 1000 ? '≈' : '';
+  const count = historical || measured ? prefix + tokenFormat.format(rounded) : '—';
+  return <Shield label={total ? 'токенов всего' : 'токенов'} value={count} />;
+}
+
 // быстрый старт: git clone + раскрывающийся список команд (как в README)
 const QUICK_CMDS = [
-  ['cd prism && make setup-all', 'окружение (uv) + инструменты осей + учебная 1С'],
-  ['uv run prism doctor', 'проверить окружение, инструменты, ключи'],
-  ['uv run prism leaderboard', 'лидерборд из готовых оценок (мгновенно)'],
-  ['uv run prism generate --category A --models claude', 'генерация одной моделью'],
-  ['uv run prism score', 'исполнить код и пересчитать оценки L1'],
+  ['cd prism && uv sync --locked', 'Установить зависимости из uv.lock'],
+  ['uv run prism doctor', 'Проверить окружение и доступ к API'],
+  ['uv run prism tasks', 'Посмотреть открытые задачи текущего выпуска'],
+  ['uv run prism run --tasks P1-1-001 --mock --score later --yes', 'Записать пробный ответ без API, Docker и 1С'],
+  ['uv run prism experiments', 'Найти ID и статус эксперимента'],
+  ['uv run prism run --tasks P1-1-001 --models deepseek-v4-flash@openrouter --dry-run', 'Проверить план и оценить стоимость без вызова модели'],
+  ['uv run prism leaderboard --release prism-1.0-0626', 'Открыть итоговый рейтинг PRISM-1.0'],
 ];
 function CmdLine({ cmd, hint, primary }) {
   const [copied, setCopied] = React.useState(false);
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: primary ? '11px 14px' : '8px 14px', borderTop: primary ? 'none' : '1px solid var(--line)' }}>
       <div style={{ minWidth: 0 }}>
-        <code style={{ fontFamily: 'var(--font-mono)', fontSize: primary ? 13 : 12.5, color: 'var(--ink-100)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>
+        <code style={{ fontFamily: 'var(--font-mono)', fontSize: primary ? 13 : 12.5, color: 'var(--ink-100)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', display: 'block' }}>
           <span style={{ color: 'var(--axis-o)', userSelect: 'none' }}>$ </span>{cmd}
         </code>
         {hint && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--ink-400)' }}>{hint}</span>}
       </div>
-      <button onClick={() => { try { navigator.clipboard.writeText(cmd); } catch (e) {} setCopied(true); setTimeout(() => setCopied(false), 1200); }}
+      <button aria-label={`Скопировать команду ${cmd}`} onClick={async () => {
+        try { await navigator.clipboard.writeText(cmd); setCopied(true); }
+        catch { setCopied('error'); }
+        setTimeout(() => setCopied(false), 1500);
+      }}
         style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', color: copied ? 'var(--ok)' : 'var(--ink-400)', fontFamily: 'var(--font-mono)', fontSize: 11.5, flex: 'none' }}>
-        <Icon name={copied ? 'check' : 'copy'} size={14} />{copied ? 'ок' : 'copy'}
+        <Icon name={copied === true ? 'check' : 'copy'} size={14} />{copied === 'error' ? 'Ошибка' : copied ? 'Готово' : 'Копировать'}
       </button>
     </div>
   );
@@ -215,29 +237,31 @@ function QuickStart({ repo }) {
   );
 }
 
-function Tab({ label, short, sub, active, onClick, compact }) {
+export function Tab({ label, short, sub, active, onClick, compact, disabled=false }) {
   return (
-    <button onClick={onClick} style={{ background: 'none', border: 'none', borderBottom: `2px solid ${active ? 'var(--brand)' : 'transparent'}`, cursor: 'pointer',
+    <button disabled={disabled} aria-pressed={active} onClick={onClick} style={{ background: 'none', border: 'none', borderBottom: `2px solid ${active ? 'var(--brand)' : 'transparent'}`, cursor: 'pointer',
       padding: compact ? '0 2px 10px' : '0 2px 12px', display: 'flex', flexDirection: 'column', gap: 2, marginBottom: -1,
       flex: compact ? 1 : 'none', alignItems: compact ? 'center' : 'flex-start', textAlign: compact ? 'center' : 'left' }}>
       <span style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? 12.5 : 13.5, fontWeight: 600, whiteSpace: 'nowrap', color: active ? 'var(--ink-100)' : 'var(--ink-400)' }}>{compact ? (short || label) : label}</span>
-      {sub && !compact && <span style={{ fontSize: 11.5, color: 'var(--ink-400)' }}>{sub}</span>}
+      {sub && (!compact || disabled) && <span style={{ fontSize: 11.5, color: 'var(--ink-400)' }}>{sub}</span>}
     </button>
   );
 }
 
-function Segmented({ items, value, onChange }) {
-  return (
-    <div style={{ display: 'inline-flex', gap: 2, padding: 3, background: 'var(--surface-sunken)', border: '1px solid var(--line)', borderRadius: 'var(--radius-md)' }}>
-      {items.map((it) => {
-        const on = it.key === value;
-        return <button key={it.key} onClick={() => onChange(it.key)} style={{ border: 'none', cursor: 'pointer', borderRadius: 'var(--radius-sm)', padding: '7px 15px', fontFamily: 'var(--font-mono)', fontSize: 12.5, fontWeight: on ? 600 : 500, background: on ? 'var(--surface-raised)' : 'transparent', color: on ? 'var(--ink-100)' : 'var(--ink-400)', transition: 'background var(--dur-fast) var(--ease)' }}>{it.label}</button>;
-      })}
-    </div>
-  );
+export function LeaderTabs({ children }) {
+  const isMobile = useIsMobile();
+  return <div className="leader-tabs" style={{ display: 'flex', gap: isMobile ? 8 : 28,
+    borderBottom: '1px solid var(--line)', marginBottom: isMobile ? 18 : 24 }}>
+    {children}
+  </div>;
 }
 
-function Identity({ m, size = 38, gap = 13, wrap = false, nameSize = 15, openHint = false }) {
+export function Identity({ m, size = 38, gap = 13, wrap = false, nameSize = 15, openHint = false }) {
+  const compact = wrap && m.preview;
+  const subtitle = compact
+    ? [m.inference || m.provider, m.effort].filter(Boolean).join(' · ')
+    : [m.family, m.provider].filter(Boolean).join(' · ') +
+      (m.preview && m.inference && m.inference !== m.provider ? ' → ' + m.inference : '');
   // wrap — имя переносится в 2 строки вместо обрезки многоточием (мобила: узкая колонка, длинные имена)
   const nameStyle = wrap
     ? { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.2 }
@@ -253,79 +277,51 @@ function Identity({ m, size = 38, gap = 13, wrap = false, nameSize = 15, openHin
             <span className="lb-arrow" aria-hidden="true">→</span>
           </div>
         ) : (
-          <div style={{ fontFamily: 'var(--font-sans)', fontSize: nameSize, fontWeight: 600, color: 'var(--ink-100)', ...nameStyle }}>{m.name}</div>
+          <div style={{ fontFamily: 'var(--font-sans)', fontSize: nameSize, fontWeight: 600, color: 'var(--ink-100)', ...nameStyle }}>{m.name}{!compact && m.effort && <span className="lb-effort"> ({m.effort})</span>}</div>
         )}
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)', marginTop: 1 }}>{m.family}</div>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? 11 : 11.5, color: m.preview ? 'var(--ink-300)' : 'var(--ink-400)', marginTop: compact ? 4 : 1 }}>{subtitle}{m.reasoning?.label && <span title={m.reasoning.description}> · {m.reasoning.label}</span>}</div>
       </div>
     </div>
   );
 }
 
-const card = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)' };
 // скруглённая шапка таблицы (без sticky — иначе ломается внутри горизонтального скролла)
 const headStick = { borderRadius: 'var(--radius-lg) var(--radius-lg) 0 0' };
 // обёртка плотной таблицы: на узких экранах едет горизонтально, не ломая страницу
-function TableScroll({ minWidth = 640, children }) {
+export function TableScroll({ minWidth = 640, children }) {
   return (
     <div style={{ ...card, overflowX: 'auto' }}>
       <div style={{ minWidth }}>{children}</div>
     </div>
   );
 }
-// кастомный тултип в родной палитре (приподнятая поверхность, обычный текст, тонкая рамка),
-// следует за курсором — не дефолтный белый и без инверсии цветов.
-function Tooltip({ x, y, text }) {
-  // Длинную подсказку переносим по словам и не даём уехать за правый край окна: в одну
-  // строку она обрезалась ровно на середине фразы.
-  const wide = String(text).length > 46;
-  const w = wide ? 300 : 0;
-  const vw = typeof window === 'undefined' ? 1200 : window.innerWidth;
-  const left = wide ? Math.max(8, Math.min(x + 14, vw - w - 12)) : x + 14;
+function SupportCard() {
   return (
-    <span style={{ position: 'fixed', left, top: y + 16, zIndex: 60, pointerEvents: 'none',
-      background: 'var(--surface-raised)', color: 'var(--ink-200)', border: '1px solid var(--line)',
-      borderRadius: 'var(--radius-sm)', padding: '6px 10px', fontFamily: 'var(--font-mono)', fontSize: 11.5,
-      lineHeight: 1.45, maxWidth: wide ? w : undefined, whiteSpace: wide ? 'normal' : 'nowrap',
-      boxShadow: '0 6px 18px rgba(0,0,0,0.22)' }}>{text}</span>
-  );
-}
-// Кнопка поддержки. Адрес общий с подвалом, поэтому живёт в src/lib/links.js.
-function DonateButton({ compact }) {
-  return (
-    <Hint text="Поддержать развитие проекта">
-    <a href={DONATE_URL} target="_blank" rel="noopener noreferrer"
-      className={`donate-button${compact ? ' donate-button--compact' : ''}`}>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <aside className="support-card" aria-labelledby="support-title">
+      <h2 id="support-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 20.5 4.2 12.9a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l1.1 1.1 1.1-1.1a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7L12 20.5Z"
           stroke="var(--brand)" strokeWidth="1.8" strokeLinejoin="round" />
       </svg>
-      <span className="donate-label">Поддержать</span>
-    </a>
-    </Hint>
+        Поддержать PRISM
+      </h2>
+      <p>PRISM развивается силами автора и сообщества. Ваша поддержка поможет протестировать больше языковых моделей в новом выпуске PRISM‑1.1.</p>
+      <a href={DONATE_URL} target="_blank" rel="noopener noreferrer">
+        Поддержать проект <span aria-hidden="true">↗</span>
+      </a>
+    </aside>
   );
 }
 
-// тот же тултип, но на произвольном элементе: наведение на само число, а не на всю строку
-function Hint({ text, children, style }) {
-  const [pos, setPos] = React.useState(null);
-  return (
-    <span style={{ ...style, cursor: 'help' }}
-      onMouseMove={(e) => setPos({ x: e.clientX, y: e.clientY })}
-      onMouseLeave={() => setPos(null)}>
-      {children}
-      {pos && <Tooltip x={pos.x} y={pos.y} text={text} />}
-    </span>
-  );
-}
-function ListRow({ grid, i, top, onClick, tip, label, gap = 18, pad = '14px 20px', children }) {
+export function ListRow({ grid, i, top, onClick, tip, label, gap = 18, pad = '14px 20px', children }) {
   const [h, setH] = React.useState(false);
   const [pos, setPos] = React.useState(null);
   return (
-    <div role="button" tabIndex={0} onClick={onClick} className="lb-row" aria-label={label}
+    <div role={onClick ? "button" : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick} className="lb-row" aria-label={label}
       onMouseEnter={() => setH(true)}
       onMouseLeave={() => { setH(false); setPos(null); }}
       onMouseMove={tip ? (e) => setPos({ x: e.clientX, y: e.clientY }) : undefined}
-      style={{ display: 'grid', gridTemplateColumns: grid, gap, alignItems: 'center', padding: pad, cursor: 'pointer',
+      style={{ display: 'grid', gridTemplateColumns: grid, gap, alignItems: 'center', padding: pad, cursor: onClick ? 'pointer' : 'default',
         borderTop: i ? '1px solid var(--line)' : 'none',
         background: h ? 'var(--surface-raised)' : (top ? 'var(--top-tint)' : 'transparent'),
         boxShadow: top && !h ? 'inset 2px 0 0 var(--brand)' : 'none',
@@ -335,13 +331,12 @@ function ListRow({ grid, i, top, onClick, tip, label, gap = 18, pad = '14px 20px
     </div>
   );
 }
-const colHead = (extra = {}) => ({ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-400)', ...extra });
 
 /* ===================== вид: Баллы (overall, плотная сортируемая таблица) ===================== */
 function SortHead({ label, axis, sortKey, dir, onSort }) {
   const active = sortKey === axis;
   return (
-    <button onClick={() => onSort(axis)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: 4, justifyContent: 'flex-end', width: '100%', ...colHead(), color: active ? (AXIS_COLOR[axis] || 'var(--ink-100)') : 'var(--ink-400)' }}>
+    <button onClick={() => onSort(axis)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: 4, justifyContent: 'flex-end', width: '100%', ...colHead(), color: active ? (AXIS_COLOR[axis] || 'var(--brand)') : 'var(--ink-400)' }}>
       {label}<Icon name={active ? (dir === 'desc' ? 'arrowDown' : 'arrowUp') : 'arrowUpDown'} size={12} style={{ opacity: active ? 1 : 0.5 }} />
     </button>
   );
@@ -352,48 +347,53 @@ function SortHead({ label, axis, sortKey, dir, onSort }) {
 // Полнота рядом с общим баллом: Q усредняет ТОЛЬКО измеренные оси, поэтому одинаковое
 // число при 100% и при 50% — разные утверждения (конституция, quality_score.coverage_required).
 // Показываем, лишь когда что-то не измерено: у полных записей подпись была бы шумом.
-function QCell({ q, done, total }) {
+export function QCell({ q, done, total }) {
   const partial = done != null && total ? done < total : false;
-  const num = <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 17, fontWeight: 700, color: 'var(--ink-100)' }}>{q.toFixed(2)}</span>;
+  const num = <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 19, fontWeight: 700, color: qColorSum(q) }}>{q.toFixed(2)}</span>;
   if (!partial) return <span style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.1 }}>{num}</span>;
   return (
     <Hint text={`Q посчитан по ${done} осям из ${total}: остальные проверки не состоялись и в среднее не вошли`}
       style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.1 }}>
       {num}
-      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, color: 'var(--ink-400)', whiteSpace: 'nowrap' }}>{done}/{total} осей</span>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-400)', whiteSpace: 'nowrap' }}>{done}/{total} осей</span>
     </Hint>
   );
 }
 
-export const oLowCover = (c) => c && c.oN != null && c.n && c.oN < c.n / 2;
 
-function ScoreCell({ v, axis, cover }) {
+
+export function ScoreCell({ v, axis, cover, measured, attempts, precision }) {
   const has = v != null;
+  const partial = has && measured < attempts;
   const low = axis === 'O' && has && oLowCover(cover);
   return (
     <div title={low ? `O измерена только на ${cover.oN} задачах из ${cover.n} — остальной код не дошёл до замера` : undefined}
-      style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5 }}>
-      <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 14, fontWeight: 600, color: has && !low ? 'var(--ink-100)' : 'var(--ink-400)' }}>{has ? v.toFixed(1) : '—'}</span>
+      style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: attempts ? 3 : 5 }}>
+      <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', opacity: partial ? 0.6 : 1, fontSize: 14, fontWeight: 600, color: has && !low ? 'var(--ink-100)' : 'var(--ink-400)' }}>{has ? v.toFixed(precision ?? (attempts ? 2 : 1)) : '—'}</span>
       {low
         ? <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, lineHeight: '3px', color: 'var(--ink-400)' }}>{cover.oN}/{cover.n}</span>
-        : <div style={{ width: 38, height: 3, borderRadius: 2, background: 'var(--track-bg)', overflow: 'hidden' }}>{has && <div style={{ width: `${(v / 10) * 100}%`, height: '100%', background: AXIS_COLOR[axis] }} />}</div>}
+        : <div style={{ width: 40, height: 2, flex: 'none', borderRadius: 2, background: 'var(--track-bg)', overflow: 'hidden' }}>{has && <div style={{ width: `${(v / 10) * 100}%`, height: '100%', background: AXIS_COLOR[axis] }} />}</div>}
+      {attempts != null && <small className="bank11-coverage">{partial ? `${measured}/${attempts}` : '\u00a0'}</small>}
     </div>
   );
 }
-function OverallTable({ cat, models, navigate, rankSource }) {
+export function OverallTable({ cat, models, navigate, rankSource, spreadLabel = false, showSolved = false }) {
   const isMobile = useIsMobile();
   const axes = cat === 'A' ? ['S', 'M', 'O'] : ['S', 'M', 'O', 'P'];
-  const grid = cat === 'A' ? '34px minmax(170px,1fr) 52px 52px 52px 64px 50px 78px' : '34px minmax(160px,1fr) 48px 48px 48px 48px 60px 50px 76px';
+  const grid = cat === 'A' ? '34px minmax(170px,1fr) 52px 52px 52px 64px 50px 78px' : showSolved
+    ? '34px minmax(240px,1fr) repeat(4,64px) 8px 90px 82px 50px 76px'
+    : '34px minmax(160px,1fr) 48px 48px 48px 48px 60px 50px 76px';
   const [sortKey, setSortKey] = React.useState('q');
   const [dir, setDir] = React.useState('desc');
   const onSort = (k) => { if (k === sortKey) setDir((d) => (d === 'desc' ? 'asc' : 'desc')); else { setSortKey(k); setDir('desc'); } };
   const qKey = cat === 'A' ? 'qA' : 'qB';
   // ранг по Q — из полного зачёта (rankSource), даже когда строки отфильтрованы
   const qRank = {};
-  [...(rankSource || models)].filter((m) => m[qKey] != null).sort((a, b) => b[qKey] - a[qKey]).forEach((m, i) => { qRank[m.id] = i + 1; });
+  [...(rankSource || models)].filter((m) => m[qKey] != null).sort((a, b) => compareRank(a, b, cat)).forEach((m, i) => { qRank[m.id] = i + 1; });
   const rows = models.filter((m) => m[qKey] != null && m[cat]).sort((a, b) => {
-    const av = sortKey === 'q' ? a[qKey] : (a[cat][sortKey] ?? -1);
-    const bv = sortKey === 'q' ? b[qKey] : (b[cat][sortKey] ?? -1);
+    if (sortKey === 'q') return compareRank(a, b, cat) * (dir === 'desc' ? 1 : -1);
+    const av = a[cat][sortKey] ?? -1;
+    const bv = b[cat][sortKey] ?? -1;
     return dir === 'desc' ? bv - av : av - bv;
   });
   if (!rows.length) return <EmptyNote />;
@@ -411,16 +411,17 @@ function OverallTable({ cat, models, navigate, rankSource }) {
                 <Identity m={m} size={30} gap={9} wrap nameSize={14} />
                 <div style={{ display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap' }}>
                   {axes.map((a) => {
-                    const low = a === 'O' && m[cat][a] != null && oLowCover({ oN: m[cat].oN, n: m[cat].funnel?.n });
+                    const low = a === 'O' && m[cat][a] != null && oLowCover({ oN: m[cat].oN, n: m[cat].attempts });
                     return (
                       <span key={a} style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)', fontVariantNumeric: 'tabular-nums' }}>
                         <span style={{ color: AXIS_COLOR[a], fontWeight: 700 }}>{a}</span>{' '}
                         <span style={{ color: low ? 'var(--ink-400)' : 'var(--ink-100)', fontWeight: 600 }}>{m[cat][a] != null ? m[cat][a].toFixed(1) : '—'}</span>
-                        {low && <span style={{ fontSize: 9.5 }}> {m[cat].oN}/{m[cat].funnel?.n}</span>}
+                        {low && <span style={{ fontSize: 9.5 }}> {m[cat].oN}/{m[cat].attempts}</span>}
                       </span>
                     );
                   })}
-                  {m[cat].margin != null && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>±{m[cat].margin.toFixed(1)}</span>}
+                  {showSolved && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, fontWeight: 700, color: solvedColor(m[cat].solved) }}>Решено {m[cat].solved == null ? '—' : `${Math.round(m[cat].solved * 100)}%`}</span>}
+                  {m[cat].margin != null && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>{spreadLabel ? 'Δ' : '±'}{m[cat].margin.toFixed(1)}</span>}
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
@@ -441,25 +442,30 @@ function OverallTable({ cat, models, navigate, rankSource }) {
   }
 
   return (
-    <TableScroll minWidth={cat === 'A' ? 680 : 720}>
-      <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '0 20px', height: 40, background: 'var(--surface-sunken)', borderBottom: '1px solid var(--line)', ...headStick }}>
+    <TableScroll minWidth={cat === 'A' ? 680 : showSolved ? 996 : 720}>
+      <div style={{ display: 'grid', gridTemplateColumns: grid, gap: showSolved ? 12 : 14, alignItems: 'center', padding: '0 20px', height: 40, background: 'var(--surface-sunken)', borderBottom: '1px solid var(--line)', ...headStick }}>
         <span style={colHead()}>#</span><span style={colHead()}>модель</span>
         {axes.map((a) => <SortHead key={a} label={a} axis={a} sortKey={sortKey} dir={dir} onSort={onSort} />)}
+        {showSolved && <span aria-hidden="true" />}
         <SortHead label="Q" axis="q" sortKey={sortKey} dir={dir} onSort={onSort} />
-        <span style={colHead({ textAlign: 'right' })}>±</span><span style={colHead({ textAlign: 'right' })}>цена</span>
+        {showSolved && <SortHead label="решено" axis="solved" sortKey={sortKey} dir={dir} onSort={onSort} />}
+        <span style={colHead({ textAlign: 'right' })} title={spreadLabel ? 'Средняя абсолютная разница балла Q между попытками одной задачи' : undefined}>{spreadLabel ? 'ΔQ' : '±'}</span><span style={colHead({ textAlign: 'right' })}>цена</span>
       </div>
       {rows.map((m) => {
         const r = qRank[m.id];
         return (
-          <div key={m.id} onClick={() => navigate('model', m.id)}
-            style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '0 20px', height: 56, borderTop: '1px solid var(--line)', cursor: 'pointer', background: r === 1 ? 'var(--top-tint)' : 'transparent' }}
+          <div key={m.id} role="button" tabIndex={0} className="lb-row" aria-label={`Открыть результаты ${m.name}`}
+            onClick={() => navigate('model', m.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('model', m.id); } }}
+            style={{ display: 'grid', gridTemplateColumns: grid, gap: showSolved ? 12 : 14, alignItems: 'center', padding: '0 20px', height: 56, borderTop: '1px solid var(--line)', cursor: 'pointer', background: r === 1 ? 'var(--top-tint)' : 'transparent', boxShadow: r === 1 ? 'inset 2px 0 0 var(--brand)' : 'none' }}
             onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--surface-raised)')}
             onMouseLeave={(e) => (e.currentTarget.style.background = r === 1 ? 'var(--top-tint)' : 'transparent')}>
-            <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 13, fontWeight: 700, color: r === 1 ? 'var(--brand)' : 'var(--ink-400)' }}>{r}</span>
-            <Identity m={m} size={30} />
-            {axes.map((a) => <ScoreCell key={a} v={m[cat][a]} axis={a} cover={a === 'O' ? { oN: m[cat].oN, n: m[cat].funnel?.n } : null} />)}
+            <RankBadge rank={r} size={32} />
+            <Identity m={m} size={32} openHint />
+            {axes.map((a) => <ScoreCell key={a} v={m[cat][a]} axis={a} cover={a === 'O' ? { oN: m[cat].oN, n: m[cat].attempts } : null} />)}
+            {showSolved && <span aria-hidden="true" />}
             <QCell q={m[qKey]} done={m[cat].axesDone} total={m[cat].axesTotal} />
-            <span style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>{m[cat].margin != null ? `±${m[cat].margin.toFixed(1)}` : '—'}</span>
+            {showSolved && <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textDecoration: 'none', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 14, fontWeight: 700, color: solvedColor(m[cat].solved) }}>{m[cat].solved == null ? '—' : <>{Math.round(m[cat].solved * 100)}%<span style={{ fontSize: 10, fontWeight: 400, color: 'var(--ink-400)' }}>решено</span></>}</span>}
+            <span style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>{m[cat].margin != null ? `${spreadLabel ? '' : '±'}${m[cat].margin.toFixed(spreadLabel ? 2 : 1)}` : '—'}</span>
             <span style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>{m.cost}</span>
           </div>
         );
@@ -468,186 +474,16 @@ function OverallTable({ cat, models, navigate, rankSource }) {
   );
 }
 
-/* ===================== фильтры лидерборда =====================
-   Одна панель на все вкладки (Сводка · A · B · Экономика), состояние общее:
-   настроил срез — и ходишь по вкладкам. Поиск + поставщики + цена + свежесть
-   релиза + веса. Фильтры сужают список, но НЕ меняют ранги: место модели
-   считается по полному зачёту (иначе «№1 среди Google» читался бы как №1
-   лидерборда). */
-const PRICE_BANDS = [
-  { key: 'all', label: 'любая' },
-  { key: 'lo', label: 'до 100 ₽/1M', test: (v) => v != null && v < 100 },
-  { key: 'mid', label: '100–500 ₽/1M', test: (v) => v != null && v >= 100 && v <= 500 },
-  { key: 'hi', label: 'дороже 500 ₽/1M', test: (v) => v != null && v > 500 },
-];
-const AGE_BANDS = [
-  { key: 'all', label: 'любой давности' },
-  { key: 'm3', label: 'последние 3 мес', months: 3 },
-  { key: 'm6', label: 'последние 6 мес', months: 6 },
-  { key: 'old', label: 'старше полугода' },
-];
-// weights из каталога: open — веса опубликованы, proprietary — закрытая модель
-const WEIGHTS_BANDS = [
-  { key: 'all', label: 'любые' },
-  { key: 'open', label: 'открытые' },
-  { key: 'proprietary', label: 'закрытые' },
-];
-// released из каталога: «2026-07-21» или «2026-04» (только месяц) → возраст в месяцах
-const ageMonths = (released) => {
-  const t = Date.parse(released.length === 7 ? `${released}-01` : released);
-  return Number.isFinite(t) ? (Date.now() - t) / (30.44 * 24 * 3600e3) : null;
-};
-const inAgeBand = (band, released) => {
-  if (band.key === 'all') return true;
-  const a = ageMonths(released || '');
-  if (a == null) return false; // дата неизвестна → в конкретный диапазон не попадает
-  return band.months != null ? a <= band.months : a > 6;
-};
-
-// выпадашка фильтра в идиоме проекта (как MobileTaskPicker/MobileComparePicker в ModelDetail):
-// триггер выглядит как select, открытый список стилизован в палитре — нативный оверлей не в теме.
-// grow — мобильный вариант: контрол на всю строку, подписи фиксированной ширины (одна вертикаль)
-function FilterDropdown({ label, value, onChange, options, grow }) {
-  const [open, setOpen] = React.useState(false);
-  const cur = options.find((o) => o.key === value) || options[0];
-  const isDefault = value === options[0].key;
-  const rowStyle = (active) => ({ width: '100%', display: 'flex', alignItems: 'center', padding: '8px 11px', cursor: 'pointer', border: 'none', textAlign: 'left', whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)', fontSize: 12, color: active ? 'var(--ink-100)' : 'var(--ink-300)', background: active ? 'var(--surface-raised)' : 'transparent', borderLeft: `2px solid ${active ? 'var(--brand)' : 'transparent'}` });
-  return (
-    <div style={{ position: 'relative', width: grow ? '100%' : undefined }}>
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        style={{ width: grow ? '100%' : undefined, display: 'flex', alignItems: 'center', gap: 8, height: grow ? 32 : 30, padding: '0 10px', cursor: 'pointer', textAlign: 'left',
-          background: 'var(--surface-sunken)', border: `1px solid ${open ? 'var(--brand)' : 'var(--line)'}`, borderRadius: 'var(--radius-sm)',
-          fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>
-        <span style={{ flex: 'none', width: grow ? 48 : undefined }}>{label}</span>
-        <span style={{ flex: grow ? 1 : 'none', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: 12, color: isDefault ? 'var(--ink-200)' : 'var(--ink-100)', fontWeight: isDefault ? 400 : 600 }}>{cur.label}</span>
-        <span style={{ flex: 'none', fontSize: 10, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform var(--dur-fast) var(--ease)' }}>▾</span>
-      </button>
-      {open && (
-        <>
-          <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 19 }} />
-          <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 20, minWidth: '100%', width: grow ? '100%' : 'max-content', maxHeight: 300, overflowY: 'auto',
-            background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', boxShadow: '0 12px 32px rgba(0,0,0,0.4)' }}>
-            {options.map((o) => (
-              <button key={o.key} onClick={() => { onChange(o.key); setOpen(false); }} style={rowStyle(o.key === value)}>{o.label}</button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-// пустой результат фильтрации — один вид на все таблицы
-const EmptyNote = () => (
-  <div style={{ ...card, padding: '30px 20px', textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 12.5, color: 'var(--ink-400)' }}>
-    под выбранные фильтры не попала ни одна модель
-  </div>
-);
-
-function LeaderFilters({ models, q, setQ, vendors, setVendors, price, setPrice, age, setAge, weights, setWeights, shown, total }) {
-  const isMobile = useIsMobile();
-  const [open, setOpen] = React.useState(false); // мобила: селекты и поставщики спрятаны за кнопкой «фильтры»
-  // поставщики из данных (не хардкод): по убыванию числа моделей
-  const vendorList = React.useMemo(() => {
-    const cnt = new Map();
-    for (const m of models) if (m.family) cnt.set(m.family, (cnt.get(m.family) || 0) + 1);
-    return [...cnt.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [models]);
-  const toggleVendor = (v) => setVendors((prev) => { const n = new Set(prev); if (n.has(v)) n.delete(v); else n.add(v); return n; });
-  const activeCount = (q.trim() ? 1 : 0) + (vendors.size ? 1 : 0) + (price !== 'all' ? 1 : 0) + (age !== 'all' ? 1 : 0) + (weights !== 'all' ? 1 : 0);
-  const active = activeCount > 0;
-  const reset = () => { setQ(''); setVendors(new Set()); setPrice('all'); setAge('all'); setWeights('all'); };
-
-  const searchBox = (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: 'var(--surface-sunken)', border: '1px solid var(--line)', borderRadius: 'var(--radius-sm)', padding: '0 10px', height: 30, flex: '1 1 170px', maxWidth: isMobile ? 'none' : 250, minWidth: 0 }}>
-      <Icon name="search" size={13} style={{ color: 'var(--ink-400)', flex: 'none' }} />
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="поиск модели…" aria-label="Поиск модели"
-        style={{ background: 'none', border: 'none', outline: 'none', width: '100%', fontFamily: 'var(--font-mono)', fontSize: 12.5, color: 'var(--ink-100)' }} />
-    </span>
-  );
-  const resetBtn = (
-    <button onClick={reset} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brand)', fontFamily: 'var(--font-mono)', fontSize: 11.5, padding: 0, fontWeight: 600 }}>сбросить ✕</button>
-  );
-  const vendorChip = ([v, n]) => {
-    const on = vendors.has(v);
-    return (
-      <button key={v} onClick={() => toggleVendor(v)} aria-pressed={on}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 'var(--radius-pill)', cursor: 'pointer', flex: 'none', whiteSpace: 'nowrap',
-          border: `1px solid ${on ? 'var(--brand)' : 'var(--line)'}`,
-          background: on ? 'color-mix(in srgb, var(--brand) 14%, transparent)' : 'var(--surface-sunken)',
-          color: on ? 'var(--ink-100)' : 'var(--ink-300)', fontFamily: 'var(--font-mono)', fontSize: 11.5, fontWeight: on ? 600 : 500 }}>
-        {v}<span style={{ color: 'var(--ink-400)', fontSize: 10.5 }}>{n}</span>
-      </button>
-    );
-  };
-
-  if (isMobile) {
-    return (
-      <div style={{ ...card, padding: '10px 12px', marginBottom: 14, display: 'flex', flexDirection: 'column', gap: 9 }}>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          {searchBox}
-          <button onClick={() => setOpen((v) => !v)} aria-expanded={open}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 11px', flex: 'none', cursor: 'pointer',
-              border: `1px solid ${active ? 'var(--brand)' : 'var(--line)'}`, borderRadius: 'var(--radius-sm)',
-              background: open ? 'var(--surface-raised)' : 'var(--surface-sunken)',
-              color: active ? 'var(--ink-100)' : 'var(--ink-300)', fontFamily: 'var(--font-mono)', fontSize: 12 }}>
-            фильтры{activeCount - (q.trim() ? 1 : 0) > 0 ? <span style={{ color: 'var(--brand)', fontWeight: 700 }}>{activeCount - (q.trim() ? 1 : 0)}</span> : null}
-            <Icon name={open ? 'arrowUp' : 'arrowDown'} size={12} />
-          </button>
-        </div>
-        {open && (
-          <>
-            <FilterDropdown grow label="цена" value={price} onChange={setPrice} options={PRICE_BANDS} />
-            <FilterDropdown grow label="релиз" value={age} onChange={setAge} options={AGE_BANDS} />
-            <FilterDropdown grow label="веса" value={weights} onChange={setWeights} options={WEIGHTS_BANDS} />
-            {/* поставщики — одна строка с горизонтальной прокруткой, не съедают пол-экрана */}
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center', overflowX: 'auto', paddingBottom: 2, WebkitOverflowScrolling: 'touch' }}>
-              {vendorList.map(vendorChip)}
-            </div>
-          </>
-        )}
-        {(active || open) && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>
-            <span>{active ? `${shown} из ${total}` : `${total} моделей`}</span>
-            {active ? resetBtn : null}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ ...card, padding: '11px 14px', marginBottom: 14, display: 'flex', flexDirection: 'column', gap: 9 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-        {searchBox}
-        <FilterDropdown label="цена" value={price} onChange={setPrice} options={PRICE_BANDS} />
-        <FilterDropdown label="релиз" value={age} onChange={setAge} options={AGE_BANDS} />
-        <FilterDropdown label="веса" value={weights} onChange={setWeights} options={WEIGHTS_BANDS} />
-        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 10, fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--ink-400)' }}>
-          {active ? `${shown} из ${total}` : `${total} моделей`}
-          {active ? resetBtn : null}
-        </span>
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--ink-400)', marginRight: 2 }}>поставщик</span>
-        {vendorList.map(vendorChip)}
-      </div>
-    </div>
-  );
-}
-
 /* ===================== вид: Сводка ===================== */
-// доля решённых: цвет по уровню — мгновенно виден разрыв A/B
-const solvedColor = (s) => (s == null ? 'var(--ink-400)' : s >= 0.7 ? 'var(--axis-o)' : s >= 0.4 ? 'var(--warn)' : 'var(--danger)');
 
-function SolvedStat({ solved }) {
+export function SolvedStat({ solved, compact = false }) {
   if (solved == null) return <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink-400)' }}>не измерялось</span>;
-  const pct = Math.round(solved * 100);
+  const pct = compact ? Math.round(solved * 1000) / 10 : Math.round(solved * 100);
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
-      <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 25, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1, color: solvedColor(solved) }}>{pct}</span>
+      <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: compact ? 17 : 25, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1, color: solvedColor(solved) }}>{pct}</span>
       <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, color: solvedColor(solved), opacity: 0.7 }}>%</span>
-      <span style={{ marginLeft: 8, fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.04em', color: 'var(--ink-400)' }}>решено</span>
+      <span style={{ marginLeft: compact ? 2 : 8, fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.04em', color: 'var(--ink-400)' }}>решено</span>
     </div>
   );
 }
@@ -663,7 +499,7 @@ function MobPct({ label, solved }) {
   );
 }
 // крупный балл Q — главная (сортирующая) цифра сводки; цвет по уровню, как у «решено»
-const qColorSum = (q) => (q == null ? 'var(--ink-400)' : q >= 8 ? 'var(--axis-o)' : q >= 6 ? 'var(--brand)' : q >= 4 ? 'var(--warn)' : 'var(--danger)');
+const qColorSum = (q) => (q == null ? 'var(--ink-400)' : q >= 8 ? 'var(--axis-o)' : q >= 6 ? 'var(--brand)' : q >= 4 ? 'var(--ink-100)' : 'var(--ink-300)');
 function QStat({ q, done, total }) {
   // Охват идёт рядом с Q везде, где Q публикуется (metrics/smop.yaml, coverage_required):
   // балл усредняет ТОЛЬКО измеренные оси, поэтому без охвата два числа несопоставимы.
@@ -697,50 +533,99 @@ function MobQ({ q, done, total }) {
     </div>
   );
 }
-function SummaryView({ models, navigate, ranks }) {
+export function SummaryView({ models, navigate, ranks, columns, meta }) {
+  const [scope, setScope] = React.useState('all');
+  const [sortKey, setSortKey] = React.useState('qOverall');
+  const [dir, setDir] = React.useState('desc');
+  const onSort = key => {
+    setDir(key === sortKey ? (dir === 'desc' ? 'asc' : 'desc') : key === 'spread' ? 'asc' : 'desc');
+    setSortKey(key);
+  };
   const isMobile = useIsMobile();
-  const overall = (m) => m.qOverall ?? -1; // сквозной рейтинг по Q (совпадает с картой модели)
-  const rows = [...models].sort((a, b) => overall(b) - overall(a));
-  // ранг — из полного зачёта (фильтры сужают список, но не перенумеровывают места)
+  // Срез по Q выбираем до сортировки по остальным колонкам.
+  const ranked = [...models].sort((a, b) => ranks[a.id] - ranks[b.id]);
+  const rows = (scope === 'all' ? ranked : ranked.slice(0, 10)).sort((a, b) => {
+    if (sortKey === 'qOverall') return compareRank(a, b) * (dir === 'desc' ? 1 : -1);
+    if (a[sortKey] == null || b[sortKey] == null) return Number(a[sortKey] == null) - Number(b[sortKey] == null);
+    return (a[sortKey] - b[sortKey]) * (dir === 'desc' ? -1 : 1);
+  });
+  const name = columns ? 'prism_1.1_summary' : 'prism_summary';
+  return <>
+    <p style={{ margin: isMobile ? '0 0 10px' : '0 0 14px', fontSize: isMobile ? 12 : 13, color: columns ? 'var(--ink-300)' : 'var(--ink-400)', lineHeight: 1.5 }}>
+      {columns ? <>В балле <b>Q</b> все задачи имеют одинаковый вес. «Решено» — пройдены функциональные тесты. «Принято» — выполнены также требования к платформе и оптимальности. {isMobile ? 'Нажмите на модель, чтобы увидеть параметры прогона.' : ''}</> :
+        <>Модели отсортированы по среднему баллу <b style={{ color: 'var(--ink-200)' }}>Q</b> — итоговой оценке метрики SMOP по четырём осям. «Решено» рядом — доля задач, где код прошёл все скрытые тесты (для контекста).{isMobile ? ' Нажмите на модель — откроется её код по задачам.' : ''}</>}
+    </p>
+    <TableExport scope={scope} setScope={setScope} count={models.length} name={`${name}_${scope}`}
+      disabledReason={columns && meta.version === '1.1' ? 'Скачивание таблицы PRISM-1.1 в SVG и PNG временно недоступно.' : undefined}
+      render={(ref, C) => <SummaryTableSvg svgRef={ref} rows={rows} meta={meta} C={C} columns={columns} ranks={ranks} />} />
+    <SummaryRows {...{ rows, ranks, navigate, columns, sortKey, dir, onSort, isMobile }} />
+  </>;
+}
+
+function SummaryRows({ rows, ranks, navigate, columns, sortKey, dir, onSort, isMobile }) {
+  const identity = (m, props) => columns
+    ? <ModelPreview model={m}><Identity m={m} {...props} /></ModelPreview>
+    : <Identity m={m} openHint={!!navigate && !isMobile} {...props} />;
   const rankOf = (m, i) => ranks?.[m.id] ?? i + 1;
+  const sortHead = (key, label) => <Hint key={key} text={tips[key]}><SortHead axis={key} label={label} {...{ sortKey, dir, onSort }} /></Hint>;
+  const metrics = m => columns.map(c => <div key={c.key} className="summary-metric" data-metric={c.key}>
+    {isMobile && <Hint text={tips[c.key]} focusable style={colHead()}>{c.label}</Hint>}
+    {c.render(m)}
+  </div>);
 
   if (!rows.length) return <EmptyNote />;
 
   if (isMobile) {
     // мобила: строка без горизонтального скролла — ранг + модель + Q + компактные A/B + шеврон (тап → код)
     return (
-      <div>
+      <div className={columns ? 'lb-model-cards' : undefined}>
         {rows.map((m, i) => (
-          <ListRow key={m.id} grid="26px 1fr auto" gap={8} pad="11px 12px" i={i} top={rankOf(m, i) === 1} onClick={() => navigate('model', m.id)}>
-            <RankBadge rank={rankOf(m, i)} size={26} />
-            <Identity m={m} size={30} gap={9} wrap nameSize={14} />
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+          <ListRow key={m.id} grid={columns ? "24px minmax(0,1fr) auto" : "26px 1fr auto"} gap={columns ? 6 : 8} pad={columns ? "12px 10px" : "11px 12px"} i={i} top={rankOf(m, i) === 1} onClick={navigate && (() => navigate('model', m.id))}>
+            <RankBadge rank={rankOf(m, i)} size={columns ? 24 : 26} />
+            {identity(m, { size:columns ? 26 : 30, gap:columns ? 7 : 9, wrap:true, nameSize:14 })}
+            {columns ? <>
+              <Hint text={tips.qOverall} focusable style={{display:"grid",justifyItems:"end",gap:2}}><span style={colHead()}>Балл Q</span><QCell q={m.qOverall} /></Hint>
+              <div className="summary-mobile-metrics">{metrics(m)}</div>
+            </> : <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
               <MobPct label="A" solved={m.A?.solved} />
               <MobPct label="B" solved={m.B?.solved} />
               <MobQ q={m.qOverall} done={m.axesDone} total={m.axesTotal} />
               <span style={{ color: 'var(--ink-400)', fontSize: 19, lineHeight: 1 }}>›</span>
-            </div>
+            </div>}
           </ListRow>
         ))}
       </div>
     );
   }
 
-  const grid = '44px minmax(160px,1.3fr) minmax(130px,1fr) minmax(130px,1fr) 104px';
+  const gap = columns ? 12 : 18;
+  const grid = columns ? '34px minmax(236px,1fr) ' + columns.map(c => c.width).join(' ') + ' 74px' : '44px minmax(160px,1.3fr) minmax(130px,1fr) minmax(130px,1fr) 104px';
   return (
-    <TableScroll minWidth={680}>
-      <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 18, alignItems: 'center', padding: '0 20px', height: 40, background: 'var(--surface-sunken)', borderBottom: '1px solid var(--line)', ...headStick }}>
-        <span style={colHead()}>#</span><span style={colHead()}>модель</span>
+    <TableScroll minWidth={columns ? 990 : 680}>
+      <div style={{ display: 'grid', gridTemplateColumns: grid, gap, alignItems: 'center', padding: '0 20px', height: 40, background: 'var(--surface-sunken)', borderBottom: '1px solid var(--line)', ...headStick }}>
+        {columns ? <><Hint style={colHead()} text={tips.rank}>#</Hint><Hint style={colHead()} text={tips.model}>модель</Hint></> :
+          <><span style={colHead()}>#</span><span style={colHead()}>модель</span></>}
+        {columns ? <>
+          {columns.map(c => sortHead(c.key, c.label))}
+          {sortHead('qOverall', 'Балл Q')}
+        </> : <>
         <span style={colHead()}>алгоритмика</span><span style={colHead()}>платформенные</span>
         <span style={colHead({ textAlign: 'right' })}>балл Q</span>
+        </>}
       </div>
       {rows.map((m, i) => (
-        <ListRow key={m.id} grid={grid} i={i} top={rankOf(m, i) === 1} label={`Открыть карточку модели ${m.name}`} onClick={() => navigate('model', m.id)}>
+        <ListRow key={m.id} grid={grid} i={i} top={rankOf(m, i) === 1} gap={gap}
+          label={navigate ? `Открыть карточку модели ${m.name}` : undefined} onClick={navigate && (() => navigate('model', m.id))}>
           <RankBadge rank={rankOf(m, i)} />
-          <Identity m={m} openHint />
+          {identity(m)}
+          {columns ? <>
+            {metrics(m)}
+            <QCell q={m.qOverall} />
+          </> : <>
           <SolvedStat solved={m.A?.solved} />
           <SolvedStat solved={m.B?.solved} />
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}><QStat q={m.qOverall} done={m.axesDone} total={m.axesTotal} /></div>
+          </>}
         </ListRow>
       ))}
     </TableScroll>
@@ -748,7 +633,7 @@ function SummaryView({ models, navigate, ranks }) {
 }
 
 /* ===================== вид: Где ломается (воронка) ===================== */
-function OutcomeBar({ f }) {
+export function OutcomeBar({ f }) {
   if (!f?.n) return null;
   return (
     <div style={{ display: 'flex', width: '100%', height: 16, borderRadius: 'var(--radius-pill)', overflow: 'hidden', background: 'var(--track-bg)', border: '1px solid var(--line)' }}>
@@ -756,7 +641,8 @@ function OutcomeBar({ f }) {
     </div>
   );
 }
-function FunnelView({ cat, models, navigate, rankSource }) {
+export function FunnelView({ cat, models, navigate, rankSource }) {
+  const solvedPct = s => !models[0]?.slug ? Math.round((s || 0) * 100) : Math.round((s || 0) * 1000) / 10;
   // фильтр вида: клик по исходу в легенде — модели, у которых этот исход ЕСТЬ (хоть раз),
   // отсортированные по его доле (худшие сверху); повторный клик снимает фильтр.
   // Не «главный исход»: неверные ответы размазаны понемногу и главными почти не бывают —
@@ -802,10 +688,10 @@ function FunnelView({ cat, models, navigate, rankSource }) {
           <div>
             {rows.map((m, i) => {
               const f = m[cat].funnel;
-              const pct = Math.round((m[cat].solved || 0) * 100);
+              const pct = solvedPct(m[cat].solved);
               const rk = rankMap[m.id] ?? i + 1;
               return (
-                <ListRow key={m.id} grid="26px 1fr auto" gap={9} pad="11px 12px" i={i} top={rk === 1} onClick={() => navigate('model', m.id)}>
+                <ListRow key={m.id} grid="26px 1fr auto" gap={9} pad="11px 12px" i={i} top={rk === 1} onClick={navigate && (() => navigate('model', m.id))}>
                   <RankBadge rank={rk} size={26} />
                   <div style={{ minWidth: 0 }}>
                     <Identity m={m} size={30} gap={9} wrap nameSize={14} />
@@ -818,7 +704,7 @@ function FunnelView({ cat, models, navigate, rankSource }) {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                     <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 15, fontWeight: 700, color: pct === 0 ? 'var(--ink-400)' : 'var(--ink-100)' }}>{pct}%</span>
-                    <span style={{ color: 'var(--ink-400)', fontSize: 19, lineHeight: 1 }}>›</span>
+                    {navigate && <span style={{ color: 'var(--ink-400)', fontSize: 19, lineHeight: 1 }}>›</span>}
                   </div>
                 </ListRow>
               );
@@ -839,12 +725,12 @@ function FunnelView({ cat, models, navigate, rankSource }) {
         </div>
         {rows.map((m, i) => {
           const f = m[cat].funnel;
-          const pct = Math.round((m[cat].solved || 0) * 100);
+          const pct = solvedPct(m[cat].solved);
           const rk = rankMap[m.id] ?? i + 1;
           return (
-            <ListRow key={m.id} grid={grid} i={i} top={rk === 1} label={`Открыть карточку модели ${m.name}`} onClick={() => navigate('model', m.id)}>
+            <ListRow key={m.id} grid={grid} i={i} top={rk === 1} label={navigate && `Открыть карточку модели ${m.name}`} onClick={navigate && (() => navigate('model', m.id))}>
               <RankBadge rank={rk} />
-              <Identity m={m} openHint />
+              <Identity m={m} openHint={!!navigate} />
               <span style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 19, fontWeight: 700, letterSpacing: '-0.01em', color: pct === 0 ? 'var(--ink-400)' : 'var(--ink-100)' }}>{pct}%</span>
               <OutcomeBar f={f} />
               <div>{f.cause ? <Badge tone={pct === 0 ? 'unproven' : 'neutral'} dot={false} size="sm" style={{ maxWidth: '100%' }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.cause[0]} ×{f.cause[1]}</span></Badge> : <span style={{ color: 'var(--ink-400)', fontFamily: 'var(--font-mono)', fontSize: 12 }}>—</span>}</div>
@@ -858,188 +744,199 @@ function FunnelView({ cat, models, navigate, rankSource }) {
 }
 
 /* ===================== вид: Профиль (непрерывная теплокарта) ===================== */
-function ProfileView({ cat, models, cols, labels, navigate }) {
+export function ProfileView({ cat, models, cols, labels, navigate }) {
   const isMobile = useIsMobile();
   const qKey = cat === 'A' ? 'qA' : 'qB';
   const axis = cat === 'A' ? 'm' : 'p';
-  const rows = models.filter((m) => m[qKey] != null && m[cat]?.profile).sort((a, b) => b[qKey] - a[qKey]);
+  const rows = models.filter((m) => m[qKey] != null && m[cat]?.profile).sort((a, b) => compareRank(a, b, cat));
   if (!cols.length) return <p style={{ color: 'var(--ink-400)', fontFamily: 'var(--font-mono)', fontSize: 13 }}>нет тегов с достаточным числом задач.</p>;
   if (!rows.length) return <EmptyNote />;
-  const heat = (v) => v == null
-    ? { background: 'transparent', color: 'var(--ink-400)' }
-    : { background: `color-mix(in srgb, var(--axis-${axis}) ${Math.round(10 + (v / 10) * 36)}%, transparent)`, color: v >= 4 ? 'var(--ink-100)' : 'var(--ink-300)' };
-
   if (isMobile) {
     // мобила: сетка не влезает — карточка на модель, теги с баллами чипами (та же тепловая подсветка)
     return (
       <div>
         {rows.map((m, i) => (
-          <ListRow key={m.id} grid="1fr auto" gap={9} pad="11px 12px" i={i} top={i === 0} onClick={() => navigate('model', m.id)}>
+          <ListRow key={m.id} grid="1fr auto" gap={9} pad="11px 12px" i={i} top={i === 0} onClick={navigate && (() => navigate('model', m.id))}>
             <div style={{ minWidth: 0 }}>
               <Identity m={m} size={30} gap={9} wrap nameSize={14} />
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 7 }}>
                 {cols.map((c) => {
                   const v = m[cat].profile[c]?.value;
-                  const st = heat(v);
+                  const st = heat(v,axis);
+                  const { n, total } = m[cat].profile[c] || {};
                   return (
                     <span key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 8px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--line)', fontFamily: 'var(--font-mono)', fontSize: 11, background: st.background }}>
                       <span style={{ color: 'var(--ink-300)' }}>{labels[c] || c}</span>
-                      <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: st.color }}>{v != null ? v.toFixed(1) : '—'}</span>
+                      <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: st.color }}>{v != null ? v.toFixed(1) : '—'}{total != null && <small className="bank11-coverage"> {n}/{total}</small>}</span>
                     </span>
                   );
                 })}
               </div>
             </div>
-            <span style={{ color: 'var(--ink-400)', fontSize: 19, lineHeight: 1 }}>›</span>
+            {navigate && <span style={{ color: 'var(--ink-400)', fontSize: 19, lineHeight: 1 }}>›</span>}
           </ListRow>
         ))}
       </div>
     );
   }
 
-  const grid = `minmax(180px,1.4fr) ${cols.map(() => 'minmax(64px,1fr)').join(' ')}`;
-  return (
-    <>
-      <div style={{ ...card, overflowX: 'auto' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: grid, alignItems: 'center', background: 'var(--surface-sunken)', borderBottom: '1px solid var(--line)' }}>
-          <span style={{ ...colHead(), padding: '12px 20px', ...stickyLeft('var(--surface-sunken)'), zIndex: 2 }}>модель</span>
-          {cols.map((c) => <span key={c} style={{ padding: '10px 6px', display: 'grid', placeItems: 'center' }}><Tag color={cat === 'A' ? 'm' : 'p'}>{labels[c] || c}</Tag></span>)}
-        </div>
-        {rows.map((m, i) => (
-          <div key={m.id} onClick={() => navigate('model', m.id)}
-            style={{ display: 'grid', gridTemplateColumns: grid, alignItems: 'stretch', borderTop: '1px solid var(--line)', cursor: 'pointer', background: i === 0 ? 'var(--top-tint)' : 'transparent' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--hover-overlay)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = i === 0 ? 'var(--top-tint)' : 'transparent')}>
-            <div style={{ padding: '10px 20px', ...stickyLeft(i === 0 ? 'var(--top-tint)' : 'var(--surface)') }}><Identity m={m} size={30} /></div>
-            {cols.map((c) => {
-              const v = m[cat].profile[c]?.value;
-              const st = heat(v);
-              return <span key={c} style={{ margin: 5, borderRadius: 'var(--radius-sm)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 14, fontWeight: 600, ...st }}>{v != null ? v.toFixed(1) : '—'}</span>;
-            })}
-          </div>
-        ))}
-      </div>
-    </>
-  );
+  return <ProfileGrid rows={rows} cols={cols} labels={labels} axis={axis}
+    heading="модель" rowLabel={m=><Identity m={m} size={30}/>}
+    cell={(m,c)=>m[cat].profile[c]} onRow={navigate && (m=>navigate('model',m.id))}/>;
 }
+
+const summaryColumns = columns11(ScoreCell);
 
 /* ===================== экран ===================== */
 export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} }) {
   const isMobile = useIsMobile();
+  const bank = meta.bankReleases.find(r => r.version === '1.1');
+  const [next, setNext] = React.useState(bank.current);
+  const count11 = bank.open + bank.closed;
+  const rows11 = meta.summary11;
+  // Исторический счётчик 1.0 уже включает расходы на сохранённые прогоны.
+  const historical = meta.usage?.billing?.approx_tokens;
+  const usage10 = Number.isFinite(historical)
+    ? { tokens: historical, historical: true, attempts: 0, measured: 0 }
+    : meta.usage?.saved ?? { tokens: 0, measured: 0, attempts: meta.gens };
+  const usage11 = rows11.reduce((sum, row) => {
+    sum.attempts += row.attempts;
+    if (Number.isSafeInteger(row.tokens) && row.tokens >= 0) {
+      sum.tokens += row.tokens;
+      sum.measured += row.attempts;
+    }
+    return sum;
+  }, { tokens: 0, measured: 0, attempts: 0 });
+  const combined = {
+    historical: usage10.historical,
+    attempts: usage10.attempts + usage11.attempts,
+    measured: usage10.measured + usage11.measured,
+    tokens: usage10.tokens + usage11.tokens,
+  };
+  const ranks11 = Object.fromEntries(rows11.map(m => [m.id, m.rank]));
+  const summary11 = useBankSlice(rows11);
+  React.useEffect(() => {
+    const sync = () => {
+      const url = new URL(location.href);
+      const key = url.searchParams.get('bank');
+      const chosen = meta.bankReleases.find(r => r.version === key || r.id === key);
+      const release = chosen ?? meta.bankReleases.find(r => r.current);
+      if (!chosen && release) {
+        url.searchParams.set('bank', release.version);
+        history.replaceState(history.state, '', url);
+      }
+      setNext(release?.id === bank.id);
+    };
+    sync();
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, [bank, meta.bankReleases]);
+  const select = value => {
+    if (value === next) return;
+    const url = new URL(location.href);
+    url.searchParams.set('bank', value ? '1.1' : '1.0');
+    history.pushState(null, '', url);
+    setNext(value);
+    window.dispatchEvent(new Event('prism-bankchange'));
+  };
   const [view, setView] = React.useState('summary');
   const [sub, setSub] = React.useState('overall');
-  const [sumScope, setSumScope] = React.useState('all'); // охват сводки: по умолчанию ВСЕ модели (Топ-10 опционален)
   const [scoreScope, setScoreScope] = React.useState('all'); // охват таблицы баллов A/B: по умолчанию ВСЕ
   const cols = meta.profileCols || { A: [], B: [] };
   const labels = meta.tagLabels || {};
   const totalTasks = (meta.tasksA || 0) + (meta.tasksB || 0);
   const SUBS = [{ key: 'overall', label: 'Баллы' }, { key: 'funnel', label: 'Где ломается' }, { key: 'profile', label: 'Профиль' }, { key: 'charts', label: 'График' }];
 
-  // общее состояние фильтров — одно на все вкладки: настроил срез и ходишь по видам
-  const [fltQ, setFltQ] = React.useState('');
-  const [fltVendors, setFltVendors] = React.useState(() => new Set());
-  const [fltPrice, setFltPrice] = React.useState('all');
-  const [fltAge, setFltAge] = React.useState('all');
-  const [fltWeights, setFltWeights] = React.useState('all');
-  const filtered = React.useMemo(() => {
-    const query = fltQ.trim().toLowerCase();
-    const price = PRICE_BANDS.find((b) => b.key === fltPrice);
-    const age = AGE_BANDS.find((b) => b.key === fltAge) || AGE_BANDS[0];
-    return models.filter((m) =>
-      (!query || `${m.name} ${m.family}`.toLowerCase().includes(query))
-      && (!fltVendors.size || fltVendors.has(m.family))
-      && (!price?.test || price.test(m.costRub))
-      && inAgeBand(age, m.released)
-      && (fltWeights === 'all' || m.weights === fltWeights));
-  }, [models, fltQ, fltVendors, fltPrice, fltAge, fltWeights]);
+  const { filtered, filters } = useLeaderFilters(models);
 
   // сводка: сортировка по средней доле решённых A/B; ранги — по полному зачёту
   // единый сквозной рейтинг — по среднему баллу Q (SMOP). Тот же ключ ранжирует карточку модели.
-  const sumOverall = (m) => m.qOverall ?? -1;
   const sumRanks = React.useMemo(() => {
     const r = {};
-    [...models].sort((a, b) => sumOverall(b) - sumOverall(a)).forEach((m, i) => { r[m.id] = i + 1; });
+    [...models].sort((a, b) => compareRank(a, b)).forEach((m, i) => { r[m.id] = i + 1; });
     return r;
   }, [models]);
-  const sumFiltered = React.useMemo(() => [...filtered].sort((a, b) => sumOverall(b) - sumOverall(a)), [filtered]);
-  const sumShown = sumScope === 'all' ? sumFiltered : sumFiltered.slice(0, 10);
   // баллы A/B: сортировка по Q; полный список — источник рангов, фильтрованный — строки
   const qKey = view === 'A' ? 'qA' : 'qB';
-  const scoreAll = React.useMemo(() => models.filter((m) => m[qKey] != null && m[view]).sort((a, b) => b[qKey] - a[qKey]), [models, qKey, view]);
-  const scoreFiltered = React.useMemo(() => filtered.filter((m) => m[qKey] != null && m[view]).sort((a, b) => b[qKey] - a[qKey]), [filtered, qKey, view]);
+  const scoreAll = React.useMemo(() => models.filter((m) => m[qKey] != null && m[view]).sort((a, b) => compareRank(a, b, view)), [models, qKey, view]);
+  const scoreFiltered = React.useMemo(() => filtered.filter((m) => m[qKey] != null && m[view]).sort((a, b) => compareRank(a, b, view)), [filtered, qKey, view]);
   const scoreShown = scoreScope === 'all' ? scoreFiltered : scoreFiltered.slice(0, 10);
 
   return (
-    <main style={{ maxWidth: 'var(--container)', margin: '0 auto', padding: '0 24px' }}>
+    <main style={{ maxWidth: 'var(--container)', margin: '0 auto', padding: '0 24px 96px' }}>
       <section style={{ paddingTop: isMobile ? 22 : 40, paddingBottom: isMobile ? 14 : 24 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 24 }}>
+        <div className="leader-intro">
         <div style={{ minWidth: 0 }}>
         <h1 style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: isMobile ? 18 : 22, fontWeight: 600, color: 'var(--ink-100)', letterSpacing: '-0.01em', lineHeight: 1.25 }}>
-          <span className="brand-wordmark">prism</span> <span style={{ color: 'var(--ink-400)', fontWeight: 400 }}>— многомерная оценка генерации кода 1С</span>
+          <span className="brand-wordmark">prism</span> <span style={{ color: 'var(--ink-400)', fontWeight: 400 }}>— многомерная оценка ИИ в разработке 1С</span>
         </h1>
         <p style={{ margin: isMobile ? '9px 0 0' : '12px 0 0', fontSize: isMobile ? 13.5 : 14.5, color: 'var(--ink-300)', maxWidth: 720, lineHeight: isMobile ? 1.5 : 1.6, textAlign: isMobile ? 'justify' : 'left', hyphens: isMobile ? 'auto' : 'manual' }}>
-          <span style={{ color: 'var(--ink-100)' }}>Открытый исполняемый бенчмарк кода 1С.</span> Решения моделей компилируются и исполняются в изолированной среде: алгоритмические задачи в&nbsp;OneScript, платформенные в&nbsp;1С:Предприятии на синтетической базе.
+          <span style={{ color: 'var(--ink-100)' }}>Открытый исполняемый бенчмарк и исследовательская платформа</span> для оценки возможностей языковых моделей и ИИ-агентов в разработке на платформе «1С:Предприятие 8».
         </p>
         <p style={{ margin: isMobile ? '7px 0 0' : '9px 0 0', fontSize: isMobile ? 13.5 : 14.5, color: 'var(--ink-300)', maxWidth: 720, lineHeight: isMobile ? 1.5 : 1.6, textAlign: isMobile ? 'justify' : 'left', hyphens: isMobile ? 'auto' : 'manual' }}>
-          Каждое решение проходит скрытые функциональные и нагрузочные тесты и получает <span style={{ color: 'var(--ink-100)' }}>оценку по четырём осям SMOP</span>: синтаксис, семантика, оптимальность, платформа. Баллы по осям сводятся в итоговый рейтинг моделей.
+          PRISM компилирует и исполняет сгенерированный код в изолированной среде. Решения проходят скрытые функциональные и нагрузочные тесты и оцениваются по <span style={{ color: 'var(--ink-100)' }}>четырём осям SMOP</span> — синтаксис, семантика, оптимальность и платформа. Результаты проверок формируют многомерный профиль каждой модели и её итоговый балл Q.
         </p>
+        <nav className="lb-intro-links" aria-label="Подробнее о PRISM">
+          <a href={`${BASE}about/`}>О проекте</a>
+          <a href={`${BASE}research/`}>Исследования</a>
+          <a href={`${meta.repo.url}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer">Участие</a>
+        </nav>
         </div>
-        {/* Справа от текста пусто по всей высоте блока — место для кнопки. Выбор места
-            через CSS, а не через isMobile: хук до монтирования отдаёт false, поэтому первый
-            рендер приходит десктопным и вёрстка прыгает после гидратации. */}
-        <span className="hide-mobile"><DonateButton /></span>
+        <SupportCard />
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: isMobile ? 14 : 20, alignItems: 'center' }}>
+        <div className="lb-badges" role="group" aria-label="Проект PRISM">
           <Shield label="версия" value={`v${meta.version || '—'}`} tone="brand" />
           <Shield label="лицензия" value="MIT" />
-          <Shield label="задач" value={String(totalTasks)} />
-          <Shield label="тест-кейсов" value={String(meta.cases || '—')} />
-          <Shield label="генераций" value={String(meta.gens || '—')} />
-          {/* сожжено на генерациях за всё время; пока захардкожено — см. выгрузку биллинга канала */}
-          <Shield label="токенов" value="9.8M" />
-          <Shield label="моделей" value={String(meta.models || models.length)} />
+          <Shield label="выпусков" value={meta.bankReleases.length} />
+          <Shield label="задач всего" value={meta.bankReleases.reduce((n,r) => n + r.open + r.closed, 0)} />
+          <Shield label="генераций всего" value={meta.gens + usage11.attempts} />
+          <TokenBadge total usage={combined} />
+        </div>
+        <div className="lb-badges lb-bank-badges" role="group" aria-label="Выбранный выпуск">
+          <Shield label="банк" value={next ? 'PRISM-1.1' : 'PRISM-1.0'} tone="brand" />
+          <Shield label="задач" value={next ? count11 : totalTasks} />
+          {next && <>
+            <Shield label="открытых" value={bank.open} />
+            <Shield label="закрытых" value={bank.closed} />
+          </>}
+          <Shield label="тест-кейсов" value={(next ? meta.cases11 : meta.cases) ?? '—'} />
+          <Shield label="генераций"
+            value={next ? rows11.reduce((n,m) => n + m.attempts, 0) : meta.gens} />
+          <TokenBadge usage={next ? usage11 : usage10} />
+          <Shield label="моделей"
+            value={next ? rows11.length : meta.models} />
         </div>
         <WhatsNew entries={meta.changelog || []} releases={meta.releases || []} />
-        {!isMobile && <div style={{ marginTop: 16, maxWidth: 520 }}><QuickStart repo={meta.repo} /></div>}
-        <p style={{ margin: isMobile ? '12px 0 0' : '14px 0 0', fontSize: isMobile ? 12.5 : 13.5, color: 'var(--ink-300)', maxWidth: 680, lineHeight: 1.55 }}>
-          Участвуйте: добавьте свою модель в лидерборд или пришлите готовый прогон.{' '}
-          <a href={`${meta.repo?.url || 'https://github.com/genlab-1c/prism'}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--brand)', textDecoration: 'none', fontWeight: 600 }}>Как поучаствовать</a>
-          <span style={{ color: 'var(--ink-400)' }}> · </span>
-          <a href="https://huggingface.co/datasets/genlab-1c/prism-smop" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--brand)', textDecoration: 'none', fontWeight: 600 }}>Датасет на Hugging Face</a>
-          {/* На узком экране кнопки в шапке нет: она отбирала ширину у заголовка. Отдельной
-              пилюлей внизу она смотрелась случайной и упиралась в таб-бар, поэтому здесь
-              это третья ссылка той же строки, рядом с остальными способами помочь. */}
-          <span className="show-mobile-inline" style={{ color: 'var(--ink-400)' }}> · </span>
-          <a className="show-mobile-inline" href={DONATE_URL} target="_blank" rel="noopener noreferrer"
-            style={{ color: 'var(--brand)', textDecoration: 'none', fontWeight: 600 }}>Поддержать проект</a>
-        </p>
+        <div className="lb-quick-start" style={{ marginTop: 16, maxWidth: 720 }}><QuickStart repo={meta.repo} /></div>
       </section>
 
-      <EditionNotice models={models} />
+      <BankSwitch releases={meta.bankReleases} active={next} select={select} />
+      {next ? <section className="bank11-summary" aria-label="Сводка PRISM-1.1">
+        <LeaderTabs>
+          <Tab label="Сводка" sub="кто лучше в целом" compact={isMobile} active />
+          {['Экономика','Профили'].map(label=>
+            <Tab key={label} label={label} sub="скоро" compact={isMobile} disabled />)}
+        </LeaderTabs>
+        {rows11.length ? <>
+          {summary11.filters}
+          <SummaryView models={summary11.filtered} ranks={ranks11} columns={summaryColumns}
+            meta={{version: bank.version, tasks: count11}} />
+        </> : <p className="bank11-note">Проверенные результаты пока не опубликованы.</p>}
+      </section> : <>
 
-      <div style={{ display: 'flex', gap: isMobile ? 4 : 28, borderBottom: '1px solid var(--line)', marginBottom: isMobile ? 18 : 24 }}>
+      <LeaderTabs>
         <Tab label="Сводка" short="Сводка" sub="кто лучше в целом" compact={isMobile} active={view === 'summary'} onClick={() => setView('summary')} />
         <Tab label="Категория A" short="Кат. A" sub="алгоритмика" compact={isMobile} active={view === 'A'} onClick={() => setView('A')} />
         <Tab label="Категория B" short="Кат. B" sub="платформенные" compact={isMobile} active={view === 'B'} onClick={() => setView('B')} />
         <Tab label="Экономика" short="Эконом." sub="качество ↔ цена" compact={isMobile} active={view === 'econ'} onClick={() => setView('econ')} />
-      </div>
+      </LeaderTabs>
 
-      <LeaderFilters models={models} q={fltQ} setQ={setFltQ} vendors={fltVendors} setVendors={setFltVendors}
-        price={fltPrice} setPrice={setFltPrice} age={fltAge} setAge={setFltAge}
-        weights={fltWeights} setWeights={setFltWeights}
-        shown={filtered.length} total={models.length} />
+      {filters}
 
       {view === 'econ' && (filtered.length ? <EconomyView models={filtered} navigate={navigate} meta={meta} /> : <EmptyNote />)}
 
-      {view === 'summary' && (
-        <>
-          <p style={{ margin: isMobile ? '0 0 10px' : '0 0 14px', fontSize: isMobile ? 12 : 13, color: 'var(--ink-400)', lineHeight: 1.5, textAlign: isMobile ? 'justify' : 'left' }}>Модели отсортированы по среднему баллу <b style={{ color: 'var(--ink-200)' }}>Q</b> — итоговой оценке метрики SMOP по четырём осям. «Решено» рядом — доля задач, где код прошёл все скрытые тесты (для контекста).{isMobile ? ' Нажмите на модель — откроется её код по задачам.' : ''}</p>
-          <TableExport scope={sumScope} setScope={setSumScope} count={sumFiltered.length} name={`prism_summary_${sumScope}`}
-            render={(ref, C) => <SummaryTableSvg svgRef={ref} rows={sumShown} meta={meta} C={C} />} />
-          <SummaryView models={sumShown} navigate={navigate} ranks={sumRanks} />
-        </>
-      )}
+      {view === 'summary' && <SummaryView models={filtered} navigate={navigate} ranks={sumRanks} meta={meta} />}
 
       {(view === 'A' || view === 'B') && (
         <>
@@ -1056,6 +953,7 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
           {sub === 'charts' && (filtered.length ? <LeaderChart key={view} cat={view} models={filtered} meta={meta} navigate={navigate} /> : <EmptyNote />)}
         </>
       )}
+      </>}
     </main>
   );
 }

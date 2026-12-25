@@ -25,7 +25,9 @@ import json
 import os
 from typing import Any
 
-from harness.loaders import PRISM
+from harness import PRISM
+from harness.utils import diagnostics as diag
+from harness.utils.json_io import atomic_output, write_json_atomic
 
 CACHE_DIR = PRISM / "results" / ".measure_cache"
 # Сырьё, на которое ссылаются опубликованные оценки. Кэш в репозиторий не идёт (десятки
@@ -55,8 +57,14 @@ def get(k: str) -> dict[str, Any] | None:
         return None
     path = CACHE_DIR / k[:2] / f"{k}.json"
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        value = json.loads(path.read_text(encoding="utf-8"))
+        diag.log.debug("cache_hit")
+        return value
+    except FileNotFoundError:
+        diag.log.debug("cache_miss")
+        return None
+    except (OSError, ValueError) as exc:
+        diag.log.warning("cache_invalid", extra={"error_type": type(exc).__name__})
         return None
 
 
@@ -83,19 +91,25 @@ def bundle_get(k: str) -> dict[str, Any] | None:
 def bundle_write(items: dict[str, dict[str, Any]]) -> int:
     """Переписать выгрузку целиком. Ключи сортируются, чтобы дифф был осмысленным."""
     BUNDLE.parent.mkdir(parents=True, exist_ok=True)
-    tmp = BUNDLE.with_suffix(".tmp")
     # mtime=0 и фиксированное сжатие: у одинакового содержимого выходит байт в байт тот же
     # файл, поэтому пересборка выгрузки не даёт пустого диффа в git.
     body = "".join(
         json.dumps({"key": k, "raw": items[k]}, ensure_ascii=False, sort_keys=True) + "\n"
         for k in sorted(items)
     )
+    # Сохраняем прежнее имя в заголовке gzip независимо от случайного пути.
     with (
-        open(tmp, "wb") as raw_fh,
-        gzip.GzipFile(fileobj=raw_fh, mode="wb", compresslevel=9, mtime=0) as fh,
+        atomic_output(BUNDLE) as tmp,
+        tmp.open("wb") as raw_fh,
+        gzip.GzipFile(
+            filename=BUNDLE.with_suffix(".tmp").name,
+            fileobj=raw_fh,
+            mode="wb",
+            compresslevel=9,
+            mtime=0,
+        ) as fh,
     ):
         fh.write(body.encode("utf-8"))
-    tmp.replace(BUNDLE)
     return len(items)
 
 
@@ -105,11 +119,9 @@ def put(k: str, value: dict[str, Any]) -> None:
     path = CACHE_DIR / k[:2] / f"{k}.json"
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(path)  # атомарно: параллельные скореры не увидят половину записи
+        write_json_atomic(path, value, indent=None)
     except OSError:
-        pass  # кэш — ускорение, а не источник правды: не смог записать, просто считаем заново
+        diag.log.warning("cache_write_failed")
 
 
 def stats() -> dict[str, int]:

@@ -1,6 +1,6 @@
-"""Ось M (Meaning), категория A — исполнение скрытых тестов в OneScript.
+"""Ось M (Meaning), результаты проверок 1С и исполнение тестов OneScript.
 
-Петля (протокол L1, metrics/smop_l1_auto.yaml):
+Петля (протокол L1, metrics/smop/atomic/l1/1.4.0.yaml):
  1. tests.yaml задачи: entry_point_patterns (приоритетные регэкспы) + кейсы args→expected.
  2. Имя функции детектится в коде кандидата (модели именуют по-разному).
  3. Генерируется харнесс .os: код кандидата + deep-компаратор + тесты
@@ -25,8 +25,11 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from harness.execute.onec.runner import OneCRunResult
 from harness.execute.runner import Runner, get_runner
-from harness.loaders import ProtocolL1, TaskTests
+from harness.schemas.profiles import TaskTests
+from harness.score.metrics import ProtocolL1
+from harness.utils.bsl import select_entry_point
 
 # Точка входа: Функция ИЛИ Процедура. Процедуру задачи A решают неверно (тесты ждут
 # возвращаемое значение), но отказ «функция не найдена» прячет настоящую причину —
@@ -42,6 +45,7 @@ class MeaningResult(BaseModel):
     """Итог оценки M одного кандидата."""
 
     score: int | None  # балл по протоколу; None = ось не измерена (нет инструмента)
+    unmeasured: str | None = None
     executed: bool = False  # модуль скомпилировался и исполнился
     passed: int = 0
     total: int = 0
@@ -80,15 +84,7 @@ def fine_m(passed: int, total: int, executed: bool) -> float:
 
 def detect_entry_point(code: str, patterns: list[str]) -> str | None:
     """Первая объявленная функция или процедура, чьё имя матчится приоритетным паттерном."""
-    names = FUNC_RE.findall(code)
-    if not names:
-        return None
-    for pattern in patterns:
-        rx = re.compile(pattern, re.IGNORECASE)
-        for name in names:  # порядок объявления = приоритет
-            if rx.fullmatch(name):
-                return name
-    return names[0]
+    return select_entry_point(FUNC_RE.findall(code), patterns)
 
 
 def score_m(
@@ -106,7 +102,12 @@ def score_m(
     runner = runner or get_runner()
     total = len(tests.tests)
     if not runner.available():
-        return MeaningResult(score=None, total=total, errors=[runner.unavailable_reason()])
+        return MeaningResult(
+            score=None,
+            unmeasured="tool_unavailable",
+            total=total,
+            errors=[runner.unavailable_reason()],
+        )
 
     entry = detect_entry_point(candidate_code, tests.entry_point_patterns)
     if entry is None:
@@ -130,6 +131,7 @@ def score_m(
     if res.timed_out:  # сработал сторож по НАСТЕННЫМ часам — это окружение, а не код
         return MeaningResult(
             score=None,
+            unmeasured="timeout",
             total=total,
             entry_point=entry,
             errors=["прогон не уложился в сторожевой лимит окружения — ось не измерена"],
@@ -334,3 +336,40 @@ _COMPARE_FN = """
     Возврат Факт = Ожидание;
 КонецФункции
 """
+
+
+def score_m_onec(
+    run: OneCRunResult, protocol: ProtocolL1, *, lock_required: bool
+) -> tuple[float | None, dict]:
+    """Рассчитать M по готовому прогону 1С, сохранив исходные счётчики для P."""
+    if run.status in ("infra_error", "no_result"):  # инфраструктура → «не измерено»
+        return None, {
+            "unmeasured": run.status,
+            "reason": f"исполнение не состоялось ({run.status})",
+            "infra_detail": run.infra_detail[:300],
+        }
+    # no_entry / candidate_error — вина кандидата → floor 0 (как в кат. A)
+    executed = run.status == "ok" and run.total > 0
+    passed, total = run.passed, run.total
+    if executed and (lock_required or run.lock_check_required):
+        if run.lock_before_read is None:
+            # Полный провал функциональных тестов уже измерен. Не добавляем
+            # проверку блокировки без свидетельства о порядке блокировки.
+            if passed:
+                return None, {
+                    **run.model_dump(),
+                    "unmeasured": "lock_unverified",
+                    "reason": "порядок блокировки не подтверждён техжурналом",
+                }
+        else:
+            total += 1
+            passed += int(run.lock_before_read)
+    return (
+        fine_m(passed, total, executed),
+        {
+            **run.model_dump(),
+            "meaning_passed": passed,
+            "meaning_total": total,
+            "band": band(passed, total, executed, protocol),
+        },
+    )

@@ -1,0 +1,25 @@
+---
+import DocArticle from '../layouts/DocArticle.astro';
+import { about, pages } from '../lib/docs.js';
+
+const { seoTitle: title, description } = about;
+const repo = 'https://github.com/genlab-1c/prism';
+const authorProfile = 'https://github.com/4dand';
+const canonical = new URL(Astro.url.pathname, Astro.site || Astro.url.origin).href;
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  url: canonical,
+  name: title,
+  description,
+  inLanguage: 'ru',
+  mainEntity: {
+    '@type': 'SoftwareSourceCode',
+    '@id': repo,
+    name: 'PRISM',
+    codeRepository: repo,
+    author: { '@type': 'Person', '@id': authorProfile, name: 'Данила Андреев' },
+  },
+}];
+---
+<DocArticle index={pages.indexOf(about)} jsonLd={jsonLd} />

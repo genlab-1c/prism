@@ -1,0 +1,24 @@
+catalogs:
+  Контрагенты: { hierarchical: false }
+  Договоры:
+    owners: [Контрагенты]
+  Поставщики: { hierarchical: false }
+documents:
+  РасчетСКлиентом:
+    registers: [Взаиморасчеты]
+  КорректировкаПоставщика:
+    registers: [РасчетыСПоставщиками]
+accumulation_registers:
+  Взаиморасчеты:
+    register_type: Balance
+    dimensions:
+      Контрагент: { type: СправочникСсылка.Контрагенты }
+      Договор: { type: СправочникСсылка.Договоры }
+    resources:
+      Сумма: { type: Число, length: 15, precision: 2 }
+  РасчетыСПоставщиками:
+    register_type: Balance
+    dimensions:
+      Поставщик: { type: СправочникСсылка.Поставщики }
+    resources:
+      Сумма: { type: Число, length: 15, precision: 2 }

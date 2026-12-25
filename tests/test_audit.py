@@ -1,4 +1,4 @@
-"""Тесты аудита корпуса (harness/audit.py).
+"""Тесты аудита корпуса (harness/evaluation/audit.py).
 
 Проверяется не «красиво ли печатает», а сами инварианты: на синтетическом корпусе из
 нескольких записей каждый пункт должен поймать ровно свою аномалию. Корпус собирается
@@ -11,7 +11,9 @@ import json
 
 import pytest
 
-from harness import audit
+from harness.evaluation import audit
+from harness.evaluation import corpus as sources
+from harness.generate.hashing import compute_hash
 
 
 def write_corpus(tmp_path, pairs, auto_runs=None):
@@ -21,7 +23,9 @@ def write_corpus(tmp_path, pairs, auto_runs=None):
     По умолчанию оценки зеркалят рулон с пустыми баллами.
     """
     exp = {
-        "experiment_name": "experiment_X_20260101_000000",
+        "experiment_name": "experiment_A_20260101_000000"
+        if pairs[0][0].startswith("A")
+        else "experiment_B_20260101_000000",
         "task_results": [
             {
                 "task_id": t,
@@ -31,7 +35,9 @@ def write_corpus(tmp_path, pairs, auto_runs=None):
                     {
                         "run_index": 0,
                         "response": fields.get("response", "Функция Ф() КонецФункции"),
-                        "response_hash": fields.get("hash", "h1"),
+                        "response_hash": fields.get(
+                            "hash", compute_hash(fields.get("response", "Функция Ф() КонецФункции"))
+                        ),
                         "tokens_output": fields.get("tokens_output", 10),
                         "max_tokens": fields.get("max_tokens", 65536),
                         "provenance": fields.get("provenance", ""),
@@ -45,8 +51,9 @@ def write_corpus(tmp_path, pairs, auto_runs=None):
         ],
     }
     auto = {
-        "protocol_version": "1.3.0",
-        "constitution_version": "1.2.0",
+        "experiment_id": exp["experiment_name"],
+        "protocol_version": "1.4.0",
+        "constitution_version": "1.3.0",
         "tasks": [
             {
                 "task_id": t,
@@ -55,7 +62,9 @@ def write_corpus(tmp_path, pairs, auto_runs=None):
                 "runs": [
                     {
                         "run_index": 0,
-                        "response_hash": fields.get("hash", "h1"),
+                        "response_hash": fields.get(
+                            "hash", compute_hash(fields.get("response", "Функция Ф() КонецФункции"))
+                        ),
                         "scores": fields.get(
                             "scores", {"S": 10, "M": 10.0, "O": 10, "P": None, "Q": 10.0}
                         ),
@@ -93,15 +102,15 @@ def statuses(section):
 
 def test_duplicate_scores_pick_the_one_matching_the_roll(tmp_path):
     """Две оценки на одну генерацию: живая та, чей хеш совпал с рулоном; вторая — дубль."""
-    pairs = [("T1", "new/id", "Модель", {"hash": "живой"})]
+    pairs = [("A1", "new/id", "Модель", {"hash": "живой"})]
     auto = [
         (
-            "T1",
+            "A1",
             "old/id",
             "Модель",
             {"hash": "", "scores": {"S": 10, "M": 0.0, "O": None, "P": 0.0, "Q": 3.3}},
         ),
-        ("T1", "new/id", "Модель", {"hash": "живой"}),
+        ("A1", "new/id", "Модель", {"hash": "живой"}),
     ]
     c = corpus(tmp_path, pairs, auto)
     assert len(c["records"]) == 1
@@ -111,15 +120,15 @@ def test_duplicate_scores_pick_the_one_matching_the_roll(tmp_path):
 
 def test_orphan_scores_without_generation(tmp_path):
     """Оценка без пары в рулоне — сирота, в записи корпуса не попадает."""
-    c = corpus(tmp_path, [("T1", "id", "Модель", {})], [("T9", "id", "Модель", {})])
+    c = corpus(tmp_path, [("A1", "id", "Модель", {})], [("A9", "id", "Модель", {})])
     assert c["records"] == []
-    assert [o["key"][0] for o in c["orphans"]] == ["T9"]
+    assert [o["key"][0] for o in c["orphans"]] == ["A9"]
 
 
 def test_hash_mismatch_is_reported(tmp_path):
     """Оценка посчитана по другому ответу — хеши разошлись."""
-    pairs = [("T1", "id", "Модель", {"hash": "ответ-2"})]
-    auto = [("T1", "id", "Модель", {"hash": "ответ-1"})]
+    pairs = [("A1", "id", "Модель", {"hash": "ответ-2"})]
+    auto = [("A1", "id", "Модель", {"hash": "ответ-1"})]
     c = corpus(tmp_path, pairs, auto)
     sec = audit._section_linkage([c])
     assert "хеши разошлись" in sec["details"]
@@ -129,8 +138,8 @@ def test_hash_mismatch_is_reported(tmp_path):
 def test_legacy_o_schema_detected(tmp_path):
     """Записи без поля leg и с легаси-полем gated требуют пересчёта."""
     pairs = [
-        ("T1", "id", "М1", {"detail": {"O": {"weighted": 0}}}),
-        ("T2", "id", "М2", {"detail": {"O": {"leg": "O-исп", "gated": True}}}),
+        ("A1", "id", "М1", {"detail": {"O": {"weighted": 0}}}),
+        ("A2", "id", "М2", {"detail": {"O": {"leg": "O-исп", "gated": True}}}),
     ]
     c = corpus(tmp_path, pairs)
     sec = audit._section_linkage([c])
@@ -144,9 +153,9 @@ def test_legacy_o_schema_detected(tmp_path):
 def test_ceiling_and_empty_response(tmp_path):
     """Ответ, упёршийся в потолок, и пустой ответ при успешном вызове."""
     pairs = [
-        ("T1", "id", "М1", {"tokens_output": 4096, "max_tokens": 4096, "response": ""}),
-        ("T2", "id", "М2", {"tokens_output": 100, "max_tokens": 65536}),
-        ("T3", "id", "М3", {"max_tokens": 0}),
+        ("A1", "id", "М1", {"tokens_output": 4096, "max_tokens": 4096, "response": ""}),
+        ("A2", "id", "М2", {"tokens_output": 100, "max_tokens": 65536}),
+        ("A3", "id", "М3", {"max_tokens": 0}),
     ]
     c = corpus(tmp_path, pairs)
     sec = audit._section_provenance([c])
@@ -157,7 +166,7 @@ def test_ceiling_and_empty_response(tmp_path):
 
 def test_known_conditions_are_ok(tmp_path):
     """Корпус с единым потолком и без обрывов нарушений не даёт."""
-    c = corpus(tmp_path, [("T1", "id", "М", {})])
+    c = corpus(tmp_path, [("A1", "id", "М", {})])
     sec = audit._section_provenance([c])
     assert statuses(sec) == ["ok", "ok", "ok", "ok"]
 
@@ -169,7 +178,7 @@ def test_no_declaration_with_positive_s(tmp_path):
     """Текст без объявления не должен получать положительный S."""
     pairs = [
         (
-            "T1",
+            "A1",
             "id",
             "М1",
             {
@@ -177,7 +186,7 @@ def test_no_declaration_with_positive_s(tmp_path):
                 "scores": {"S": 10, "M": 0.0, "O": None, "P": None, "Q": 5.0},
             },
         ),
-        ("T2", "id", "М2", {"response": "Функция Ф() КонецФункции"}),
+        ("A2", "id", "М2", {"response": "Функция Ф() КонецФункции"}),
     ]
     c = corpus(tmp_path, pairs)
     sec = audit._section_no_code([c])
@@ -192,7 +201,7 @@ def test_declaration_without_detected_entry_point(tmp_path):
     """
     pairs = [
         (
-            "T1",
+            "A1",
             "id",
             "М1",
             {
@@ -201,7 +210,7 @@ def test_declaration_without_detected_entry_point(tmp_path):
             },
         ),
         (
-            "T2",
+            "A2",
             "id",
             "М2",
             {
@@ -276,7 +285,7 @@ def test_o_not_measured_while_code_ran(tmp_path):
     """Код прошёл тесты, а замер O не состоялся — подозрение на обвязку замера."""
     pairs = [
         (
-            "T1",
+            "A1",
             "id",
             "М1",
             {
@@ -290,7 +299,7 @@ def test_o_not_measured_while_code_ran(tmp_path):
             },
         ),
         (
-            "T2",
+            "A2",
             "id",
             "М2",
             {
@@ -311,7 +320,7 @@ def test_na_reasons_are_grouped(tmp_path):
     """Причины неизмеренной O различимы: гейт по M против несостоявшегося замера."""
     pairs = [
         (
-            "T1",
+            "A1",
             "id",
             "М1",
             {
@@ -322,7 +331,7 @@ def test_na_reasons_are_grouped(tmp_path):
             },
         ),
         (
-            "T2",
+            "A2",
             "id",
             "М2",
             {
@@ -482,7 +491,7 @@ def test_task_flagged_by_zero_meaning_share(tmp_path):
 def test_quality_lift_from_unmeasured_axis(tmp_path):
     """Выпадение оси O поднимает Q: отчёт показывает, насколько."""
     rec = (
-        "T1",
+        "A1",
         "id",
         "М",
         {
@@ -500,14 +509,14 @@ def test_quality_lift_from_unmeasured_axis(tmp_path):
 
 def test_drift_reports_changed_and_vanished(tmp_path):
     """Сверка с базовой линией: что изменилось и что исчезло."""
-    ep, ap = write_corpus(tmp_path, [("T1", "id", "М", {})])
+    ep, ap = write_corpus(tmp_path, [("A1", "id", "М", {})])
     base = tmp_path / "base"
     base.mkdir()
     old = json.loads(ap.read_text(encoding="utf-8"))
     old["tasks"][0]["runs"][0]["scores"]["O"] = None  # было не измерено, стало 10
     old["tasks"].append(
         {
-            "task_id": "T2",
+            "task_id": "A2",
             "model_id": "id",
             "model_name": "М",
             "runs": [{"run_index": 0, "scores": {"S": 10}, "detail": {}}],
@@ -523,19 +532,15 @@ def test_drift_reports_changed_and_vanished(tmp_path):
 
 def test_run_audit_on_synthetic_corpus_is_clean(tmp_path, monkeypatch):
     """Здоровый корпус проходит аудит без нарушений."""
-    ep, ap = write_corpus(tmp_path, [("T1", "id", "М", {})])
-    monkeypatch.setattr(audit, "newest_experiments", lambda: {"A": ep})
-    monkeypatch.setattr(audit, "newest_auto", lambda cat: ap)
-    sections, ok = audit.run_audit(category="A")
+    ep, ap = write_corpus(tmp_path, [("A1", "id", "М", {})])
+    sections, ok = audit.run_audit(category="A", experiment=ep, auto=ap)
     assert ok, [t for s in sections for st, t in s["items"] if st == "fail"]
 
 
 @pytest.mark.parametrize("section", ["связка рулона и оценок", "условия прогона", "ось O"])
 def test_markdown_report_contains_sections(tmp_path, monkeypatch, section):
-    ep, ap = write_corpus(tmp_path, [("T1", "id", "М", {})])
-    monkeypatch.setattr(audit, "newest_experiments", lambda: {"A": ep})
-    monkeypatch.setattr(audit, "newest_auto", lambda cat: ap)
-    sections, _ = audit.run_audit(category="A")
+    ep, ap = write_corpus(tmp_path, [("A1", "id", "М", {})])
+    sections, _ = audit.run_audit(category="A", experiment=ep, auto=ap)
     assert f"## {section}" in audit.to_markdown(sections)
 
 
@@ -581,3 +586,244 @@ def test_syntax_score_contradicting_engine_is_flagged(tmp_path):
     c = corpus(tmp_path, [rec], category="A")
     sec = audit._section_no_code([c])
     assert "движок исполнения модуль не разобрал — 1" in texts(sec)
+
+
+def test_explicit_pair_once_without_category(tmp_path):
+    ep, ap = write_corpus(tmp_path, [("B1", "id", "М", {})])
+    sections, _ = audit.run_audit(experiment=ep, auto=ap)
+    assert len(sections[0]["items"]) == 1
+    assert texts(sections[0]).startswith("B: прогонов 1")
+    with pytest.raises(ValueError, match="категорию"):
+        audit.run_audit(category="A", experiment=ep, auto=ap)
+    with pytest.raises(ValueError, match="выпуски"):
+        audit.run_audit(release="prism-1.1-1226", experiment=ep, auto=ap)
+
+
+@pytest.mark.parametrize("nested", [True, False])
+def test_select_scored_experiment_not_latest_generation(tmp_path, monkeypatch, nested):
+    monkeypatch.setattr(sources.holdout, "storage", lambda *_: tmp_path)
+    root = tmp_path / "results"
+    directory = root / "auto"
+    if nested:
+        directory /= "prism-1.0-0626"
+    directory.mkdir(parents=True)
+    ep, ap = write_corpus(tmp_path, [("A1", "id", "М", {})])
+    name = json.loads(ep.read_text())["experiment_name"]
+    ep = ep.rename(root / f"{name}.json")
+    ap = ap.rename(directory / f"{name}_auto_l1.json")
+    other = "experiment_A_20260201_000000"
+    newer = root / f"{other}.json"
+    newer.write_text(ep.read_text().replace(name, other))
+    assert sources.select_corpora(None, None, None, "prism-1.0-0626")[0]["exp_path"] == ep
+    assert audit.load_corpus(None, experiment=ep)["auto_path"] == ap
+    with pytest.raises(ValueError, match="разным экспериментам"):
+        audit.run_audit(experiment=newer, auto=ap)
+    with pytest.raises(FileNotFoundError):
+        audit.run_audit(experiment=newer)
+
+
+def test_same_model_name_keeps_distinct_channels(tmp_path):
+    rows = [("A1", "id1", "М", {}), ("A1", "id2", "М", {})]
+    c = corpus(tmp_path, rows)
+    assert {r["model_id_gen"] for r in c["records"]} == {"id1", "id2"}
+    assert not c["dups"]
+    with pytest.raises(ValueError, match="Дубль генерации"):
+        corpus(tmp_path, rows + rows)
+
+
+def test_audit_checks_code_even_if_stored_hashes_agree(tmp_path):
+    ep, ap = write_corpus(tmp_path, [("A1", "id", "М", {})])
+    exp = json.loads(ep.read_text())
+    exp["task_results"][0]["runs"][0]["response"] = "изменено"
+    ep.write_text(json.dumps(exp))
+    c = audit.load_corpus(None, experiment=ep, auto=ap)
+    assert audit._section_linkage([c])["details"]["хеш генерации"]
+
+
+def test_audit_rejects_category_absent_from_release():
+    with pytest.raises(ValueError, match="нет категории"):
+        audit.run_audit(category="A", release="prism-1.1-1226")
+
+
+def test_archive_uses_recorded_syntax_ceiling_and_gate(tmp_path, monkeypatch):
+    proto = audit.load_protocol_l1(version="1.4.0")
+    proto.axes["S"].compile_check["ceiling"] = 4
+    proto.axes["O"].correctness_gate = proto.axes["O"].correctness_gate.model_copy(
+        update={"m_below": 8}
+    )
+
+    def archived(*, version, profile):
+        assert profile == "atomic"
+        assert version == "1.5.0"
+        return proto
+
+    monkeypatch.setattr(audit, "load_protocol_l1", archived)
+    c = corpus(
+        tmp_path,
+        [
+            (
+                "A1",
+                "id",
+                "М",
+                {
+                    "scores": {"S": 6, "M": 7, "O": None, "Q": 6.5},
+                    "detail": {
+                        "S": {"engine_parsed": False},
+                        "O": {"note": "не исполнился на размере 200"},
+                    },
+                },
+            )
+        ],
+    )
+    c["meta"]["protocol_version"] = "1.5.0"
+    assert "движок исполнения модуль не разобрал — 1" in texts(audit._section_no_code([c]))
+    assert "при M ≥ 8 — 0" in texts(audit._section_optimization([c]))
+
+
+def test_archived_partial_syntax_score_is_allowed(tmp_path):
+    c = corpus(
+        tmp_path,
+        [
+            (
+                "A1",
+                "id",
+                "М",
+                {
+                    "response": "неполный текст",
+                    "scores": {"S": 6, "M": 0},
+                    "detail": {"S": {"engine_parsed": False}},
+                },
+            )
+        ],
+    )
+    section = audit._section_no_code([c])
+    assert "warn" in statuses(section)
+    assert "fail" not in statuses(section)
+
+
+@pytest.mark.parametrize(
+    ("message", "score", "unverified"),
+    [
+        ("Синтаксическая ошибка", None, 1),
+        ("Тип не может быть выбран в запросе", 10, 0),
+    ],
+)
+def test_query_failure_is_not_automatically_a_platform_penalty(
+    tmp_path, message, score, unverified
+):
+    row = _b_rec("B1", f"тест1 ИСКЛЮЧЕНИЕ: {audit.EXEC_MARKER}: {message}", {"P": score})
+    row[3]["detail"]["M"]["platform_errors"] = [audit.EXEC_MARKER]
+    row[3]["detail"]["P"]["unverified_tests"] = unverified
+    c = corpus(tmp_path, [row], category="B")
+    assert "fail" not in statuses(audit._section_platform([c]))
+
+
+def test_exempt_o_is_not_a_lost_measurement(tmp_path):
+    c = corpus(
+        tmp_path,
+        [
+            (
+                "B1",
+                "id",
+                "М",
+                {
+                    "scores": {"S": 10, "M": 10, "P": 10, "O": None, "Q": 10},
+                    "detail": {"O": {"unmeasured": "no_execution_profile"}},
+                },
+            )
+        ],
+        category="B",
+    )
+    assert "неприменима по условию задачи — 1" in texts(audit._section_optimization([c]))
+    assert "warn" not in statuses(audit._section_quality([c]))
+
+
+def test_missing_metric_versions_do_not_fall_back_to_current_rules(tmp_path):
+    c = corpus(tmp_path, [("A1", "id", "М", {})])
+    c["meta"].update(protocol_version="99.99.99", constitution_version=None)
+    assert "protocol_version=99.99.99" in texts(audit._section_optimization([c]))
+    assert "не указан constitution_version" in texts(audit._section_quality([c]))
+
+
+@pytest.mark.parametrize("failed", [("main",), ("rows",), ("main", "rows")])
+def test_audit_identifies_every_failed_profile(tmp_path, failed):
+    from harness.score.optimization_b_exec import OptBExecResult, aggregate_b_profiles
+
+    results = {
+        name: OptBExecResult(score=None, unmeasured="techlog_missing", fail_size=256)
+        if name in failed
+        else OptBExecResult(score=10)
+        for name in ("main", "rows")
+    }
+    value, detail = aggregate_b_profiles(results)
+    assert value is None
+    data = dict(scores=dict(S=10, M=10, O=value, P=10, Q=10), detail={"O": detail})
+    c = corpus(tmp_path, [("B1", "m", "Model", data)], category="B")
+    sec = audit._section_optimization([c])
+    assert "fail" in statuses(sec)
+    assert "замер O не состоялся — 1" in texts(sec)
+    errors = sec["details"]["нарушения измерения O"]
+    assert len(errors) == len(failed)
+    for name in failed:
+        assert any(f"{name}: techlog_missing (N=256)" in line for line in errors)
+
+
+def test_archived_profile_failure_with_empty_main_note(tmp_path):
+    profiles = {"main": {"score": 10}, "rows": {"score": None, "note": "пустой журнал"}}
+    o = {"profiles": profiles, "note": "", "reason": "Нет замера: rows"}
+    data = dict(scores=dict(M=8, O=None), detail={"O": o})
+    c = corpus(tmp_path, [("B1", "m", "Model", data)], category="B")
+    sec = audit._section_optimization([c])
+    assert "fail" in statuses(sec)
+    assert "rows: пустой журнал" in sec["details"]["нарушения измерения O"][0]
+
+
+def test_profile_audit_checks_membership_and_minimum(tmp_path):
+    o = {"profiles": {"main": {"score": 10}}, "required_profiles": ["main", "rows"]}
+    data = dict(scores=dict(M=10, O=10), detail={"O": o})
+    c = corpus(tmp_path, [("B1", "m", "Model", data)], category="B")
+    sec = audit._section_optimization([c])
+    assert "rows" in sec["details"]["нарушения измерения O"][0]
+    run = c["records"][0]
+    run["detail"]["O"]["profiles"]["rows"] = {"score": 4}
+    assert "fail" in statuses(audit._section_optimization([c]))
+    run["scores"]["O"] = 4
+    assert "fail" not in statuses(audit._section_optimization([c]))
+
+
+def test_audit_separates_missing_lock_from_protocol_skips(tmp_path):
+    data = dict(
+        scores=dict(S=10, M=None, P=10, O=10, Q=10),
+        detail={"M": {"status": "ok", "unmeasured": "lock_unverified"}},
+    )
+    c = corpus(tmp_path, [("B1", "m", "Model", data)], category="B")
+    sec = audit._section_infra([c])
+    assert "fail" in statuses(sec)
+    assert "M: lock_unverified" in sec["details"]["незавершённые измерения"][0]
+    run = c["records"][0]
+    run["scores"].update(M=0, P=None, O=None, Q=5)
+    run["detail"] = {
+        "P": {"unmeasured": "no_db_access"},
+        "O": {"gated_by_m": True, "unmeasured": "gated_by_m"},
+    }
+    assert "fail" not in statuses(audit._section_infra([c]))
+    assert "fail" not in statuses(audit._section_optimization([c]))
+
+
+def test_audit_checks_recorded_coverage_and_applicability(tmp_path):
+    data = dict(
+        scores=dict(S=10, M=10, O=None, P=10, Q=10),
+        detail={
+            "O": {"unmeasured": "no_execution_profile"},
+            "coverage": {"measured": 3, "applicable": 3},
+        },
+    )
+    c = corpus(tmp_path, [("B1", "m", "Model", data)], category="B")
+    c["meta"]["constitution_version"] = "1.4.0"
+    assert "fail" not in statuses(audit._section_quality([c]))
+    run = c["records"][0]
+    run["detail"]["coverage"]["applicable"] = 4
+    assert "fail" in statuses(audit._section_quality([c]))
+    run["detail"]["coverage"]["applicable"] = 3
+    run["scores"]["O"] = 2
+    assert "fail" in statuses(audit._section_quality([c]))

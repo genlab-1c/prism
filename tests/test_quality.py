@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from harness.loaders import Constitution
+from harness.score.metrics import Constitution
 from harness.score.quality import compute_q, coverage
 
 
@@ -80,3 +80,15 @@ def test_coverage_shows_what_q_hides(mini_const):
 
 def test_coverage_zero_when_nothing_measured(mini_const):
     assert coverage({"S": None, "M": None, "O": None, "P": None}, "B", mini_const) == (0, 4)
+
+
+@pytest.mark.parametrize("value", [None, 0, 10])
+def test_inapplicable_optimization_excluded_from_q_and_coverage(mini_const, value):
+    scores = {"S": 10, "M": 8, "O": value, "P": 6}
+    assert compute_q(scores, "B", mini_const, optimization_applicable=False) == 8
+    assert coverage(scores, "B", mini_const, optimization_applicable=False) == (3, 3)
+    assert coverage(scores, "B", mini_const) == (3 + int(value is not None), 4)
+
+
+def test_inapplicable_optimization_alone_is_not_a_score(mini_const):
+    assert compute_q({"O": 10}, "B", mini_const, optimization_applicable=False) is None

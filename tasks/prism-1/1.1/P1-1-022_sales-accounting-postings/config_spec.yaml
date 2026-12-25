@@ -1,0 +1,33 @@
+catalogs:
+  Контрагенты: { hierarchical: false }
+  Номенклатура: { hierarchical: false }
+  Поставщики: { hierarchical: false }
+chart_of_characteristic_types:
+  ВидыСубконто:
+    value_types: [СправочникСсылка.Контрагенты, СправочникСсылка.Номенклатура]
+charts_of_accounts:
+  Основной:
+    ext_dimension_types: ВидыСубконто
+    max_ext_dimension_count: 2
+  Управленческий: {}
+documents:
+  РеализацияТоваров:
+    accounting_registers: [Хозрасчетный]
+    attributes:
+      Покупатель: { type: СправочникСсылка.Контрагенты }
+    tabular_sections:
+      Товары:
+        attributes:
+          Номенклатура: { type: СправочникСсылка.Номенклатура }
+          СуммаБезНДС: { type: Число, length: 15, precision: 2 }
+          НДС: { type: Число, length: 15, precision: 2 }
+          Себестоимость: { type: Число, length: 15, precision: 2 }
+  Операция:
+    accounting_registers: [Хозрасчетный, УправленческийУчет]
+accounting_registers:
+  Хозрасчетный:
+    chart_of_accounts: Основной
+    correspondence: true
+  УправленческийУчет:
+    chart_of_accounts: Управленческий
+    correspondence: true

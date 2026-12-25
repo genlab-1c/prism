@@ -226,3 +226,101 @@ def test_cpu_budget_is_part_of_the_key(tmp_path, monkeypatch):
     r.run_os(script, timeout=3)
     r.run_os(script, timeout=60)
     assert len(calls) == 2
+
+
+def test_onec_keys_follow_fixture_output_and_load_size(tmp_path, monkeypatch):
+    from harness.execute.onec import assemble, perf_run, runner
+
+    (tmp_path / "fixtures.yaml").write_text("{}", encoding="utf-8")
+    from harness import PRISM
+
+    task = PRISM / "tasks/prism-1/1.0/category_b/B1_stock_balances/task.yaml"
+    (tmp_path / "task.yaml").write_bytes(task.read_bytes())
+
+    def keys():
+        profile = {"grow": {"catalog": {"name": "Товары"}}}
+        return (
+            runner._run_key("код", tmp_path, "Ф"),
+            perf_run._perf_key("код", tmp_path, profile, 2, "Ф"),
+        )
+
+    original = assemble.generate_fixtures_module
+    base = keys()
+    assert all(base) and base == keys()
+    monkeypatch.setattr(
+        assemble, "generate_fixtures_module", lambda fx: original(fx) + "\nЗаписать();"
+    )
+    changed = keys()
+    assert all(changed) and changed[0] != base[0] and changed[1] != base[1]
+
+    def only_grown(fx):
+        items = fx.get("catalogs", {}).get("Товары", [])
+        return original(fx) + ("\nЗаписать();" if len(items) == 2 else "")
+
+    monkeypatch.setattr(assemble, "generate_fixtures_module", only_grown)
+    assert keys() == (base[0], changed[1])
+
+
+@pytest.mark.parametrize("module", ["assemble", "build_config"])
+def test_onec_assembly_tracks_logic_but_ignores_formatting(tmp_path, monkeypatch, module):
+    from harness.execute.onec import cache
+
+    src = tmp_path / "builder.py"
+    monkeypatch.setattr(getattr(cache, module), "__file__", str(src))
+    src.write_text("x = 1", encoding="utf-8")
+    base = cache.assembly_inputs(tmp_path)
+    src.write_text("# описание\nx=1\n", encoding="utf-8")
+    assert cache.assembly_inputs(tmp_path) == base
+    src.write_text("x = 2", encoding="utf-8")
+    assert cache.assembly_inputs(tmp_path) != base
+
+
+def test_concurrent_writers_do_not_share_temporary_files(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from pathlib import Path
+    from threading import Barrier
+
+    key = mc.key("same", "input")
+    target = mc.CACHE_DIR / key[:2] / f"{key}.json"
+    sync = Barrier(4, timeout=10)
+    original = Path.replace
+
+    def publish(path, destination):
+        if destination == target:
+            sync.wait()
+        return original(path, destination)
+
+    monkeypatch.setattr(Path, "replace", publish)
+    records = [{"id": i, "text": "данные" * (i + 1)} for i in range(4)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(lambda value: mc.put(key, value), records))
+    assert mc.get(key) in records
+    assert list(target.parent.iterdir()) == [target]
+
+
+def test_atomic_output_keeps_previous_json_on_error(tmp_path):
+    from harness.utils.json_io import write_json_atomic
+
+    path = tmp_path / "result.json"
+    write_json_atomic(path, {"ok": True})
+    before = path.read_bytes()
+    with pytest.raises(TypeError):
+        write_json_atomic(path, {"bad": object()})
+    assert path.read_bytes() == before
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_bundle_is_reproducible_after_parallel_export(tmp_path, monkeypatch):
+    import gzip
+    from concurrent.futures import ThreadPoolExecutor
+
+    monkeypatch.setattr(mc, "BUNDLE", tmp_path / "artifacts.jsonl.gz")
+    records = {"two": {"rc": 2}, "one": {"rc": 1}}
+    mc.bundle_write(records)
+    expected = mc.BUNDLE.read_bytes()
+    assert gzip.decompress(expected)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert list(pool.map(mc.bundle_write, [records] * 8)) == [2] * 8
+    assert mc.BUNDLE.read_bytes() == expected
+    assert mc.bundle_get("two") == records["two"]
+    assert list(tmp_path.iterdir()) == [mc.BUNDLE]

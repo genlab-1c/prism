@@ -22,7 +22,8 @@ from __future__ import annotations
 import json
 
 from ..types import ChatMessage, LLMResult, ToolCall
-from .base import Adapter, http_error
+from ..usage.tokens import parse_tokens
+from .yandex import YandexAdapter
 
 _BASE_URL = "https://ai.api.cloud.yandex.net"
 
@@ -67,7 +68,7 @@ def _split_messages(messages: list[ChatMessage]) -> tuple[str, list[dict] | None
     return instructions, items, None
 
 
-class YandexResponsesAdapter(Adapter):
+class YandexResponsesAdapter(YandexAdapter):
     name = "yandex_responses"
     supports_seed = False
     supports_tools = True  # function calling в формате Responses API
@@ -82,17 +83,8 @@ class YandexResponsesAdapter(Adapter):
         transport=None,
         timeout: int = 300,  # reasoning может быть долгим + холодный старт → запас по времени
     ):
-        super().__init__(transport, timeout)
-        self.api_key = api_key
-        self.folder_id = folder_id
-        self.base_url = base_url.rstrip("/")
-        self.iam = iam  # True → Bearer (IAM-токен), иначе Api-Key
-        # "none" гасит reasoning (Qwen3.6 и др.) — иначе tools-запросы у Yandex зависают
+        super().__init__(api_key, folder_id, base_url, iam, transport, timeout)
         self.reasoning_effort = reasoning_effort
-
-    def _model_uri(self, model_id: str) -> str:
-        # уже полный URI — отдаём как есть, иначе собираем из folder_id
-        return model_id if model_id.startswith("gpt://") else f"gpt://{self.folder_id}/{model_id}"
 
     def chat(
         self,
@@ -105,12 +97,7 @@ class YandexResponsesAdapter(Adapter):
         tools=None,
         tool_choice="auto",
     ) -> LLMResult:
-        auth = f"Bearer {self.api_key}" if self.iam else f"Api-Key {self.api_key}"
-        headers = {
-            "Authorization": auth,
-            "Content-Type": "application/json",
-            "OpenAI-Project": self.folder_id,  # Responses API ждёт folder здесь
-        }
+        headers = self._headers("OpenAI-Project")
         instructions, input_items, simple_text = _split_messages(messages)
         body: dict = {
             "model": self._model_uri(model_id),
@@ -124,19 +111,15 @@ class YandexResponsesAdapter(Adapter):
         if tools:  # OpenAI chat-формат {function:{...}} → плоский Responses-формат
             body["tools"] = [{"type": "function", **t["function"]} for t in tools]
             body["tool_choice"] = tool_choice
-        resp, elapsed, err = self._send(
-            "POST", f"{self.base_url}/v1/responses", headers=headers, json=body
+        return self._post_chat(
+            f"{self.base_url}/v1/responses", headers, body, model_id, self._parse
         )
-        if err:
-            return LLMResult.failure(f"{self.name}: {err}", elapsed)
-        if resp.status_code != 200:
-            return LLMResult.failure(http_error(resp), elapsed)
-        return self._parse(resp.body, model_id, elapsed)
 
     @staticmethod
     def _parse(body: dict | None, model_id: str, elapsed: float) -> LLMResult:
         body = body or {}
         text_parts: list[str] = []
+        refused = False
         tool_calls: list[ToolCall] = []
         for o in body.get("output", []) or []:
             otype = o.get("type")
@@ -144,6 +127,8 @@ class YandexResponsesAdapter(Adapter):
                 for c in o.get("content", []) or []:
                     if c.get("type") in ("output_text", "text") and c.get("text"):
                         text_parts.append(c["text"])
+                    elif c.get("type") == "refusal" and c.get("refusal"):
+                        refused = True
             elif otype == "function_call":
                 args = o.get("arguments")
                 if isinstance(args, dict | list):  # Responses может вернуть объект — в строку
@@ -154,17 +139,15 @@ class YandexResponsesAdapter(Adapter):
                         function={"name": o.get("name", ""), "arguments": args or "{}"},
                     )
                 )
-        usage = body.get("usage", {}) or {}
-        ti = int(usage.get("input_tokens", usage.get("inputTextTokens", 0)) or 0)
-        to = int(usage.get("output_tokens", usage.get("completionTokens", 0)) or 0)
-        tt = int(usage.get("total_tokens", usage.get("totalTokens", 0)) or 0) or (ti + to)
         return LLMResult(
             success=True,
             content="\n".join(text_parts),
             tool_calls=tool_calls or None,
-            tokens_input=ti,
-            tokens_output=to,
-            tokens_total=tt,
+            refused=refused,
+            finish_reason="length"
+            if (body.get("incomplete_details") or {}).get("reason") == "max_output_tokens"
+            else "",
+            **parse_tokens(body.get("usage")).result_fields(),
             elapsed=elapsed,
             model_used=body.get("model", model_id),
             raw=body,

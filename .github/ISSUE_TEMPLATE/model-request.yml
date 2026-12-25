@@ -1,0 +1,48 @@
+name: Предложить модель или провайдера
+description: Добавить версию модели, канал доступа или запросить прогон.
+title: "[Модель] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Как описать инференс](https://github.com/genlab-1c/prism/blob/main/docs/methodology/inference.md) · [Как прислать готовый прогон](https://github.com/genlab-1c/prism/blob/main/CONTRIBUTING.md#результаты-модели)
+        Не указывайте ключи API, приватные адреса, данные аккаунта или материалы holdout.
+  - type: dropdown
+    id: request
+    attributes:
+      label: Что предлагаете
+      options:
+        - Новую модель или версию
+        - Провайдера или маршрут существующей модели
+        - Прогон доступной модели
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Название и версия модели или сервиса
+      description: Если известен точный идентификатор модели в API, добавьте его.
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Провайдер и фактический исполнитель
+      description: Для агрегатора укажите исполнителя, если он известен. Для локального запуска укажите движок.
+  - type: input
+    id: source
+    attributes:
+      label: Публичная документация или карточка модели
+      placeholder: https://…
+  - type: textarea
+    id: capabilities
+    attributes:
+      label: Условия запуска
+      description: Если известны, укажите поддержку инструментов, лимиты контекста и ответа, квантизацию и тарифы.
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Чем полезно сравнение
+      description: Какой выпуск или сценарий вас интересует? С какими результатами стоит сравнить модель?
+    validations:
+      required: true

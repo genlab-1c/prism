@@ -1,0 +1,14 @@
+id: metadata-discovery
+version: "2.0.0"
+strategy:
+  id: metadata-discovery-batch
+  version: "2.0.0"
+prompt:
+  profile: batch
+  version: "2.0.0"
+limits:
+  max_tokens: 8192
+  temperature: 0.0
+  rounds: 12
+  structures: 10
+  unique_structures: true

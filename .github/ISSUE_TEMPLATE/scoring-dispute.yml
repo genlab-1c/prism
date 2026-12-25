@@ -1,0 +1,85 @@
+name: Оспорить оценку
+description: Проверить балл SMOP, расчёт Q, охват или место модели в рейтинге.
+title: "[Оценка] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Как читать оценки](https://github.com/genlab-1c/prism/blob/main/docs/methodology/smop.md) · [Правила агрегации](https://github.com/genlab-1c/prism/blob/main/docs/adr/0007-score-aggregation.md)
+        Для holdout и смешанных прогонов указывайте только публичный агрегат. Не раскрывайте ID закрытых задач, условия, ответы или логи. Удалите ключи и личные данные.
+  - type: input
+    id: model
+    attributes:
+      label: Модель и маршрут
+      description: Укажите версию модели, провайдера и исполнителя, если они опубликованы.
+      placeholder: deepseek-v4-flash@openrouter
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Выпуск банка
+      placeholder: prism-1.1-1226
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Что проверяем
+      options:
+        - Попытка на открытой задаче
+        - Итог по открытой задаче
+        - Агрегат открытой части
+        - Публичный агрегат holdout
+        - Результат по полному банку
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: ID открытой задачи и номер попытки или ссылка на строку рейтинга
+      description: Для агрегата укажите публичную ссылку и дату или редакцию таблицы.
+      placeholder: P1-1-001, попытка 2
+    validations:
+      required: true
+  - type: dropdown
+    id: axis
+    attributes:
+      label: Ось SMOP или показатель
+      options:
+        - S — синтаксис
+        - M — семантика
+        - O — оптимальность
+        - P — платформа
+        - Q — общий балл
+        - Охват измерений
+        - Разброс между попытками
+        - Место в рейтинге
+    validations:
+      required: true
+  - type: input
+    id: actual
+    attributes:
+      label: Полученная оценка
+      description: Укажите опубликованное значение, включая 0 или N/A.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемое поведение или оценка
+      description: Какой результат должен получиться? Если точный балл неизвестен, опишите ожидаемое поведение.
+    validations:
+      required: true
+  - type: textarea
+    id: reasoning
+    attributes:
+      label: Аргументация и способ проверки
+      description: Укажите правило, расчёт или минимальный открытый пример. Для закрытой части достаточно объяснить расхождение в публичной таблице.
+    validations:
+      required: true
+  - type: input
+    id: protocol
+    attributes:
+      label: Версии харнесса, конституции SMOP и протокола L1
+      description: Если известны, возьмите их из записи эксперимента или паспорта выпуска.

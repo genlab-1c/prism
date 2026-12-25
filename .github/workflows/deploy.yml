@@ -8,25 +8,31 @@ on:
   push:
     branches: [main]
     # пересобираем, когда меняется витрина или данные, из которых она строится
-    paths:
+    paths: &site-inputs
       - 'web/**'
       - 'results/**'
       - 'generation/**'
+      - 'releases/**'
+      - 'config/**'
+      - 'metrics/**'
+      - 'environments/**'
+      - 'harness/**'
       - 'docs/**'
       - 'tasks/**'
       - 'README.md'
       - 'pyproject.toml'
+      - 'uv.lock'
       - '.github/workflows/deploy.yml'
+  pull_request:
+    paths: *site-inputs
   workflow_dispatch: {}
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # не запускать параллельные деплои; новый отменяет предыдущий
 concurrency:
-  group: pages
+  group: pages-${{ github.event.pull_request.number || 'deploy' }}
   cancel-in-progress: true
 
 jobs:
@@ -39,6 +45,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0        # нужны теги: из них собирается лента релизов в журнале изменений
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Python dependencies for site data
+        working-directory: .
+        run: |
+          uv sync --locked --python 3.14 --no-dev --no-install-project
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "PYTHON=$GITHUB_WORKSPACE/.venv/bin/python" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -48,10 +65,16 @@ jobs:
       # npm run build = npm run data (build-data + sync-docs) + npm run og + astro build
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: web/dist
 
   deploy:
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     needs: build
     runs-on: ubuntu-latest
     environment:

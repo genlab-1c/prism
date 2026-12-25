@@ -1,0 +1,74 @@
+id: prism-1.0-0626
+family: prism-1
+version: "1.0"
+title: PRISM-1.0
+subtitle: Алгоритмы и базовые задачи на платформе 1С
+description: >-
+  В категории A модели решают алгоритмические задачи на встроенном языке 1С.
+  В категории B они работают с документами, справочниками и регистрами
+  в синтетической информационной базе.
+
+# Месяц выпуска для витрины. Даты отмечают публичный запуск и завершение приёма результатов.
+month: "2026-06"
+status: fixed
+opened_at: "2026-06-24"
+closed_at: "2026-10-30"
+
+generation:
+  prompts: {profile: atomic, version: "1.0.0"}
+  params: {profile: atomic, version: "1.0.0"}
+  context: {profile: metadata-discovery, version: "1.0.0"}
+
+evaluation:
+  environment_profile: atomic-1
+  methodology: SMOP
+  smop_profile: atomic
+  protocol_version: "1.4.0"      # Правила автоматической оценки L1 (metrics/smop/atomic/l1/1.4.0.yaml)
+  constitution_version: "1.3.0"  # Определения осей и формула Q (metrics/smop/atomic/constitution/1.3.0.yaml)
+  hidden_tests: true
+  # Сохранять снимок версий пакетов и настроек для проверки совместимости прогонов.
+  audit: false
+  environments:
+    A: onescript
+    B: 1c-enterprise
+
+# Каталоги открытых пакетов относительно корня репозитория.
+tasks:
+  # A — алгоритмика
+  - tasks/prism-1/1.0/category_a/A1_group_table
+  - tasks/prism-1/1.0/category_a/A2_unique_elements
+  - tasks/prism-1/1.0/category_a/A3_merge_intervals
+  - tasks/prism-1/1.0/category_a/A4_moving_average
+  - tasks/prism-1/1.0/category_a/A5_word_frequency
+  - tasks/prism-1/1.0/category_a/A6_levenshtein
+  - tasks/prism-1/1.0/category_a/A7_rle_compress
+  - tasks/prism-1/1.0/category_a/A8_anagrams
+  - tasks/prism-1/1.0/category_a/A9_sieve_primes
+  - tasks/prism-1/1.0/category_a/A10_sorted_insert
+  - tasks/prism-1/1.0/category_a/A11_working_days
+  - tasks/prism-1/1.0/category_a/A12_remove_value
+  - tasks/prism-1/1.0/category_a/A13_max_subarray
+  - tasks/prism-1/1.0/category_a/A14_reverse_words
+  - tasks/prism-1/1.0/category_a/A15_modpow
+
+  # B — платформа 1С
+  - tasks/prism-1/1.0/category_b/B1_stock_balances
+  - tasks/prism-1/1.0/category_b/B2_price_filling
+  - tasks/prism-1/1.0/category_b/B3_fifo_writeoff
+  - tasks/prism-1/1.0/category_b/B4_cost_calculation
+  - tasks/prism-1/1.0/category_b/B5_currency_conversion
+  - tasks/prism-1/1.0/category_b/B6_sales_turnover
+  - tasks/prism-1/1.0/category_b/B7_price_slice
+  - tasks/prism-1/1.0/category_b/B8_balance_and_turnover
+  - tasks/prism-1/1.0/category_b/B9_tabular_summary
+  - tasks/prism-1/1.0/category_b/B10_hierarchy_tree
+  - tasks/prism-1/1.0/category_b/B11_stock_sufficiency
+  - tasks/prism-1/1.0/category_b/B12_duplicate_inn
+  - tasks/prism-1/1.0/category_b/B13_base_unit
+  - tasks/prism-1/1.0/category_b/B14_free_stock_reserves
+  - tasks/prism-1/1.0/category_b/B15_abc_classification
+  - tasks/prism-1/1.0/category_b/B16_active_contract
+  - tasks/prism-1/1.0/category_b/B17_contract_debt
+  - tasks/prism-1/1.0/category_b/B18_vat_from_constant
+  - tasks/prism-1/1.0/category_b/B19_account_turnover
+  - tasks/prism-1/1.0/category_b/B20_subconto_turnover

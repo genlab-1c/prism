@@ -11,14 +11,14 @@ metrics/error_taxonomy.yaml, решение по сегменту — platform_v
 
 Раньше P проверяли статически — сверкой имён со срезом схемы. Тот вариант коррелировал
 с оценкой эксперта ОТРИЦАТЕЛЬНО (корреляция Спирмена ρ=−0.27), то есть мерил скорее
-наоборот, поэтому убран из L1 (см. docs/validity.md). Исполнение его заменяет.
-Банды — из metrics/smop_l1_auto.yaml (ось P), код порогов не знает.
+наоборот, поэтому убран из L1 (см. docs/methodology/validity.md). Исполнение его заменяет.
+Банды — из metrics/smop/atomic/l1/1.4.0.yaml (ось P), код порогов не знает.
 """
 
 from __future__ import annotations
 
 from harness.execute.onec.runner import OneCRunResult, platform_verdict
-from harness.loaders import ProtocolL1
+from harness.score.metrics import ProtocolL1
 
 # Хвост лога в детали оси P — для чтения человеком; полный лог лежит в detail.M.
 LOG_DETAIL = 400
@@ -28,7 +28,8 @@ def score_p(run: OneCRunResult, protocol: ProtocolL1) -> tuple[int | None, dict]
     """Балл P из результата исполнения кандидата против синтетической базы."""
     if run.status in ("infra_error", "no_result"):  # инфраструктура → «не измерено»
         return None, {
-            "reason": f"исполнение не состоялось ({run.status}): {run.infra_detail[:200]}"
+            "unmeasured": run.status,
+            "reason": f"исполнение не состоялось ({run.status}): {run.infra_detail[:200]}",
         }
     if run.status in ("no_entry", "candidate_error"):
         # Функции нет либо модуль не компилируется. Раньше здесь стоял ноль по правилу
@@ -99,3 +100,13 @@ def score_p(run: OneCRunResult, protocol: ProtocolL1) -> tuple[int | None, dict]
         "platform_error_tests": run.platform_error_tests,
         "platform_errors": run.platform_errors,
     }
+
+
+def score_p_onec(run: OneCRunResult, protocol: ProtocolL1) -> tuple[float | None, dict]:
+    """Непрерывный балл P для Q и ступень шкалы для сверки с экспертом."""
+    band, detail = score_p(run, protocol)
+    if band is None:
+        return None, detail
+    share = detail.get("clean_share")
+    fine = round(share * 10, 1) if share is not None else float(band)
+    return fine, {**detail, "band": band}

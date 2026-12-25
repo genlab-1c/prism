@@ -21,8 +21,6 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-import yaml
-
 PRISM = Path(__file__).resolve().parent.parent
 
 
@@ -44,13 +42,14 @@ def main() -> int:
     apply = "--apply" in sys.argv
     billing = load_billing(csv_path)
 
-    catalog = yaml.safe_load((PRISM / "generation/models.yaml").read_text(encoding="utf-8"))[
-        "models"
-    ]
-    key_to_id = {k: m["id"] for k, m in catalog.items()}
+    sys.path.insert(0, str(PRISM))
+    from harness.experiments.paths import legacy_files
+    from harness.generate.config import load_catalog
+
+    key_to_id = {k: m["api_id"] for k, m in load_catalog().items()}
 
     stats = defaultdict(int)
-    for parts in sorted(PRISM.glob("results/*.parts")):
+    for parts in sorted(legacy_files(PRISM / "results", "experiment_*.parts")):
         for chunk in sorted(parts.glob("*.json")):
             model_key = chunk.stem.split("__")[-1]
             model_id = key_to_id.get(model_key)

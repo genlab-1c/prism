@@ -1,0 +1,39 @@
+catalogs:
+  Номенклатура:
+    hierarchical: false
+  Спецификации:
+    hierarchical: false
+    attributes:
+      Изделие: { type: СправочникСсылка.Номенклатура }
+      КоличествоВыхода: { type: Число, length: 15, precision: 3 }
+    tabular_sections:
+      Материалы:
+        attributes:
+          Материал: { type: СправочникСсылка.Номенклатура }
+          Количество: { type: Число, length: 15, precision: 3 }
+  СпецификацииПоставщиков:
+    hierarchical: false
+    attributes:
+      Изделие: { type: СправочникСсылка.Номенклатура }
+    tabular_sections:
+      Материалы:
+        attributes:
+          Материал: { type: СправочникСсылка.Номенклатура }
+          Количество: { type: Число, length: 15, precision: 3 }
+  Упаковки:
+    hierarchical: false
+    attributes:
+      Номенклатура: { type: СправочникСсылка.Номенклатура }
+      Коэффициент: { type: Число, length: 15, precision: 3 }
+  МаршрутныеКарты:
+    hierarchical: false
+    attributes:
+      Изделие: { type: СправочникСсылка.Номенклатура }
+information_registers:
+  НормыРасхода:
+    periodicity: Nonperiodical
+    dimensions:
+      Изделие: { type: СправочникСсылка.Номенклатура }
+      Материал: { type: СправочникСсылка.Номенклатура }
+    resources:
+      Количество: { type: Число, length: 15, precision: 3 }

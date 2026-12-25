@@ -1,0 +1,1516 @@
+{
+  "schema_version": 1,
+  "prism_version": "1.10.0",
+  "created": "2026-12-07T02:01:25.807648",
+  "experiment_id": "experiment_B_20261207_011041",
+  "compat_hash": "81a97669b66f7318e1fe0ea7a5f2423cc38a704401b1b7573868b1a9157e98e2",
+  "versions": {
+    "constitution": "1.3.0",
+    "protocol": "1.4.0",
+    "runner": "native-win:8.3.27.2342",
+    "syntax_analyzer": "bsl-ls 0.29.0"
+  },
+  "models": [
+    "GLM 5.3 Flash (Coding)"
+  ],
+  "result": {
+    "experiment_id": "experiment_B_20261207_011041",
+    "evaluator_id": "auto_l1",
+    "edition": "core",
+    "leaderboard_view": "quality",
+    "runner": "native-win:8.3.27.2342",
+    "onec_executor": "native-win:8.3.27.2342",
+    "syntax_analyzer": "bsl-ls 0.29.0",
+    "protocol_version": "1.4.0",
+    "constitution_version": "1.3.0",
+    "tasks": [
+      {
+        "task_id": "B10",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "23dd0e382b37392015f39a67b8a1a548b8cc06b744e62b257bd827bc82a46de1",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "8617cbae28a03a6a7ef9edbd5f96db5ffc1091d267e03e8b14c347c7ae103ed0",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьЭлементыГруппыСПодгруппами",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": -0.111,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  7,
+                  6
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B11",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "9518983e9e1880af5460cdf228f913f86dd7999790e3714d78304951078121c1",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 4,
+                "total": 4,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "d2d0034a3aefb676ab76ddb3eb1f46ff6fd0a3370f2301c9a5e5ffe294ffa725",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ДостаточноТовараНаСкладе",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 4,
+                "judged": 4,
+                "total": 4,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B12",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "7babf0fe38cab595c13e98b56843635fedfe5da8e7729c8773b8c7150908ea63",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "b708687b0aa2046dba6d4eed05de85d43197ad3b6d8acfd29119e2573b46fdf6",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПроверитьУникальностьИНН",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  2,
+                  2
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B13",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "78d789edf4c009b6cff905511841da05fa4dc151efe56ef8f05d71c217dadd6f",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "e2e4fe0ca20e36bdc46b18032a1b6753991cc1ea00bbc671435cb7fd9e71e3c1",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПеревестиВБазовуюЕдиницу",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B14",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "8f67cf6d7f408d6e3ad8d316639db08cc117e91a17038f0243a766d2825cefd7",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "14479ec14de4d6a62e94ebcf24e7d2b82015a29954e239a1e5ab6e1f79e9435c",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СвободныйОстатокТоваров",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  4,
+                  4
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B15",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "6c2c5f372482385be81a96d24ffc040f6999705b7cbd72e20c16e5321c34bc6b",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "f418b7b3dabe5e28d584f44bfc463413f1586ea8f9f93a941d28fb710e8a1331",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ABCКлассификацияНоменклатуры",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  2,
+                  2
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B16",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "36ff4b5a5f8f3ca73463db7848dc18b789fbdc3ee8a78d351727e40a307e542a",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "99ea00cc5603ad93b55bd2984492deb018a78a81460fb8fc4ebc8c81c51fb15f",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьДействующийДоговор",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  2,
+                  2
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B17",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "5b6f3d12afe18593769880ac0af99ff6d4b811541550d6a8d117e7acf2b9bc89",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 6,
+              "P": 10.0,
+              "Q": 9.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "1cd90e9e1802e948767ec89c756696cf7afb9c42f47f8afacdc1627d27691767",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СуммарныйДолгКонтрагента",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.949,
+                "p_opt": 0.0,
+                "metric": "rows",
+                "counts": [
+                  22,
+                  82
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B18",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "aa9139e2cf72fc1732037e6d8d7e99e1083e314169cf19c8515c78992909c403",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "46832182408e94232b13a1ae3edd79ff7e0cfb71a5bef7576313019fb4dee51f",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ВыделитьНДССуммы",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B19",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "0d8d7114cc814877ff3162b3506d8e5525be71252a31ae36bd7fc3e2a86fb863",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 8,
+              "P": 10.0,
+              "Q": 9.5
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "0713d5c0135dec5ec19a578989b27753159a5a1ff3500babda333cf54f8763ed",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СальдоСчета",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "weighted": 1.0,
+                "count": 1,
+                "codes": [
+                  "DeprecatedCurrentDate"
+                ],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B1",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "ed71ff99b2ff221531bf94a18b3c8843192d0c75f25568f62c66f024389f3ffc",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 2,
+                "total": 2,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "fdd86acee556e62e68b4c1503ff64db1519dad661a0655b23a605c063d55a77b",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьОстаткиТоваровНаСкладе",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": -0.096,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  8,
+                  7
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 2,
+                "judged": 2,
+                "total": 2,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B20",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c135cad8be1600760fb7a310ce5bc70ef45a71781c59e3d62d5c62cc58767962",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(32)}: Ошибка при вызове метода контекста (Выполнить): {(5, 67)}: Неверные параметры \"РегистрБухгалтерии.Хозрасчетный.ДвиженияССубконто, 0\"\nДвижения.СчетДт = &Счет ИЛИ Движения.СубконтоДт1 = &Контрагент <<?>>ИЛИ Движения.СубконтоДт2 = &Контрагент,; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(32)}: Ошибка при вызове метода контекста (Выполнить): {(5, 67)}: Неверные параметры \"РегистрБухгалтерии.Хозрасчетный.ДвиженияССубконто, 0\"\nДвижения.СчетДт = &Счет ИЛИ Движения.СубконтоДт1 = &Контрагент <<?>>ИЛИ Движения.СубконтоДт2 = &Контрагент,; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(32)}: Ошибка при вызове метода контекста (Выполнить): {(5, 67)}: Неверные параметры \"РегистрБухгалтерии.Хозрасчетный.ДвиженияССубконто, 0\"\nДвижения.СчетДт = &Счет ИЛИ Движения.СубконтоДт1 = &Контрагент <<?>>ИЛИ Движения.СубконтоДт2 = &Контрагент,;",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 3,
+                "run_key": "9151ad6009657164524889e574154dc8e6f4bd00b48363b8fe6167d864800d7e",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ДебетовыйОборотПоКонтрагенту",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "weighted": 2.0,
+                "count": 1,
+                "codes": [
+                  "VirtualTableCallWithoutParameters"
+                ],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 3,
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B2",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "3b178f1b64e92421fc05dee7ce13547aad2bc21555bdff6899fd528cd1068887",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "d43f69287cf92e81e69297834e6f7da4c9dc88adfcfcf8c11f9bb790f8d1db43",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ЗаполнитьЦеныВТабличнойЧасти",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  4,
+                  4
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B3",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "2f3194fc9bdc39a0426daf2a26af1d0dd94edab252049c4f672583c7b584eeb2",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "caa016736db64d416d9a1f6141559dc4447e6b2f3be75c27ff2afabcea8ca3ff",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СписатьТоварыFIFO",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  3,
+                  3
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B4",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "5504baecd207dbf37b20b8543f00d2bb839b91d658177111635ad85c5ec1c92e",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "e11d67c9b1a648bf506cbb30385ddb049d8f8b9263b9b163ab55ea6e2b85f821",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РасчетСебестоимостиСредневзвешенная",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  3,
+                  3
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B5",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "df581f7db0175f48ff8a8f443b84d635c2a156577fe63116c0cea83e8e3c060a",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выбрать): Недопустимое значение параметра (параметр номер '3'); тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выбрать): Недопустимое значение параметра (параметр номер '3'); тест3 FAIL (исключение без имени валюты: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выбрать): Недопустимое значение параметра (параметр номер '3'));",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "1c5bab63d47dd0983c73a232341de5b3f656f5f1de93f3ad1f5bc54d113f7e16",
+                "db_touched": false,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПересчитатьСуммыПриСменеВалюты",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выбрать): Недопустимое зна",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "reason": "не измерено: код кандидата ни разу не обратился к данным (техжурнал)",
+                "unmeasured": "no_db_access",
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выбрать): Недопустимое значение параметра (параметр номер '3'); тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выбрать): Недопустимое значение параметра (параметр номер '3'); тест3 FAIL (исключение без имени валюты: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B6",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "a520dc5c7926ab07a203c4095f832c715650fb60261d7bdbe5c7c0ef1340ea9a",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "d51642cc67c450db97177caa3aee949b6f8db29e02601cd27dde7a5b36feaadd",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьОборотыПродаж",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  4,
+                  4
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B7",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "6a31da20c0741e62d990a97a4e650c7d69f4916a8af7a558b8c43be1714be326",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "5a133f7bc9c3a0daf54c527ea204e6534a1f6ed0aea8acb0db1ea226944b47af",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьЦенуЗакупки",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B8",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "0e947a46d1386fa4fa58a728c4d8e3a1ba584480a04ce3b0b73889d14afb2e75",
+            "scores": {
+              "S": 10,
+              "M": 2.0,
+              "O": null,
+              "P": 2.0,
+              "Q": 4.67
+            },
+            "bands": {
+              "M": 2,
+              "P": 4
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 1,
+                "total": 5,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(39)}: Ошибка при вызове метода контекста (Выполнить): {(8, 91)}: Неверные параметры \"РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты, 3\"\nРегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты(&НачалоПериода, &КонецПериода, , Склад <<?>>= &Склад, ) КАК ОстаткиИОбороты; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(39)}: Ошибка при вызове метода контекста (Выполнить): {(8, 91)}: Неверные параметры \"РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты, 3\"\nРегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты(&НачалоПериода, &КонецПериода, , Склад <<?>>= &Склад, ) КАК ОстаткиИОбороты; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(39)}: Ошибка при вызове метода контекста (Выполнить): {(8, 91)}: Неверные параметры \"РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты, 3\"\nРегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты(&НачалоПериода, &КонецПериода, , Склад <<?>>= &Склад, ) КАК ОстаткиИОбороты; тест4 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(39)}: Ошибка при вызове метода контекста (Выполнить): {(8, 91)}: Неверные параметры \"РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты, 3\"\nРегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты(&НачалоПериода, &КонецПериода, , Склад <<?>>= &Склад, ) КАК ОстаткиИОбороты;",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 4,
+                "run_key": "75c9ec3c99ddbbce17d4d5265e27f47eb252396162c41e4f346d044db7a40f83",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ОстаткиИДвиженияТоваров",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 2
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 20: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(39)}: Ошибка при вызове метода контекста (Выполнить): {(8, 91)}: Нев",
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 0.2,
+                "clean": 1,
+                "judged": 5,
+                "total": 5,
+                "unverified_tests": 0,
+                "platform_error_tests": 4,
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 4
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B9",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "2897d35b80487c13af45b77afda2da5e01add8b56525186581219fafebadc2de",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "instrument": "1С /CheckModules",
+                "engine_parsed": true,
+                "errors": []
+              },
+              "M": {
+                "status": "ok",
+                "passed": 2,
+                "total": 2,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "502a0f609605257e91b951301a2a3a4e025e9eb2f69f84cc15cca0456053ba95",
+                "db_touched": true,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СводТоваров",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 2,
+                "judged": 2,
+                "total": 2,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

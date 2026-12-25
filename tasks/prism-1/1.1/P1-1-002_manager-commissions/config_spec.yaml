@@ -1,0 +1,56 @@
+catalogs:
+  Контрагенты: { hierarchical: false }
+  Менеджеры: { hierarchical: false }
+  Номенклатура: { hierarchical: false }
+  ВидыЦен: { hierarchical: false }
+  Подразделения: { hierarchical: false }
+documents:
+  РеализацияТоваров:
+    registers: [Продажи]
+  ЗаказКлиента:
+    registers: [ПланПродаж]
+  НазначениеМенеджера: {}
+accumulation_registers:
+  Продажи:
+    register_type: Turnovers
+    dimensions:
+      Контрагент: { type: СправочникСсылка.Контрагенты }
+    resources:
+      Сумма: { type: Число, length: 15, precision: 2 }
+  ПланПродаж:
+    register_type: Turnovers
+    dimensions:
+      Менеджер: { type: СправочникСсылка.Менеджеры }
+    resources:
+      Сумма: { type: Число, length: 15, precision: 2 }
+information_registers:
+  ОтветственныеЗаКлиентов:
+    periodicity: Day
+    dimensions:
+      Контрагент: { type: СправочникСсылка.Контрагенты }
+    resources:
+      Менеджер: { type: СправочникСсылка.Менеджеры }
+  СтавкиКомиссии:
+    periodicity: Day
+    dimensions:
+      Менеджер: { type: СправочникСсылка.Менеджеры }
+    resources:
+      Процент: { type: Число, length: 5, precision: 2 }
+  ОтветственныеЗаЗаказы:
+    periodicity: Day
+    dimensions:
+      Контрагент: { type: СправочникСсылка.Контрагенты }
+    resources:
+      Менеджер: { type: СправочникСсылка.Менеджеры }
+  СкидкиКлиентов:
+    periodicity: Day
+    dimensions:
+      Контрагент: { type: СправочникСсылка.Контрагенты }
+    resources:
+      Процент: { type: Число, length: 5, precision: 2 }
+  СтавкиБонусов:
+    periodicity: Day
+    dimensions:
+      Менеджер: { type: СправочникСсылка.Менеджеры }
+    resources:
+      Процент: { type: Число, length: 5, precision: 2 }

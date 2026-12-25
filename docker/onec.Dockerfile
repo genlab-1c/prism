@@ -1,14 +1,7 @@
 # Учебная платформа 1С (Linux, толстый клиент) — оси M/P категории B:
 # headless-исполнение кандидатов против синтетической базы (harness/execute/onec).
 #
-# ЛИЦЕНЗИЯ (жёсткое правило проекта): дистрибутив платформы НЕ редистрибутируется —
-# ни в git, ни в образах. Скачай учебную версию сам с developer.1c.ru и положи .run
-# в tools/1ce-training/ (каталог в .gitignore). Версия НЕ зашита: подойдёт любой
-# setup-*.run (8.3.2x). Учебной версии не нужна активация лицензии.
-#
-# Сборка — командой `make image-onec` (найдёт дистрибутив в tools/ и соберёт образ).
-# Вручную (контекст — каталог с .run):
-#   docker build -f docker/onec.Dockerfile -t prism-onec tools/1ce-training
+# Только локальная сборка через make image-onec. Дистрибутив и образ не публикуются.
 FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -23,12 +16,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV LANG=ru_RU.UTF-8 LC_ALL=ru_RU.UTF-8
 
 # Установка платформы (внутри контейнера мы root → ошибки «нужен суперпользователь» нет).
-# Имя и версия дистрибутива НЕ зашиты: берём любой *.run из контекста сборки.
-COPY *.run /tmp/dist/
-RUN run="$(ls /tmp/dist/*.run | head -1)" \
-    && chmod +x "$run" \
-    && "$run" --mode unattended --enable-components client_full,ru \
-    && rm -rf /tmp/dist
+# В контекст сборки попадает ровно один установщик.
+COPY setup.run /tmp/setup.run
+RUN chmod +x /tmp/setup.run \
+    && /tmp/setup.run --mode unattended --enable-components client_full,ru \
+    && rm /tmp/setup.run
 
 # Бинарь учебного толстого клиента: /opt/1cv8t/x86_64/<версия>/1cv8t. Версия не зашита —
 # делаем стабильную ссылку /opt/1cv8t/current → найденная версия, её и кладём в PATH.

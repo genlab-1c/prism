@@ -1,18 +1,24 @@
 site_name: PRISM
-site_description: Исполняемый бенчмарк кодогенерации 1С (методика SMOP — Syntax · Meaning · Optimization · Platform)
+site_description: PRISM — открытый исполняемый бенчмарк и исследовательская платформа для оценки языковых моделей и ИИ-агентов в разработке на 1С.
 site_url: https://prism.genlab-1c.ru/
 repo_url: https://github.com/genlab-1c/prism
 docs_dir: docs
+edit_uri: edit/main/docs/
+extra_css:
+  - assets/directory.css
 use_directory_urls: true
 
 # Рабочие документы: лежат рядом с доками, но сайтом не публикуются. Без этого MkDocs
 # соберёт их как обычные страницы (они просто не попадут в меню) и отдаст в индексацию.
 exclude_docs: |
-  audit-2026-09.md
-  yaxunit-migration.md
+  archive/audit-2026-09.md
+
+hooks:
+  - tools/docs_metadata.py
 
 plugins:
-  - search                # встроенный поиск (по умолчанию активен; при явном plugins его надо указать)
+  - search:
+      lang: [ru, en]
   - social                # авто-генерация og:image-карточек для соцсетей и SEO (требует mkdocs-material[imaging])
 
 theme:
@@ -26,7 +32,9 @@ theme:
       primary: indigo
       toggle: { icon: material/weather-sunny, name: Светлая тема }
   features:
-    - navigation.sections
+    - navigation.footer
+    - content.action.edit
+    - search.highlight
     - navigation.top
     - navigation.tracking
     - content.code.copy
@@ -51,10 +59,90 @@ markdown_extensions:
 
 nav:
   - Обзор: index.md
-  - Лидерборд: leaderboard.md
-  - Как это работает: how-it-works.md
-  - Честные границы: validity.md
-  - Как запустить: cli.md
-  - Глоссарий: glossary.md
-  - Как участвовать: https://github.com/genlab-1c/prism/blob/main/CONTRIBUTING.md
-  - Архитектура: architecture.md
+  - Введение:
+      - О проекте: introduction/about.md
+      - Первый запуск: introduction/getting-started.md
+      - Переход на 2.0.0: introduction/migration.md
+  - CLI:
+      - Обзор: cli/index.md
+      - Шпаргалка: cli/cheatsheet.md
+      - Справочник: cli/reference.md
+      - Автоматизация: cli/automation.md
+  - Практические руководства:
+      - Установка: guides/installation.md
+      - Выбор выпуска: guides/releases.md
+      - Первый эксперимент: guides/first-experiment.md
+      - Генерация: guides/generation.md
+      - Оценка и проверка: guides/evaluation.md
+      - Разбор результатов: guides/results.md
+      - Диагностика и восстановление: guides/troubleshooting.md
+      - Публикация: guides/publication.md
+
+  - Банк и выпуски:
+      - Обзор: releases/index.md
+      - Жизненный цикл: releases/lifecycle.md
+      - Создание выпуска: releases/creating-release.md
+      - Закрытые задачи и ротация: releases/holdout.md
+      - Паспорт PRISM-1.0: releases/prism-1.0-0626.md
+      - Паспорт PRISM-1.1: releases/prism-1.1-1226.md
+  - Лидерборды:
+      - Выпуски: leaderboards/index.md
+      - PRISM-1.0: leaderboards/prism-1.0-0626.md
+      - PRISM-1.1: leaderboards/prism-1.1-1226.md
+  - Методология:
+      - От задачи к рейтингу: methodology/index.md
+      - Как читать баллы SMOP: methodology/smop.md
+      - Агрегация Q: methodology/aggregation.md
+      - Правила PRISM-1.0: methodology/scoring.md
+      - Условия генерации: methodology/generation.md
+      - Поиск метаданных: methodology/context.md
+      - Профиль инференса: methodology/inference.md
+      - Воспроизводимость: methodology/reproducibility.md
+      - Стоимость: methodology/economics.md
+      - Ограничения: methodology/validity.md
+  - Авторам задач:
+      - С чего начать: task-authoring/index.md
+      - Состав пакета: task-authoring/task-package.md
+      - Условие: task-authoring/writing-prompts.md
+      - Эталон и тесты: task-authoring/writing-tests.md
+      - Контрольные решения: task-authoring/controls.md
+      - Фикстуры: task-authoring/fixtures.md
+      - Нагрузочные профили: task-authoring/performance.md
+      - Проверка пакета: task-authoring/validation.md
+      - Пример PRISM-1.1: task-authoring/creating-tasks.md
+  - Архитектура:
+      - Устройство проекта: architecture/index.md
+      - Настройки: architecture/configuration.md
+      - Среда исполнения: architecture/environments.md
+      - Модели и маршруты: architecture/models.md
+      - Эксперименты: architecture/experiments.md
+      - Формат результатов: architecture/results-format.md
+  - Участие в проекте:
+      - Как помочь: community/contributing.md
+      - Внешние прогоны: community/submissions.md
+      - Исследования: community/research.md
+  - Справочники:
+      - Глоссарий: reference/glossary.md
+      - Переменные окружения: reference/environment-variables.md
+  - Журнал изменений: archive/changelog.md
+  - Архитектурные решения:
+      - Реестр и правила: adr/README.md
+      - Шаблон ADR: adr/template.md
+      - 0001. Семейства и выпуски банка задач: adr/0001-benchmark-families.md
+      - 0002. Идентификаторы задач и имена каталогов: adr/0002-task-identifiers.md
+      - 0003. Банк, протокол и выпуск: adr/0003-evaluation-profiles.md
+      - 0004. Открытые и закрытые задачи: adr/0004-holdout.md
+      - 0005. Протокол PRISM-1.1 Core: adr/0005-core-protocol.md
+      - 0006. Независимые испытания и повторные запросы: adr/0006-trial-semantics.md
+      - 0007. Агрегация Q и отсутствие результата: adr/0007-score-aggregation.md
+      - 0008. Версии SMOP и повторное оценивание: adr/0008-scoring-versions.md
+      - 0009. Исполнительная оценка оптимальности: adr/0009-execution-profiles.md
+      - 0010. Синтетические конфигурации и фикстуры: adr/0010-synthetic-configurations.md
+      - 0011. Хранение результатов и воспроизводимость: adr/0011-run-artifacts.md
+      - 0012. Публикация официальных результатов: adr/0012-result-publication.md
+      - 0013. Управление версиями и совместимость компонентов PRISM: adr/0013-version-management.md
+      - 0014. Исполнительное окружение выпуска: adr/0014-execution-environments.md
+      - 0015. Независимые профили методологии SMOP: adr/0015-smop-profiles.md
+      - 0016. Модель, провайдер и маршрут генерации: adr/0016-model-routes.md
+      - 0017. Воспроизводимость условий инференса: adr/0017-inference-reproducibility.md
+      - 0018. Архитектура поиска метаданных: adr/0018-context-architecture.md

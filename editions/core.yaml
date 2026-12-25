@@ -1,15 +1,15 @@
 # ИЗДАНИЕ CORE (базовое): одна кодогенерация на прогон, агентный сбор метаданных
 # для категории B, все четыре оси SMOP, ранжирование по Q.
 # Каждое поле потребляется кодом (правило «нет мёртвых строк в конфигах»):
-#   mode             → harness/generate/run.py (поддержан single-shot)
-#   context          → harness/generate/run.py (доставка метаданных B: agentic)
+#   mode             → harness/generate/runner/engine.py (поддержан single-shot)
+#   context          → harness/generate/runner/engine.py (доставка метаданных B: agentic)
 #   scorers          → harness/orchestrate.py (какие оси считать)
 #   leaderboard_view → harness/orchestrate.py (ранжирование сводки prism score)
 
 name: core
 mode: single-shot                    # одна кодогенерация на прогон (не agentic-цикл кодогенерации)
 context: agentic                     # кат. B: модель САМА собирает метаданные инструментами (function calling) —
-                                     # нужна модель с supports_tools=true; без tools контекст пуст и P низкая.
+                                     # нужна модель с supports_tools=true; в PRISM-1.1 маршрут без tools не допускается.
                                      # кат. A контекст не нужен
 scorers: [syntax, meaning, optimization, platform]   # фактически scorers ∩ applies_to: для кат. A платформа = N/A, не 0
 leaderboard_view: quality            # ранжирование по интегральному баллу Q

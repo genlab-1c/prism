@@ -1,0 +1,1005 @@
+{
+  "schema_version": 1,
+  "prism_version": "1.10.0",
+  "created": "2026-12-07T00:44:11.365563",
+  "experiment_id": "experiment_A_20261207_002026",
+  "compat_hash": "81a97669b66f7318e1fe0ea7a5f2423cc38a704401b1b7573868b1a9157e98e2",
+  "versions": {
+    "constitution": "1.3.0",
+    "protocol": "1.4.0",
+    "runner": "local",
+    "syntax_analyzer": "bsl-ls 0.29.0"
+  },
+  "models": [
+    "DeepSeek Flash (Coding)"
+  ],
+  "result": {
+    "experiment_id": "experiment_A_20261207_002026",
+    "evaluator_id": "auto_l1",
+    "edition": "core",
+    "leaderboard_view": "quality",
+    "runner": "local",
+    "onec_executor": null,
+    "syntax_analyzer": "bsl-ls 0.29.0",
+    "protocol_version": "1.4.0",
+    "constitution_version": "1.3.0",
+    "tasks": [
+      {
+        "task_id": "A10",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c433150329b3959d5fd7471c5285a8c21b41ea9e9d1245e688b3cd4d830a0118",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 0,
+                "total": 10,
+                "entry_point": "ОбъединитьИСортировать",
+                "errors": [
+                  "PRISM_ERR 0 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A10\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 15 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 1 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A10\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 15 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 2 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A10\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 15 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 3 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A10\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 15 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 4 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A10\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 15 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 5 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A10\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 15 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 6 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A10\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 15 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 7 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A10\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 15 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 8 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A10\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 15 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 9 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A10\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 15 / Метод объекта не обнаружен (Сортировать)}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ОбъединитьИСортировать",
+                "note": "не исполнился на размере 400: место не определилось · Метод объекта не обнаружен (Сортировать)",
+                "fail_size": 400,
+                "fail_line": null,
+                "fail_message": "Метод объекта не обнаружен (Сортировать)",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A11",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "646651e7124eec347bb83228a8b872345c9e84e4cd6ddebcf80f026d742fc6a7",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A11\\deepseek-flash\\run0\\cand.check.os / Ошибка в строке: 23,50 / Неизвестный символ: Период}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 12,
+                "entry_point": "ЧислоРабочихДнейВПериоде",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A11\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 23,50 / Неизвестный символ: Период}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ЧислоРабочихДнейВПериоде",
+                "note": "не исполнился на размере 500: место не определилось · Неизвестный символ: Период",
+                "fail_size": 500,
+                "fail_line": null,
+                "fail_message": "Неизвестный символ: Период",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A12",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "af8b8f78720deb6305c1a77dfb99165ea36e8392100ac91c738af06d838c219d",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 10,
+                "total": 10,
+                "entry_point": "УдалитьЭлементыИзМассива",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  2004,
+                  4004,
+                  8004,
+                  16004
+                ],
+                "sizes": [
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "entry_point": "УдалитьЭлементыИзМассива",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A13",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "bb75e3b6ce72c6137207e31f052bb1042dcea5244de38631977e898c9c15208b",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 11,
+                "total": 11,
+                "entry_point": "МаксимальнаяСуммаПодмассива",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  1002,
+                  2002,
+                  4002,
+                  8002
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "МаксимальнаяСуммаПодмассива",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A14",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "5512c03255a3b8a34668f993e95c505192322d42b3683fc14d3f8cfacef00a84",
+            "scores": {
+              "S": 10,
+              "M": 3.3,
+              "O": null,
+              "P": null,
+              "Q": 6.65
+            },
+            "bands": {
+              "M": 2,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 3,
+                "total": 9,
+                "entry_point": "ОбратныйПорядокСлов",
+                "errors": [
+                  "PRISM_FAIL 0",
+                  "PRISM_FAIL 1",
+                  "PRISM_FAIL 5",
+                  "PRISM_FAIL 6",
+                  "PRISM_FAIL 7",
+                  "PRISM_FAIL 8"
+                ],
+                "band": 2
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 1.0,
+                "ops": [
+                  9,
+                  9,
+                  9,
+                  9
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "ОбратныйПорядокСлов",
+                "note": "оптимальность не оцениваем — задача не решена (M<5)",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп",
+                "gated_by_m": true
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A15",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "ae6df9490cd891883190920d2ef6c7b97870cf6140db0cbc65481082460f571b",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 11,
+                "total": 11,
+                "entry_point": "СтепеньПоМодулю",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 0.11,
+                "p_opt": 0.0,
+                "ops": [
+                  73,
+                  79,
+                  85,
+                  91
+                ],
+                "sizes": [
+                  1000,
+                  2000,
+                  4000,
+                  8000
+                ],
+                "entry_point": "СтепеньПоМодулю",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A1",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c5a1beef34988c79322bd6170f2189ce18090afc574368dcaf7683bd4ea6f275",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 3,
+                "total": 3,
+                "entry_point": "СгруппироватьТаблицу",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.95,
+                "p_opt": 1.0,
+                "ops": [
+                  49118,
+                  185760,
+                  725588,
+                  2830558
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "СгруппироватьТаблицу",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A2",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c06ef4b2bce383daa3667927889274fea9352d831ba07f8af025687700d25080",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A2\\deepseek-flash\\run0\\cand.check.os / Ошибка в строке: 4,14 / Неизвестный символ: НайтиВМассиве}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 5,
+                "entry_point": "УникальныеЭлементы",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A2\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 4,14 / Неизвестный символ: НайтиВМассиве}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "УникальныеЭлементы",
+                "note": "не исполнился на размере 200: место не определилось · Неизвестный символ: НайтиВМассиве",
+                "fail_size": 200,
+                "fail_line": null,
+                "fail_message": "Неизвестный символ: НайтиВМассиве",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A3",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "dc461c876dbe2fff4993ff60295e808e9a646280fddebf70f9719db905081f16",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 0,
+                "total": 6,
+                "entry_point": "ОбъединитьИнтервалы",
+                "errors": [
+                  "PRISM_ERR 0 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A3\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 6 / OneScript.StandardLibrary.Collections.ArrayImpl: Массив Преобразование к т",
+                  "PRISM_ERR 1 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A3\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 6 / OneScript.StandardLibrary.Collections.ArrayImpl: Массив Преобразование к т",
+                  "PRISM_ERR 2 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A3\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 10 / Метод объекта не обнаружен (СортироватьПо)}",
+                  "PRISM_ERR 3 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A3\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 6 / OneScript.StandardLibrary.Collections.ArrayImpl: Массив Преобразование к т",
+                  "PRISM_ERR 4 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A3\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 6 / OneScript.StandardLibrary.Collections.ArrayImpl: Массив Преобразование к т",
+                  "PRISM_ERR 5 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A3\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 6 / OneScript.StandardLibrary.Collections.ArrayImpl: Массив Преобразование к т"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.1,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ОбъединитьИнтервалы",
+                "note": "не исполнился на размере 200: место не определилось · OneScript.StandardLibrary.Collections.ArrayImpl: Массив Преобразование к типу 'Число' не поддерживается",
+                "fail_size": 200,
+                "fail_line": null,
+                "fail_message": "OneScript.StandardLibrary.Collections.ArrayImpl: Массив Преобразование к типу 'Число' не поддерживается",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A4",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "5bc36c316bdd9c41c70bb172c092b5ba4a3d35de0b30570855b8e4af53529a8f",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "СкользящиеСредние",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.99,
+                "p_opt": 1.0,
+                "ops": [
+                  53611,
+                  212211,
+                  844411,
+                  3368811
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "СкользящиеСредние",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A5",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c1a16e7f211a1795994ee87a969c4127242fda5d9148017c3f1b58adfe89669b",
+            "scores": {
+              "S": 10,
+              "M": 2.5,
+              "O": null,
+              "P": null,
+              "Q": 6.25
+            },
+            "bands": {
+              "M": 2,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 1,
+                "total": 4,
+                "entry_point": "ПодсчитатьСлова",
+                "errors": [
+                  "PRISM_ERR 0 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A5\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 17 / Метод объекта не обнаружен (Установить)}",
+                  "PRISM_ERR 1 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A5\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 17 / Метод объекта не обнаружен (Установить)}",
+                  "PRISM_ERR 3 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A5\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 17 / Метод объекта не обнаружен (Установить)}"
+                ],
+                "band": 2
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "ПодсчитатьСлова",
+                "note": "не исполнился на размере 300: место не определилось · Метод объекта не обнаружен (Установить)",
+                "fail_size": 300,
+                "fail_line": null,
+                "fail_message": "Метод объекта не обнаружен (Установить)",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A6",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "63281164dcf65f2c4805e99291d1bb71ef6f332cc44e5214a0b76ae27b11eb0f",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A6\\deepseek-flash\\run0\\cand.check.os / Ошибка в строке: 3,5 / Ожидается символ ; (точка с запятой)}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 7,
+                "entry_point": "Левенштейн",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A6\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 3,5 / Ожидается символ ; (точка с запятой)}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 2.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "Левенштейн",
+                "note": "не исполнился на размере 5: место не определилось · Ожидается символ ; (точка с запятой)",
+                "fail_size": 5,
+                "fail_line": null,
+                "fail_message": "Ожидается символ ; (точка с запятой)",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A7",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "40da89fe9c041472b411f855d5632a0ffef7f73834039042525636d3fc6d5575",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "СжатьRLE",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.96,
+                "p_opt": 1.0,
+                "ops": [
+                  158042,
+                  606322,
+                  2336961,
+                  9362617
+                ],
+                "sizes": [
+                  300,
+                  600,
+                  1200,
+                  2400
+                ],
+                "entry_point": "СжатьRLE",
+                "note": "",
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A8",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "17dc849576049f0ddf5da8a297c3b5435e79a71b81016e0ae8420eec873d0228",
+            "scores": {
+              "S": 10,
+              "M": 1.4,
+              "O": null,
+              "P": null,
+              "Q": 5.7
+            },
+            "bands": {
+              "M": 2,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 1,
+                "total": 7,
+                "entry_point": "Анаграмма",
+                "errors": [
+                  "PRISM_ERR 0 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A8\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 17 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 1 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A8\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 17 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 2 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A8\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 17 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 3 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A8\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 17 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 5 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A8\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 17 / Метод объекта не обнаружен (Сортировать)}",
+                  "PRISM_ERR 6 {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A8\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 17 / Метод объекта не обнаружен (Сортировать)}"
+                ],
+                "band": 2
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "Анаграмма",
+                "note": "не исполнился на размере 500: место не определилось · Метод объекта не обнаружен (Сортировать)",
+                "fail_size": 500,
+                "fail_line": null,
+                "fail_message": "Метод объекта не обнаружен (Сортировать)",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A9",
+        "model_id": "deepseek-flash",
+        "model_name": "DeepSeek Flash (Coding)",
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "672b2fac38c15eb5c003850919731b2197e6a42cd5af61723a0de6ca830b2455",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 1,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [
+                  "ParseError"
+                ],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A9\\deepseek-flash\\run0\\cand.check.os / Ошибка в строке: 11,30 / Неизвестный символ ^}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 6,
+                "entry_point": "Решето_Эратосфена",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_20261207_002026\\A9\\deepseek-flash\\run0\\cand.test.os / Ошибка в строке: 11,30 / Неизвестный символ ^}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 1.0,
+                "ops": [],
+                "sizes": [],
+                "entry_point": "Решето_Эратосфена",
+                "note": "не исполнился на размере 2000: место не определилось · Неизвестный символ ^",
+                "fail_size": 2000,
+                "fail_line": null,
+                "fail_message": "Неизвестный символ ^",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

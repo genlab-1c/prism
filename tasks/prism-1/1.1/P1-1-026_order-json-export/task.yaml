@@ -1,0 +1,37 @@
+id: P1-1-026
+name: Выгрузка заказа в JSON
+
+authors:
+  - name: Данила Андреев
+    github: https://github.com/4dand
+
+difficulty: hard
+tags:
+  skill: [строки, коллекции, метаданные]
+  platform: [табличная-часть]
+
+prompt: |
+  Необходимо выгрузить заказ покупателя в формате JSON.
+  Реализуйте серверную функцию ВыгрузитьЗаказJSON(Заказ).
+  Заказ — ссылка на документ. Верните строку JSON, содержащую объект
+  с полями orderId, date, customerId, items. orderId и customerId — GUID
+  ссылок в виде строк; пустая ссылка покупателя — JSON null. date — дата и время
+  документа в формате YYYY-MM-DDTHH:MM:SS без преобразования часового пояса.
+  items — массив в порядке строк документа. У каждого элемента поля productId,
+  quantity, price, description. productId — GUID товара в виде строки или JSON null
+  для пустой ссылки. Количество и цена — числа JSON, описание — строка.
+  Дополнительных полей быть не должно.
+  Информационную базу изменять нельзя.
+
+interface:
+  entry_point_patterns:
+    - ВыгрузитьЗаказJSON
+
+metadata:
+  expected_objects:
+    - Документ.ЗаказКлиента
+    - Справочник.Контрагенты
+    - Справочник.Номенклатура
+
+evaluation:
+  optimization_applicable: false

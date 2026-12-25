@@ -22,11 +22,6 @@ DOCS_ADDR ?= 127.0.0.1:8000
 
 ONESCRIPT_IMAGE := prism-onescript:2.0.1
 BSL_LS_IMAGE    := prism-bsl-ls:0.29.0
-# Учебная 1С для категории B (оси M/P). Дистрибутив приносится свой (НЕ коммитится,
-# НЕ редистрибутируется): tools/ в .gitignore. Имя образа = onec.DOCKER_IMAGE.
-# Версия НЕ зашита: ищем .run любой версии — в tools/1ce-training/ или прямо в корне tools/.
-ONEC_IMAGE := prism-onec:latest
-ONEC_DIST  := $(firstword $(wildcard tools/1ce-training/setup-*.run) $(wildcard tools/setup-*.run) $(wildcard tools/1ce-training/*.run) $(wildcard tools/*.run))
 
 # MODE=docker — тумблер песочниц для `make test` (интеграция в контейнерах вместо хоста).
 # Для самих прогонов prism песочница выбирается флагом: prism ... --runner/--bsl docker.
@@ -36,7 +31,7 @@ export PRISM_BSL    := $(MODE)
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help setup setup-all setup-docker venv tools images image-onescript image-bsl-ls image-onec onec-guide test test-fast lint docs docs-serve docs-build clean
+.PHONY: help setup setup-all setup-docker venv tools images image-onescript image-bsl-ls image-onec images-list onec-guide test test-fast lint docs docs-serve docs-build clean
 
 help:  ## показать этот список
 	@echo "Пользоваться бенчмарком — командой prism (свой --help и флаги):"
@@ -52,12 +47,7 @@ help:  ## показать этот список
 
 ##@ Установка
 setup-all: venv images  ## ВСЁ в Docker (дефолт): окружение + образы инструментов A + учебная 1С B
-	@if [ -n "$(ONEC_DIST)" ]; then \
-		$(MAKE) --no-print-directory image-onec; \
-	else \
-		$(MAKE) --no-print-directory onec-guide; \
-		printf '  Категория A готова (Docker). Для B выполни шаги выше, затем: make image-onec\n\n'; \
-	fi
+	@"$(VENV)/bin/python" -m harness.execute.onec.image --optional
 setup-docker: venv images  ## окружение (uv) + docker-образы инструментов A (без учебной 1С B)
 setup: venv tools  ## хостовый dev-режим: инструменты осей на ХОСТ (зови с --runner/--bsl local)
 
@@ -70,27 +60,21 @@ image-onescript:  ## образ песочницы M (OneScript)
 	docker build -t $(ONESCRIPT_IMAGE) -f docker/onescript.Dockerfile .
 image-bsl-ls:  ## образ инструмента S/O (BSL LS на JRE 21)
 	docker build -t $(BSL_LS_IMAGE) -f docker/bsl-ls.Dockerfile .
-image-onec:  ## образ учебной 1С для категории B (дистрибутив любой версии в tools/ — см. onec-guide)
-	@dist="$(ONEC_DIST)"; \
-	if [ -z "$$dist" ]; then $(MAKE) --no-print-directory onec-guide; exit 1; fi; \
-	mkdir -p tools/1ce-training; \
-	if [ "$$(cd "$$(dirname "$$dist")" && pwd)" != "$$(cd tools/1ce-training && pwd)" ]; then \
-		echo "→ переношу дистрибутив в tools/1ce-training/: $$(basename "$$dist")"; \
-		mv "$$dist" tools/1ce-training/; \
-	fi; \
-	echo "→ сборка $(ONEC_IMAGE) из $$(ls tools/1ce-training/*.run | head -1)"; \
-	docker build -t $(ONEC_IMAGE) -f docker/onec.Dockerfile tools/1ce-training
-onec-guide:  ## как добыть дистрибутив учебной 1С для категории B
-	@printf '\n  Категория B исполняется в учебной 1С (Docker) — нужен свой дистрибутив платформы:\n'
-	@printf '    1. Скачай учебную версию (Linux, файл .run) — https://developer.1c.ru\n'
-	@printf '       (учебной версии не нужна активация лицензии; подойдёт любая версия 8.3.2x)\n'
-	@printf '    2. Положи .run в tools/1ce-training/ (или прямо в tools/ — make его найдёт и перенесёт)\n'
-	@printf '    3. Собери образ:  make image-onec\n'
-	@printf '  Дистрибутив не коммитится и не редистрибутируется (tools/ в .gitignore).\n\n'
+image-onec: venv  ## образ 1С по RELEASE или VERSION, путь к установщику в DIST
+	@"$(VENV)/bin/python" -m harness.execute.onec.image
+images-list:  ## локальные образы PRISM, их теги и ID
+	@docker image ls --filter 'reference=prism-*:*' --format 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}'
+onec-guide:  ## как собрать образ учебной 1С для своего выпуска
+	@echo 'Скачайте учебную 1С для Linux x64 с https://developer.1c.ru'
+	@echo 'Положите один .run или .tar.gz в tools/1ce-training/<полная версия>/ либо задайте DIST.'
+	@echo 'make image-onec RELEASE=prism-1.1-1226'
+	@echo 'make image-onec VERSION=8.3.27.1508 DIST=/путь/к/архиву.tar.gz'
+	@echo 'Без параметров используется выпуск по умолчанию. Существующий тег не перезаписывается.'
+	@echo 'Дистрибутив и образ остаются локальными. Проверка образов — make images-list.'
 
 ##@ Разработка
 venv: $(VENV)  ## python-окружение (.venv) — uv sync
-$(VENV): pyproject.toml
+$(VENV): pyproject.toml uv.lock .python-version
 	$(UV) sync
 	@touch $(VENV)
 test: venv  ## все тесты параллельно -n auto (интеграция с реальной 1С/OneScript — минуты; MODE=docker)

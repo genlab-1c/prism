@@ -1,0 +1,38 @@
+---
+import DocsSearch from './DocsSearch.jsx';
+import { groups } from '../lib/docs.js';
+
+interface Props { current?: string }
+const { current } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<aside class="doc-sidebar">
+  <DocsSearch client:load compact />
+  <details class="docs-menu" open>
+    <summary>Разделы документации</summary>
+    <nav aria-label="Разделы документации">
+      <a href={base + 'docs/'}>Документация проекта</a>
+      {groups.map(({ name, links }) => links.length === 1 ?
+        <a href={links[0].href} aria-current={links[0].slug === current ? 'page' : undefined}>{name}</a> :
+        <details open={links.some(page => page.slug === current)}>
+          <summary>{name}</summary>
+          {links.map(page => <a href={page.href} aria-current={page.slug === current ? 'page' : undefined}>{page.label}</a>)}
+        </details>
+      )}
+      <a href={base + 'research/'} aria-current={current === 'research' ? 'page' : undefined}>Библиотека исследований</a>
+    </nav>
+  </details>
+</aside>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.docs-menu');
+  const small = matchMedia('(max-width: 820px)');
+  function updateMenu() {
+    if (!menu) return;
+    menu.open = !small.matches;
+    const link = menu.querySelector<HTMLElement>('[aria-current]');
+    const nav = menu.querySelector('nav');
+    if (link && nav && menu.open) nav.scrollTop = link.offsetTop - nav.clientHeight / 2;
+  }
+  updateMenu();
+  small.addEventListener('change', updateMenu);
+</script>

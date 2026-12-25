@@ -14,7 +14,7 @@ export function EditionNotice({ models }) {
   return (
     <section className="edition-notice" aria-labelledby="edition-notice-title">
       <div className="edition-notice__heading">
-        <h2 id="edition-notice-title">{edition.name} завершён. Готовим следующий выпуск</h2>
+        <h2 id="edition-notice-title">{edition.name} завершён</h2>
         <time dateTime={edition.fixedAt}>{fixedAt}</time>
       </div>
       <p className="edition-notice__totals">

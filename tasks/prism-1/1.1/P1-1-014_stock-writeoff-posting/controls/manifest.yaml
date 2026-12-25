@@ -1,0 +1,10 @@
+total: 5
+passed:
+  read_before_lock.bsl: 5
+  wrong_metadata.bsl: 0
+  wrong_no_refusal.bsl: 4
+  wrong_quantity.bsl: 0
+platform_error_tests:
+  wrong_metadata.bsl: 5
+lock_before_read:
+  read_before_lock.bsl: false
