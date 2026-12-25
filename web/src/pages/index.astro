@@ -3,10 +3,14 @@
 import Base from '../layouts/Base.astro';
 import App from '../components/App.jsx';
 import generated from '../data/leaderboard.json';
+import { openStandings } from '../../scripts/open-standings.mjs';
 import { bank11 } from '../../scripts/open-models.mjs';
 
 const data = { ...generated, meta: { ...generated.meta } };
-data.meta.summary11 = bank11().models;
+const current = bank11();
+data.meta.summary11 = current.models;
+data.meta.open11 = openStandings(current, generated.meta.community ?? []);
+data.meta.holdout11 = openStandings(current, [], 'holdout');
 
 // schema.org для главной: результаты бенчмарка — это Dataset, а сам харнесс — SoftwareSourceCode.
 // Помогает Google/Yandex понять, что это, и претендовать на rich-результаты.

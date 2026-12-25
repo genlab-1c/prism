@@ -606,19 +606,21 @@ export function LeaderChart({ cat, models = [], meta = {}, navigate }) {
 
 /* Панель выгрузки таблицы картинкой. Тумблер охвата живёт у родителя (он же фильтрует
    видимую таблицу), сюда приходит готовый render(ref, C) с нужным SVG — он рисуется скрыто. */
-export function TableExport({ scope, setScope, count, name, render, disabledReason }) {
+export function TableExport({ scope, setScope, count, name, render, disabledReason, center }) {
   const theme = useTheme();
   const C = THEME[theme];
   const isMobile = useIsMobile();
   const ref = React.useRef(null);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+    <div style={{ display: center && !isMobile ? 'grid' : 'flex', gridTemplateColumns:'1fr auto 1fr', alignItems:'center', gap:8, flexWrap:'wrap', marginBottom:14 }}>
+      <div style={{display:'flex', gap:8}}>
       <Btn active={scope === 'all'} onClick={() => setScope('all')}>Все ({count})</Btn>
       <Btn active={scope === 'top10'} onClick={() => setScope('top10')}>Топ-10</Btn>
+      </div>
+      {center && <div role="group" aria-label="Выборка задач" style={{display:'flex', justifyContent:'center', ...(isMobile && {order:-1, width:'100%'})}}>{center}</div>}
       {/* выгрузка картинки — только на десктопе (на телефоне SVG/PNG не скачивают) */}
       {!isMobile && (
-        <>
-          <span style={{ flex: 1 }} />
+        <div style={{display:"flex", gap:8, alignItems:"center", marginLeft:"auto"}}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink-400)' }}>скачать:</span>
           {disabledReason ? (
             <Hint text={disabledReason} focusable style={{ display: 'inline-flex', gap: 8 }}>
@@ -634,7 +636,7 @@ export function TableExport({ scope, setScope, count, name, render, disabledReas
               </div>
             </>
           )}
-        </>
+        </div>
       )}
     </div>
   );

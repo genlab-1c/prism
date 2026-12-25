@@ -89,7 +89,9 @@ const tables = JSON.parse(await new Promise((resolve, reject) => {
   const child = execFile(process.env.PYTHON || 'python3', ['-m', 'harness.report.web'],
     { cwd: REPO, encoding: 'utf8' }, (error, stdout) => error ? reject(error) : resolve(stdout));
   child.stdin.on('error', reject);
-  child.stdin.end(JSON.stringify({ legacy, catalog: registries }));
+  child.stdin.end(JSON.stringify({ legacy, catalog: registries,
+    community: readJSON(path.join(WEB, 'src/data/community-11.json')),
+  }));
 }));
 const catalog = tables.entries;
 const byName = {};
@@ -1156,7 +1158,7 @@ fs.writeFileSync(path.join(WEB, 'public', 'data', 'tasks_11.json'), JSON.stringi
 const OUT = path.join(WEB, 'src', 'data', 'leaderboard.json');
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify({
-  meta: { usage: tables.usage, bankReleases, version, models: models.length, tasksA, tasksB, gens, cases, cases11, lastRun, profileCols, tagLabels, changelog, releases, repo: { url: `https://github.com/${GH_REPO}`, stars: repoStars } },
+  meta: { community: tables.community, usage: tables.usage, bankReleases, version, models: models.length, tasksA, tasksB, gens, cases, cases11, lastRun, profileCols, tagLabels, changelog, releases, repo: { url: `https://github.com/${GH_REPO}`, stars: repoStars } },
   models,
 }, null, 2) + '\n');
 

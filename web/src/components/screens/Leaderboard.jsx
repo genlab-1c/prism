@@ -258,7 +258,7 @@ export function LeaderTabs({ children }) {
 
 export function Identity({ m, size = 38, gap = 13, wrap = false, nameSize = 15, openHint = false }) {
   const compact = wrap && m.preview;
-  const subtitle = compact
+  const subtitle = compact && !m.communitySource
     ? [m.inference || m.provider, m.effort].filter(Boolean).join(' · ')
     : [m.family, m.provider].filter(Boolean).join(' · ') +
       (m.preview && m.inference && m.inference !== m.provider ? ' → ' + m.inference : '');
@@ -533,7 +533,7 @@ function MobQ({ q, done, total }) {
     </div>
   );
 }
-export function SummaryView({ models, navigate, ranks, columns, meta }) {
+export function SummaryView({ models, navigate, ranks, columns, meta, selection }) {
   const [scope, setScope] = React.useState('all');
   const [sortKey, setSortKey] = React.useState('qOverall');
   const [dir, setDir] = React.useState('desc');
@@ -555,7 +555,7 @@ export function SummaryView({ models, navigate, ranks, columns, meta }) {
       {columns ? <>В балле <b>Q</b> все задачи имеют одинаковый вес. «Решено» — пройдены функциональные тесты. «Принято» — выполнены также требования к платформе и оптимальности. {isMobile ? 'Нажмите на модель, чтобы увидеть параметры прогона.' : ''}</> :
         <>Модели отсортированы по среднему баллу <b style={{ color: 'var(--ink-200)' }}>Q</b> — итоговой оценке метрики SMOP по четырём осям. «Решено» рядом — доля задач, где код прошёл все скрытые тесты (для контекста).{isMobile ? ' Нажмите на модель — откроется её код по задачам.' : ''}</>}
     </p>
-    <TableExport scope={scope} setScope={setScope} count={models.length} name={`${name}_${scope}`}
+    <TableExport center={selection} scope={scope} setScope={setScope} count={models.length} name={`${name}_${scope}`}
       disabledReason={columns && meta.version === '1.1' ? 'Скачивание таблицы PRISM-1.1 в SVG и PNG временно недоступно.' : undefined}
       render={(ref, C) => <SummaryTableSvg svgRef={ref} rows={rows} meta={meta} C={C} columns={columns} ranks={ranks} />} />
     <SummaryRows {...{ rows, ranks, navigate, columns, sortKey, dir, onSort, isMobile }} />
@@ -799,7 +799,8 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
   const usage10 = Number.isFinite(historical)
     ? { tokens: historical, historical: true, attempts: 0, measured: 0 }
     : meta.usage?.saved ?? { tokens: 0, measured: 0, attempts: meta.gens };
-  const usage11 = rows11.reduce((sum, row) => {
+  const bankRows = [...rows11, ...meta.open11.filter(m => m.communitySource)];
+  const usage11 = bankRows.reduce((sum, row) => {
     sum.attempts += row.attempts;
     if (Number.isSafeInteger(row.tokens) && row.tokens >= 0) {
       sum.tokens += row.tokens;
@@ -813,8 +814,11 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
     measured: usage10.measured + usage11.measured,
     tokens: usage10.tokens + usage11.tokens,
   };
-  const ranks11 = Object.fromEntries(rows11.map(m => [m.id, m.rank]));
-  const summary11 = useBankSlice(rows11);
+  const [subset, setSubset] = React.useState('all');
+  const selectedRows = {all:rows11, open:meta.open11, holdout:meta.holdout11}[subset];
+  const taskCount = {all:count11, open:bank.open, holdout:bank.closed}[subset];
+  const ranks11 = Object.fromEntries(selectedRows.map(m => [m.id, m.rank]));
+  const summary11 = useBankSlice(selectedRows);
   React.useEffect(() => {
     const sync = () => {
       const url = new URL(location.href);
@@ -826,14 +830,26 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
         history.replaceState(history.state, '', url);
       }
       setNext(release?.id === bank.id);
+      const part = url.searchParams.get('subset');
+      setSubset(release?.id === bank.id && (part === 'open' || (part === 'holdout' && bank.closed)) ? part : 'all');
     };
     sync();
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, [bank, meta.bankReleases]);
+  const selectSubset = part => {
+    if (part === subset) return;
+    const url = new URL(location.href);
+    if (part !== 'all') url.searchParams.set('subset', part);
+    else url.searchParams.delete('subset');
+    history.pushState(null, '', url);
+    setSubset(part);
+  };
   const select = value => {
     if (value === next) return;
     const url = new URL(location.href);
+    url.searchParams.delete('subset');
+    setSubset('all');
     url.searchParams.set('bank', value ? '1.1' : '1.0');
     history.pushState(null, '', url);
     setNext(value);
@@ -902,10 +918,10 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
           </>}
           <Shield label="тест-кейсов" value={(next ? meta.cases11 : meta.cases) ?? '—'} />
           <Shield label="генераций"
-            value={next ? rows11.reduce((n,m) => n + m.attempts, 0) : meta.gens} />
+            value={next ? bankRows.reduce((n,m) => n + m.attempts, 0) : meta.gens} />
           <TokenBadge usage={next ? usage11 : usage10} />
           <Shield label="моделей"
-            value={next ? rows11.length : meta.models} />
+            value={next ? bankRows.length : meta.models} />
         </div>
         <WhatsNew entries={meta.changelog || []} releases={meta.releases || []} />
         <div className="lb-quick-start" style={{ marginTop: 16, maxWidth: 720 }}><QuickStart repo={meta.repo} /></div>
@@ -921,7 +937,13 @@ export function LeaderboardScreen({ navigate = () => {}, models = [], meta = {} 
         {rows11.length ? <>
           {summary11.filters}
           <SummaryView models={summary11.filtered} ranks={ranks11} columns={summaryColumns}
-            meta={{version: bank.version, tasks: count11}} />
+            selection={<Segmented compact={isMobile} value={subset} onChange={selectSubset} items={[
+              {key:'all', label:'Весь банк', hint:`Все ${count11} задач. Участвуют только модели, прошедшие обе части банка.`},
+              {key:'open', label:'Открытые', hint:`Оценки по ${bank.open} открытым задачам. Здесь можно сравнить модели с участниками Community.`},
+              ...(bank.closed ? [{key:'holdout', label:'Закрытые', hint:`Оценки по ${bank.closed} закрытым задачам. Доступны только сводные показатели.`}] : []),
+            ]} />}
+            meta={{version: bank.version, tasks: taskCount}} />
+          {subset === 'holdout' && <p className="bank11-note">По две попытки на каждой из {bank.closed} закрытых задач. Доступны только сводные показатели.</p>}
         </> : <p className="bank11-note">Проверенные результаты пока не опубликованы.</p>}
       </section> : <>
 

@@ -1,6 +1,8 @@
 """Числовая проекция для сборки Astro. Только stdlib, без раннеров и сетевых вызовов."""
 
+import hashlib
 import json
+import math
 import sys
 from collections import defaultdict
 
@@ -9,6 +11,7 @@ from harness.evaluation.results import latest_auto
 from harness.experiments.paths import generation_path
 from harness.generate.catalog import CatalogIndex, compile_catalog
 from harness.report.usage import published_usage
+from harness.score.acceptance import accepted
 from harness.stats.leaderboard import (
     AXES,
     combined_summaries,
@@ -150,6 +153,65 @@ def pilot_tables(snapshot, metadata, open_ids, *, without_o=()):
     return dict(models=models, cells=cells, catalog=catalog)
 
 
+def community_row(entry, root):
+    """Только проверенные пары файлов. В браузер передаём агрегаты."""
+
+    def read(suffix, digest):
+        path = (root / (entry["path"] + suffix)).resolve()
+        if not path.is_relative_to(root.resolve()):
+            raise ValueError("Недопустимый путь Community")
+        raw = path.read_bytes().replace(b"\r\n", b"\n")
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError("Изменился проверенный пакет Community")
+        return json.loads(raw)
+
+    experiment = read(".json", entry["generation_sha256"])
+    result = read("_submission.json", entry["submission_sha256"])["result"]
+    if experiment["experiment_name"] != result["experiment_id"] or any(
+        item["release"] != entry["release"] or item["audit"]["split"] != "open"
+        for item in (experiment, result)
+    ):
+        raise ValueError("Для Community требуется открытый прогон того же выпуска")
+    if {t["route"]["model"] for t in experiment["task_results"]} != {entry["model"]}:
+        raise ValueError("Модель Community не совпадает с маршрутом")
+    (model_id,) = result["comparison"]
+    tasks = result["tasks"]
+    ids = sorted(t["task_id"] for t in tasks)
+    if (
+        not tasks
+        or len(set(ids)) != len(ids)
+        or any(
+            t["model_id"] != model_id or [r["run_index"] for r in t["runs"]] != [0, 1]
+            for t in tasks
+        )
+    ):
+        raise ValueError("Ожидаются две попытки одной модели на каждой задаче")
+    runs = [r for t in tasks for r in t["runs"]]
+    summary = summarize_runs(runs)
+    summary["scores"]["Q"] = math.fsum(r["scores"]["Q"] or 0 for r in runs) / len(runs)
+    counts = result["comparison"][model_id]
+    if (counts["runs"], counts["solved"], counts["measured"], counts["applicable"]) != (
+        len(runs),
+        summary["solved"],
+        summary["axes_done"],
+        summary["axes_total"],
+    ):
+        raise ValueError("Сводка Community расходится с оценками")
+    passed = sum(accepted(r, min_o=result["audit"]["accepted_min_o"]) for r in runs)
+    if passed != counts["accepted"]:
+        raise ValueError("Число принятых попыток Community не совпадает")
+    stats = stability(tasks)
+    return {
+        **{k: entry[k] for k in ("release", "model", "provider", "source")},
+        **summary,
+        "accepted": passed,
+        "tasks": ids,
+        "date": experiment["timestamp"][:10],
+        "pairs": stats["pairs"],
+        "spread": stats["spread"],
+    }
+
+
 def main():
     data = json.load(sys.stdin)
     entries = compile_catalog(**data["catalog"])
@@ -157,6 +219,9 @@ def main():
     tables = legacy_tables(PRISM / "results/auto", data["legacy"], catalog=catalog)
     tables["usage"] = published_usage(data["legacy"])
     tables["entries"] = entries
+    tables["community"] = [
+        community_row(entry, PRISM / "results/submissions") for entry in data.get("community", [])
+    ]
     json.dump(tables, sys.stdout, ensure_ascii=False, allow_nan=False)
 
 
