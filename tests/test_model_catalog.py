@@ -183,3 +183,22 @@ def test_public_api_and_archived_routes():
     assert models["deepseek_coding"].model_key == models["deepseek_flash_41_1017"].model_key
     assert resolve_keys(models, ["glm-5.3-flash"], "taotoken") == ["glm53_flash_coding"]
     assert "provider_concurrency" not in load_generation().params
+
+
+def test_kimi_code_membership_routes():
+    models = load_generation().models
+    expected = {
+        "kimi-k3@kimi_code": "k3",
+        "kimi-k3.1-pro@kimi_code": "k3.1-pro",
+        "kimi-k3.2-flash@kimi_code": "k3.2-flash",
+    }
+    for address, api_id in expected.items():
+        (entry,) = resolve_keys(models, [address])
+        model = models[entry]
+        assert model.api_id == api_id
+        assert model.access.adapter == "kimi_code"
+        assert model.access.endpoint == "https://api.kimi.ai/coding/v1"
+        assert model.access.reasoning_effort == "high"
+        assert model.capabilities["supports_tools"]
+        assert not model.capabilities["supports_seed"]
+        assert model.model_type == "llm"

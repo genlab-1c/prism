@@ -21,6 +21,12 @@ providers:
     name: TaoToken Coding
     hosting: cloud
     adapter: taotoken_coding
+  kimi_code:
+    name: Kimi Code (membership)
+    hosting: cloud
+    adapter: kimi_code
+    # Международный OpenAI-совместимый API подписки Kimi Code.
+    endpoint: https://api.kimi.ai/coding/v1
   naparnik:
     name: "1С:Напарник"
     hosting: cloud

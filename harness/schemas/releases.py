@@ -61,8 +61,9 @@ class GenerationParams(Versioned):
 
 class SearchLimits(MetadataSearch):
     max_tokens: int = Field(gt=0)
-    # Аудит инференса допускает только нулевую температуру поиска.
-    temperature: float = Field(ge=0, le=0)
+    # Core использует 0; отдельные исследовательские каналы могут требовать 1.
+    # Аудит сравнивает фактический запрос с выбранным профилем выпуска.
+    temperature: float = Field(ge=0, le=2)
 
 
 class ContextProfile(Versioned):

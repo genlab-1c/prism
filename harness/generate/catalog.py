@@ -54,7 +54,7 @@ def compile_catalog(models, providers, routes):
             if targets.setdefault(target, address) != address:
                 raise ValueError(f"Повтор API ID у {provider}: {api_id}")
             adapter = route.get("adapter", spec["adapter"])
-            if adapter == "openai_compat":
+            if adapter in ("openai_compat", "kimi_code"):
                 url = urlsplit(spec.get("endpoint") or "")
                 if (
                     not url.hostname

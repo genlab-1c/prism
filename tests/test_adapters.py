@@ -306,6 +306,7 @@ def test_registry_builds_each_adapter_from_env():
         "YANDEX_FOLDER_ID": "fld",
         "ONEC_NAPARNIK_API_KEY": "1c-key",
         "TAOTOKEN_CODING_API_KEY": "tt-key",
+        "KIMI_CODE_API_KEY": "kc-key",
     }
     assert isinstance(build_adapter("openrouter", env=env), OpenAICompatAdapter)
     assert isinstance(build_adapter("gigachat", env=env), GigaChatAdapter)
@@ -314,6 +315,10 @@ def test_registry_builds_each_adapter_from_env():
     assert isinstance(build_adapter("naparnik", env=env), NaparnikAdapter)
     tt = build_adapter("taotoken_coding", env=env)
     assert isinstance(tt, OpenAICompatAdapter) and tt.base_url.endswith("coding/v1")
+    kc = build_adapter("kimi_code", env=env, reasoning_effort="high")
+    assert isinstance(kc, OpenAICompatAdapter)
+    assert kc.base_url == "https://api.kimi.ai/coding/v1"
+    assert kc.reasoning_effort == "high" and kc.timeout >= 900
     local = build_adapter("openai_compat", endpoint="http://localhost:11434/v1", env={})
     assert isinstance(local, OpenAICompatAdapter) and local.base_url.endswith("11434/v1")
 
@@ -324,6 +329,8 @@ def test_registry_missing_creds_and_unknown_adapter():
     with pytest.raises(AdapterConfigError):
         build_adapter("openai_compat", env={})  # нет endpoint
     with pytest.raises(AdapterConfigError):
+        build_adapter("kimi_code", env={})  # нет ключа подписки
+    with pytest.raises(AdapterConfigError):
         build_adapter("несуществующий", env={})
     assert set(ADAPTERS) == {
         "openrouter",
@@ -333,16 +340,18 @@ def test_registry_missing_creds_and_unknown_adapter():
         "yandex_responses",
         "naparnik",
         "taotoken_coding",
+        "kimi_code",
     }
 
 
 def test_registry_proxy_selected_by_adapter_group():
-    """RU-прокси → Yandex/GigaChat, INTL-прокси → OpenRouter; локальный — без прокси."""
+    """RU-прокси → Yandex/GigaChat, INTL-прокси → OpenRouter/Kimi Code; локальный — без."""
     env = {
         "OPENROUTER_API_KEY": "or",
         "GIGACHAT_AUTH_KEY": "gc",
         "YANDEX_API_KEY": "yk",
         "YANDEX_FOLDER_ID": "fld",
+        "KIMI_CODE_API_KEY": "kc-key",
         "PRISM_PROXY_RU": "http://ru-proxy:3128",
         "PRISM_PROXY_INTL": "http://intl-proxy:3128",
     }
@@ -352,6 +361,7 @@ def test_registry_proxy_selected_by_adapter_group():
     assert build_adapter("yandexgpt", env=env).transport.proxies == ru
     assert build_adapter("gigachat", env=env).transport.proxies == ru
     assert build_adapter("openrouter", env=env).transport.proxies == intl
+    assert build_adapter("kimi_code", env=env).transport.proxies == intl
     # без прокси-переменных транспорт не подменяется (proxies отсутствуют/None)
     bare = build_adapter("yandexgpt", env={"YANDEX_API_KEY": "k", "YANDEX_FOLDER_ID": "f"})
     assert getattr(bare.transport, "proxies", None) is None

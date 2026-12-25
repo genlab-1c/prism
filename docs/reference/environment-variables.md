@@ -15,6 +15,7 @@
 | `YANDEX_API_KEY`, `YANDEX_FOLDER_ID` | Ключ Yandex Cloud и ID каталога |
 | `ONEC_NAPARNIK_API_KEY` | Ключ API 1С:Напарника |
 | `TAOTOKEN_CODING_API_KEY` | Ключ TaoToken Coding |
+| `KIMI_CODE_API_KEY` | API-ключ подписки из Kimi Code Console |
 | `OPENAI_COMPAT_API_KEY` | Ключ совместимого сервера, если требуется |
 | `PRISM_PROXY_RU`, `PRISM_PROXY_INTL` | Адреса прокси соответствующих групп каналов |
 | `PRISM_API_MIN_INTERVAL` | Минимальный интервал запросов в секундах на процесс |

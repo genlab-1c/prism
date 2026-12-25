@@ -5,6 +5,7 @@
   yandexgpt     — Yandex Cloud Foundation Models (свой формат completion)
   yandex_responses — Yandex Cloud Responses API (открытые модели: gpt-oss, Qwen3.6)
   naparnik      — публичный API «1С:Напарник разработчика»
+  kimi_code     — OpenAI-совместимый API подписки Kimi Code
 
 Выбор адаптера и кредов — registry.build_adapter() по access.adapter из models.yaml.
 """

@@ -9,6 +9,7 @@ harness/settings.py):
   yandex_responses  YANDEX_API_KEY + YANDEX_FOLDER_ID (Responses API: gpt-oss и др.)
   naparnik      ONEC_NAPARNIK_API_KEY (публичный API code.1c.ai)
   taotoken_coding  TAOTOKEN_CODING_API_KEY (TaoToken Coding, api.taotoken.net/coding/v1)
+  kimi_code     KIMI_CODE_API_KEY (подписка Kimi Code, api.kimi.ai/coding/v1)
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ ADAPTERS = (
     "yandex_responses",
     "naparnik",
     "taotoken_coding",
+    "kimi_code",
 )
 
 # Какие переменные окружения требует каждый адаптер, чтобы вообще построиться.
@@ -46,6 +48,7 @@ ADAPTER_REQUIRED_KEYS: dict[str, list[str]] = {
     "yandex_responses": ["YANDEX_API_KEY", "YANDEX_FOLDER_ID"],
     "naparnik": ["ONEC_NAPARNIK_API_KEY"],
     "taotoken_coding": ["TAOTOKEN_CODING_API_KEY"],
+    "kimi_code": ["KIMI_CODE_API_KEY"],
 }
 
 _OPENROUTER_BASE = "https://openrouter.ai/api/v1"
@@ -62,6 +65,7 @@ _PROXY_ENV = {
     "gigachat": "PRISM_PROXY_RU",
     "naparnik": "PRISM_PROXY_RU",
     "openrouter": "PRISM_PROXY_INTL",
+    "kimi_code": "PRISM_PROXY_INTL",
 }
 
 
@@ -165,6 +169,17 @@ def build_adapter(
             base_url=endpoint or "https://code.1c.ai",
             transport=transport,
             timeout=max(timeout, 300),  # агент может выполнять серверные инструменты
+        )
+
+    if adapter_name == "kimi_code":
+        # Kimi Code — OpenAI-совместимый API подписки. Не путать с pay-as-you-go
+        # Kimi Open Platform: ключи и базовые адреса этих сервисов не взаимозаменяемы.
+        return OpenAICompatAdapter(
+            base_url=endpoint or "https://api.kimi.ai/coding/v1",
+            api_key=_require(env, "KIMI_CODE_API_KEY", adapter_name),
+            transport=transport,
+            timeout=max(timeout, 900),  # документированный потолок непотокового ответа
+            reasoning_effort=reasoning_effort,
         )
 
     if adapter_name == "taotoken_coding":

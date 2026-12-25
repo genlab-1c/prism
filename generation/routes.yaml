@@ -424,6 +424,23 @@ routes:
         context_window: 1048576
         supports_seed: false
         supports_tools: true
+    kimi_code:
+      # Подписка Kimi Code, не Kimi Open Platform. Базовый контекст доступен на Plus/Moderato.
+      api_id: k3
+      reasoning_effort: high
+      capabilities:
+        context_window: 262144
+        supports_seed: false
+        supports_tools: true
+  kimi-k3.2-flash:
+    kimi_code:
+      # K3.2 Flash доступен в Kimi Code на Plus/Andante и выше.
+      api_id: k3.2-flash
+      reasoning_effort: high
+      capabilities:
+        context_window: 1048576
+        supports_seed: false
+        supports_tools: true
   gemini-3.6-flash:
     aitunnel:
       # канал — AITUNNEL (openai_compat); id по странице модели, сверить GET /v1/models
@@ -725,6 +742,14 @@ routes:
       legacy_key: kimi31_pro
       capabilities:
         context_window: 1000000
+        supports_seed: false
+        supports_tools: true
+    kimi_code:
+      # Подписка Kimi Code. 1M зависит от уровня; базовый контекст — 256K.
+      api_id: k3.1-pro
+      reasoning_effort: high
+      capabilities:
+        context_window: 262144
         supports_seed: false
         supports_tools: true
   deepseek-v4.1-flash-1017:
