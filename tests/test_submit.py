@@ -294,3 +294,43 @@ def test_verify_blocks_apply_when_submission_hash_differs(submission_pair, tmp_p
     assert args.func(args) == 1
     assert "submission: response_hash не совпадает" in capsys.readouterr().out
     assert not (tmp_path / "results" / "auto").exists()
+
+
+@pytest.mark.parametrize("checkout, sent", [(b"\n", b"\r\n"), (b"\r\n", b"\n")])
+def test_open_snapshot_accepts_only_line_ending_changes(tmp_path, monkeypatch, checkout, sent):
+    from hashlib import sha256
+    from types import SimpleNamespace
+
+    source = b"first\nsecond\n"
+    task_dir = tmp_path / "task"
+    task_dir.mkdir()
+    tasks = {"shown": SimpleNamespace(dir=task_dir)}
+
+    def inputs(eol):
+        digest = sha256(source.replace(b"\n", eol)).hexdigest()
+        return {
+            "split": "open",
+            "packages": {"shown": {"tests.bsl": digest}},
+            "scoring": {"scorer.py": digest},
+            "generation": {"params.yaml": digest},
+        }
+
+    for path in (task_dir / "tests.bsl", tmp_path / "scorer.py", tmp_path / "params.yaml"):
+        path.write_bytes(source.replace(b"\n", checkout))
+    monkeypatch.setattr(submit, "snapshot", lambda *a, **kw: inputs(checkout))
+
+    def verify(audit):
+        submit._check_snapshot({"audit": audit}, tasks, "test", None)
+
+    verify(inputs(sent))
+    for section in ("generation", "scoring", "packages"):
+        changed = inputs(sent)
+        changed[section] = {}
+        with pytest.raises(ValueError, match="Снимок"):
+            verify(changed)
+    with pytest.raises(ValueError, match="Снимок"):
+        verify(dict(inputs(sent), split="all"))
+    for data in (b"first\nsecond", b"first \nsecond\n", b"first\nsecond\r\n"):
+        (tmp_path / "scorer.py").write_bytes(data)
+        with pytest.raises(ValueError, match="Снимок"):
+            verify(inputs(sent))

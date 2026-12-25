@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -95,13 +96,50 @@ def _check_groups(result, tasks, const):
             check_scores(run, task, const)
 
 
+def _matching_files(saved, current, root):
+    """Допускаем только отличия LF/CRLF в текстовых входах старых открытых пакетов."""
+    if not isinstance(saved, dict) or saved.keys() != current.keys():
+        return False
+    # Пути берём исключительно из локального снимка, а не из присланного JSON.
+    for name, digest in current.items():
+        if saved[name] == digest:
+            continue
+        path = root / name
+        if path.suffix not in {".py", ".yaml", ".yml", ".bsl"}:
+            return False
+        data = path.read_bytes()
+        lf = data.replace(b"\r\n", b"\n")
+        crlf = lf.replace(b"\n", b"\r\n")
+        if data not in (lf, crlf) or b"\r" in lf:
+            return False
+        alternative = crlf if data == lf else lf
+        if saved[name] != hashlib.sha256(alternative).hexdigest():
+            return False
+    return True
+
+
+def _matches_input(key, saved, current, tasks):
+    if saved == current:
+        return True
+    if key in {"generation", "scoring"}:
+        return _matching_files(saved, current, PRISM)
+    if key == "packages" and isinstance(saved, dict) and saved.keys() == current.keys():
+        return all(
+            _matching_files(saved[task_id], files, tasks[task_id].dir)
+            for task_id, files in current.items()
+        )
+    return False
+
+
 def _check_snapshot(result, tasks, release, proto):
     audit = result.get("audit")
     if audit:
         current = snapshot(tasks.values(), release, protocol=proto)
         if audit.get("generation_pinned") is False and "generation" not in audit:
             current.pop("generation", None)
-        if not current or any(audit.get(k) != v for k, v in current.items()):
+        if not current or any(
+            not _matches_input(k, audit.get(k), v, tasks) for k, v in current.items()
+        ):
             raise ValueError("Снимок условий оценки не совпадает с выпуском")
 
 
