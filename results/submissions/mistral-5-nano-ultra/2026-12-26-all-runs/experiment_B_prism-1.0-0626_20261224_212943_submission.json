@@ -1,0 +1,2061 @@
+{
+  "schema_version": 1,
+  "prism_version": "2.0.0",
+  "created": "2026-12-26T10:56:04+03:00",
+  "experiment_id": "experiment_B_prism-1.0-0626_20261224_212943",
+  "compat_hash": "81a97669b66f7318e1fe0ea7a5f2423cc38a704401b1b7573868b1a9157e98e2",
+  "versions": {
+    "smop_profile": "atomic",
+    "scorer": "atomic",
+    "constitution": "1.3.0",
+    "protocol": "1.4.0",
+    "runner": "local",
+    "syntax_analyzer": "bsl-ls 0.29.0"
+  },
+  "models": [
+    "Mistral 5 Nano 95B A7B Ultra (локально)"
+  ],
+  "result": {
+    "experiment_id": "experiment_B_prism-1.0-0626_20261224_212943",
+    "audit": {},
+    "release": "prism-1.0-0626",
+    "evaluator_id": "auto_l1",
+    "edition": "core",
+    "leaderboard_view": "quality",
+    "runner": "local",
+    "execution_environment": {
+      "profile": "atomic-1",
+      "platform_version": "8.3.27",
+      "build": "8.3.27.2342",
+      "image_id": "native-win:8.3.27.2342",
+      "bsl_ls": {
+        "version": "0.29.0",
+        "mode": "local"
+      }
+    },
+    "prompt_profile": {
+      "id": "atomic",
+      "version": "1.0.0",
+      "params": {
+        "profile": "atomic",
+        "version": "1.0.0"
+      },
+      "environment_profile": "atomic-1",
+      "system": "Разработка для платформы 1С:Предприятие 8.3.\nИспользуй ТОЛЬКО объекты метаданных из приведённого ниже контекста конфигурации —\nНЕ выдумывай несуществующие справочники, регистры, реквизиты, методы.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n",
+      "system_sha256": "fa78c66dfb037dcae1636422a531359509c1db77f4a678ceabd86657dcae867d",
+      "context": {
+        "id": "metadata-discovery",
+        "version": "1.0.0",
+        "strategy": {
+          "id": "metadata-discovery-sequential",
+          "version": "1.0.0"
+        },
+        "prompt": {
+          "profile": "sequential",
+          "version": "1.0.0"
+        },
+        "limits": {
+          "rounds": 8,
+          "structures": 5,
+          "unique_structures": false,
+          "max_tokens": 4096,
+          "temperature": 0.0
+        }
+      },
+      "platform_version": "8.3.27",
+      "metadata_search": "Ты эксперт по 1С:Предприятие. По описанию задачи найди в конфигурации нужные объекты метаданных через инструменты: list_objects/search_objects — чтобы найти кандидатов, get_object_structure — чтобы изучить структуру выбранного объекта. Когда собрал достаточно для написания кода — вызови finish_research с кратким резюме. Не выдумывай объекты, которых нет в конфигурации.",
+      "metadata_search_sha256": "59f509aac9b4123d51270dd02271cf11f2c8720acc8977badf63969a5dee7227",
+      "metadata_user": "Задача:\n{task}\n\nНайди нужные объекты метаданных.",
+      "metadata_user_sha256": "8d6d8bbdbbdac2f7584f0b97d6111b943db486ef93baf9260519a2ba01a5271d"
+    },
+    "syntax_analyzer": "bsl-ls 0.29.0",
+    "smop_profile": "atomic",
+    "scorer": "atomic",
+    "protocol_version": "1.4.0",
+    "constitution_version": "1.3.0",
+    "tasks": [
+      {
+        "task_id": "B1",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "8429283626ab71eeabe603ebb423ea002d8936c6ef1d8661fad2c2ce4fae3804",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 2,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(32)}: Ошибка при вызове метода контекста (Выполнить): {(3, 28)}: Поле не найдено \"ТоварыНаСкладахОстатки.ВНаличии\"\nТоварыНаСкладахОстатки.<<?>>ВНаличии КАК Остаток; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(32)}: Ошибка при вызове метода контекста (Выполнить): {(3, 28)}: Поле не найдено \"ТоварыНаСкладахОстатки.ВНаличии\"\nТоварыНаСкладахОстатки.<<?>>ВНаличии КАК Остаток;",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 2,
+                "run_key": "ec7d620bed844df2d4ce2a9c47f6914eee82f47911611746cc3c4b1f670eaf34",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьОстаткиТоваров",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 2,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 2,
+                "total": 2,
+                "unverified_tests": 0,
+                "platform_error_tests": 2,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B2",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "58afa9d1be8eb5edddde61a3415695e55d6c8f34f3b93ea92de89ed3021d053f",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "ea5c73e634d417e9cf0a25ad8821f78007a2ea5bb1a466565ac220c2aaece832",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ЗаполнитьЦены",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  4,
+                  4
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B3",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "4eae1443528d9dffd3cf3ecf8ba415a00fdc00fd7678ff352bb3b29973677ad6",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Выполнить): {(9, 13)}: Поле не найдено \"Остатки.Количество\"\nОстатки.<<?>>Количество > 0; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Выполнить): {(9, 13)}: Поле не найдено \"Остатки.Количество\"\nОстатки.<<?>>Количество > 0; тест3 FAIL (исключение без имени номенклатуры: {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Выполнить): {(9, 13)}: Поле не найдено \"Остатки.Количество\"\nОстатки.<<?>>Количество > 0);",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 3,
+                "run_key": "08c00abbbe1bf030b1a25a949956dada83e630f00cc4d53bc4634e574bccf48c",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РаспределитьСписаниеFIFO",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 3,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 3,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B4",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "1ed74f17976e9371999fe7dc5cfffc7672f907992747857602ac54ffe3b5767a",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(3, 13)}: Поле не найдено \"Остатки.Количество\"\nОстатки.<<?>>Количество КАК Количество,; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(3, 13)}: Поле не найдено \"Остатки.Количество\"\nОстатки.<<?>>Количество КАК Количество,; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(3, 13)}: Поле не найдено \"Остатки.Количество\"\nОстатки.<<?>>Количество КАК Количество,;",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 3,
+                "run_key": "8fab18fa0f8dd01218cb4668a68e6cc7766245446ffde2456a8215f9917386de",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьСредневзвешеннуюСебестоимость",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 3,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 3,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B5",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "8efdacc5a4e14b912f70a8ab0d5c0dd43c9a1ece250a2809504bade1f7329e6f",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [
+                  "Переменная не определена (РегистрСведений)",
+                  "Переменная не определена (РегистрСведений)"
+                ],
+                "root_causes": 2,
+                "engine_parsed": false
+              },
+              "M": {
+                "status": "candidate_error",
+                "passed": 0,
+                "total": 0,
+                "log": "Переменная не определена (РегистрСведений); Переменная не определена (РегистрСведений)",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "590bf55bca2126a2d412e461b9b7d7e19eb232b6e4ed4aefd986774c0a529bec",
+                "db_touched": null,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [
+                  3,
+                  9
+                ],
+                "compile_errors": [
+                  "Переменная не определена (РегистрСведений)",
+                  "Переменная не определена (РегистрСведений)"
+                ],
+                "entry_point": "ПересчитатьСуммыПриСменеВалюты",
+                "infra_detail": "модуль кандидата не компилируется | create=0, load=0, update=0, check=101",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 0,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "reason": "не измерено: модуль не дошёл до базы, модуль кандидата не компилируется | create=0, load=0, update=0, check=101",
+                "unmeasured": "candidate_error",
+                "log": "Переменная не определена (РегистрСведений); Переменная не определена (РегистрСведений)"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B6",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "b9e032016ceaedc053d1bc55edbde09ccb3dd431fce8dad7c5cf193db8574a71",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(27)}: Ошибка при вызове метода контекста (Выполнить): {(3, 19)}: Поле не найдено \"Продажи.КоличествоОборот\"\nСУММА(Продажи.<<?>>КоличествоОборот) КАК Количество,; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(27)}: Ошибка при вызове метода контекста (Выполнить): {(3, 19)}: Поле не найдено \"Продажи.КоличествоОборот\"\nСУММА(Продажи.<<?>>КоличествоОборот) КАК Количество,; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(27)}: Ошибка при вызове метода контекста (Выполнить): {(3, 19)}: Поле не найдено \"Продажи.КоличествоОборот\"\nСУММА(Продажи.<<?>>КоличествоОборот) КАК Количество,;",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 3,
+                "run_key": "bc3a45b9597c16b3cd891249e5dcd51d65a834de874709d1e5ee0d4fdad1d5d3",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьОборотыПродажЗаПериод",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 3,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 3,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B7",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "0748c11b5a534409e76c06f55d4b66a8ea73558f36cbc334e928bb5120614b89",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [
+                  "Переменная не определена (РегистрСведений)"
+                ],
+                "root_causes": 1,
+                "engine_parsed": false
+              },
+              "M": {
+                "status": "candidate_error",
+                "passed": 0,
+                "total": 0,
+                "log": "Переменная не определена (РегистрСведений)",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "ff87b7b2c70f94d97d6ce897f6cae4c576224f20867aa4b3e4225f68b786b837",
+                "db_touched": null,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [
+                  4
+                ],
+                "compile_errors": [
+                  "Переменная не определена (РегистрСведений)"
+                ],
+                "entry_point": "ПолучитьЦенуЗакупкиНаДату",
+                "infra_detail": "модуль кандидата не компилируется | create=0, load=0, update=0, check=101",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 0,
+                "band": 0
+              },
+              "O": {
+                "unmeasured": "candidate_error",
+                "reason": "O-авто(B): код не исполнился (статус candidate_error) → N/A",
+                "leg": "O-авто",
+                "run_status": "candidate_error"
+              },
+              "P": {
+                "reason": "не измерено: модуль не дошёл до базы, модуль кандидата не компилируется | create=0, load=0, update=0, check=101",
+                "unmeasured": "candidate_error",
+                "log": "Переменная не определена (РегистрСведений)"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B8",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "3b5f7d3f39324ca1514da709e62a96ae79264ee0f6b783dd6c8a2026b2968224",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 5,
+                "total": 5,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "9e5b365acfd4f1da20ddd75c9b7900ea9be4994be37f75afa2760806b3ed0521",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ОстаткиТоваровЗаПериод",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 5,
+                "meaning_total": 5,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  5,
+                  5
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 5,
+                "judged": 5,
+                "total": 5,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B9",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "7070b703f58fac0ed8a01b9edd35ee0897160732ef704021629e239e8f441131",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 2,
+                "total": 2,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "7658cbc3cdef976ea14e27bb9bfd2b9690190162fc4dc76639afe1a59c6bc25b",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СводТовары",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 2,
+                "meaning_total": 2,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 2,
+                "judged": 2,
+                "total": 2,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B10",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "1e1f9f17c67fda824017fb5b82158cfb57854d68dbf94809b0d038e7f5015ec5",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(5)}: Метод объекта не обнаружен (ЭтоГруппа); тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(5)}: Метод объекта не обнаружен (ЭтоГруппа); тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(5)}: Метод объекта не обнаружен (ЭтоГруппа);",
+                "platform_errors": [
+                  "Метод объекта не обнаружен"
+                ],
+                "platform_error_tests": 3,
+                "run_key": "199520425c19c926641fd13dd329de8265f6ec8354cb4eb43f55b11c3710df91",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьКонечныеЭлементыНоменклатуры",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 3,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 3,
+                "platform_errors": [
+                  "Метод объекта не обнаружен"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B11",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "8a04a80e4efd56886cd663de7941b830d58efeef5de987699093f3fb96db3fe2",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 4,
+                "total": 4,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "d86ef9fa1a9d51664c8d31ce5a0b9a3192836d31e6686e335a23cdc6dffb6115",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ДостаточноТовараНаСкладе",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 4,
+                "meaning_total": 4,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 4,
+                "judged": 4,
+                "total": 4,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B12",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "acc05c2f14968d1a3141971480c741fd483338b1115b9b985c9ad5801a3d9d1d",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "40ca9d542b0bfc482c338aabbdf53585681336a5ba972610dbdbecf374ec041e",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ИННУжеИспользуется",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  2,
+                  2
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B13",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "70a06ee260a0e8365787ae7ea130b76604edfece7d4b464124239924b56f80fa",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "74cacb71865725f85d47ea220a21063b112fa7196f0c4b059e485b04f0d0555a",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПеревестиКоличествоВБазовуюЕдиницу",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B14",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "eaee6145df7648aa2f50c4c2429083768e7843ed47aa482429aa3645c2efc5a4",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(3, 20)}: Поле не найдено \"ОстаткиТоваров.ВНаличии\"\nОстаткиТоваров.<<?>>ВНаличии - ЕСТЬNULL(Резервы.Зарезервировано, 0) КАК Свободно; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(3, 20)}: Поле не найдено \"ОстаткиТоваров.ВНаличии\"\nОстаткиТоваров.<<?>>ВНаличии - ЕСТЬNULL(Резервы.Зарезервировано, 0) КАК Свободно; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(30)}: Ошибка при вызове метода контекста (Выполнить): {(3, 20)}: Поле не найдено \"ОстаткиТоваров.ВНаличии\"\nОстаткиТоваров.<<?>>ВНаличии - ЕСТЬNULL(Резервы.Зарезервировано, 0) КАК Свободно;",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 3,
+                "run_key": "86e5a1a6cac229d60c5a2d6aaea5a1cbcc754139173d2e7ffce1e2e248deeed5",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьСвободныеОстатки",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 3,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 3,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B15",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "bd841d629040b776093506f53b53dd6ba9bff02a9b301595f2ba7005977a0fc8",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "29b6229a8f416a0aeb8b71c16644d6cd5e33f5e4723045895572b6fcdf51085e",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "КлассифицироватьНоменклатуруПоОбороту",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  2,
+                  2
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B16",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "19ab3995adccb04dba27b5f610629bb8fcf0b358852aa12c186ae43197f7c4f1",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(20)}: Ошибка при вызове метода контекста (Выполнить): {(9, 48)}: Синтаксическая ошибка \"'00010101'))\"\nИЛИ Договоры.ДатаОкончания = ДАТАВРЕМЯ(<<?>>'00010101')); тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(20)}: Ошибка при вызове метода контекста (Выполнить): {(9, 48)}: Синтаксическая ошибка \"'00010101'))\"\nИЛИ Договоры.ДатаОкончания = ДАТАВРЕМЯ(<<?>>'00010101')); тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(20)}: Ошибка при вызове метода контекста (Выполнить): {(9, 48)}: Синтаксическая ошибка \"'00010101'))\"\nИЛИ Договоры.ДатаОкончания = ДАТАВРЕМЯ(<<?>>'00010101'));",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 0,
+                "run_key": "8fdf42f806f072da0786c4285c83ebbe056f09f8b6693731a534b17b9d0fa611",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 3,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ДействующийДоговорКонтрагента",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 3,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "reason": "не измерено: ни один тест не дошёл до обращения к метаданным",
+                "unmeasured": "query_never_parsed",
+                "total": 3,
+                "unverified_tests": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(20)}: Ошибка при вызове метода контекста (Выполнить): {(9, 48)}: Синтаксическая ошибка \"'00010101'))\"\nИЛИ Договоры.ДатаОкончания = ДАТАВРЕМЯ(<<?>>'00010101')); тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(20)}: Ошибка при вызове метода контекста (Выполнить): {(9, 48)}: Синтаксическая ошибка \"'00010101'))\"\nИЛИ Договоры.ДатаОкончания = ДАТАВРЕ"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B17",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "b7a52fb797f9a389183823bc13202def325a832420e455cb076d8d5a64525b6d",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(18)}: Ошибка при вызове метода контекста (Выполнить): {(9, 28)}: Поле не найдено \"ВзаиморасчетыОстатки.Сумма\"\nИ ВзаиморасчетыОстатки.<<?>>Сумма > 0; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(18)}: Ошибка при вызове метода контекста (Выполнить): {(9, 28)}: Поле не найдено \"ВзаиморасчетыОстатки.Сумма\"\nИ ВзаиморасчетыОстатки.<<?>>Сумма > 0; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(18)}: Ошибка при вызове метода контекста (Выполнить): {(9, 28)}: Поле не найдено \"ВзаиморасчетыОстатки.Сумма\"\nИ ВзаиморасчетыОстатки.<<?>>Сумма > 0;",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 3,
+                "run_key": "a091e10d7b3ec40df9b7bdf238f3f8ca264e857393a7f1d778a6ac5b54b13ce9",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СуммарныйДолгКонтрагента",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 3,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 3,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B18",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "660216146506cc375c8bb5fba5a0edf2f00a33fa1c7e41b58c8ff0b7b548ee75",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "94f8afa64a9bb2dd92488de97549f4f6ce259355b0067d3008d6540f8fd31c83",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ВыделитьНДС",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B19",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "f6ca1a3249d7247ac27fe7ed1f4a80a332516e131793b05068ac93d76d222ae0",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(24)}: Ошибка при вызове метода контекста (Выполнить): {(7, 5)}: Ожидается выражение \"КОНЕЦ\"\n<<?>>ЕСТЬ КАК ПоДебету,; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(24)}: Ошибка при вызове метода контекста (Выполнить): {(7, 5)}: Ожидается выражение \"КОНЕЦ\"\n<<?>>ЕСТЬ КАК ПоДебету,; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(24)}: Ошибка при вызове метода контекста (Выполнить): {(7, 5)}: Ожидается выражение \"КОНЕЦ\"\n<<?>>ЕСТЬ КАК ПоДебету,;",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 0,
+                "run_key": "35896a74e5ee05e5d69373ce9b559b3d94f67f4eac1dc404db3481b9ac04705e",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 3,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьСальдоСчета",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 3,
+                "band": 0
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "reason": "не измерено: ни один тест не дошёл до обращения к метаданным",
+                "unmeasured": "query_never_parsed",
+                "total": 3,
+                "unverified_tests": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(24)}: Ошибка при вызове метода контекста (Выполнить): {(7, 5)}: Ожидается выражение \"КОНЕЦ\"\n<<?>>ЕСТЬ КАК ПоДебету,; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(24)}: Ошибка при вызове метода контекста (Выполнить): {(7, 5)}: Ожидается выражение \"КОНЕЦ\"\n<<?>>ЕСТЬ КАК ПоДебету,; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(24)}: Ошибка "
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B20",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "ff8be23968a8b9de6f35403e3c79dd0d55b1ee8d73e6447943af3545e870e691",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 6,
+              "P": 10.0,
+              "Q": 9.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "661cd71026135d7e2efe4fc264b017077f25a432f1b90252fe1d649d94e1aae6",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ДебетовыйОборотПоКонтрагенту",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "weighted": 3.0,
+                "count": 2,
+                "codes": [
+                  "LogicalOrInTheWhereSectionOfQuery",
+                  "VirtualTableCallWithoutParameters"
+                ],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

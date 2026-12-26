@@ -25,3 +25,10 @@ providers:
     name: "1С:Напарник"
     hosting: cloud
     adapter: naparnik
+
+  # Локальный инференс Strata (Windows-хост, без облака).
+  strata:
+    name: Strata (локально)
+    adapter: openai_compat
+    hosting: local
+    endpoint: http://127.0.0.1:8080/v1

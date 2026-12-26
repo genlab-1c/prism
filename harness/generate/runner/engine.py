@@ -63,11 +63,24 @@ AdapterFactory = Callable[[str, ModelEntry], Adapter]
 def _default_factory(model_key: str, entry: ModelEntry) -> Adapter:
     from ..adapters.registry import build_adapter
 
+    kwargs = {}
+    if entry.hosting in ("local", "self-hosted"):
+        env: dict[str, str] = {}
+        # Локальный OpenAI-совместимый сервер (например, Strata) может требовать
+        # Bearer-ключ; без него генерация получает 401. Берём ключ только для
+        # openai_compat, остальным локальным адаптерам креды не передаём.
+        if entry.access.adapter == "openai_compat":
+            from harness.settings import credentials_env
+
+            key = credentials_env().get("OPENAI_COMPAT_API_KEY")
+            if key:
+                env["OPENAI_COMPAT_API_KEY"] = key
+        kwargs["env"] = env
     return build_adapter(
         entry.access.adapter,
         endpoint=entry.access.endpoint,
         reasoning_effort=entry.access.reasoning_effort,
-        **({"env": {}} if entry.hosting in ("local", "self-hosted") else {}),
+        **kwargs,
     )
 
 

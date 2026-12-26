@@ -1,0 +1,1863 @@
+{
+  "experiment_name": "experiment_A_prism-1.0-0626_20261224_202649",
+  "category": "A",
+  "release": "prism-1.0-0626",
+  "audit": {},
+  "prompt_profile": {
+    "id": "atomic",
+    "version": "1.0.0",
+    "params": {
+      "profile": "atomic",
+      "version": "1.0.0"
+    },
+    "environment_profile": "atomic-1",
+    "system": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n",
+    "system_sha256": "3a71ec49f11a0c8f328dd1d5e00f8feaa8dec90b718d843250003f8deb2d354e"
+  },
+  "task_hashes": {
+    "A1": "cfbacc77ab2835e9d18c7bab77ee080e0e1bb026192107242eb344b0c92f5d56",
+    "A2": "1b4304f54ad736ceb5b52a42c724468d7641018665584c209839b2f9badfe4c3",
+    "A3": "26bcae2a4a59867dae6c28cee6b6c3f17c18b09f61c3999186841695362649de",
+    "A4": "6d6b7bb8b0f2f858f422958c6605d2cb955fdf2316b56fdae833d1f3089ca78c",
+    "A5": "8401b250850ba36aa4c0b830c940930306398c0a4b85f54806e75a2a689bbdaa",
+    "A6": "1e653d79396674740485779fb2417bf7fdaf6a15b65bb4627f5d8d09b5aaee94",
+    "A7": "a11166c299a42247be6ea3c81ec914eeb5d44f0d75f1a96178647077d082d4cf",
+    "A8": "ea60f1a47ac597f187b89b22b844e82ada11ad56e5c0fb102dd018a97798d5d7",
+    "A9": "08043b7bac345eb72dfa74eececbac5c27043cded11cbd9618cc058654cac3ba",
+    "A10": "2ecc8e2ccac6626adb2569f860d53776bfd2851331f7ee651f30a6f6b6cc7c23",
+    "A11": "3ba2492a0772a39000e7b5d3464f9381adefdfe9883229ba2df18560bc5593c0",
+    "A12": "ce1cc300ff08f6cc3b1005199786a3def0d61e438f15e3a4c06c05436d975c7f",
+    "A13": "dd2276ed93131f3dbce6c9593203d04e75efc8b1fb3117643ca81d165a275857",
+    "A14": "d728bad4ce53498219783453fe3f00881b900e4caab9b7aeb3877cfa9246fa93",
+    "A15": "5cc7a2633a45d6351bd444c9a1267f07af531749776c1860835efa02596893f5"
+  },
+  "timestamp": "2026-12-24T20:26:49.589687",
+  "models_used": [
+    "Mistral 5 Nano 95B A7B Ultra (локально)"
+  ],
+  "tasks_count": 15,
+  "runs_per_task": 1,
+  "task_results": [
+    {
+      "task_id": "A1",
+      "task_name": "Группировка таблицы значений",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 254.443,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-83cc3a5f3a2d4680a9a98ca7",
+              "tokens_input": 157,
+              "tokens_output": 5290,
+              "tokens_cached": 0,
+              "tokens_fresh": 157,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 4954,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Написать функцию группировки таблицы значений. Параметры: таблица значений, имя колонки\nдля группировки, имя числовой колонки для суммирования. Вернуть новую таблицу значений с\nдвумя колонками: значение группировки и сумма. Исходную таблицу не изменять.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СгруппироватьТаблицуЗначений(ИсходнаяТаблица, ИмяКолонкиГруппировки, ИмяЧисловойКолонки) Экспорт\n\n    Результат = Новый ТаблицаЗначений;\n    Результат.Колонки.Добавить(\"ЗначениеГруппировки\");\n    Результат.Колонки.Добавить(\"Сумма\", Новый ОписаниеТипов(\"Число\"));\n\n    Для Каждого СтрокаИсходнойТаблицы Из ИсходнаяТаблица Цикл\n        ЗначениеГруппировки = СтрокаИсходнойТаблицы[ИмяКолонкиГруппировки];\n        Отбор = Новый Структура(\"ЗначениеГруппировки\", ЗначениеГруппировки);\n        НайденныеСтроки = Результат.НайтиСтроки(Отбор);\n\n        Если НайденныеСтроки.Количество() = 0 Тогда\n            НоваяСтрока = Результат.Добавить();\n            НоваяСтрока.ЗначениеГруппировки = ЗначениеГруппировки;\n            НоваяСтрока.Сумма = СтрокаИсходнойТаблицы[ИмяЧисловойКолонки];\n        Иначе\n            НайденныеСтроки[0].Сумма = НайденныеСтроки[0].Сумма + СтрокаИсходнойТаблицы[ИмяЧисловойКолонки];\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат Результат;\n\nКонецФункции",
+          "response_hash": "77c30480457ba5442c95161f49111407ca52b75dda76a6eba8ab4215b3a92567",
+          "tokens_input": 157,
+          "tokens_output": 5290,
+          "tokens_total": 5447,
+          "tokens_reasoning": 4954,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 254.44284519999928,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T20:31:04",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "77c30480457ba5442c95161f49111407ca52b75dda76a6eba8ab4215b3a92567",
+        "most_common_count": 1,
+        "hashes": [
+          "77c30480457ba5442c95161f49111407ca52b75dda76a6eba8ab4215b3a92567"
+        ]
+      },
+      "total_tokens": 5447,
+      "total_cost": 0.0,
+      "avg_time": 254.443
+    },
+    {
+      "task_id": "A2",
+      "task_name": "Уникальные элементы массива",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 64.043,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-8cccffa4efa44efa87566863",
+              "tokens_input": 142,
+              "tokens_output": 1370,
+              "tokens_cached": 0,
+              "tokens_fresh": 142,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 1248,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Написать функцию выделения уникальных элементов массива. Параметры: массив.\nВернуть новый массив без дубликатов, сохранив порядок ПЕРВОГО появления каждого\nэлемента. Исходный массив не изменять.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ВыделитьУникальныеЭлементы(ИсходныйМассив) Экспорт\n\n    УникальныйМассив = Новый Массив;\n\n    Для Каждого Элемент Из ИсходныйМассив Цикл\n        Если УникальныйМассив.Найти(Элемент) = Неопределено Тогда\n            УникальныйМассив.Добавить(Элемент);\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат УникальныйМассив;\n\nКонецФункции",
+          "response_hash": "445b75d38d7700211e56aa9feb43e9cd39bbc6fb32a265031ad8da0fa2dbe56c",
+          "tokens_input": 142,
+          "tokens_output": 1370,
+          "tokens_total": 1512,
+          "tokens_reasoning": 1248,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 64.04277049999655,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T20:32:08",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "445b75d38d7700211e56aa9feb43e9cd39bbc6fb32a265031ad8da0fa2dbe56c",
+        "most_common_count": 1,
+        "hashes": [
+          "445b75d38d7700211e56aa9feb43e9cd39bbc6fb32a265031ad8da0fa2dbe56c"
+        ]
+      },
+      "total_tokens": 1512,
+      "total_cost": 0.0,
+      "avg_time": 64.043
+    },
+    {
+      "task_id": "A3",
+      "task_name": "Объединение пересекающихся интервалов",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 272.887,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-ab3ef9a33b724bbeac814c42",
+              "tokens_input": 205,
+              "tokens_output": 5822,
+              "tokens_cached": 0,
+              "tokens_fresh": 205,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 5311,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "На входе массив интервалов; каждый интервал — массив из двух чисел [начало, конец],\nгде начало <= конец. Вернуть массив непересекающихся интервалов, отсортированных по\nвозрастанию начала, объединив все пересекающиеся И соприкасающиеся интервалы\n(например [1,3] и [3,5] дают [1,5]). Исходные интервалы могут идти в произвольном\nпорядке. Каждый интервал результата — массив из двух чисел.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ОбъединитьИнтервалы(ИсходныеИнтервалы) Экспорт\n\n    Результат = Новый Массив;\n\n    Если ИсходныеИнтервалы.Количество() = 0 Тогда\n        Возврат Результат;\n    КонецЕсли;\n\n    Таблица = Новый ТаблицаЗначений;\n    Таблица.Колонки.Добавить(\"НачалоИнтервала\", Новый ОписаниеТипов(\"Число\"));\n    Таблица.Колонки.Добавить(\"КонецИнтервала\", Новый ОписаниеТипов(\"Число\"));\n\n    Для Каждого Интервал Из ИсходныеИнтервалы Цикл\n        СтрокаТаблицы = Таблица.Добавить();\n        СтрокаТаблицы.НачалоИнтервала = Интервал[0];\n        СтрокаТаблицы.КонецИнтервала = Интервал[1];\n    КонецЦикла;\n\n    Таблица.Сортировать(\"НачалоИнтервала Возр, КонецИнтервала Возр\");\n\n    Для Каждого СтрокаТаблицы Из Таблица Цикл\n        Если Результат.Количество() = 0 Тогда\n            НовыйИнтервал = Новый Массив;\n            НовыйИнтервал.Добавить(СтрокаТаблицы.НачалоИнтервала);\n            НовыйИнтервал.Добавить(СтрокаТаблицы.КонецИнтервала);\n            Результат.Добавить(НовыйИнтервал);\n        Иначе\n            ПоследнийИнтервал = Результат[Результат.Количество() - 1];\n\n            Если СтрокаТаблицы.НачалоИнтервала <= ПоследнийИнтервал[1] Тогда\n                Если СтрокаТаблицы.КонецИнтервала > ПоследнийИнтервал[1] Тогда\n                    ПоследнийИнтервал[1] = СтрокаТаблицы.КонецИнтервала;\n                КонецЕсли;\n            Иначе\n                НовыйИнтервал = Новый Массив;\n                НовыйИнтервал.Добавить(СтрокаТаблицы.НачалоИнтервала);\n                НовыйИнтервал.Добавить(СтрокаТаблицы.КонецИнтервала);\n                Результат.Добавить(НовыйИнтервал);\n            КонецЕсли;\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат Результат;\n\nКонецФункции",
+          "response_hash": "65d60aead958c9fdb977b085e887a389f9c9ffc51add304c9102e80e073f3043",
+          "tokens_input": 205,
+          "tokens_output": 5822,
+          "tokens_total": 6027,
+          "tokens_reasoning": 5311,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 272.88749060000555,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T20:36:41",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "65d60aead958c9fdb977b085e887a389f9c9ffc51add304c9102e80e073f3043",
+        "most_common_count": 1,
+        "hashes": [
+          "65d60aead958c9fdb977b085e887a389f9c9ffc51add304c9102e80e073f3043"
+        ]
+      },
+      "total_tokens": 6027,
+      "total_cost": 0.0,
+      "avg_time": 272.887
+    },
+    {
+      "task_id": "A4",
+      "task_name": "Скользящее среднее",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 115.668,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-549d4f0fec2b4d21b3f3addf",
+              "tokens_input": 169,
+              "tokens_output": 2447,
+              "tokens_cached": 0,
+              "tokens_fresh": 169,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 2210,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Дан массив чисел и размер окна (целое >= 1).\nВернуть массив скользящих средних: для каждого набора из «Окно» подряд идущих\nэлементов — их среднее арифметическое.\nДлина результата = количество элементов − Окно + 1.\nЕсли окно больше длины массива — вернуть пустой массив.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СкользящиеСредние(ИсходныйМассив, Окно)\n    Результат = Новый Массив;\n    Количество = ИсходныйМассив.Количество();\n\n    Если Окно > Количество Тогда\n        Возврат Результат;\n    КонецЕсли;\n\n    СуммаОкна = 0;\n    Для Индекс = 0 По Окно - 1 Цикл\n        СуммаОкна = СуммаОкна + ИсходныйМассив[Индекс];\n    КонецЦикла;\n    Результат.Добавить(СуммаОкна / Окно);\n\n    Если Окно < Количество Тогда\n        Для Индекс = Окно По Количество - 1 Цикл\n            СуммаОкна = СуммаОкна\n                - ИсходныйМассив[Индекс - Окно]\n                + ИсходныйМассив[Индекс];\n            Результат.Добавить(СуммаОкна / Окно);\n        КонецЦикла;\n    КонецЕсли;\n\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "dc460bc9bbf975aa539e31f87be4380e4c7087dcda7a753b2fb7fb4ad7542159",
+          "tokens_input": 169,
+          "tokens_output": 2447,
+          "tokens_total": 2616,
+          "tokens_reasoning": 2210,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 115.66761540000152,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T20:38:36",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "dc460bc9bbf975aa539e31f87be4380e4c7087dcda7a753b2fb7fb4ad7542159",
+        "most_common_count": 1,
+        "hashes": [
+          "dc460bc9bbf975aa539e31f87be4380e4c7087dcda7a753b2fb7fb4ad7542159"
+        ]
+      },
+      "total_tokens": 2616,
+      "total_cost": 0.0,
+      "avg_time": 115.668
+    },
+    {
+      "task_id": "A5",
+      "task_name": "Частота слов",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 579.557,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-225187b587f9485f80e01e1f",
+              "tokens_input": 160,
+              "tokens_output": 12576,
+              "tokens_cached": 0,
+              "tokens_fresh": 160,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 12303,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Дана строка текста. Вернуть Структуру, где ключ — слово (в нижнем регистре),\nа значение — сколько раз это слово встретилось в тексте.\nСлова разделяются пробелами и знаками препинания; регистр игнорируется\n(СЛОВО и слово — одно и то же слово).\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ПодсчитатьСлова(Текст) Экспорт\n    Результат = Новый Структура;\n    Текст = НРег(Текст) + \" \";\n    Разделители = \" \" + Символы.Таб + Символы.ПС + Символы.ВК + Символы.НП + \".,!?;:'\"\"()[]{}<>«»—–-…/\\|@#$%^&*+=~`_\";\n    Слово = \"\";\n\n    Для Позиция = 1 По СтрДлина(Текст) Цикл\n        Символ = Сред(Текст, Позиция, 1);\n\n        Если СтрНайти(Разделители, Символ) > 0 Тогда\n            Если Слово <> \"\" Тогда\n                Количество = Результат.Свойство(Слово);\n                Если Количество = Неопределено Тогда\n                    Результат.Вставить(Слово, 1);\n                Иначе\n                    Результат.Вставить(Слово, Количество + 1);\n                КонецЕсли;\n                Слово = \"\";\n            КонецЕсли;\n        Иначе\n            Слово = Слово + Символ;\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "7dec0dabcab73b3e639708baa95c25f5dd79ab4b851174f50521987354ba29da",
+          "tokens_input": 160,
+          "tokens_output": 12576,
+          "tokens_total": 12736,
+          "tokens_reasoning": 12303,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 579.5573252999966,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T20:48:16",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "7dec0dabcab73b3e639708baa95c25f5dd79ab4b851174f50521987354ba29da",
+        "most_common_count": 1,
+        "hashes": [
+          "7dec0dabcab73b3e639708baa95c25f5dd79ab4b851174f50521987354ba29da"
+        ]
+      },
+      "total_tokens": 12736,
+      "total_cost": 0.0,
+      "avg_time": 579.557
+    },
+    {
+      "task_id": "A6",
+      "task_name": "Расстояние Левенштейна",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 339.49,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-f6337798673d4189bf48d057",
+              "tokens_input": 142,
+              "tokens_output": 7313,
+              "tokens_cached": 0,
+              "tokens_fresh": 142,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 6770,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Даны две строки. Вернуть редакционное расстояние Левенштейна — минимальное\nчисло операций вставки, удаления или замены одного символа, необходимых,\nчтобы превратить первую строку во вторую.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция РедакционноеРасстояниеЛевенштейна(Строка1, Строка2) Экспорт\n\n    ДлинаПервой = СтрДлина(Строка1);\n    ДлинаВторой = СтрДлина(Строка2);\n\n    Если ДлинаПервой = 0 Тогда\n        Возврат ДлинаВторой;\n    КонецЕсли;\n\n    Если ДлинаВторой = 0 Тогда\n        Возврат ДлинаПервой;\n    КонецЕсли;\n\n    Первая = Строка1;\n    Вторая = Строка2;\n\n    Если ДлинаПервой < ДлинаВторой Тогда\n        Временная = Первая;\n        Первая = Вторая;\n        Вторая = Временная;\n\n        ВременнаяДлина = ДлинаПервой;\n        ДлинаПервой = ДлинаВторой;\n        ДлинаВторой = ВременнаяДлина;\n    КонецЕсли;\n\n    Предыдущая = Новый Массив;\n    Для Индекс = 0 По ДлинаВторой Цикл\n        Предыдущая.Добавить(Индекс);\n    КонецЦикла;\n\n    Для ИндексПервой = 1 По ДлинаПервой Цикл\n        Текущая = Новый Массив;\n        Текущая.Добавить(ИндексПервой);\n        СимволПервой = Сред(Первая, ИндексПервой, 1);\n\n        Для ИндексВторой = 1 По ДлинаВторой Цикл\n            Если СимволПервой = Сред(Вторая, ИндексВторой, 1) Тогда\n                Стоимость = 0;\n            Иначе\n                Стоимость = 1;\n            КонецЕсли;\n\n            Удаление = Предыдущая[ИндексВторой] + 1;\n            Вставка = Текущая[ИндексВторой - 1] + 1;\n            Замена = Предыдущая[ИндексВторой - 1] + Стоимость;\n\n            Минимум = Удаление;\n            Если Вставка < Минимум Тогда\n                Минимум = Вставка;\n            КонецЕсли;\n            Если Замена < Минимум Тогда\n                Минимум = Замена;\n            КонецЕсли;\n\n            Текущая.Добавить(Минимум);\n        КонецЦикла;\n\n        Предыдущая = Текущая;\n    КонецЦикла;\n\n    Возврат Предыдущая[ДлинаВторой];\n\nКонецФункции",
+          "response_hash": "c9d5dc1911ca86e1c506e49884c601dd37b461b5bf87ecd96a2b490eff764c91",
+          "tokens_input": 142,
+          "tokens_output": 7313,
+          "tokens_total": 7455,
+          "tokens_reasoning": 6770,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 339.4902215000038,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T20:53:55",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "c9d5dc1911ca86e1c506e49884c601dd37b461b5bf87ecd96a2b490eff764c91",
+        "most_common_count": 1,
+        "hashes": [
+          "c9d5dc1911ca86e1c506e49884c601dd37b461b5bf87ecd96a2b490eff764c91"
+        ]
+      },
+      "total_tokens": 7455,
+      "total_cost": 0.0,
+      "avg_time": 339.49
+    },
+    {
+      "task_id": "A7",
+      "task_name": "RLE-сжатие строки",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 105.464,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-2a8e48f76daa467f90193b49",
+              "tokens_input": 182,
+              "tokens_output": 2271,
+              "tokens_cached": 0,
+              "tokens_fresh": 182,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 2044,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Реализовать простое RLE-сжатие (run-length encoding) строки.\nКаждую серию подряд идущих одинаковых символов заменить на сам символ,\nза которым следует число его повторений — ВСЕГДА с числом, даже если\nсимвол встречается один раз (например \"aaab\" → \"a3b1\").\nРегистр учитывается. Пустую строку вернуть как пустую.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СжатьRLE(ИсходнаяСтрока) Экспорт\n\n    Если ИсходнаяСтрока = \"\" Тогда\n        Возврат \"\";\n    КонецЕсли;\n\n    Результат = \"\";\n    Индекс = 1;\n    ДлинаСтроки = СтрДлина(ИсходнаяСтрока);\n\n    Пока Индекс <= ДлинаСтроки Цикл\n        ТекущийСимвол = Сред(ИсходнаяСтрока, Индекс, 1);\n        Счетчик = 0;\n\n        Пока Индекс <= ДлинаСтроки Цикл\n            Если Сред(ИсходнаяСтрока, Индекс, 1) <> ТекущийСимвол Тогда\n                Прервать;\n            КонецЕсли;\n\n            Счетчик = Счетчик + 1;\n            Индекс = Индекс + 1;\n        КонецЦикла;\n\n        Результат = Результат + ТекущийСимвол + Строка(Счетчик);\n    КонецЦикла;\n\n    Возврат Результат;\n\nКонецФункции",
+          "response_hash": "63265bd0fd5c1f9c721503a8e9d7d150cd62992a6e114869a2755428172caa3f",
+          "tokens_input": 182,
+          "tokens_output": 2271,
+          "tokens_total": 2453,
+          "tokens_reasoning": 2044,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 105.46384019999823,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T20:55:41",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "63265bd0fd5c1f9c721503a8e9d7d150cd62992a6e114869a2755428172caa3f",
+        "most_common_count": 1,
+        "hashes": [
+          "63265bd0fd5c1f9c721503a8e9d7d150cd62992a6e114869a2755428172caa3f"
+        ]
+      },
+      "total_tokens": 2453,
+      "total_cost": 0.0,
+      "avg_time": 105.464
+    },
+    {
+      "task_id": "A8",
+      "task_name": "Проверка анаграмм",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 154.764,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-764e1bf0cd354cf7a5514ad0",
+              "tokens_input": 147,
+              "tokens_output": 3314,
+              "tokens_cached": 0,
+              "tokens_fresh": 147,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 2966,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Даны две строки. Вернуть Истина, если одна является анаграммой другой —\nто есть состоит из тех же букв в том же количестве, отличаясь лишь порядком.\nРегистр игнорировать, пробелы не учитывать. Иначе Ложь.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ЯвляютсяАнаграммами(Строка1, Строка2) Экспорт\n    ПерваяСтрока = СтрЗаменить(НРег(Строка1), \" \", \"\");\n    ВтораяСтрока = СтрЗаменить(НРег(Строка2), \" \", \"\");\n\n    Если СтрДлина(ПерваяСтрока) <> СтрДлина(ВтораяСтрока) Тогда\n        Возврат Ложь;\n    КонецЕсли;\n\n    КоличествоБукв = Новый Соответствие;\n\n    Для Индекс = 1 По СтрДлина(ПерваяСтрока) Цикл\n        Буква = Сред(ПерваяСтрока, Индекс, 1);\n        Количество = КоличествоБукв.Получить(Буква);\n\n        Если Количество = Неопределено Тогда\n            Количество = 0;\n        КонецЕсли;\n\n        КоличествоБукв.Вставить(Буква, Количество + 1);\n    КонецЦикла;\n\n    Для Индекс = 1 По СтрДлина(ВтораяСтрока) Цикл\n        Буква = Сред(ВтораяСтрока, Индекс, 1);\n        Количество = КоличествоБукв.Получить(Буква);\n\n        Если Количество = Неопределено Тогда\n            Возврат Ложь;\n        КонецЕсли;\n\n        Если Количество = 0 Тогда\n            Возврат Ложь;\n        КонецЕсли;\n\n        КоличествоБукв.Вставить(Буква, Количество - 1);\n    КонецЦикла;\n\n    Возврат Истина;\nКонецФункции",
+          "response_hash": "61f249014235e94fdaafa757ff88f3210632b98852ad4fa0df62390b06236d05",
+          "tokens_input": 147,
+          "tokens_output": 3314,
+          "tokens_total": 3461,
+          "tokens_reasoning": 2966,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 154.76363839999976,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T20:58:16",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "61f249014235e94fdaafa757ff88f3210632b98852ad4fa0df62390b06236d05",
+        "most_common_count": 1,
+        "hashes": [
+          "61f249014235e94fdaafa757ff88f3210632b98852ad4fa0df62390b06236d05"
+        ]
+      },
+      "total_tokens": 3461,
+      "total_cost": 0.0,
+      "avg_time": 154.764
+    },
+    {
+      "task_id": "A9",
+      "task_name": "Простые числа до границы",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 186.824,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-3290429854614347b8c1980a",
+              "tokens_input": 155,
+              "tokens_output": 4035,
+              "tokens_cached": 0,
+              "tokens_fresh": 155,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 3784,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Дано целое число — граница. Вернуть массив всех простых чисел, не превышающих\nграницу (включительно), в порядке возрастания.\nЕсли простых нет (граница меньше 2) — вернуть пустой массив.\nРеализовать решетом Эратосфена.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция ПростыеЧислаДоГраницы(Граница) Экспорт\n\n    Результат = Новый Массив;\n\n    Если Граница < 2 Тогда\n        Возврат Результат;\n    КонецЕсли;\n\n    Решето = Новый Массив;\n    Для i = 0 По Граница Цикл\n        Решето.Добавить(Истина);\n    КонецЦикла;\n\n    Решето[0] = Ложь;\n    Решето[1] = Ложь;\n\n    i = 2;\n    Пока i * i <= Граница Цикл\n        Если Решето[i] Тогда\n            j = i * i;\n            Пока j <= Граница Цикл\n                Решето[j] = Ложь;\n                j = j + i;\n            КонецЦикла;\n        КонецЕсли;\n        i = i + 1;\n    КонецЦикла;\n\n    Для i = 2 По Граница Цикл\n        Если Решето[i] Тогда\n            Результат.Добавить(i);\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат Результат;\n\nКонецФункции",
+          "response_hash": "5eba929c36083f8f12f5c1bdbc1cbf14b34497749a194c20b230e1a93caf3876",
+          "tokens_input": 155,
+          "tokens_output": 4035,
+          "tokens_total": 4190,
+          "tokens_reasoning": 3784,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 186.82391899999493,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T21:01:23",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "5eba929c36083f8f12f5c1bdbc1cbf14b34497749a194c20b230e1a93caf3876",
+        "most_common_count": 1,
+        "hashes": [
+          "5eba929c36083f8f12f5c1bdbc1cbf14b34497749a194c20b230e1a93caf3876"
+        ]
+      },
+      "total_tokens": 4190,
+      "total_cost": 0.0,
+      "avg_time": 186.824
+    },
+    {
+      "task_id": "A10",
+      "task_name": "Вставка в отсортированный массив",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 492.63,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-a5fb5480d6b24f3f97358ad9",
+              "tokens_input": 201,
+              "tokens_output": 10484,
+              "tokens_cached": 0,
+              "tokens_fresh": 201,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 9831,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Дан массив чисел, отсортированный по возрастанию, и массив новых значений в\nпроизвольном порядке. Вернуть НОВЫЙ массив, содержащий все элементы исходного\nмассива и все новые значения, отсортированный по возрастанию.\n\nДубликаты сохраняются: если значение встречается несколько раз (в любом из\nмассивов), столько же раз оно должно быть и в результате. Исходные массивы не\nизменять. Если оба массива пусты — вернуть пустой массив.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СлитьОтсортированныеМассивы(ПервыйМассив, ВторойМассив)\n    Результат = Новый Массив;\n    i = 0;\n    j = 0;\n\n    Пока i < ПервыйМассив.Количество() И j < ВторойМассив.Количество() Цикл\n        Если ПервыйМассив.Получить(i) <= ВторойМассив.Получить(j) Тогда\n            Результат.Добавить(ПервыйМассив.Получить(i));\n            i = i + 1;\n        Иначе\n            Результат.Добавить(ВторойМассив.Получить(j));\n            j = j + 1;\n        КонецЕсли;\n    КонецЦикла;\n\n    Пока i < ПервыйМассив.Количество() Цикл\n        Результат.Добавить(ПервыйМассив.Получить(i));\n        i = i + 1;\n    КонецЦикла;\n\n    Пока j < ВторойМассив.Количество() Цикл\n        Результат.Добавить(ВторойМассив.Получить(j));\n        j = j + 1;\n    КонецЦикла;\n\n    Возврат Результат;\nКонецФункции\n\nФункция СортировкаСлиянием(Значения)\n    Если Значения.Количество() <= 1 Тогда\n        Копия = Новый Массив;\n        Для Каждого Значение Из Значения Цикл\n            Копия.Добавить(Значение);\n        КонецЦикла;\n        Возврат Копия;\n    КонецЕсли;\n\n    Середина = Цел(Значения.Количество() / 2);\n    ЛеваяЧасть = Новый Массив;\n    ПраваяЧасть = Новый Массив;\n\n    Для i = 0 По Середина - 1 Цикл\n        ЛеваяЧасть.Добавить(Значения.Получить(i));\n    КонецЦикла;\n\n    Для i = Середина По Значения.Количество() - 1 Цикл\n        ПраваяЧасть.Добавить(Значения.Получить(i));\n    КонецЦикла;\n\n    ЛеваяЧасть = СортировкаСлиянием(ЛеваяЧасть);\n    ПраваяЧасть = СортировкаСлиянием(ПраваяЧасть);\n\n    Возврат СлитьОтсортированныеМассивы(ЛеваяЧасть, ПраваяЧасть);\nКонецФункции\n\nФункция ОбъединитьИОтсортироватьМассивы(ИсходныйМассив, НовыеЗначения) Экспорт\n    ОтсортированныеНовые = СортировкаСлиянием(НовыеЗначения);\n    Возврат СлитьОтсортированныеМассивы(ИсходныйМассив, ОтсортированныеНовые);\nКонецФункции",
+          "response_hash": "1034151ecc40d479804bb28d418383a56a1a5055d7bc807b810fd285bae173cd",
+          "tokens_input": 201,
+          "tokens_output": 10484,
+          "tokens_total": 10685,
+          "tokens_reasoning": 9831,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 492.6298992999946,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T21:09:35",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "1034151ecc40d479804bb28d418383a56a1a5055d7bc807b810fd285bae173cd",
+        "most_common_count": 1,
+        "hashes": [
+          "1034151ecc40d479804bb28d418383a56a1a5055d7bc807b810fd285bae173cd"
+        ]
+      },
+      "total_tokens": 10685,
+      "total_cost": 0.0,
+      "avg_time": 492.63
+    },
+    {
+      "task_id": "A11",
+      "task_name": "Рабочие дни между датами",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 476.328,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-10bb8f7dc6a943aea3ecbf51",
+              "tokens_input": 199,
+              "tokens_output": 10168,
+              "tokens_cached": 0,
+              "tokens_fresh": 199,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 9789,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Даны две даты (начало и конец периода, обе включительно) и массив дат-праздников.\nВернуть число рабочих дней в периоде: дней с понедельника по пятницу, не считая тех,\nчто попали в массив праздников.\n\nПраздник учитывается, только если он попал в период И приходится на будний день\n(праздник в выходной или вне периода на результат не влияет). Если конец периода\nраньше начала — вернуть 0.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция КоличествоРабочихДней(НачалоПериода, КонецПериода, МассивПраздников) Экспорт\n\n    Если КонецПериода < НачалоПериода Тогда\n        Возврат 0;\n    КонецЕсли;\n\n    ПервыйДеньПериода = НачалоДня(НачалоПериода);\n    ПоследнийДеньПериода = НачалоДня(КонецПериода);\n\n    ПраздникиВПериоде = Новый Соответствие;\n\n    Для Каждого Праздник Из МассивПраздников Цикл\n        ДатаПраздника = НачалоДня(Праздник);\n\n        Если ДатаПраздника >= ПервыйДеньПериода И ДатаПраздника <= ПоследнийДеньПериода И ДеньНедели(ДатаПраздника) < 6 Тогда\n            ПраздникиВПериоде.Вставить(ДатаПраздника, Истина);\n        КонецЕсли;\n    КонецЦикла;\n\n    Результат = 0;\n    ТекущаяДата = ПервыйДеньПериода;\n\n    Пока ТекущаяДата <= ПоследнийДеньПериода Цикл\n        Если ДеньНедели(ТекущаяДата) < 6 Тогда\n            ЭтоПраздник = ПраздникиВПериоде.Получить(ТекущаяДата);\n\n            Если ЭтоПраздник <> Истина Тогда\n                Результат = Результат + 1;\n            КонецЕсли;\n        КонецЕсли;\n\n        ТекущаяДата = ТекущаяДата + 86400;\n    КонецЦикла;\n\n    Возврат Результат;\n\nКонецФункции",
+          "response_hash": "9abb66fe300efdab79c21a1baa64cf374b1a0f651ed0159e3ed697d807d2e4fc",
+          "tokens_input": 199,
+          "tokens_output": 10168,
+          "tokens_total": 10367,
+          "tokens_reasoning": 9789,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 476.3285640000031,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T21:17:31",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "9abb66fe300efdab79c21a1baa64cf374b1a0f651ed0159e3ed697d807d2e4fc",
+        "most_common_count": 1,
+        "hashes": [
+          "9abb66fe300efdab79c21a1baa64cf374b1a0f651ed0159e3ed697d807d2e4fc"
+        ]
+      },
+      "total_tokens": 10367,
+      "total_cost": 0.0,
+      "avg_time": 476.329
+    },
+    {
+      "task_id": "A12",
+      "task_name": "Убрать все вхождения значения",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 25.358,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-e870611f52904f449729dff9",
+              "tokens_input": 162,
+              "tokens_output": 585,
+              "tokens_cached": 0,
+              "tokens_fresh": 162,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 475,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Дан массив и значение. Вернуть НОВЫЙ массив, из которого убраны все элементы,\nравные этому значению, с сохранением порядка остальных. Исходный массив не изменять.\n\nЕсли значение в массиве не встречается — вернуть массив с тем же составом.\nЕсли удалены все элементы — вернуть пустой массив.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция УдалитьЗначенияИзМассива(ИсходныйМассив, Значение)\n\n\tНовыйМассив = Новый Массив;\n\n\tДля Каждого Элемент Из ИсходныйМассив Цикл\n\t\tЕсли Элемент <> Значение Тогда\n\t\t\tНовыйМассив.Добавить(Элемент);\n\t\tКонецЕсли;\n\tКонецЦикла;\n\n\tВозврат НовыйМассив;\n\nКонецФункции",
+          "response_hash": "fcabb7f2bb6747c752603013159b8a06a0a2c0dec1ff141821a37230c62f76a6",
+          "tokens_input": 162,
+          "tokens_output": 585,
+          "tokens_total": 747,
+          "tokens_reasoning": 475,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 25.358110600005602,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T21:17:57",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "fcabb7f2bb6747c752603013159b8a06a0a2c0dec1ff141821a37230c62f76a6",
+        "most_common_count": 1,
+        "hashes": [
+          "fcabb7f2bb6747c752603013159b8a06a0a2c0dec1ff141821a37230c62f76a6"
+        ]
+      },
+      "total_tokens": 747,
+      "total_cost": 0.0,
+      "avg_time": 25.358
+    },
+    {
+      "task_id": "A13",
+      "task_name": "Максимальная сумма подмассива",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 41.319,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-75ea10cacd1b4f6a8c6108af",
+              "tokens_input": 202,
+              "tokens_output": 973,
+              "tokens_cached": 0,
+              "tokens_fresh": 202,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 788,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Дан массив чисел (могут быть отрицательными). Вернуть максимальную сумму\nнепрерывного непустого подмассива — то есть наибольшую из сумм всех отрезков\nподряд идущих элементов.\n\nНапример, для [-2, 1, -3, 4, -1, 2, 1, -5, 4] ответ 6 (отрезок [4, -1, 2, 1]).\nЕсли массив пуст — вернуть 0.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция МаксимальнаяСуммаПодмассива(Массив) Экспорт\n\n\tЕсли Массив.Количество() = 0 Тогда\n\t\tВозврат 0;\n\tКонецЕсли;\n\n\tКоличествоЭлементов = Массив.Количество();\n\tТекущаяСумма = Массив[0];\n\tМаксимальнаяСумма = Массив[0];\n\n\tДля Индекс = 1 По КоличествоЭлементов - 1 Цикл\n\t\tТекущаяСумма = Макс(Массив[Индекс], ТекущаяСумма + Массив[Индекс]);\n\t\tМаксимальнаяСумма = Макс(МаксимальнаяСумма, ТекущаяСумма);\n\tКонецЦикла;\n\n\tВозврат МаксимальнаяСумма;\n\nКонецФункции",
+          "response_hash": "d09ca99046e2eec8a0afd4f5f314d8dc1cbe4e1b7abcbdbf36fe6827494d28ea",
+          "tokens_input": 202,
+          "tokens_output": 973,
+          "tokens_total": 1175,
+          "tokens_reasoning": 788,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 41.318597299999965,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T21:18:38",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "d09ca99046e2eec8a0afd4f5f314d8dc1cbe4e1b7abcbdbf36fe6827494d28ea",
+        "most_common_count": 1,
+        "hashes": [
+          "d09ca99046e2eec8a0afd4f5f314d8dc1cbe4e1b7abcbdbf36fe6827494d28ea"
+        ]
+      },
+      "total_tokens": 1175,
+      "total_cost": 0.0,
+      "avg_time": 41.319
+    },
+    {
+      "task_id": "A14",
+      "task_name": "Развернуть порядок слов",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 89.099,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-1274e50c8507470f9de51d8d",
+              "tokens_input": 209,
+              "tokens_output": 2313,
+              "tokens_cached": 0,
+              "tokens_fresh": 209,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 1993,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Дана строка из слов, разделённых пробелами. Вернуть строку, где слова идут в\nобратном порядке, разделённые одним пробелом. Сами слова не переворачивать.\n\nНапример, из «привет мир друзья» получить «друзья мир привет».\nЛишние пробелы (в начале, в конце, несколько подряд) в результат не переносить:\nмежду словами ровно один пробел. Пустая строка (или только пробелы) → пустая строка.\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция РазвернутьСлова(ИсходнаяСтрока)\n    Слова = Новый Массив;\n    ТекущееСлово = \"\";\n    Позиция = 1;\n    ДлинаСтроки = СтрДлина(ИсходнаяСтрока);\n\n    Пока Позиция <= ДлинаСтроки Цикл\n        Символ = Сред(ИсходнаяСтрока, Позиция, 1);\n        Если Символ = \" \" Тогда\n            Если ТекущееСлово <> \"\" Тогда\n                Слова.Добавить(ТекущееСлово);\n                ТекущееСлово = \"\";\n            КонецЕсли;\n        Иначе\n            ТекущееСлово = ТекущееСлово + Символ;\n        КонецЕсли;\n        Позиция = Позиция + 1;\n    КонецЦикла;\n\n    Если ТекущееСлово <> \"\" Тогда\n        Слова.Добавить(ТекущееСлово);\n    КонецЕсли;\n\n    Результат = \"\";\n    Индекс = Слова.Количество() - 1;\n    Пока Индекс >= 0 Цикл\n        Слово = Слова[Индекс];\n        Если Результат = \"\" Тогда\n            Результат = Слово;\n        Иначе\n            Результат = Результат + \" \" + Слово;\n        КонецЕсли;\n        Индекс = Индекс - 1;\n    КонецЦикла;\n\n    Возврат Результат;\nКонецФункции",
+          "response_hash": "d27d71c5bd697756f54dcf9200f2a9a4504a377609f119a53694d7ecfeecbfc7",
+          "tokens_input": 209,
+          "tokens_output": 2313,
+          "tokens_total": 2522,
+          "tokens_reasoning": 1993,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 89.0991486999992,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T21:20:07",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "d27d71c5bd697756f54dcf9200f2a9a4504a377609f119a53694d7ecfeecbfc7",
+        "most_common_count": 1,
+        "hashes": [
+          "d27d71c5bd697756f54dcf9200f2a9a4504a377609f119a53694d7ecfeecbfc7"
+        ]
+      },
+      "total_tokens": 2522,
+      "total_cost": 0.0,
+      "avg_time": 89.099
+    },
+    {
+      "task_id": "A15",
+      "task_name": "Возведение в степень по модулю",
+      "model_id": "nemochonk-ultra",
+      "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+      "route": {
+        "model": "mistral-5-nano-95b-a7b-ultra",
+        "provider": "strata",
+        "api_id": "nemochonk-ultra",
+        "hosting": "local",
+        "type": "llm",
+        "adapter": "openai_compat",
+        "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+        "inference": {
+          "engine": "strata",
+          "quantization": "int4"
+        },
+        "reasoning_effort": "max"
+      },
+      "context_loaded": false,
+      "context_objects": [],
+      "context_analysis_cost": 0.0,
+      "runs": [
+        {
+          "run_index": 0,
+          "outcome": null,
+          "runtime": {
+            "harness_version": "2.0.0",
+            "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+            "python_version": "3.14.11",
+            "python_implementation": "CPython",
+            "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+          },
+          "api_requests": [
+            {
+              "channel": "openai_compat",
+              "stage": "code",
+              "session_id": null,
+              "requested_model": "nemochonk-ultra",
+              "temperature": 0.1,
+              "max_tokens": 16384,
+              "reasoning_effort": "max",
+              "elapsed_s": 503.273,
+              "before_generation": false,
+              "reported_model": "nemochonk-ultra",
+              "model_version": null,
+              "finish_reason": "stop",
+              "status": 200,
+              "quantization": null,
+              "provider": null,
+              "request_id": "chatcmpl-6cdfdcccd6724c878ed265e4",
+              "tokens_input": 225,
+              "tokens_output": 12507,
+              "tokens_cached": 0,
+              "tokens_fresh": 225,
+              "tokens_cache_write": null,
+              "reasoning_tokens": 12303,
+              "cost_usd": null,
+              "cost_rub": null
+            }
+          ],
+          "generation_messages": [
+            {
+              "role": "system",
+              "content": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n"
+            },
+            {
+              "role": "user",
+              "content": "Даны целые неотрицательные Основание и Показатель и целый положительный Модуль.\nВернуть остаток от деления (Основание в степени Показатель) на Модуль.\n\nНапример, СтепеньПоМодулю(2, 10, 1000) = 24 (1024 mod 1000). Любое число в степени 0\nравно 1. Остаток по модулю 1 всегда 0. Промежуточные значения нужно приводить по модулю,\nчтобы они не разрастались (наивное «возвести, потом взять остаток» переполнит числа).\n"
+            }
+          ],
+          "context_stop": "",
+          "context_trace": [],
+          "context_objects": [],
+          "context_tokens_input": 0,
+          "context_tokens_output": 0,
+          "context_tokens_total": 0,
+          "context_elapsed_time": 0.0,
+          "context_cost": 0.0,
+          "seed": null,
+          "temperature": 0.1,
+          "response": "Функция СтепеньПоМодулю(Основание, Показатель, Модуль) Экспорт\n\n    Если Модуль = 1 Тогда\n        Возврат 0;\n    КонецЕсли;\n\n    Результат = 1;\n    База = ОстатокОтДеления(Основание, Модуль);\n    Степень = Показатель;\n\n    Пока Степень > 0 Цикл\n        Если ОстатокОтДеления(Степень, 2) = 1 Тогда\n            Результат = ОстатокОтДеления(Результат * База, Модуль);\n        КонецЕсли;\n\n        Степень = Цел(Степень / 2);\n\n        Если Степень > 0 Тогда\n            База = ОстатокОтДеления(База * База, Модуль);\n        КонецЕсли;\n    КонецЦикла;\n\n    Возврат Результат;\n\nКонецФункции",
+          "response_hash": "68d227a051fd961eb68217ea8177f7e8289173585df63d6d11edb44ac053611c",
+          "tokens_input": 225,
+          "tokens_output": 12507,
+          "tokens_total": 12732,
+          "tokens_reasoning": 12303,
+          "tokens_cached": 0,
+          "tokens_cache_write": 0,
+          "reasoning": "",
+          "finish_reason": "stop",
+          "system_fingerprint": "",
+          "cost_reported": null,
+          "elapsed_time": 503.27281689999654,
+          "cost_input": 0.0,
+          "cost_output": 0.0,
+          "cost_total": 0.0,
+          "success": true,
+          "error": null,
+          "max_tokens": 16384,
+          "reasoning_effort": "max",
+          "generated_at": "2026-12-24T21:28:31",
+          "provenance": "",
+          "discovery": {}
+        }
+      ],
+      "determinism": {
+        "total_runs": 1,
+        "unique_responses": 1,
+        "match_rate": 1.0,
+        "most_common_hash": "68d227a051fd961eb68217ea8177f7e8289173585df63d6d11edb44ac053611c",
+        "most_common_count": 1,
+        "hashes": [
+          "68d227a051fd961eb68217ea8177f7e8289173585df63d6d11edb44ac053611c"
+        ]
+      },
+      "total_tokens": 12732,
+      "total_cost": 0.0,
+      "avg_time": 503.273
+    }
+  ],
+  "total_tokens": 84125,
+  "total_cost": 0.0,
+  "total_time": 0.0,
+  "api_usage": {
+    "openai_compat": {
+      "code": {
+        "requests": 15,
+        "cache_known": 15,
+        "tokens_cached": 0,
+        "tokens_fresh": 2657,
+        "cache_read_ratio": 0.0,
+        "write_known": 0,
+        "tokens_cache_write": null,
+        "cost_known": 0,
+        "rub_known": 0,
+        "known_cost_rub": null,
+        "known_cost_usd": null
+      }
+    }
+  },
+  "rub_per_usd": 85.0
+}

@@ -17,3 +17,6 @@ overrides:
   gpt-6.1-sol-pro@aitunnel: {"max_tokens": 16384}
   gemini-4-argon@aitunnel: {"max_tokens": 16384}
   kimi-k3.1-pro@aitunnel: {"max_tokens": 16384}
+  # Локальная Strata (NemoChonk) с reasoning_effort=max: ограничиваем ответ, чтобы
+  # рассуждение не занимало десятки минут и не упиралось в HTTP-таймаут.
+  mistral-5-nano-95b-a7b-ultra@strata: {"max_tokens": 16384}

@@ -86,13 +86,16 @@ def verify(identity, version):
 
 
 def build(version, tag, dist=None, optional=False):
-    import fcntl
+    import os
 
     root = PRISM / "tools"
     staging = root / "1ce-training"
     staging.mkdir(parents=True, exist_ok=True)
     with (staging / ".build.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        if os.name == "posix":
+            import fcntl
+
+            fcntl.flock(lock, fcntl.LOCK_EX)
         identity = existing(tag)
         if identity:
             verify(identity, version)

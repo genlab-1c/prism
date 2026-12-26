@@ -1,0 +1,1378 @@
+{
+  "schema_version": 1,
+  "prism_version": "2.0.0",
+  "created": "2026-12-26T10:56:01+03:00",
+  "experiment_id": "experiment_A_prism-1.0-0626_20261224_171733",
+  "compat_hash": "81a97669b66f7318e1fe0ea7a5f2423cc38a704401b1b7573868b1a9157e98e2",
+  "versions": {
+    "smop_profile": "atomic",
+    "scorer": "atomic",
+    "constitution": "1.3.0",
+    "protocol": "1.4.0",
+    "runner": "local",
+    "syntax_analyzer": "bsl-ls 0.29.0"
+  },
+  "models": [
+    "Mistral 5 Nano 95B A7B Ultra (локально)"
+  ],
+  "result": {
+    "experiment_id": "experiment_A_prism-1.0-0626_20261224_171733",
+    "audit": {},
+    "release": "prism-1.0-0626",
+    "evaluator_id": "auto_l1",
+    "edition": "core",
+    "leaderboard_view": "quality",
+    "runner": "local",
+    "execution_environment": {
+      "profile": "atomic-1",
+      "onescript": {
+        "version": "2.0.1",
+        "mode": "local"
+      },
+      "bsl_ls": {
+        "version": "0.29.0",
+        "mode": "local"
+      }
+    },
+    "prompt_profile": {
+      "id": "atomic",
+      "version": "1.0.0",
+      "params": {
+        "profile": "atomic",
+        "version": "1.0.0"
+      },
+      "environment_profile": "atomic-1",
+      "system": "Разработка для платформы 1С:Предприятие 8.3.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n",
+      "system_sha256": "3a71ec49f11a0c8f328dd1d5e00f8feaa8dec90b718d843250003f8deb2d354e"
+    },
+    "syntax_analyzer": "bsl-ls 0.29.0",
+    "smop_profile": "atomic",
+    "scorer": "atomic",
+    "protocol_version": "1.4.0",
+    "constitution_version": "1.3.0",
+    "tasks": [
+      {
+        "task_id": "A1",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "2acb18d2c182f35af7ff5fd0fe40b3a0075b210b628c90f02dbdcf5964b6ddcd",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 3,
+                "total": 3,
+                "entry_point": "СгруппироватьТаблицуЗначений",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 0.98,
+                "p_opt": 1.0,
+                "ops": [
+                  1043,
+                  2043,
+                  4043,
+                  8043
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "СгруппироватьТаблицуЗначений",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A2",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "03d6c9984886b2f891f1ec2c7e9225904dbf63bf0c889457024385717938fa33",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 5,
+                "total": 5,
+                "entry_point": "ВыделитьУникальныеЭлементы",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.98,
+                "p_opt": 1.0,
+                "ops": [
+                  62504,
+                  245004,
+                  970004,
+                  3859673
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "ВыделитьУникальныеЭлементы",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A3",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "7f02e90be4b4e9ecfb0cef8eba7b4d206c6f31247a6e2fb44e25353716e9ca9d",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "ОбъединитьИнтервалы",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.98,
+                "p_opt": 1.1,
+                "ops": [
+                  62871,
+                  242186,
+                  997154,
+                  3879350
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "ОбъединитьИнтервалы",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A4",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "2a6f79f35ff5d17fda77a8a0c7cd7d0f48ac69b04d98de81779fe392ca3b45d3",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "СкользящиеСредние",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  1962,
+                  3912,
+                  7812,
+                  15612
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "СкользящиеСредние",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A5",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "b0d9bfa0b65b7dc69af87f2c3232359f8ece15806a2b8b5c3e774b87b82b2d61",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 4,
+                "total": 4,
+                "entry_point": "ПодсчитатьСлова",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  9179,
+                  18072,
+                  36239,
+                  73511
+                ],
+                "sizes": [
+                  300,
+                  600,
+                  1200,
+                  2400
+                ],
+                "entry_point": "ПодсчитатьСлова",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A6",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "d37a0c57b68dc4e06dfbd9282aaf0de827479169f8eb0c5d9a8a783211786815",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 7,
+                "total": 7,
+                "entry_point": "РедакционноеРасстояние",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.86,
+                "p_opt": 2.0,
+                "ops": [
+                  439,
+                  808,
+                  1295,
+                  1896
+                ],
+                "sizes": [
+                  5,
+                  7,
+                  9,
+                  11
+                ],
+                "entry_point": "РедакционноеРасстояние",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A7",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "a3a19126923b7f7b970d1f4de5144be6abccaebad89011c7712923dfa1541141",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "СжатьСтрокуRLE",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.96,
+                "p_opt": 1.0,
+                "ops": [
+                  159539,
+                  609319,
+                  2342958,
+                  9374614
+                ],
+                "sizes": [
+                  300,
+                  600,
+                  1200,
+                  2400
+                ],
+                "entry_point": "СжатьСтрокуRLE",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A8",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "a0a3f0561285f160d31b0282e36c1f522de32e39c848ffc75e8bc8e2cf663c39",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 7,
+                "total": 7,
+                "entry_point": "ЯвляютсяАнаграммами",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  14509,
+                  29009,
+                  58009,
+                  116009
+                ],
+                "sizes": [
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "entry_point": "ЯвляютсяАнаграммами",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A9",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "b4d3e0effa9c0627a0386d34994f0ae45a6b61266b002650520a5b3f41d79948",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 6,
+                "total": 6,
+                "entry_point": "ПростыеЧислаДоГраницы",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.04,
+                "p_opt": 1.0,
+                "ops": [
+                  38777,
+                  80075,
+                  164986,
+                  339218
+                ],
+                "sizes": [
+                  2000,
+                  4000,
+                  8000,
+                  16000
+                ],
+                "entry_point": "ПростыеЧислаДоГраницы",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A10",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "3c6aba5a9bae6969d0841c33fa73b091fb69b6d38c0a9931216f25191ab090af",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 10,
+                "total": 10,
+                "entry_point": "СлитьМассивы",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  4810,
+                  9610,
+                  19210,
+                  38410
+                ],
+                "sizes": [
+                  400,
+                  800,
+                  1600,
+                  3200
+                ],
+                "entry_point": "СлитьМассивы",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A11",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "20a0c0b7811f9af1760d97964dbf98af3caa79fa1d4762b8bc62da4dc1335505",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 4,
+              "P": null,
+              "Q": 8.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 12,
+                "total": 12,
+                "entry_point": "КоличествоРабочихДней",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 0.0,
+                "ops": [
+                  12004,
+                  24001,
+                  47995,
+                  96004
+                ],
+                "sizes": [
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "entry_point": "КоличествоРабочихДней",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A12",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "97a8a043d8b24a337421b430e4f1219b30feb7cef4a75c4a47f42ccada7a787b",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 10,
+                "total": 10,
+                "entry_point": "УдалитьЗначения",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  2004,
+                  4004,
+                  8004,
+                  16004
+                ],
+                "sizes": [
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "entry_point": "УдалитьЗначения",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A13",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "5a372b6d6df82825526cecdabbed33b81ac97bbac17a223134d523e54ff2969a",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 11,
+                "total": 11,
+                "entry_point": "MaxSubarraySum",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  807,
+                  1607,
+                  3207,
+                  6407
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "MaxSubarraySum",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A14",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "6a345cf5dfb71267b4236d37505ba0e473d847f06985c590c6ba213a8b1430f8",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 0,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": true
+              },
+              "M": {
+                "executed": true,
+                "passed": 9,
+                "total": 9,
+                "entry_point": "РазвернутьПорядокСлов",
+                "errors": [],
+                "band": 10
+              },
+              "O": {
+                "growth": 1.0,
+                "p_opt": 1.0,
+                "ops": [
+                  1005,
+                  2005,
+                  4005,
+                  8005
+                ],
+                "sizes": [
+                  200,
+                  400,
+                  800,
+                  1600
+                ],
+                "entry_point": "РазвернутьПорядокСлов",
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "fail_line": null,
+                "fail_message": "",
+                "leg": "O-исп"
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "A15",
+        "model_id": "nemochonk-ultra",
+        "model_name": "Mistral 5 Nano 95B A7B Ultra (локально)",
+        "route": {
+          "model": "mistral-5-nano-95b-a7b-ultra",
+          "provider": "strata",
+          "api_id": "nemochonk-ultra",
+          "hosting": "local",
+          "type": "llm",
+          "adapter": "openai_compat",
+          "endpoint_sha256": "75a5be964d6e0f344c4bd3cf366443183784a28430c4a2e7ee101ef94fdad83e",
+          "inference": {
+            "engine": "strata",
+            "quantization": "int4"
+          },
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "6fb557aa7ad59767c8900fca1706706fd91ae43b12e200dadc9396ea7e5404b2",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "root_causes": 1,
+                "parse_error_clusters": 0,
+                "blockers": 0,
+                "balanced": true,
+                "balance_detail": {},
+                "error_codes": [],
+                "engine_parsed": false,
+                "engine_error": "{Модуль D:\\git\\prism\\work\\experiment_A_prism-1.0-0626_20261224_171733\\A15\\nemochonk-ultra\\run0-wruak9ut\\cand.check.os / Ошибка в строке: 7,24 / Неизвестный символ: Остаток}"
+              },
+              "M": {
+                "executed": false,
+                "passed": 0,
+                "total": 11,
+                "entry_point": "СтепеньПоМодулю",
+                "errors": [
+                  "compile_error: {Модуль D:\\git\\prism\\work\\experiment_A_prism-1.0-0626_20261224_171733\\A15\\nemochonk-ultra\\run0-wruak9ut\\cand.test.os / Ошибка в строке: 7,24 / Неизвестный символ: Остаток}"
+                ],
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

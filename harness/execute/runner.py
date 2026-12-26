@@ -18,6 +18,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import threading
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -70,11 +71,128 @@ def _cpu_limiter(cpu_seconds: int):
     return apply
 
 
+def _local_subprocess_kwargs(timeout: int) -> dict:
+    """Доп. параметры запуска oscript (LocalRunner).
+
+    На POSIX — процессорный лимит через preexec_fn (resource.setrlimit в дочернем
+    процессе). На Windows preexec_fn и модуль resource недоступны — там тот же бюджет
+    процессорного времени блюдёт _WindowsCpuWatchdog (GetProcessTimes).
+    """
+    if os.name == "posix":
+        return {"preexec_fn": _cpu_limiter(timeout)}
+    return {}
+
+
+def _decode(raw: bytes | str | None) -> str:
+    """Декодировать вывод движка в текст.
+
+    oscript на Windows пишет в OEM-кодовой странице (на русской Windows это cp866), а не
+    в UTF-8: при text=True это валило поток чтения (UnicodeDecodeError), и вывод терялся.
+    Разбираем байты сами: сначала UTF-8 (POSIX), затем cp866/cp1251. Во всех кодовых
+    страницах байты ASCII (включая маркеры PRISM_PASS/FAIL/ERR) совпадают, поэтому
+    скоринг не зависит от выбранной страницы — меняется только читаемость текста ошибок.
+    """
+    if raw is None:
+        return ""
+    if isinstance(raw, str):
+        return raw
+    for enc in ("utf-8", "cp866", "cp1251"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", errors="replace")
+
+
+class _WindowsCpuWatchdog:
+    """Windows-аналог POSIX RLIMIT_CPU для дочернего oscript.
+
+    preexec_fn и resource.setrlimit на Windows недоступны, поэтому бюджет процессорного
+    времени блюдёт поток-сторож: через GetProcessTimes он поллит накопленное время kernel+user
+    и убивает процесс при превышении бюджета. Исчерпание бюджета — свойство КОДА (вечный цикл
+    жжёт процессор), поэтому результат помечается cpu_exhausted, как на POSIX (код 152).
+    Сторож по настенным часам остаётся отдельно (срабатывает на зависшее окружение, timed_out).
+    """
+
+    _POLL_S = 0.1
+
+    def __init__(self, proc: subprocess.Popen, cpu_seconds: int):
+        self._proc = proc
+        self._budget = float(cpu_seconds)
+        self._burned = False
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    @property
+    def burned_budget(self) -> bool:
+        """Процесс убит сторожем за исчерпание процессорного бюджета."""
+        return self._burned
+
+    def start(self) -> None:
+        self._thread = threading.Thread(target=self._watch, name="prism-cpu-watchdog", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread:
+            self._thread.join(timeout=2)
+
+    def _watch(self) -> None:  # pragma: no cover — Windows-only
+        import ctypes
+        from ctypes import wintypes
+
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        open_proc = k32.OpenProcess
+        open_proc.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        open_proc.restype = wintypes.HANDLE
+        pid = getattr(self._proc, "pid", None)
+        if not pid:
+            return
+        handle = open_proc(0x1000, False, pid)
+        if not handle:
+            return
+        get_times = k32.GetProcessTimes
+        get_times.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(wintypes.FILETIME),
+            ctypes.POINTER(wintypes.FILETIME),
+            ctypes.POINTER(wintypes.FILETIME),
+            ctypes.POINTER(wintypes.FILETIME),
+        ]
+        get_times.restype = wintypes.BOOL
+        create = wintypes.FILETIME()
+        exit_ = wintypes.FILETIME()
+        kernel = wintypes.FILETIME()
+        user = wintypes.FILETIME()
+        try:
+            while not self._stop.is_set():
+                if not get_times(
+                    handle,
+                    ctypes.byref(create),
+                    ctypes.byref(exit_),
+                    ctypes.byref(kernel),
+                    ctypes.byref(user),
+                ):
+                    return
+                if self._cpu_seconds(kernel) + self._cpu_seconds(user) > self._budget:
+                    self._burned = True
+                    self._proc.kill()
+                    return
+                self._stop.wait(self._POLL_S)
+        finally:
+            k32.CloseHandle(handle)
+
+    @staticmethod
+    def _cpu_seconds(ft: wintypes.FILETIME) -> float:
+        raw = (ft.dwHighDateTime << 32) | ft.dwLowDateTime
+        return raw / 10_000_000.0
+
+
 def _with_cpu_flag(proc) -> ExecResult:
     """Результат процесса с признаком «исчерпан процессорный бюджет»."""
     return ExecResult(
-        stdout=proc.stdout,
-        stderr=proc.stderr,
+        stdout=_decode(proc.stdout),
+        stderr=_decode(proc.stderr),
         rc=proc.returncode,
         # docker отдаёт 152 (оболочка сообщила о сигнале), локальный запуск — отрицательный
         # код сигнала: -24 если сигнал дошёл, -9 если среда его пережила до жёсткого лимита
@@ -144,6 +262,15 @@ class _OneScriptRunner(BaseModel):
         return result
 
 
+def _oscript_executable() -> Path:
+    """Бинарь oscript: на Windows рядом лежит oscript.exe, а не POSIX-обёртка."""
+    if os.name == "nt":
+        exe = OSCRIPT.with_name("oscript.exe")
+        if exe.exists():
+            return exe
+    return OSCRIPT
+
+
 class LocalRunner(_OneScriptRunner):
     """oscript на хосте (tools/get-onescript.sh)."""
 
@@ -153,12 +280,13 @@ class LocalRunner(_OneScriptRunner):
     def tag(self) -> str:
         """Метка версии инструмента для ключа кэша: путь и размер бинаря oscript."""
         try:
-            return f"local:{OSCRIPT}:{OSCRIPT.stat().st_size}"
+            binary = _oscript_executable()
+            return f"local:{binary}:{binary.stat().st_size}"
         except OSError:
             return "local:?"
 
     def available(self) -> bool:
-        return OSCRIPT.exists()
+        return _oscript_executable().exists()
 
     def unavailable_reason(self) -> str:
         return "oscript не установлен — ./tools/get-onescript.sh"
@@ -167,13 +295,28 @@ class LocalRunner(_OneScriptRunner):
         flags = ["-check"] if check else []
         if stat_path is not None:
             flags.append(f"-codestat={stat_path}")
-        return subprocess.run(
-            [str(OSCRIPT), *flags, str(script)],
-            capture_output=True,
-            text=True,
-            timeout=timeout * WALL_FACTOR,
-            preexec_fn=_cpu_limiter(timeout),
-        )
+        cmd = [str(_oscript_executable()), *flags, str(script)]
+        if os.name != "nt":
+            return subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=timeout * WALL_FACTOR,
+                **_local_subprocess_kwargs(timeout),
+            )
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        watchdog = _WindowsCpuWatchdog(proc, timeout)
+        watchdog.start()
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout * WALL_FACTOR)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.communicate()
+            raise
+        finally:
+            watchdog.stop()
+        rc = -9 if watchdog.burned_budget else proc.returncode
+        return subprocess.CompletedProcess(cmd, rc, _decode(stdout), _decode(stderr))
 
 
 class DockerRunner(_OneScriptRunner):
@@ -209,7 +352,7 @@ class DockerRunner(_OneScriptRunner):
             [
                 *SANDBOX_OPTS,
                 "--user",
-                f"{os.getuid()}:{os.getgid()}",
+                f"{getattr(os, 'getuid', lambda: 0)()}:{getattr(os, 'getgid', lambda: 0)()}",
                 *mounts,
                 self.image,
                 "sh",
@@ -243,7 +386,10 @@ def for_profile(runner, version: str):
     if isinstance(runner, LocalRunner) and runner.available():
         try:
             result = subprocess.run(
-                [str(OSCRIPT), "--version"], text=True, capture_output=True, timeout=10
+                [str(_oscript_executable()), "--version"],
+                text=True,
+                capture_output=True,
+                timeout=10,
             )
         except (OSError, subprocess.SubprocessError) as exc:
             raise ValueError("Не удалось проверить версию OneScript") from exc

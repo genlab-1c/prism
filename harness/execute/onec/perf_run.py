@@ -353,3 +353,31 @@ def measure_db_ops(
     if ckey and res.ok:
         measure_cache.put(ckey, res.model_dump())
     return res
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Форк-патч под Windows: замер O на нативной 1С (PRISM_ONEC_RUNNER=win).
+# Меняется только доставка: профиль техжурнала и разбор остаются апстримовыми.
+# ─────────────────────────────────────────────────────────────────────────────
+
+from harness.execute.onec import runner as _runner  # noqa: E402
+
+if getattr(_runner, "NATIVE_MODE", False):
+    from harness.execute.onec import runner_win as _runner_win
+
+    _run_container = _runner_win.perf_container
+    _assemble_upstream = assemble_run_config
+
+    def assemble_run_config(
+        task_dir: Path,
+        candidate_code: str,
+        entry: str,
+        empty_cfg: Path,
+        out_cfg: Path,
+        result_path: str = "/work/result.txt",
+    ) -> None:
+        if result_path == "/work/result.txt":
+            result_path = str(Path(out_cfg).parent / "result.txt")
+        return _assemble_upstream(
+            task_dir, candidate_code, entry, empty_cfg, out_cfg, result_path=result_path
+        )

@@ -5,3 +5,7 @@ max_tokens: 65536
 temperature: 0.1
 runs: 2
 retries: 3
+overrides:
+  # Локальная Strata (NemoChonk) с reasoning_effort=max: ограничиваем ответ, чтобы
+  # рассуждение не занимало десятки минут и не упиралось в HTTP-таймаут.
+  mistral-5-nano-95b-a7b-ultra@strata: {"max_tokens": 16384}
