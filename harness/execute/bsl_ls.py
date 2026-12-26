@@ -35,9 +35,9 @@ JAR = PRISM / "tools" / f"bsl-language-server-{VERSION}-exec.jar"
 DOCKER_IMAGE = f"prism-bsl-ls:{VERSION}"
 TIMEOUT_S = 600
 
-# Кандидаты на java 21+ (jar собран под Java 21): env → типовые пути дистрибутива
+# Кандидаты на java 21+ (jar собран под Java 21): типовые пути дистрибутива.
+# PRISM_JAVA читается в java_bin() при каждом вызове: .env подгружается позже импорта модуля.
 _JAVA_CANDIDATES = [
-    os.environ.get("PRISM_JAVA"),
     "/usr/lib/jvm/java-21-openjdk/bin/java",
     "/usr/lib/jvm/java-24-openjdk/bin/java",
 ]
@@ -47,8 +47,8 @@ _ANALYZE = ["analyze", "--silent", "--reporter", "json"]
 
 
 def java_bin() -> str | None:
-    """Первый существующий java из кандидатов (None — не нашли)."""
-    for cand in _JAVA_CANDIDATES:
+    """Первый существующий java из кандидатов (None — не нашли). PRISM_JAVA — приоритет."""
+    for cand in (os.environ.get("PRISM_JAVA"), *_JAVA_CANDIDATES):
         if cand and Path(cand).exists():
             return cand
     return None
@@ -80,6 +80,9 @@ class LocalBSL(BaseModel):
         return f"BSL LS {self.version} · {java_bin()} (local)"
 
     def analyze(self, src_dir: Path, out_dir: Path) -> dict[str, list[dict]]:
+        # На Windows CWD процесса может быть на другом диске, чем src: BSL LS падает
+        # в relativize. Запускаем JVM с рабочим каталогом = src (как в Docker).
+        src_dir, out_dir = src_dir.resolve(), out_dir.resolve()
         cmd = [
             java_bin(),
             "-jar",
@@ -90,7 +93,7 @@ class LocalBSL(BaseModel):
             "--outputDir",
             str(out_dir),
         ]
-        return _run_and_parse(cmd, out_dir)
+        return _run_and_parse(cmd, out_dir, cwd=src_dir)
 
 
 class DockerBSL(BaseModel):
@@ -116,9 +119,10 @@ class DockerBSL(BaseModel):
         src_dir, out_dir = src_dir.resolve(), out_dir.resolve()
         out_dir.mkdir(parents=True, exist_ok=True)
         # --user uid хоста: чтобы bsl-json.json в /out был читаем на хосте (как DockerRunner)
+        uid, gid = getattr(os, "getuid", lambda: 0)(), getattr(os, "getgid", lambda: 0)()
         cmd = [
             "--user",
-            f"{os.getuid()}:{os.getgid()}",
+            f"{uid}:{gid}",
             "-v",
             f"{src_dir}:/src:ro",
             "-v",
@@ -176,14 +180,28 @@ def analyze(src_dir: Path, out_dir: Path) -> dict[str, list[dict]]:
 # ── внутреннее ───────────────────────────────────────────────────────────────
 
 
-def _run_and_parse(cmd: list[str], out_dir: Path, *, docker: bool = False) -> dict[str, list[dict]]:
+def _run_and_parse(
+    cmd: list[str],
+    out_dir: Path,
+    *,
+    docker: bool = False,
+    cwd: Path | None = None,
+) -> dict[str, list[dict]]:
     out_dir.mkdir(parents=True, exist_ok=True)
     report_path = out_dir / "bsl-json.json"
     report_path.unlink(missing_ok=True)
     if docker:
         proc = run_container(cmd, prefix="bsl", timeout=TIMEOUT_S)
     else:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_S)
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=TIMEOUT_S,
+            cwd=str(cwd) if cwd else None,
+        )
     if not report_path.exists():
         raise RuntimeError(
             f"BSL LS не создал отчёт (rc={proc.returncode}).\nstderr: {proc.stderr[-2000:]}"

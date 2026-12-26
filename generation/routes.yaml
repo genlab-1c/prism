@@ -774,3 +774,16 @@ routes:
         context_window: 128000
         supports_seed: false
         supports_tools: true
+  mistral-5-nano-95b-a7b-ultra:
+    strata:
+      api_id: nemochonk-ultra
+      reasoning_effort: max
+      legacy_key: mistral5_nano95b_ultra
+      legacy_name: Mistral 5 Nano 95B A7B Ultra (локально)
+      capabilities:
+        context_window: 262144
+        supports_seed: false
+        supports_tools: true
+      inference:
+        engine: strata
+        quantization: int4

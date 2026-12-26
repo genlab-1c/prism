@@ -650,3 +650,24 @@ def _count_verdicts(log: str) -> tuple[int, int]:
         fault += verdict == "fault"
         unverified += verdict == "unverified"
     return fault, unverified
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Форк-патч под Windows: нативный прогон B без Docker (PRISM_ONEC_RUNNER=win).
+# Подменяем только обвязку исполнения/доступности; разбор вердиктов и кэш — те же.
+# ─────────────────────────────────────────────────────────────────────────────
+
+NATIVE_MODE = os.environ.get("PRISM_ONEC_RUNNER", "").strip().lower() in ("win", "native")
+IS_WINDOWS_NATIVE = NATIVE_MODE
+
+if NATIVE_MODE:
+    from harness.execute.onec import runner_win as _native
+
+    available = _native.available
+    unavailable_reason = _native.unavailable_reason
+    image_name = _native.image_name
+    image_ref = _native.image_ref
+    verify_platform = _native.verify_platform
+    run_candidate = _native.run_candidate
+    _empty_cfg_cache = _native._empty_cfg_cache
+    _run_key = _native._run_key
