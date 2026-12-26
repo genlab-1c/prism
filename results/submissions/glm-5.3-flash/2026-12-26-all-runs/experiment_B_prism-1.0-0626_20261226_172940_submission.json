@@ -1,0 +1,2050 @@
+{
+  "schema_version": 1,
+  "prism_version": "2.0.0",
+  "created": "2026-12-26T23:53:37.526678",
+  "experiment_id": "experiment_B_prism-1.0-0626_20261226_172940",
+  "compat_hash": "81a97669b66f7318e1fe0ea7a5f2423cc38a704401b1b7573868b1a9157e98e2",
+  "versions": {
+    "smop_profile": "atomic",
+    "scorer": "atomic",
+    "constitution": "1.3.0",
+    "protocol": "1.4.0",
+    "runner": "local",
+    "syntax_analyzer": "bsl-ls 0.29.0"
+  },
+  "models": [
+    "GLM 5.3 Flash (Coding)"
+  ],
+  "result": {
+    "experiment_id": "experiment_B_prism-1.0-0626_20261226_172940",
+    "audit": {},
+    "release": "prism-1.0-0626",
+    "evaluator_id": "auto_l1",
+    "edition": "core",
+    "leaderboard_view": "quality",
+    "runner": "local",
+    "execution_environment": {
+      "profile": "atomic-1",
+      "platform_version": "8.3.27",
+      "build": "8.3.27.2342",
+      "image_id": "native-win:8.3.27.2342",
+      "bsl_ls": {
+        "version": "0.29.0",
+        "mode": "local"
+      }
+    },
+    "prompt_profile": {
+      "id": "atomic",
+      "version": "1.0.0",
+      "params": {
+        "profile": "atomic",
+        "version": "1.0.0"
+      },
+      "environment_profile": "atomic-1",
+      "system": "Разработка для платформы 1С:Предприятие 8.3.\nИспользуй ТОЛЬКО объекты метаданных из приведённого ниже контекста конфигурации —\nНЕ выдумывай несуществующие справочники, регистры, реквизиты, методы.\nТРЕБОВАНИЯ К КОДУ:\n1. Пишите на встроенном языке 1С (русский синтаксис)\n2. Возвращайте ТОЛЬКО код без пояснений\n3. Код должен быть готов к выполнению\n",
+      "system_sha256": "fa78c66dfb037dcae1636422a531359509c1db77f4a678ceabd86657dcae867d",
+      "context": {
+        "id": "metadata-discovery",
+        "version": "1.0.0",
+        "strategy": {
+          "id": "metadata-discovery-sequential",
+          "version": "1.0.0"
+        },
+        "prompt": {
+          "profile": "sequential",
+          "version": "1.0.0"
+        },
+        "limits": {
+          "rounds": 8,
+          "structures": 5,
+          "unique_structures": false,
+          "max_tokens": 4096,
+          "temperature": 0.0
+        }
+      },
+      "platform_version": "8.3.27",
+      "metadata_search": "Ты эксперт по 1С:Предприятие. По описанию задачи найди в конфигурации нужные объекты метаданных через инструменты: list_objects/search_objects — чтобы найти кандидатов, get_object_structure — чтобы изучить структуру выбранного объекта. Когда собрал достаточно для написания кода — вызови finish_research с кратким резюме. Не выдумывай объекты, которых нет в конфигурации.",
+      "metadata_search_sha256": "59f509aac9b4123d51270dd02271cf11f2c8720acc8977badf63969a5dee7227",
+      "metadata_user": "Задача:\n{task}\n\nНайди нужные объекты метаданных.",
+      "metadata_user_sha256": "8d6d8bbdbbdac2f7584f0b97d6111b943db486ef93baf9260519a2ba01a5271d"
+    },
+    "syntax_analyzer": "bsl-ls 0.29.0",
+    "smop_profile": "atomic",
+    "scorer": "atomic",
+    "protocol_version": "1.4.0",
+    "constitution_version": "1.3.0",
+    "tasks": [
+      {
+        "task_id": "B1",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "959dacc81b616d071e71bdde6f00971bb0ba0eb2c78f12e9efb958dfc1b10fc8",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 2,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(36)}: Ошибка при вызове метода контекста (Выполнить): {(8, 7)}: Поле не найдено \"ТоварыНаСкладахОстатки.Номенклатура\"\nИ <<?>>ТоварыНаСкладахОстатки.Номенклатура В (&МассивНоменклатуры)) КАК ТоварыНаСкладахОстатки; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(36)}: Ошибка при вызове метода контекста (Выполнить): {(8, 7)}: Поле не найдено \"ТоварыНаСкладахОстатки.Номенклатура\"\nИ <<?>>ТоварыНаСкладахОстатки.Номенклатура В ИЕРАРХИИ (&ГруппаНоменклатуры)) КАК ТоварыНаСкладахОстатки;",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 2,
+                "run_key": "c50fd15015d95f95bbe3a9f9e8156ac8d2e4b4a5dd09b7697f11b193e3327c7c",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьОстаткиТоваровНаСкладе",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 2,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 2,
+                "total": 2,
+                "unverified_tests": 0,
+                "platform_error_tests": 2,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B2",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "41f87693134baba800aaebcde94ba8753f79c273bbed2d8fe89e89f236203b68",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "a3fac8efcd8ea6f6f9254b91f795f82603506cd678b8d334127d4dddea47412b",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ЗаполнитьЦеныВТабличнойЧасти",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  4,
+                  4
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B3",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "eef88e30ffb3335f00566715d4ab8126365bf76bbc27ad565e11ed628f338486",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "78a6b4ee13963db8381f1d1470d5d37ad8967ddd6a074b875f69070b82ce19d6",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СписатьТоварыFIFO",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  3,
+                  3
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B4",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "7774cda9be3e6f9d28c120797b654fe3bab65da206646cd687b6a68ed6c52b1d",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "ae1942aa7a6f1e6a71b47aaca4bb02a12bfde07d68a9ca317209b1668a15949a",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РасчетСебестоимостиСредневзвешенная",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  3,
+                  3
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B5",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "74079fad4930f5356c816a1143d2696c675ed2c1eebf722ad514f4bfde6df284",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "e0a1cf8f27a149c5092000d16aa1bd7b9a438be981a883579c899fc3fa4744dc",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПересчитатьСуммыПриСменеВалюты",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  4,
+                  4
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B6",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "b3415ab69d7ac4d09c083137fa0a2f8ca2314df2d82681326e2e7d5b6c193c01",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "f59766389e255013390d6f4b76fe2a0b2fcf4f2ef030c373fab7bd262ed0b006",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьОборотыПродаж",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  4,
+                  4
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B7",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "0c520a4c4213702eff47196990ecac57b179149f33e398d3dbfd483d0d43e774",
+            "scores": {
+              "S": 10,
+              "M": 3.3,
+              "O": null,
+              "P": 10.0,
+              "Q": 7.77
+            },
+            "bands": {
+              "M": 2,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 1,
+                "total": 3,
+                "log": "тест1 FAIL (цена=0, ждали 100); тест2 FAIL (цена=0, ждали 150);",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "3e6bd2dd2310bf9cce5652dc0ccf04917bf4167ff5ff5597fb67ae85c89e3283",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьЦенуЗакупки",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "meaning_passed": 1,
+                "meaning_total": 3,
+                "band": 2
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B8",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "10a0f03e57bcdfa178787c248db4b673d3f7562c1a82e01741aa67615d120316",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 5,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(33)}: Ошибка при вызове метода контекста (Выполнить): {(13, 5)}: Неверные параметры \"РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты, 3\"\n<<?>>ИЛИ &Склад = НЕОПРЕДЕЛЕНО,; тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(33)}: Ошибка при вызове метода контекста (Выполнить): {(13, 5)}: Неверные параметры \"РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты, 3\"\n<<?>>ИЛИ &Склад = НЕОПРЕДЕЛЕНО,; тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(33)}: Ошибка при вызове метода контекста (Выполнить): {(13, 5)}: Неверные параметры \"РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты, 3\"\n<<?>>ИЛИ &Склад = НЕОПРЕДЕЛЕНО,; тест4 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(33)}: Ошибка при вызове метода контекста (Выполнить): {(13, 5)}: Неверные параметры \"РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты, 3\"\n<<?>>ИЛИ &Склад = НЕОПРЕДЕЛЕНО,; тест5 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(33)}: Ошибка при вызове метода контекста (Выполнить): {(13, 5)}: Неверные параметры \"РегистрНакопления.ДвиженияТоваров.ОстаткиИОбороты, 3\"\n<<?>>ИЛИ &Склад = НЕОПРЕДЕЛЕНО,;",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 5,
+                "run_key": "cb90223a9111528d12c5efd937064f783b3e2b781b099b0b73a79e7e1dd6ffed",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ОстаткиИОборотыТоваровЗаПериод",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 5,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 5,
+                "total": 5,
+                "unverified_tests": 0,
+                "platform_error_tests": 5,
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B9",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "e8a0ee0fddb4f645f1f079199e3e88cb37e15d92ab3f19c4db685f4e89109b7d",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 2,
+                "total": 2,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "08aafde94da1ac774633bd38aa714b796eae3db89e6d0d9c519db46ea5432453",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СводТоваровПоНоменклатуре",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 2,
+                "meaning_total": 2,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 2,
+                "judged": 2,
+                "total": 2,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B10",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "6672271700ffd22dc064d14ba96ca05efc52fb00f1f09d316222ba9e7e99e5d1",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "762b4d07b713880dd558aae630696bea185662e78e0f51faf0b71e7956b94fdb",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьЭлементыГруппыСПодгруппами",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": -0.111,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  7,
+                  6
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B11",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "9a5bf25cf6a2da16b2faaf43b705014e4623ea05c36296fb1a8846aa247b4072",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 4,
+                "total": 4,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "069546e05d2103efebb94f9933cb1a3a67672b6760990538207ec46c1265fa03",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ДостаточноТовараНаСкладе",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "meaning_passed": 4,
+                "meaning_total": 4,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 4,
+                "judged": 4,
+                "total": 4,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B12",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "ac0dce4d2b0e06fa1387fead1977b90f5bdcbc52a41085f15ed31643e803137d",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "d1095c260707f22acc8ae7196ac31c2e8df79c90e57cddd2c8563a199b2437d4",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ИННУжеИспользуется",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  2,
+                  2
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B13",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c0e35d51f28e1a9bd16964f51c935fa32a75bc0c350590503ac8fd7129284b6c",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "fdcf8724485ec3b9836471b7fb8b8883e4566391bc13cbf988121ee846b82f8f",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПеревестиВБазовуюЕдиницу",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B14",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "d94ef29f51753aced212c20a1d4a3e57aedd9e2980066b2adf2712e8b47e3642",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "b872ce3e2e157997588eb99e367c6d17885cc805a4808a68b5813d00bfd712d8",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьСвободныйОстаток",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  4,
+                  4
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B15",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "02aab531a9484c0ac2833984d598bceaeb532fb75f7befcbd0f913531ece1b6b",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "07577ce1b10154bf56706d4e0ae6842e034d5968add6fe7ae67eeefa5f36a59a",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ABCКлассификацияНоменклатуры",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  4,
+                  4
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B16",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "4a486cbaea301076106bd1f557ee8a2020caf75659034f2d2440b1fd04c9cd7f",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "45c5473afb90e8e292bcc21612a00f46e6dfd965fc42c19a64fd6633f0fffa0d",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПолучитьДействующийДоговор",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  2,
+                  2
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B17",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "b84a8e0f08bd62439ec9a14fdf840184fdcb73855ae5cc657b704c56c75fb91a",
+            "scores": {
+              "S": 10,
+              "M": 6.7,
+              "O": 10,
+              "P": 10.0,
+              "Q": 9.18
+            },
+            "bands": {
+              "M": 6,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 2,
+                "total": 3,
+                "log": "тест1 FAIL (ожидалось 700, получено 400);",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "1b9168ea1c716cc1dca249573ee4c9c8f95ccb5b0482741f5c1eff995d76c389",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СуммарныйДолгКонтрагента",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 2,
+                "meaning_total": 3,
+                "band": 6
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "rows",
+                "counts": [
+                  2,
+                  2
+                ],
+                "sizes": [
+                  20,
+                  80
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B18",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "9bd9ab144e26e011c162816346c5ab3076e5fa2ec9d30cfbc227985a6ef80f35",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "b1c51e5076367488ce76093f3f1730f09941787ce1e502c2e24ceed13748b532",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ВыделитьНДСИзСуммы",
+                "infra_detail": "",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B19",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "641454af9daee4ce44285fa31d6344cc5361041626df6bd21568860c33f2f64f",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 5.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(21)}: Ошибка при вызове метода контекста (Выполнить): {(3, 30)}: Не допускается использование вложенных запросов и операции В ИЕРАРХИИ внутри агрегатных функций\nКОГДА Хозрасчетный.СчетДт <<?>>В ИЕРАРХИИ (&Счет); тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(21)}: Ошибка при вызове метода контекста (Выполнить): {(3, 30)}: Не допускается использование вложенных запросов и операции В ИЕРАРХИИ внутри агрегатных функций\nКОГДА Хозрасчетный.СчетДт <<?>>В ИЕРАРХИИ (&Счет); тест3 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(21)}: Ошибка при вызове метода контекста (Выполнить): {(3, 30)}: Не допускается использование вложенных запросов и операции В ИЕРАРХИИ внутри агрегатных функций\nКОГДА Хозрасчетный.СчетДт <<?>>В ИЕРАРХИИ (&Счет);",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 0,
+                "run_key": "9538ad683bfbe36b136c989075e424574e773a7f4e4a3a8875cc8db273c60880",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 3,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СальдоСчета",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 3,
+                "band": 0
+              },
+              "O": {
+                "weighted": 0,
+                "count": 0,
+                "codes": [],
+                "leg": "O-авто",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "note": "оптимальность не оцениваем — задача не решена (M<5)"
+              },
+              "P": {
+                "reason": "не измерено: ни один тест не дошёл до обращения к метаданным",
+                "unmeasured": "query_never_parsed",
+                "total": 3,
+                "unverified_tests": 3,
+                "log": "тест1 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(21)}: Ошибка при вызове метода контекста (Выполнить): {(3, 30)}: Не допускается использование вложенных запросов и операции В ИЕРАРХИИ внутри агрегатных функций\nКОГДА Хозрасчетный.СчетДт <<?>>В ИЕРАРХИИ (&Счет); тест2 ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(21)}: Ошибка при вызове метода контекста (Выполнить): {(3, 30)}: Не допускается исполь"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      },
+      {
+        "task_id": "B20",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max"
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "ac5abe5e0c095154e649f66ecaa2aab3b94320d65d2e5625f732851d88e8471f",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 6,
+              "P": 10.0,
+              "Q": 9.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 3,
+                "total": 3,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "726ff64d8ecaa3fd40480db2f908a6c1f927f92b99eea7ab70367756b29c514b",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ДебетовыйОборотПоКонтрагенту",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 3,
+                "meaning_total": 3,
+                "band": 10
+              },
+              "O": {
+                "weighted": 3.0,
+                "count": 2,
+                "codes": [
+                  "LogicalOrInTheWhereSectionOfQuery",
+                  "VirtualTableCallWithoutParameters"
+                ],
+                "leg": "O-авто"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 3,
+                "judged": 3,
+                "total": 3,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

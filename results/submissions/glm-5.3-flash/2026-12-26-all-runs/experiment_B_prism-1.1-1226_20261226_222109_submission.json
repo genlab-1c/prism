@@ -1,0 +1,4330 @@
+{
+  "schema_version": 1,
+  "prism_version": "2.0.0",
+  "created": "2026-12-26T23:53:46.465645",
+  "experiment_id": "experiment_B_prism-1.1-1226_20261226_222109",
+  "compat_hash": "c8e1e84c5a0a0dd4139610778337d88e1f54685954ac373628a154cec2ae2d7d",
+  "versions": {
+    "smop_profile": "atomic",
+    "scorer": "atomic",
+    "constitution": "1.4.0",
+    "protocol": "1.5.0",
+    "runner": "local",
+    "syntax_analyzer": null
+  },
+  "models": [
+    "GLM 5.3 Flash (Coding)"
+  ],
+  "result": {
+    "experiment_id": "experiment_B_prism-1.1-1226_20261226_222109",
+    "audit": {
+      "smop_profile": "atomic",
+      "scorer": "atomic",
+      "split": "open",
+      "integrity": null,
+      "holdout_sha256": null,
+      "packages": {
+        "P1-1-001": {
+          "config_spec.yaml": "16e326ab718070ec2214b005b87c4df356c81634c164142e04c3562b0b70a084",
+          "controls/manifest.yaml": "8bdf3680a0f778c29919b4febfc0308f6e67039911d702d44cfb828f8d047ab8",
+          "fixtures.yaml": "692fb39597b9637129e82aa481a79108cca8983f2449ce966b99484fe6edbdea",
+          "profiles/main.yaml": "dca0d7a1216a7bc25fe123df8a5312cfbffcb87fd6abd6f8ddb5285137971c6d",
+          "profiles/rows.yaml": "95f8527bb2e667c446cc2ea31a133d6db8a6e5ab0f767c83fbf98a7beda680c1",
+          "task.yaml": "a16a999a7216908c836b8e8134ed05a5407b0e644803b8cddf2f89c20cbec62f",
+          "canonical.bsl": "f7c58e24bbc07b2728951d5255ec3592050c8a672421eb960f2979ff7bb4df45",
+          "controls/wrong_ambiguity.bsl": "60f5a30deea89d1a540cd21826dfadeac8348fd930e26f7c89a03e564241fe05",
+          "controls/wrong_fallback.bsl": "53a56bbfa211ba97cd3b7ab0016498351d757c5a7a01075118f21ee56b7e8f08",
+          "controls/wrong_price.bsl": "e845421fb20a805a85d6ea8ac9d41ae6765cc54c114ef0c382fe7afb01e517af",
+          "profiles/main_baseline.bsl": "3674677e15393eb1793fc7a027b6daa7a5fc7f23cc039db9a7bd19edf1a142cc",
+          "profiles/rows_baseline.bsl": "9bcd6b61f46f725502213b2be96b8e08e40a0ffcf85c3d3067c183430223f488",
+          "tests.bsl": "1480654edeb693c1f689efdd7ed5e8156acdae08cfed21f0774ac48d37d207f5"
+        },
+        "P1-1-002": {
+          "config_spec.yaml": "a7ca5a6abc51bba806493e12c29e57b8e7fc4de7e29dc1879bbfe055b71d651f",
+          "controls/manifest.yaml": "8bd1ed2d0f40ff3d580ab55443e897a6dbfdca7e93cbebfd546d34005f3b909e",
+          "fixtures.yaml": "1bb767233038b7a88b337528e4af96b7f6c512822182fcd103743ad47cf2e8f1",
+          "profiles/main.yaml": "82f8000577ad24ba216ec2fb77e4058a82f921153d5bf280acdb03829d127b69",
+          "profiles/rows.yaml": "989916da1057b1ab888dfb8669269277643b4645c409c26f6866d7c882e3bfde",
+          "task.yaml": "91a9288daf38bc5b9ea4a5bbb1ed505aefb1301fa5440c2caab4d08cb7552a94",
+          "canonical.bsl": "bb7344c1d9cd937228f189cd3fb5c345a2aebd008fd85498adac8a40a8622dfa",
+          "controls/wrong_metadata.bsl": "9753db9077fe5a031683da8c1b14a13d25309f2ac162a6564a95595cbb525a4a",
+          "controls/wrong_period.bsl": "d91ba0ccaba67b216902e35dc2cca4c1ff841bd026b0dc0385f7238483e7c301",
+          "controls/wrong_rounding.bsl": "292bf39391cd9c13420a9d9904c3feeff14291e0b6f6ee5097cfc5f78e46d396",
+          "profiles/main_baseline.bsl": "5e54cb06b1260357ea7c12c76be73807e06fec37dbb35a149659c80dadac95dd",
+          "profiles/rows_baseline.bsl": "59a67247c89bd95a8fb1f1677b8d79017bb7cc5d9a7dcdd21f44e85886b333b2",
+          "tests.bsl": "e9dd8635b18e52bc35fd11436fedfa1fa2a7731174640f5cb9b4f6966ed9587a"
+        },
+        "P1-1-003": {
+          "config_spec.yaml": "0fb1cb511be5e4e8ee8385c49c0a685eaf1a533d7842bbcd34d2a3711e755f56",
+          "controls/manifest.yaml": "25673d9d30cfba5fe44b63f179aed65170f5093f182e9c776441011006904e3d",
+          "fixtures.yaml": "fc68182f9bafb08041624b93ba1b2fb631d67f5459bc0830f4d355c7beac909f",
+          "profiles/depth.yaml": "77fd0d4ce07fea506eb67f2781b5cce0b73b3361b6c317d00ad259be441b2baf",
+          "profiles/main.yaml": "dabbc26cf5c084e03e09103442460f82349c6b1f4730ce8b8d04f87757cef0b0",
+          "profiles/rows.yaml": "83e52ace0baf2713a73178c094acb408442e3705081b1159987ab2a7d9bb2f37",
+          "task.yaml": "b9dda3701495c8f891eb7d0ad495cdf637cef59323d929be7ce6f4a0389ee21c",
+          "canonical.bsl": "02bdef9ca1d921054d79af4af483a4a81ba940719cbb133ed09bc6061e444ff2",
+          "controls/wrong_metadata.bsl": "f8a1826e13a41935ed4ea4d0c8ea60b3065d98e42a7a54a037ea41e11ee33acd",
+          "controls/wrong_output.bsl": "242b73458a7df52ab5547292347c774604201be77516daac514ce5194773147f",
+          "controls/wrong_rounding.bsl": "447c63847763e48a559aa7cfc909a063956ee8b6413b0451b6d5257aeb8d932b",
+          "profiles/main_baseline.bsl": "239ce51e6154dd3e833c5ab5db8d9ecc5cd41e49090e350ab0e3b51bd7798a3b",
+          "profiles/rows_baseline.bsl": "da29df0fa31403f4efed7cbaf551f187248486965736db7a8c36b638d05964f2",
+          "tests.bsl": "8fe1cfed690c22c7bfa2d01c046bd4730ff663ff2fc3d8e3d18d7f5816209788"
+        },
+        "P1-1-004": {
+          "config_spec.yaml": "cbdc666545b130144ab1af00a8c1c3dee9c813293429e0304c5ad9094992d84b",
+          "controls/manifest.yaml": "11dcf70c467c205932dd84bb73955e89bc292424bdfd73292d3213d4ff5317f9",
+          "fixtures.yaml": "794442fa47d43fc8b506503685dcbb5ec1ceca5dd3d07c47056d5e0e0a297858",
+          "profiles/main.yaml": "bffd36e8f97e1a45f581088162e0bef32f20d064a6d8c25ae1101d2a15591100",
+          "profiles/rows.yaml": "fb1d345a57ecff1127e2289b09919dcb6ad6246892c5b8cb669e6af01b7934c6",
+          "task.yaml": "3307b6303abbcb296265db7e640553bc6bbb5e12072155aa9743708f692154a8",
+          "canonical.bsl": "0fcec5bb7a30e03384bb03e9f3fc5aa91c980f32bd8abee08697dc83768868ca",
+          "controls/wrong_fifo.bsl": "8fa951f3d1e2d483a9cb828769256ce1135ed887a92f2bd4df0cc30f3c6b8759",
+          "controls/wrong_metadata.bsl": "7928e1d2ee4197ac4f74444a84059c1ab16afe57e9fdcfe2e5b1c738c0283190",
+          "controls/wrong_no_advance.bsl": "3f00a5669a747f3dac78982f1681e2e7d6b3b67da545851e4a5b360db8bc15fc",
+          "controls/wrong_rate.bsl": "169eec3fbdc1ce4df9df1dc64a1f2da757b11fc90deb09d071338a4fbc599efc",
+          "profiles/main_baseline.bsl": "0c16726d67cb3d5d1663840767a3a0b251b89f494abc295b7c788b9639d9abce",
+          "profiles/rows_baseline.bsl": "2c77118188eb874e9a7429f66fda18998be4e47e0cd6b506a49855f12013158f",
+          "tests.bsl": "ccb17543f13db9882e91315331c6869d049c5b06eaef17d192bca970ee0b5a73"
+        },
+        "P1-1-009": {
+          "config_spec.yaml": "4d2b3e16605e81597f17326c74ba44051304f9b5c150c41a535491a601633e0e",
+          "controls/manifest.yaml": "1507e2687867ff2597d3b84045fb2c7e2807532b8cb49c51b57541d2d830d5f0",
+          "fixtures.yaml": "5f20b3ed4487619bbf64b91783bd86236e0700f4ea0639d5c404888d9d3a2318",
+          "profiles/main.yaml": "2a1daa1a703f21b657326071545b7343b7d6d747eb5a4999055c1c96ce8e2cd0",
+          "profiles/rows.yaml": "add50bb8515ada584671bb30caf24f6c44e5ff55a1cfa55b75f8e6b0245e22e1",
+          "task.yaml": "b59cf40bcd1ab85a229ad9a5c0e9e57e963294e5508a0f6763e1b56b384ea810",
+          "canonical.bsl": "7f6b5570fdf6895d4774ea77d7898957e09de8a957caf989937f7f707cd45abe",
+          "controls/closed_upper.bsl": "899015044738352d821ffe1130741e6bdd0a94d973b88a2123a8a9e54f81f3b4",
+          "controls/hardcoded.bsl": "5d0cb7dae77225f7e87c211f93f399de9efef54f3444b630645fc95b536fa5ff",
+          "controls/line_max.bsl": "a735858e14501c35dc71f7c52e780e371f18bc38b9046dd44f6690ad3bd70665",
+          "controls/no_quantity.bsl": "9b4a5e053ddf0ccebeebd3522d363f8c04e16dc447f6de9ee24dec94c9afbe3b",
+          "controls/no_tariff.bsl": "1f51c0c6e165b988f67fb7e9fef2006e109a5f8735006d754b0f67e147fd3bbe",
+          "controls/round_weight.bsl": "d1ef04f0536c6830853d95a6aad3309d8f582e8bcdc929f25e161b97ae0dbfe2",
+          "controls/skip_weight.bsl": "87e6db680aac1a848f8e3e5dc13f542e006fff22e1a326662ff28d845099fef0",
+          "controls/wrong_field.bsl": "c47473093a250bac2335e485bd77a14167812c26c3beb4fd0cde01dc9cc2767e",
+          "controls/wrong_register.bsl": "9e1a9dd2349bad480fd046471f360bd1135d12dfaf54c231e771411ae2e74d41",
+          "controls/zero_only.bsl": "327396b93d92334da7d881a3cf710b658f4b6ce517b85bb636e87bf7c8be24d1",
+          "profiles/main_baseline.bsl": "74f4f1dd3168e030ebf264cadfebaea0136b0d8625e6ee125025ea5e974827e8",
+          "profiles/rows_baseline.bsl": "eddaee24844c33efdbefa057687ed647f2d9d72d1d0d0f8d4dd65efa173f266d",
+          "tests.bsl": "ed2ce0f818ed41d16b5ecb8f2571b403e649099ae0a97595994d5a4c919bd922"
+        },
+        "P1-1-010": {
+          "config_spec.yaml": "86779c923bcc3e534475dd86a1216650c49944857052ddaa321512f2fce2a481",
+          "controls/manifest.yaml": "a808f048c1f5885a6b9fef13e0cb84fbb3fabc37e5be9961c19593020e9abbad",
+          "fixtures.yaml": "0df06ec7e881fe1a012cfdfc4f28993c3001bdb8b29a1ec8dc749b06b9f9dd0b",
+          "profiles/main.yaml": "90bd2d2b5b946f50609dc664d88fa8bc5e464f561a5019abb82a7c7e05be08cd",
+          "profiles/rows.yaml": "0fd364e5c0daaf717a9121c295b9c945e81686f0b1c664968f876b1b1f69875b",
+          "task.yaml": "11a800223e170f63f2965d8a8c92fe819a46a71e6265f80d7fdfee717e6282f5",
+          "canonical.bsl": "5d2b5fdac446f8d8f4d2e1d6a141b681430f5d4f63970c72d649d0288f28a5fa",
+          "controls/wrong_duplicates.bsl": "64a849b5d45a16d68585df6948ea5af57c4fc0d357a837ee8f6f4b086298400c",
+          "controls/wrong_left_join.bsl": "4fed617fa8bd142125ded5a484edd86afe770886195045cacc8fb22522ffdbd9",
+          "controls/wrong_metadata.bsl": "795c19753505cee1cfbd1e98b93ac4c1d9b571cd3e582179423839ea760d4b26",
+          "controls/wrong_moment.bsl": "d359f0ec1d963b7c4dedcaec24ec942d5808fdb9c809bfe9d30b20fbec5408a6",
+          "controls/wrong_start_of_day.bsl": "46d7f433464298612a252aaebd5a8a671064e0c4cceab18db193058c53f57d1b",
+          "profiles/main_baseline.bsl": "b29a50a82428760a0075c0a5fd0f14c95f85575353bc50560e51a518599062b4",
+          "profiles/rows_baseline.bsl": "0711cb7f173de652ec5b7d57152165720c1a9d70674f808647b5cc3446d3b7fe",
+          "tests.bsl": "9cee7891fe582e40db7e215ff0b187d5d871fcd89649306d3f083a9eb052be12"
+        },
+        "P1-1-012": {
+          "config_spec.yaml": "2cf6f96b85c8e1ce2a9f47ebd77f77e699298de3a5b33a011b91bcc2d850147e",
+          "controls/manifest.yaml": "6491a9527823fe0d319bd55f7acaa9615b59f2c80df6928d630f94e602eb867c",
+          "fixtures.yaml": "d6315591ff142840efcb6a84c9ba109b45f5ba0f08b820c8928146235c297908",
+          "profiles/main.yaml": "edbff05435338aaf3b3587dbf58f2aeb896774f5f0d1a049ddf8cac4db7f5da4",
+          "profiles/rows.yaml": "0390342fb5c31d8a44964499e1dd5df3c8aa48f45f945000e9f2d8a8a32dc338",
+          "task.yaml": "34491236db49b4db692dda342e739cf0fe777d13459f7b7ce6df27d552658498",
+          "canonical.bsl": "bafdaf0616ac5779cdd7ffd8194d1875ac0f6d2d03efbf73a5b92f527b904b91",
+          "controls/wrong_global_replace.bsl": "ad6e787d34670c0b5d1ab46346c418f1d95340601f4a0f57abfb36f766b12c4f",
+          "controls/wrong_metadata.bsl": "3bd716dc5eafdf740745ed947716d54064c4b8c422564eacf49512135a9f502a",
+          "controls/wrong_partial_replace.bsl": "e4f3a317b87a85df13646b13e85e285df71edb10a1c6ff4c887a28f63d5029c8",
+          "profiles/main_baseline.bsl": "6e4b22fe6dad401ad3ed362df772083118836bd02cb80d16665b2a6420a085c1",
+          "profiles/rows_baseline.bsl": "047dc7acf3595cbe63a79375723583e562aed59736a6ae74f95ac9fe7cf119d2",
+          "tests.bsl": "1fbad3bc2e3c3db508c026209312b84db660d22053820ad36e4b24de955404c7"
+        },
+        "P1-1-013": {
+          "config_spec.yaml": "d1b202c262bfa4164a45e1103fc9cee5fcd198f93e244eef4144a3f8ab5d74ac",
+          "controls/manifest.yaml": "a45574dffbf4be778a57863411565e2e3a1018120280e8165591ad37b0b5b798",
+          "fixtures.yaml": "cc6efc317c58996e2c95eaee0289e0f4f66f46ecdc6976e4aff33aa77db5e365",
+          "profiles/main.yaml": "f57f04f0766b91d8d7875f4ec5b02442be318b3ace719d33fb2815e522c9f0c2",
+          "profiles/rows.yaml": "f27880d346bab8e4cd0c45294d5628af7670bfcc7d5efedcbfee5a89fb17cb47",
+          "task.yaml": "ad3576abb0b937fecee4b4a5944ad8c9c1dfd92de948db522dd233594efc3869",
+          "canonical.bsl": "7dd065eb8b0fbe9a4b152cd11ef40338019ada188f38f53cf41183512a07237a",
+          "controls/wrong_global_replace.bsl": "70c3af1bb2ab051c5fdd25e3ca46973e699bac97054ec2ac43a4ab7efa30feb0",
+          "controls/wrong_metadata.bsl": "f6aa0aae6437334ebee05e77f6152e226f2ad8ef826bb8e34cba383f2e912906",
+          "controls/wrong_own_reserve.bsl": "22be15b6985db2d9bbf75a205db61e30514411c99c81c137c8dc69113b4161af",
+          "controls/wrong_priority.bsl": "bf471cc94c898353a8db194ec3b3d69ce92bbbff7258cf7bbd18644bbdfa6db5",
+          "controls/wrong_unranked.bsl": "5123f81c0d6bdb55f7ce0d45c7e44e9a20bafb5a433edcfb95a6371eefcd78c5",
+          "profiles/main_baseline.bsl": "e80e648a9161b9171c2cb761d7567df19f80ee6deda4d3cc5a92122e36dd9caf",
+          "profiles/rows_baseline.bsl": "a115d11fcf81295929c0e2b4d0f65c3fc0bfb0319b7833d37594f49b5f837110",
+          "tests.bsl": "93d3f6ebe7a32ebbbcee6a5b76a251dde49251d797ee8e864c7cb66d045581b7"
+        },
+        "P1-1-014": {
+          "config_spec.yaml": "ca426db862985ccab03e9adc1ea554c2c9632427b828c9cc742dc95747debed4",
+          "controls/manifest.yaml": "0345974ea182e308b997f3bc4ab1da8cd403bde885aef34ed89ef7f07771fcac",
+          "fixtures.yaml": "0a3304aa13d8cd171fabd4d2d52c8ebcb9ff8bc6581a4939580dc8d38c554bd5",
+          "profiles/main.yaml": "6035a2d9a2ddb086bf743c8c079323a631a0d4f6206e1ea9fe4da9c0c8e1553c",
+          "profiles/rows.yaml": "88109b0ad6fbf108d82b186243db35be02c5a5f678b7acfa278a53fb71751270",
+          "task.yaml": "a90e9ca31865128e91c637d2d441c5ed4290e07ee88efdabbf7865012bf854e8",
+          "canonical.bsl": "434d49f8f435cd0fd3db302efdf86b528b8d4a891d4d87b2f237b5f9d0f6139f",
+          "controls/read_before_lock.bsl": "2cba24ec881bf055d8aa3161be9199433122a78b9a3743c443b05c63fa0fcf4e",
+          "controls/wrong_metadata.bsl": "23f9f81a1fc3f65b05f00a57a392df437126d813df470231d96686983d39ef98",
+          "controls/wrong_no_refusal.bsl": "2e6695829f6ff80b6a23c12a085bf5975632e1a7e648e2f94b94aa1ee7870e88",
+          "controls/wrong_quantity.bsl": "9b6d6ccf1d5ae59dc7e9df76901c2d18a64f80e89d1f6a46f1616aa169a4afc3",
+          "profiles/main_baseline.bsl": "2b5003696cb805c3dfe0c26120d6e46ffc42dff1a18811d0838d7d310a1a0dba",
+          "profiles/rows_baseline.bsl": "ee3f293d71cb941cd332b58b6a40d1991ecadd7f9f11e70b36e8366109f25b54",
+          "tests.bsl": "f75f555831b49b333eb9e864572842e78129436440b73a778c1b40e52c1d1555"
+        },
+        "P1-1-015": {
+          "config_spec.yaml": "f3a96288e2cd01e4f52814efde6fcb6ab7080bec45345962a44f7ca0c5c8fa09",
+          "controls/manifest.yaml": "ae9d874544bc649534f3e41b480587c3a25e943f980ee7a544bf1811f5e05c6f",
+          "fixtures.yaml": "7d7353012c1ec11df3d664e0f3da21eabadc180910b070dd25a886e4764e992e",
+          "profiles/main.yaml": "0c5a0ad1c5a563a037d8d02b37a9bcbeb84273320cbed1f2da807bae4a0ea86f",
+          "profiles/rows.yaml": "a45082930745ad05af560ea15f6a4210f90974bc94a2c5c2334cd9a8c5b0cab7",
+          "task.yaml": "94ef9c96eaac0673c205143b09817186fbab9e84d529b269099ae11c8b351f5f",
+          "canonical.bsl": "106623ee6be881d5d5214e75947d069d4dcf6a8922c3959c8c82f37a5fe33bae",
+          "controls/already_marked.bsl": "11a6ed93f07f9d7816610b7fcc01668c35be7f5be0a837ddfaec698f9cd13696",
+          "controls/ignored_register.bsl": "0173e89f36c6eac506ca88f51029d21a15caba9601f9136737b2321fe32a15ce",
+          "controls/no_write.bsl": "02aa82cf5a3f91397c2192d8d274730ad4ad5ff54fe0418be362030261c956ba",
+          "controls/side_effect.bsl": "745c7264e849481a968f7c122d747b41a60c20aaaa837a0c8f58ac902ad7cbcb",
+          "controls/skip_groups.bsl": "77d8d90cfbf8b28520e5ebd4460e88e4da461e1c715af3b9c3014e717be6c5a0",
+          "controls/wrong_field.bsl": "d61d2394401f6567762fe070a0fcbb73ab404479c082dc30a67ce942a922860f",
+          "profiles/main_baseline.bsl": "32f07f68cba0b6b179879ce1f94798b0171e884694fc0347bfb10b9b198da7ff",
+          "profiles/rows_baseline.bsl": "7d32490ac8a2f8149460437dd99d3f39cc862188b8fbe6d04db992175c5a38ef",
+          "tests.bsl": "865fe95f11b799304d9722f5b565208fca839a214b5b47ce991dab60d35783f7"
+        },
+        "P1-1-016": {
+          "config_spec.yaml": "24a3178a293a7f3ef8366b0a14649b076dd484d89c94bbd71ab8e2c63dcfae3c",
+          "controls/manifest.yaml": "d41d0924cac1ae2b9014765e77b194c71d54608c5e707946bee2e0dfd3c30522",
+          "fixtures.yaml": "2208f744a22462598340897ca3048b0c98fa3462ebd685258f92813c1196869c",
+          "profiles/background.yaml": "a3a47406993f81030be6795fac2b60d62254529a8efee1a7cc2780e196044c19",
+          "profiles/main.yaml": "ca85edfb6c8ebaf63fc46b08f91a91486a75d4c08936b1650be9404362a8b4a0",
+          "task.yaml": "885f412a59d405028c61fd9b92c051f094a32cc44f29fd88d9600d23f2083d85",
+          "canonical.bsl": "4a2a01fa83f59e1c0a3d290b1f3d258fb1add5884d139a70d924d4d50469518d",
+          "controls/blank_fragment.bsl": "915cd29269731d34f74f64356d3fb2ed7ba53fb2631569c834dba72b8dc06369",
+          "controls/side_effect.bsl": "7f0090cc2c483db5ebf90c193c838d47e696fa1df1028064dbf4db90387a4528",
+          "controls/wildcards.bsl": "97ee11d2d6ec67ad29c423058829e227bef2f0c4e93b8c7f79f81c7f96c1ed39",
+          "controls/wrong_field.bsl": "014b01aee7e7fd3d940a4ec76a8d2dea2b332f8b28e6cf4c0b41f530d9e5e89d",
+          "controls/wrong_order.bsl": "a51d9b5d34481399a1abd1effd0874ec19bb55364e941481fe13e9262775ffae",
+          "controls/wrong_scope.bsl": "a749cef4d12d8b6e6cde3dc09a7d369b7646b94992c3903b8f82fe568bc68f7b",
+          "profiles/background_baseline.bsl": "8c5113aab51d0b2f91ed4b1b8b53e98f7d85e6100283ca3f7f6f9dbd98a9807a",
+          "profiles/main_baseline.bsl": "5f7229eb62e6052950dec4fb9842ef094a3b0616ca7420b5f563d0c062fb99ec",
+          "tests.bsl": "d3982229c3bcc9cad5d12f43aad0edfd3100ec89f5bf3389342a89a33df03072"
+        },
+        "P1-1-017": {
+          "config_spec.yaml": "aa8a829f4e92b5f34bcc6922f03ee9bc6096e2ff484c50b373cc48a4b819a642",
+          "controls/manifest.yaml": "a54be8994fb00f9d2ce3be859e39366ef77933024657860d18bc60b78b86835e",
+          "fixtures.yaml": "b04a5864373cc2cc05461b3504bea0d2bf8f7cdee25dced07476e19cd47dc363",
+          "profiles/main.yaml": "948fb64ba51e41a93ca60e8e405839d01ca9da462ac5dc1e87424a72e8790033",
+          "profiles/rows.yaml": "66b8836559d1278dade2988127024525ee1801b853917ee6efe65f08a6a21a3c",
+          "task.yaml": "7421d1709e9a929be6fbefc58a3125fd93def41558856dfb268fb388bba2eb16",
+          "canonical.bsl": "721311264d7a29398a45a14d77936dbbbe8c445aee1c3bfe0411c070888fceb5",
+          "controls/side_effect.bsl": "947f0e0ee8db37b13af811b642a2a23cb1ce0bac8c35071d54c24c28f615b64b",
+          "controls/wrong_direct_deref.bsl": "02463f8039a3e564da195a9bffa0da197e86dd322b8cdb24863924b64f24bd15",
+          "controls/wrong_employee_inn.bsl": "9ab5cc59fa980cba560f5062a1a1c90044e6e5e9a87397972500c3323f698a0e",
+          "controls/wrong_end_exclusive.bsl": "e1b781c87bee82ed89e6c39c0d5e1e959428c167b427f5630133cba9e3db461d",
+          "controls/wrong_incoming_document.bsl": "385fffaf157925f874c381243c84450d4890448635f998cb2d0b8393393ca49c",
+          "controls/wrong_order.bsl": "a4392460dd0446694715009340860e4066a54363c1f51e2ecbab75fdaad5c93f",
+          "controls/wrong_skip_empty.bsl": "2de109048a5e08fb9c460b9c19a20b9c8af47a57f55d6539b00aac8024339e9b",
+          "profiles/main_baseline.bsl": "c20b2f75370768b9746f7e8563b3ae3e21d4b779b1ff73373f7e86152a5e4d14",
+          "profiles/rows_baseline.bsl": "71b7f0afc41513a67eadb2982ce2eea24e9142a4788d586ea8b3ddfd047e1585",
+          "tests.bsl": "d9b6db0c4264bfc248722138db467d8efc9132958f16a1b294cdf70e6bf2a1e2"
+        },
+        "P1-1-018": {
+          "config_spec.yaml": "80746f951ab66e61eb4d0d5a79bb6b3a98a3d208ec88226fe985099a7caa4641",
+          "controls/manifest.yaml": "096fcd657145520b869c60610a3e25a1e56e853ce2a5f8fd44922a2a7d2aed61",
+          "fixtures.yaml": "20c092a340eb65437f109e188f7193317ebe458609a9c2a62eff4dfdc811e235",
+          "profiles/main.yaml": "6dd97d0250deeeb1e8ea5ad4553a573056a88932d262c99371475f1764eb5fe7",
+          "profiles/rows.yaml": "2a545f9db1ecf5e258df66948819bc86f88364ed5a6953177a96c8a870d1c694",
+          "task.yaml": "ab2d2148b17cbb2c2be680d4c50e1ccd1ed0db1dacaa98bfd858072ea5368fd3",
+          "canonical.bsl": "c3d91e8f3d581d927eab874f2310e8d03a91744d46e9444b33b2178950e0c9ca",
+          "controls/side_effect.bsl": "b738cf38640b1cc31d469daa4e39021993f2ab80aa397ab161dda2dd01cc512e",
+          "controls/wrong_empty_columns.bsl": "00407de8d361ddace9555c3c792664e25d77f96e79e1c78f82d02e00e212abdd",
+          "controls/wrong_end_exclusive.bsl": "dfe94808b95a3edf6d2ea87573406642ac6a19b1d2b31abc44b22d93a73fa86d",
+          "controls/wrong_ignore_credit.bsl": "26d09ee93c41add46f8c3d348bfae0bd3ea2cf0caf7e2a7295e21ea1e16fe0bc",
+          "controls/wrong_no_opening.bsl": "9303f2f9bb317e45754e695db306fc089cedcd4d62efa23b990bc6727ff10e6d",
+          "controls/wrong_order.bsl": "c3bd8f145ddaddf6d3b2c8ff2c142f0bb1e816c7c70857b05222055414393a26",
+          "controls/wrong_split_contracts.bsl": "b19b1d1aca6e7fc9aca771db4b205823095a313d140894947398092625ec82f7",
+          "profiles/main_baseline.bsl": "a7ab45733cea9646f238128af64421a1beb0e57a550deb8d0c7cdbc00c8bdf1a",
+          "profiles/rows_baseline.bsl": "5e324f8557bd8b27afc2deef169a083153986500d27ca24e04854a4682c7a437",
+          "tests.bsl": "28cd367deb67bd2226bdcf4d158a3cb821fe9b6a2b63fcbc6100bab5486a2f6e"
+        },
+        "P1-1-019": {
+          "config_spec.yaml": "e7dcb9e3bd883976c0ecd47eb00dde0fc51c1fc1696b5b78994362912f93653b",
+          "controls/manifest.yaml": "a27ef984a46f12c81941bc6f5f4d37c9a3cb66df3df6fdc401de760d9acea33e",
+          "fixtures.yaml": "2383d07f7654417813fc63b0df0eab81bda2c6203d493c89472df0dbc3900b3b",
+          "profiles/main.yaml": "8c0307ec31e90e4ee62096510243048f5813ab752154d8795b88ec1baaa280a3",
+          "profiles/rows.yaml": "d804842e4c5487ebb7aaa26dde8c00b3ccebdd20cd203084c2e72e3644ad0e47",
+          "task.yaml": "05b6579ce45b94280bd6890fbae22927f277118c1d24a2752556dc64cadd3702",
+          "canonical.bsl": "3a99da076b34687609bef5ca0fb7ed8c55936e5d5c78b3655d92a722cfc0f647",
+          "controls/side_effect.bsl": "fc50851db588481e155d61f53df0c3e59295a73cf3deb73ec1bdf614b1aa8c83",
+          "controls/wrong_day_boundary.bsl": "9c9e7738a9fa6f210ee6f721009af51642226c9dcf9f2a32ba5cc1dd378bbb4a",
+          "controls/wrong_future_rate.bsl": "83f898fea78d7eaf86a155c3fa1a93eacc63249fbe7ac82a68e700257a37f748",
+          "controls/wrong_include_base.bsl": "05f04958c088848fe009e3045a9f5057ad80daa737b272a0885424aa20545afe",
+          "controls/wrong_no_multiplicity.bsl": "07d5bc6939b77ca66d7a5426a281533b3026dc82d63b44de29c402768cc1ae04",
+          "controls/wrong_no_rounding.bsl": "fb3921f4dac7560250576f5f774fb1bb88ba1a172e23a2fe10414c36ffd7a345",
+          "controls/wrong_skip_negative.bsl": "4930f42cf712bf35c1bb4f0e441f4c77b7ba8c19dfb77947c3d558792124275d",
+          "controls/wrong_skip_rate.bsl": "e04877f958d49089152436c33ef1c215ae34938fc9814ebbcddd64f911ce6374",
+          "controls/wrong_zero_balance.bsl": "4e2983a794a3c9d790b7c096f6ad2c5be422dfa0484460c378fe66141163fde1",
+          "profiles/main_baseline.bsl": "cbfa4c820afacc100d315d3696c74b1753a27993d3bde31c4accef181968c3a3",
+          "profiles/rows_baseline.bsl": "a69b42b983d6bf257f45cc4c3509704515e2e7ec2beddd125b010eb31d958ee8",
+          "tests.bsl": "827604881d64297c17e61c40569b9dde580e908da20debf209b84e412121099a"
+        },
+        "P1-1-022": {
+          "config_spec.yaml": "3ff82c98613da3a9f70d8f805f14f6dbfe46a4104358081e8b36e110b8af4da9",
+          "controls/manifest.yaml": "fc5f75879d7b5da4d47d37f6047a89dc94a73486728eac2086e2e8030ec0dd2f",
+          "fixtures.yaml": "091e6b36d5fbb2de4550925afebd41ce3de9bcc5a39c1f8e8709829aad73f882",
+          "profiles/main.yaml": "bb2956979f9e857d3950871b756cf65bf7ddcf0536362cff9ae6c547a8a94c60",
+          "profiles/rows.yaml": "f32c7e7bcf4a1fe8bea0361708ccad1fc0132f62d4a2bbf40c99a4b8a08e5562",
+          "task.yaml": "c38817b79dae0fb6574109685eaa13014d147142a926b8f0fa5c467d0c0ab110",
+          "alternative.bsl": "71a69b482019b75290ce562951df1b9934c45e36fc249de538ee73971cff7134",
+          "canonical.bsl": "84b14dc5cd91ed98aae1c4a732224a494c6587a805026408b2f32376c3ba4b4d",
+          "controls/side_effect.bsl": "8ed401d51d0e2f8e89fb37d6fbf52224969799f2246482da0e36622193b00868",
+          "controls/wrong_collapse.bsl": "6955defb3b974f1cbdb429fe39a2c8558cd9d11a42ccdb6bbbf0ae503ad998fb",
+          "controls/wrong_duplicate.bsl": "6ab06b43964488a515d5d8d21bf50228459edf974029d3baf7529602be6563d6",
+          "controls/wrong_empty.bsl": "35b0af8abaaeec3e22e90df8bc2c5271adb7663e2351f2fa09210bd83b749df6",
+          "controls/wrong_gross.bsl": "8d37108587cdbdf385e87e09df7d47f22efa8caa83d77204d745f4f433e8f2e1",
+          "controls/wrong_no_cost.bsl": "1158d7b1c44ee260d9a18b005a9da6f00e4da6f01dfb758980e0841089661a8e",
+          "controls/wrong_period.bsl": "333bcbfc6b077cb580a42be394a387274d24d700cea4db3b5d70451a08e49bea",
+          "controls/wrong_subconto.bsl": "853c7d8c96734056086d9b894494fce778e038577e4400f4cccc94566585b11a",
+          "controls/wrong_vat_side.bsl": "bcb76528941198137d5fc521e7609ff0aa4bc2502352e990925f0018fef29f17",
+          "controls/wrong_zero_vat.bsl": "fbef026ec5e2c1aec387f07f2a96b98f50ae2011b69f3a5015cab4889985a3e4",
+          "profiles/main_baseline.bsl": "c63276b6f59f9a588201faa4a6b3507e2e8a31754b6d7226ac2b256fe3d90824",
+          "profiles/rows_baseline.bsl": "8b0aa0c7a9fad5dd66427c8e91222d71554fbac8699457fe4b2be75b00d00d7c",
+          "tests.bsl": "b8ff6798a73c50c33874de435055baa2fd0aed2f734483ce88980548a0a42d30"
+        },
+        "P1-1-026": {
+          "config_spec.yaml": "32918471c4adb684bcebfd1e8fbe7b49a5944be03a45845d448ef749529a5c74",
+          "controls/manifest.yaml": "d592a0914bda3ac3e33cfb8c22ae65294502194d004f8f3c2fc05be47e400a47",
+          "fixtures.yaml": "48468ec3c689b414b6c6afeea1c528bf71ede37c6fb6a55126282dfac0d0fea3",
+          "task.yaml": "ce6d7fde4a836c4b37ee4b4105676f27cf01f1dd8808280d95c716c9417bd2b1",
+          "canonical.bsl": "f4c93451227a971f110beb309120b26d9328d47d8d1e889db95c8e1479a70bf0",
+          "controls/empty_guid.bsl": "831a09f0ae8763ad97f0b1fa04fb4d43fe42905ba905adf6509ce5b7814fa281",
+          "controls/extra_field.bsl": "82ae79efc52dcba20db00d02454d88b0646fd94320a27ac4ac811ac4fa7226eb",
+          "controls/local_date.bsl": "63173ce3ff2c28bf543e7c9df7197a6d54ea3876bf2a6c3d3c7c0f830d76f44f",
+          "controls/numbers_as_strings.bsl": "9151fbcb0fffe3589013e8dd61dc4b900b38c1a6a6cd33c4f7a6980074432690",
+          "controls/reverse_items.bsl": "54ca1b67b69088135e2f0935bbf59d48590837d55700f72cf1e2468bcb92de44",
+          "controls/side_effect.bsl": "47f3b7e17e4a67082139883977e2eba2dd2e91045e57e69a314fc8e066a89b3f",
+          "controls/wrong_case.bsl": "cad6280e82844cfa7e66e8b94e054783fa4c15cf1e721463102a2f3a1b00b23c",
+          "controls/wrong_metadata.bsl": "8a41603f68e2379812be5eaead14f8e7d65d410d7619370103e58b9376516c86",
+          "tests.bsl": "931aa904e48aa67d9305afd39313c239ac1c7e0c20d4f6e4543d69b50b8af7b2"
+        }
+      },
+      "generation": {
+        "generation/prompts/code/atomic/2.0.0.yaml": "1af757f096f17229ab916f82ccaa13fbbb6ebfa3dce580b6cbbcc8582c67fc95",
+        "generation/params/atomic/2.0.0.yaml": "5e2013a4a4b0e4bc7d4d3a134f2b486e865d0f4711a047c16b307f4c1f053904",
+        "generation/context/metadata-discovery/2.0.0.yaml": "a05298f3369024e3514cf9e3689b7b8246f3919c0baffa3d2c8e3ca3e103a371",
+        "generation/prompts/discovery/batch/2.0.0.yaml": "ef2cfb996bd4d2da1c65d5c2263bf0e9b44abafef433add2f2ebf5e52cdf9184",
+        "environments/atomic-2.yaml": "51cec26d3b9a7376032cde1957f825b3251e5fb56be4d1c271b1417464128f5f",
+        "harness/bank/conditions.py": "c87bb367e223a599c0a24ed7dc94ec1e000a054a8ce8bee7ad3609878ebd6074",
+        "harness/schemas/environment.py": "fae8889d50f00661386579fe0eec5eab43f7137f77287883186ed683343e4d62",
+        "releases/prism-1.1-1226.yaml": "7a4cea1007c9816fa13bed438ecb7dd3a8ebbe6cd9b5d23b9fb66c6d55ae560f",
+        "tasks/prism-1/family.yaml": "47bc95f0d1d11371ffc04ac013ac7fca7b9b84518022d6966abe90dab4ae9c92",
+        "harness/generate/__init__.py": "f87000e65ea256cb8fdfb10f4655fa174784524e14c0d9f7624d9298f4fb03ce",
+        "harness/generate/adapters/__init__.py": "b991bb4e5aef415bec12cdaf7adcd04e2da6ec4537565f9aadf906fe3e19198e",
+        "harness/generate/adapters/base.py": "0c4b30db38c7131af2f1a2c1edf5480ab8e3f0b9617d096f2a4d27420856aa0c",
+        "harness/generate/adapters/gigachat.py": "90026bdce6944a1eff0a2191e0fb939fb831df33ace77444bd0156ebc285390e",
+        "harness/generate/adapters/mock.py": "da28f40899eccb2364d015ce96d1f5331668ff2b10f970115ae09f077803ed4f",
+        "harness/generate/adapters/naparnik.py": "8de0a6207f5f04f63693aab285045798f601526a5980161260015655314cfba3",
+        "harness/generate/adapters/openai_compat.py": "13ba101e669a84aa9b120a0331c230037fb2f7aea808c724e0d3b2b8e5cf1d46",
+        "harness/generate/adapters/registry.py": "d02ea6abb202ccf836e40499979cab39f08d6797cc7c18b321b7d444f32062a4",
+        "harness/generate/adapters/retry.py": "11ab3866f0263588a2cbef768d1d32df8210ff9ed78dfc4ec13b7b1f76807237",
+        "harness/generate/adapters/transport.py": "71986d4a3d8e3d5effda9833518dff5738f5d9b0d992709712bbf2e2f454c5e4",
+        "harness/generate/adapters/yandex.py": "daf769494cdc855389d4be3b6ad02f402c311c56e8b3ad7c61aa227a06b82890",
+        "harness/generate/adapters/yandex_responses.py": "81d4d16f17d9a28ac7010f16fe7dabd6fdc86accf700323042da43c7ab68be78",
+        "harness/generate/adapters/yandexgpt.py": "7dd5599157b6810b5c3d51eef077e8fd81d661f90a41ac5b6813bc802c5bf0b2",
+        "harness/generate/catalog.py": "ee6ce4de036b9ef40719ca6552d2df4c8f8b3b5bd44f2c00ffdfd7f3adc46eaf",
+        "harness/generate/config.py": "a30a0dfac831525832921d5b273f9d46d80dd4f76c9890ee58ab38352c2ccb97",
+        "harness/generate/context/__init__.py": "46e15c66d645b70affa16f12e78261cd681861ff45bd51c3a4cdd07df1539d92",
+        "harness/generate/context/base.py": "e0bb86c8f371ed5db648383b4059fde033b54bde0af885a4bf63f3f1b40c9399",
+        "harness/generate/context/batch.py": "9d372c02cff2387dc19da45a335bab53e89ddb0e8b95bca2d99c8a620282002e",
+        "harness/generate/context/batch_loader.py": "fcdf4c97bb7c085fa9f22eb14631113a545074dc3a4ca0cb0488c834245bdc92",
+        "harness/generate/context/discovery.py": "6d736167c1bc610ff362a2e858c37ca203f61e13d8cfa5177e836cd607b3aaa7",
+        "harness/generate/context/loader.py": "71e593587468100eee0ff87917bbf2a5e73108d736193dc7fc16617267d14015",
+        "harness/generate/context/registry.py": "8d77fcb979304ae9be32227bdb968f5a6ed5ce806c55070a6e1ccbf41bd84d27",
+        "harness/generate/context/spec_provider.py": "0f7929f435d3f3b53f640340233efd9762e546888ced9a2496742f999a17ebda",
+        "harness/generate/hashing.py": "c5362bfb412ef7c8673073c55b3f5bf3f5231ae618132a4f44233be985f8d11c",
+        "harness/generate/runner/__init__.py": "3f3724c0bae7655bbf4a9df3b02e5d06d4297146f2e76542f97010b2d0faa35b",
+        "harness/generate/runner/checkpoints.py": "135816cee191c6f4128975581455d4768c48d75dff05c627e898ad660df388cf",
+        "harness/generate/runner/engine.py": "ca321266717354c385011330717138265d5fae7a47c81fa8229d50721928921f",
+        "harness/generate/runner/events.py": "f6496da3e5ac69a87887113fb53cf815492745c094a4128284c20e2abdca0222",
+        "harness/generate/runner/extension.py": "a780e61b6282a1d8f511b0ce35052f885962a262476ef8d732f06b12a78687e8",
+        "harness/generate/runner/mock.py": "435a8e518e8ae56727c72fdf2c858aea3871b9c66b9b8c4dddb86399330d3cc3",
+        "harness/generate/runner/openrouter_route.py": "c7a88ccac068ec6f8ae651e86e1eef8e7dd850de94b70b4665da3b0a5973f6b8",
+        "harness/generate/runner/plan.py": "937d76fb6ca662e359f770b0557feb3228f6669e4659a752a6b371e1052a869d",
+        "harness/generate/runner/rebuild.py": "6cdc83223584a98b2db13230de4d8d9bf67065b0aa9a431af38385975bb9bc86",
+        "harness/generate/runner/results.py": "a28604f334404e4e32a4cf3805eba0fa012e0c1ce531b568b1c02d6a714dd2b3",
+        "harness/generate/types.py": "58d373a522213205a1733ec00cd4764f9b739d82265f97aedd8665893c87f393",
+        "harness/generate/usage/__init__.py": "ae2e96c0da035551ecbbf41b98c1b90db765c2c0b749b43b190583f4f6725420",
+        "harness/generate/usage/budget.py": "17d81c4a30615220ba8f2a97c3de0c6c5c6071b66f51b8f8e1d4e15be05c2787",
+        "harness/generate/usage/pricing.py": "662c5f95f411704a8dadc006406003fcc69e2901ed260ffeb3706f7052346f87",
+        "harness/generate/usage/requests.py": "58df888b66a6142d91d5dfc8b233e452ae4625e63ef3dcf9ddde4fcb1d9da549",
+        "harness/generate/usage/tokens.py": "c34a2949aacd044513e5dbb42a0555365bccee741d2ac64b535a46ed06019b2c",
+        "harness/synthconfig/__init__.py": "f77e0e8e2e9c5050cf2392a46be03cb03d11fec8eea05f81a2711bb6e2d33368",
+        "harness/synthconfig/build_config.py": "d5922a35a885f17cc37adcd9198a09c6a867b2e980092967b883f62f10abc691",
+        "harness/synthconfig/synth.py": "1085d69c598dd3d65b721cdb1178f9de3514abb317679baf1c8748f55546bbe5",
+        "harness/__init__.py": "bf7804c0380675496f4042b098131b7250891e83f1152e7a62e1835f744d163b",
+        "harness/bank/__init__.py": "6c2e280c9d256ce557a53112638e119898ee75cf3c10952a56be7c1fde227c47",
+        "harness/bank/tasks.py": "b7f1aec9e93964e1a6fb00e49e34b6d5b3b05c391f3b7923d6a9b101e3ef6efb",
+        "harness/bank/tags.py": "95a5f6ea3cd236b465ffbd61a4579d6a3df1eca0f4deaa53dc85a6f8fa8594bc",
+        "harness/bank/task_yaml.py": "f8640668d594759a845cb133ae7d5c3bcae47e23d4bf80373028b32420278fec",
+        "harness/schemas/tasks.py": "14fe46c490a14a2659a3f7a97ff02ccdc77254acc0cc0a1733d81ccb0b33cb12",
+        "harness/schemas/generation.py": "a44db4972f600836e0f1ce914091a860308b2d2f593f82887416cb0a53c94ad4",
+        "harness/schemas/profiles.py": "33816ddba79c97573cfd2ee9c3b8079c830e7775003d107305f8c100bdb11ed6",
+        "harness/bank/holdout.py": "2694f7eb9f6e4764aeac45af42d7c9ed5c9e7208c5c7b423091f0017d0dd8459",
+        "harness/bank/integrity.py": "01228d8be245dc25f4a3a2a1d0de3f637b4050a72e88f269827e34bf43ddfd70",
+        "harness/bank/releases.py": "2b609dc3cc136d1e849424def96d53462a8f5f44767ee9712c06a158a5244c9a",
+        "harness/schemas/releases.py": "5ff2101014473275e88b9d3da7430df36350394ee55859b93482b5a36c89c1fd",
+        "harness/utils/yaml.py": "bf7d6c8b05d87638b0a13637e58cb20acff68b168e7156d8b1cec5aab833b2aa"
+      },
+      "scoring": {
+        "metrics/smop/atomic/l1/1.5.0.yaml": "1b31579fe8d424eacf418824c51771ef6b870864ddf865869e9166553a7bafcf",
+        "metrics/smop/atomic/constitution/1.4.0.yaml": "dd72553ec3f0933e4731cc1b099e7e46b2265f29345ba75f2e26bb50a99ef5b7",
+        "metrics/error_taxonomy.yaml": "58945319d6ee0a26cbc9336cb4f1024404c791f39944fb904d23921ae319c4c5",
+        "releases/prism-1.1-1226.yaml": "7a4cea1007c9816fa13bed438ecb7dd3a8ebbe6cd9b5d23b9fb66c6d55ae560f",
+        "editions/core.yaml": "26fc730349784df0f1024f5587df63566ef44ce0e5a9e6878831f4c5e374d4bb",
+        "harness/score/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "harness/score/acceptance.py": "10bddb574830a4ee5f1410219a85d59ff9da33580d17eb6bca2168d930b63ec9",
+        "harness/score/cost_model.py": "aacf5172fbf55876d0901b158ee5cd14ef55b5eeb3fbaaae29eeeca85221391d",
+        "harness/score/meaning.py": "f0baeae35590a7a62192e04366648eaecfa3e8487f18db67f823d620d204321c",
+        "harness/score/metrics.py": "cacafa67df2f50ded30cf2eb04fd43dc77f6eaaf86e698609c5b928bb85b2e77",
+        "harness/score/optimization.py": "16590cf48d880277580f34215438fcfa96adfee79eba782ab5c934198ad75926",
+        "harness/score/optimization_b_exec.py": "8409637c6e46a4b519f6d5ccc97ea1f4f2f256a0191c54a5c8c04f6acfb03abe",
+        "harness/score/optimization_exec.py": "eb5e8f6910c42274e3f299ad30e209b8d6897ffea8c60c71555164fa33164d52",
+        "harness/score/platform.py": "ed950701026526ae1e20f595cb7a08e5f33ffe1b9bc537848c861502dcf95adc",
+        "harness/score/quality.py": "39e1c3caced0846170b76117a55179419072ab314d4d25bc674dd9adba32a7ac",
+        "harness/score/registry.py": "91bc3de4dcc6e40a78271a5424eca485cc0033777557c6f198fe8d2b5a8b85b4",
+        "harness/score/syntax.py": "c4254aa242804b7a740f01d88019ff80a2a4c81b9a71d70ea6f817919fced8dd",
+        "harness/generate/config.py": "a30a0dfac831525832921d5b273f9d46d80dd4f76c9890ee58ab38352c2ccb97",
+        "harness/execute/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "harness/execute/bsl_ls.py": "4f46dc8fa12c32be033c15b67f6d86ed5d36061456a74f3d1a9a2eb2b62eabdb",
+        "harness/execute/docker.py": "1e244b7adcb0b26658f09b9022510856084034644bc398812e9fd1508e1e4f53",
+        "harness/execute/environment.py": "05fb198ddf0046cab3f5af0c988e4785bed741be4f757f15635e6497d2aa3666",
+        "harness/execute/measure_cache.py": "783ddc8f82fbcdba5fd7bbfacf2741cd4e93cdf65c06432d762ae54e795ba23d",
+        "harness/execute/onec/__init__.py": "ac24a03e4816fcb121ffc41137d7e4fc3e6d556d44babbfc9ede54d10aee44ea",
+        "harness/execute/onec/assemble.py": "f617db78133b8587f00187f76130662fd7263784c06f1b91425e541d179aa06c",
+        "harness/execute/onec/cache.py": "c35f39ca4bda6eef6d1418e9a34587e6035257ca10d9d07596db068c485f3f34",
+        "harness/execute/onec/fixtures_gen.py": "79d903217a3a5f98e6817f52b3d5e02a3f1a574161ff555e3b19577c27fc4c10",
+        "harness/execute/onec/image.py": "efa02e62e85d7d55182a0b5ba81a8df55d0d00c1839b753fdd7665452aa52508",
+        "harness/execute/onec/lock_trace.py": "a0c5f8bb2ba2ad8865696ebe389da751ff5c2083ecd82b7b35664edc5ef55a85",
+        "harness/execute/onec/perf_run.py": "30d2be699ec880a63df33ba85b5737f98ded2a76a6200c699cb029fe921068af",
+        "harness/execute/onec/runner.py": "9177ca801787d41dd5df843e0414bf29cdb1497ceaa2a494e91eed4138bffcdf",
+        "harness/execute/onec/runner_win.py": "90e31adb6cc857d2dbf3eba3daa0915fcb2a369406df6792de41f29173ff4e9d",
+        "harness/execute/onec/techlog.py": "27d2c8e8fd93ddea42a08cced5a3c8af2dc7b4c061f661e23b28a83dc844a230",
+        "harness/execute/runner.py": "91c9c15067553cb1ca376a39f6b3580b78fcedc67270822f9a757f831a0bb46a",
+        "environments/atomic-2.yaml": "51cec26d3b9a7376032cde1957f825b3251e5fb56be4d1c271b1417464128f5f",
+        "harness/schemas/environment.py": "fae8889d50f00661386579fe0eec5eab43f7137f77287883186ed683343e4d62",
+        "harness/bank/conditions.py": "c87bb367e223a599c0a24ed7dc94ec1e000a054a8ce8bee7ad3609878ebd6074",
+        "harness/evaluation/orchestrate.py": "22cf5a15188216ea123a4ae30b9622ed5879bbe8fcd50ffe43a279fd35334419",
+        "harness/evaluation/store.py": "62ab30b5d3cd3ea7f24aa7730fa8b816cc50d7e863637c3cb368ac5fdf21aadf",
+        "harness/stats/leaderboard.py": "c18e24564a1fd3a67bf8218f87bdde78ca7c6d6c950ebd444c5e7f5ef72cbf97",
+        "harness/utils/bsl.py": "c2ec29fb6e2c08f744d499d36f0f1ecbc99cf8d504e4ec9104bde8f5ec09572a",
+        "harness/evaluation/protocol.py": "49dbdfc467a9df2ca4fe0b6eed535731f8f0d45753493b90e3121379bb4e5fba",
+        "harness/synthconfig/__init__.py": "f77e0e8e2e9c5050cf2392a46be03cb03d11fec8eea05f81a2711bb6e2d33368",
+        "harness/synthconfig/build_config.py": "d5922a35a885f17cc37adcd9198a09c6a867b2e980092967b883f62f10abc691",
+        "harness/synthconfig/synth.py": "1085d69c598dd3d65b721cdb1178f9de3514abb317679baf1c8748f55546bbe5",
+        "harness/__init__.py": "bf7804c0380675496f4042b098131b7250891e83f1152e7a62e1835f744d163b",
+        "harness/bank/__init__.py": "6c2e280c9d256ce557a53112638e119898ee75cf3c10952a56be7c1fde227c47",
+        "harness/bank/tasks.py": "b7f1aec9e93964e1a6fb00e49e34b6d5b3b05c391f3b7923d6a9b101e3ef6efb",
+        "harness/bank/tags.py": "95a5f6ea3cd236b465ffbd61a4579d6a3df1eca0f4deaa53dc85a6f8fa8594bc",
+        "harness/bank/task_yaml.py": "f8640668d594759a845cb133ae7d5c3bcae47e23d4bf80373028b32420278fec",
+        "harness/schemas/tasks.py": "14fe46c490a14a2659a3f7a97ff02ccdc77254acc0cc0a1733d81ccb0b33cb12",
+        "harness/schemas/generation.py": "a44db4972f600836e0f1ce914091a860308b2d2f593f82887416cb0a53c94ad4",
+        "harness/schemas/profiles.py": "33816ddba79c97573cfd2ee9c3b8079c830e7775003d107305f8c100bdb11ed6",
+        "harness/bank/holdout.py": "2694f7eb9f6e4764aeac45af42d7c9ed5c9e7208c5c7b423091f0017d0dd8459",
+        "harness/bank/integrity.py": "01228d8be245dc25f4a3a2a1d0de3f637b4050a72e88f269827e34bf43ddfd70",
+        "harness/bank/releases.py": "2b609dc3cc136d1e849424def96d53462a8f5f44767ee9712c06a158a5244c9a",
+        "harness/schemas/releases.py": "5ff2101014473275e88b9d3da7430df36350394ee55859b93482b5a36c89c1fd",
+        "harness/utils/yaml.py": "bf7d6c8b05d87638b0a13637e58cb20acff68b168e7156d8b1cec5aab833b2aa"
+      },
+      "accepted_min_o": 6,
+      "generation_pinned": true
+    },
+    "release": "prism-1.1-1226",
+    "evaluator_id": "auto_l1",
+    "edition": "core",
+    "leaderboard_view": "quality",
+    "runner": "local",
+    "execution_environment": {
+      "profile": "atomic-2",
+      "platform_version": "8.5.4",
+      "build": "8.5.4.2072",
+      "image_id": "native-win:8.5.4.2072"
+    },
+    "prompt_profile": {
+      "id": "atomic",
+      "version": "2.0.0",
+      "params": {
+        "profile": "atomic",
+        "version": "2.0.0"
+      },
+      "environment_profile": "atomic-2",
+      "system": "Разработайте решение на встроенном языке 1С:Предприятие 8.5.4.\nИспользуйте русский синтаксис и соблюдайте интерфейс из условия задачи.\nОбращайтесь только к объектам и реквизитам предоставленной конфигурации.\nВерните только готовый к выполнению код без пояснений и Markdown-разметки.\n",
+      "system_sha256": "b43e6409d8ed1b844a9c0ea588202f14f87af1b4b9295885310100f52ecb4d8e",
+      "trial_policy": "independent-v1",
+      "context": {
+        "id": "metadata-discovery",
+        "version": "2.0.0",
+        "strategy": {
+          "id": "metadata-discovery-batch",
+          "version": "2.0.0"
+        },
+        "prompt": {
+          "profile": "batch",
+          "version": "2.0.0"
+        },
+        "limits": {
+          "rounds": 12,
+          "structures": 10,
+          "unique_structures": true,
+          "max_tokens": 8192,
+          "temperature": 0.0
+        }
+      },
+      "platform_version": "8.5.4",
+      "metadata_search": "Изучите метаданные конфигурации 1С:Предприятие 8.5.4 с помощью доступных инструментов. Определите, какие объекты необходимы для решения задачи. Запрашивайте одну или несколько структур через get_object_structures. Для завершения передайте finish=true в последнем пакете или вызовите finish_research отдельно.",
+      "metadata_search_sha256": "747c7ab7c931cb2cd52a7141f0937232f108ec8ecdf1df5e6b455fea11b5d6bd",
+      "metadata_user": "Задача:\n{task}\n\nНайдите необходимые объекты метаданных.",
+      "metadata_user_sha256": "2dc1bdb81ed46cee0abc52d6dbfd6c69aefe8875069faa0477204899d591f069",
+      "code_retries": 5,
+      "metadata_retries": 5,
+      "metadata_max_tokens": 8192
+    },
+    "syntax_analyzer": null,
+    "smop_profile": "atomic",
+    "scorer": "atomic",
+    "protocol_version": "1.5.0",
+    "constitution_version": "1.4.0",
+    "tasks": [
+      {
+        "task_id": "P1-1-001",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "84890e93d881e3dc9eb0de8de4ba50140376b5d294e5e428828682f2021ffc21",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 12,
+                "total": 12,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "fabc0112e6b5ab9c1b083486b1d96303a42423465d7aafb2d2ce2b25d2bcccaf",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СопоставитьПрайс",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 12,
+                "meaning_total": 12,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  2,
+                  2,
+                  2
+                ],
+                "sizes": [
+                  16,
+                  32,
+                  64
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "sizes": [
+                      16,
+                      32,
+                      64
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "sizes": [
+                      128,
+                      256,
+                      512
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 12,
+                "judged": 12,
+                "total": 12,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "7e3eb24c2c7ff031848ccc8278ee8e1eb2bed7153e1144dbcf8580ed02c0040e"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "ed848ad0d4bc0cf57124bf03e46ddd0badac0dd7295397393cd3305826839a50",
+            "scores": {
+              "S": 10,
+              "M": 0.8,
+              "O": null,
+              "P": 10.0,
+              "Q": 6.93
+            },
+            "bands": {
+              "M": 2,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 1,
+                "total": 12,
+                "log": "{ОбщийМодуль.КодКандидата.Модуль(72)}: Ошибка при вызове метода контекста (Выполнить): {(8, 4)}: Синтаксическая ошибка\nИ <<?>>ВНИИЗНИЖЕ(СокрЛП(Номенклатура.Артикул)) В (&Артикулы)",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 0,
+                "run_key": "8396d21d816e3c7258fc6b23858582f1963e4f6ea8308a0e7742a818a43dc518",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СопоставитьПрайс",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 1,
+                "meaning_total": 12,
+                "band": 2
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 12,
+                "judged": 12,
+                "total": 12,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "0896f0fa4dfc458b0209cc85eb0f6fe8666f47b1e97515a6c10669c7ab6afc46"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-002",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "d9175c255b27b2b6e8dbfb373cd71b40e9fcb10b88c5816d7ab2219fc4e4255b",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 9,
+                "total": 9,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "8b73474265e2021649391774ee3f5c7704ae8c5f5c206f19a2ae0f03179f410e",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьКомиссии",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 9,
+                "meaning_total": 9,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  14,
+                  14,
+                  14
+                ],
+                "sizes": [
+                  32,
+                  64,
+                  128
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      14,
+                      14,
+                      14
+                    ],
+                    "sizes": [
+                      32,
+                      64,
+                      128
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      1,
+                      1,
+                      1
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 9,
+                "judged": 9,
+                "total": 9,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "ed9a67e2b4c285491a2084e9d5180ad031053e87c1cd85cdb48f328c5d1b3a74"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "6fbef367966705341626d85a49e380657d0d8844e5c0e64dffbfee820a69a211",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 9,
+                "log": "тест1 {ОбщийМодуль.КодКандидата.Модуль(71)}: Ошибка при вызове метода контекста (Выполнить): {(4, 10)}: Поле не найдено \"Продажи.Сумма\"\nПродажи.<<?>>Сумма КАК Сумма;тест2 {ОбщийМодуль.КодКандидата.Модуль(71)}: Ошибка при вызове метода контекста (Выполнить): {(4, 10)}: Поле не найдено \"Продажи.Сумма\"\nПродажи.<<?>>Сумма КАК Сумма;тест3 {ОбщийМодуль.КодКандидата.Модуль(71)}: Ошибка при вызове метода контекста (Выполнить): {(4, 10)}: Поле не найдено \"Продажи.Сумма\"\nПродажи.<<?>>Сумма КАК Сумма;тест4 {ОбщийМодуль.КодКандидата.Модуль(71)}: Ошибка при вызове метода контекста (Выполнить): {(4, 10)}: Поле не найдено \"Продажи.Сумма\"\nПродажи.<<?>>Сумма КАК Сумма;тест5 {ОбщийМодуль.КодКандидата.Модуль(71)}: Ошибка при вызове метода контекста (Выполнить): {(4, 10)}: Поле не найдено \"Продажи.Сумма\"\nПродажи.<<?>>Сумма КАК Сумма;тест6 {ОбщийМодуль.КодКандидата.Модуль(71)}: Ошибка при вызове метода контекста (Выполнить): {(4, 10)}: Поле не найдено \"Продажи.Сумма\"\nПродажи.<<?>>Сумма КАК Сумма;тест7 {ОбщийМодуль.КодКандидата.Модуль(71)}: Ошибка при вызове метода контекста (Выполнить): {(4, 10)}: Поле не найдено \"Продажи.Сумма\"\nПродажи.<<?>>Сумма КАК Сумма;тест8 {ОбщийМодуль.КодКандидата.Модуль(71)}: Ошибка при вызове метода контекста (Выполнить): {(4, 10)}: Поле не найдено \"Продажи.Сумма\"\nПродажи.<<?>>Сумма КАК Сумма;тест9 {ОбщийМодуль.КодКандидата.Модуль(71)}: Ошибка при вызове метода контекста (Выполнить): {(4, 10)}: Поле не найдено \"Продажи.Сумма\"\nПродажи.<<?>>Сумма КАК Сумма;",
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 9,
+                "run_key": "0cd80a811fd4d3a4bc4b8c4a7910d47881b5f73a5455b8bab20640c36aa3bd30",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьКомиссии",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 9,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": false,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 9,
+                "total": 9,
+                "unverified_tests": 0,
+                "platform_error_tests": 9,
+                "platform_errors": [
+                  "Поле не найдено",
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "db25beaeafc0cda10450ebed254d56b5a6e656a22ed008fe00f2f7f8cb39a110"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-003",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "f49752387305ebfbcb1a88feaa054eea8cba0ae06a3444c6ecaf6180b55505d5",
+            "scores": {
+              "S": 10,
+              "M": 1.1,
+              "O": null,
+              "P": 1.1,
+              "Q": 4.07
+            },
+            "bands": {
+              "M": 2,
+              "P": 4
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 1,
+                "total": 9,
+                "log": "тест1 {ОбщийМодуль.КодКандидата.Модуль(46)}: Метод объекта не обнаружен (Выбрать);тест2 {ОбщийМодуль.КодКандидата.Модуль(46)}: Метод объекта не обнаружен (Выбрать);тест3 {ОбщийМодуль.КодКандидата.Модуль(46)}: Метод объекта не обнаружен (Выбрать);тест5 {ОбщийМодуль.КодКандидата.Модуль(46)}: Метод объекта не обнаружен (Выбрать);тест6 {ОбщийМодуль.КодКандидата.Модуль(46)}: Метод объекта не обнаружен (Выбрать);тест7 {ОбщийМодуль.КодКандидата.Модуль(46)}: Метод объекта не обнаружен (Выбрать);тест8 {ОбщийМодуль.КодКандидата.Модуль(46)}: Метод объекта не обнаружен (Выбрать);тест9 {ОбщийМодуль.КодКандидата.Модуль(46)}: Метод объекта не обнаружен (Выбрать);",
+                "platform_errors": [
+                  "Метод объекта не обнаружен"
+                ],
+                "platform_error_tests": 8,
+                "run_key": "c4ebec6430104aef1bc19b9071699fde55a8f13e31f24659e69ab20935d18199",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РазузловатьСпецификацию",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 1,
+                "meaning_total": 9,
+                "band": 2
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 0.111,
+                "clean": 1,
+                "judged": 9,
+                "total": 9,
+                "unverified_tests": 0,
+                "platform_error_tests": 8,
+                "platform_errors": [
+                  "Метод объекта не обнаружен"
+                ],
+                "band": 4
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "3ed04904990da21bac2667b60d7f5fff3a7d0b53a3b0165fbb3073de5edbf45a"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "8a25966b1658cb53f80ef0c9954ec2981eccd9b6e20ffa85a3fbc668df8ce54a",
+            "scores": {
+              "S": 10,
+              "M": 8.9,
+              "O": 4,
+              "P": 10.0,
+              "Q": 8.22
+            },
+            "bands": {
+              "M": 8,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 8,
+                "total": 9,
+                "log": "тест7 FAIL;",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "7fcf133d504c7137407baa991ba4a8df9c8f296aa962c2557aa0dd99e5f57474",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РазузловатьСпецификацию",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 8,
+                "meaning_total": 9,
+                "band": 8
+              },
+              "O": {
+                "growth": 0.852,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  85,
+                  149,
+                  277
+                ],
+                "sizes": [
+                  32,
+                  64,
+                  128
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 4,
+                    "growth": 0.852,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      85,
+                      149,
+                      277
+                    ],
+                    "sizes": [
+                      32,
+                      64,
+                      128
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      16,
+                      16,
+                      16
+                    ],
+                    "sizes": [
+                      32,
+                      64,
+                      128
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 9,
+                "judged": 9,
+                "total": 9,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "354ea8bbe9345ed1c4e900915c28e7fb891213de3ebba704ce443d6bca140f55"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-004",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "aaac46389c2f739a1aa6106dcaea9c952aef899a7220670c2b32079249cdd334",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 13,
+                "total": 13,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "58d8edcba0710737f93976e959ba932026b5577e01f602be92560209679979b3",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьПени",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 13,
+                "meaning_total": 13,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  5,
+                  5,
+                  5
+                ],
+                "sizes": [
+                  32,
+                  64,
+                  128
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      5,
+                      5,
+                      5
+                    ],
+                    "sizes": [
+                      32,
+                      64,
+                      128
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      7,
+                      7,
+                      7
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 13,
+                "judged": 13,
+                "total": 13,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "d941da5c25539cc211e546d9ae0f22b71fd89ebde1d39e395008d510a699cc49"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "67b9457c8913ef626ffd9f649085d3a09849d9a61ef309e9bb05c25467ea4ad0",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 13,
+                "total": 13,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "caf1b900adcef8e3a164cf61fe9084a4981ca7f696040d385a99b04188a1136f",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьПени",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 13,
+                "meaning_total": 13,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  5,
+                  5,
+                  5
+                ],
+                "sizes": [
+                  32,
+                  64,
+                  128
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      5,
+                      5,
+                      5
+                    ],
+                    "sizes": [
+                      32,
+                      64,
+                      128
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      7,
+                      7,
+                      7
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 13,
+                "judged": 13,
+                "total": 13,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "2523cf7668001e9f574d9b2820b25fefc95e0c51bf31eaa5a2cfda32dd1415e9"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-009",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "e840d252962011efededcea1f65c42c90af18496fc3c8c0e0072301c906a5270",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 22,
+                "total": 22,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "8357302b2f9fc4b4723d80a61328dfe4303c1341f71ff82ad6098209d524caa5",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьДоставку",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 22,
+                "meaning_total": 22,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  7,
+                  7,
+                  7
+                ],
+                "sizes": [
+                  16,
+                  32,
+                  64
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      7,
+                      7,
+                      7
+                    ],
+                    "sizes": [
+                      16,
+                      32,
+                      64
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      6,
+                      6,
+                      6
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 22,
+                "judged": 22,
+                "total": 22,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "8e5c7c7a240d6e1723c2c5534e6de7b98a919988b853f069cf5f5f8742cbb6d2"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "268a34a979933d844e0d3b5a80ace9c1db26574debecf29aedb6153b392fff4c",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 22,
+                "total": 22,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "b4a30c8f3adeb8599f81ea1cc787fd4b41cf9dfc6761cae353a6276b7cd92f3e",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьДоставку",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 22,
+                "meaning_total": 22,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  6,
+                  6,
+                  6
+                ],
+                "sizes": [
+                  16,
+                  32,
+                  64
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      6,
+                      6,
+                      6
+                    ],
+                    "sizes": [
+                      16,
+                      32,
+                      64
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      10,
+                      10,
+                      10
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 22,
+                "judged": 22,
+                "total": 22,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "cf563a9cef49fd10b91eaf9dccb35aacecd298f3e64d0cf1dd0a70c4ad54f1fc"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-010",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c7596aa68abc7192b1e1624ca80802df0e7cd1b65639bc35808337f23cad23d0",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 8,
+                "total": 8,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "37919297fb232ef08f19b9fd1711bf242709a6b46a616fa5da3cc4978e291afd",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьРасхождения",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 8,
+                "meaning_total": 8,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  10,
+                  10,
+                  10
+                ],
+                "sizes": [
+                  32,
+                  64,
+                  128
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      10,
+                      10,
+                      10
+                    ],
+                    "sizes": [
+                      32,
+                      64,
+                      128
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      7,
+                      7,
+                      7
+                    ],
+                    "sizes": [
+                      256,
+                      512,
+                      1024
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 8,
+                "judged": 8,
+                "total": 8,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "e3d67516e8e5c865d5456e21bf1ec6befe1329182328582c05144416f101ae5f"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "38f8c15c15344cbdf3a213619d1d1bed16cf8c6a0a64f5ef3fa16db8110db4a9",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 8,
+                "total": 8,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "98369985a54203ff826932588b1cd8946e856b10bd17752524149c867f1ec78f",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьРасхождения",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 8,
+                "meaning_total": 8,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  10,
+                  10,
+                  10
+                ],
+                "sizes": [
+                  32,
+                  64,
+                  128
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      10,
+                      10,
+                      10
+                    ],
+                    "sizes": [
+                      32,
+                      64,
+                      128
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      7,
+                      7,
+                      7
+                    ],
+                    "sizes": [
+                      256,
+                      512,
+                      1024
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 8,
+                "judged": 8,
+                "total": 8,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "8ca56f6fe1310f03e74924888e611d8ff67f3bcdd41a6c76d0aa92fe6dd65d08"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-012",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "5987cbbbb4034e3bd5bf1a692a30ecab7195d6e37cbbff4a9bfb967739cd5bd6",
+            "scores": {
+              "S": 10,
+              "M": 3.3,
+              "O": null,
+              "P": 10.0,
+              "Q": 7.77
+            },
+            "bands": {
+              "M": 2,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 2,
+                "total": 6,
+                "log": "тест1 {ОбщийМодуль.КодКандидата.Модуль(37)}: Ошибка при вызове метода контекста (Записать): Запись с такими ключевыми полями существует! : НастройкиОбмена: Альфа, URL (Регистр сведений: НастройкиОбмена; Номер строки: 4);тест3 {ОбщийМодуль.КодКандидата.Модуль(37)}: Ошибка при вызове метода контекста (Записать): Запись с такими ключевыми полями существует! : НастройкиОбмена: Альфа, Timeout (Регистр сведений: НастройкиОбмена; Номер строки: 5);тест4 {ОбщийМодуль.КодКандидата.Модуль(37)}: Ошибка при вызове метода контекста (Записать): Запись с такими ключевыми полями существует! : НастройкиОбмена: Бета, Secret (Регистр сведений: НастройкиОбмена; Номер строки: 3);тест5 {ОбщийМодуль.КодКандидата.Модуль(37)}: Ошибка при вызове метода контекста (Записать): Запись с такими ключевыми полями существует! : НастройкиОбмена: Бета, Secret (Регистр сведений: НастройкиОбмена; Номер строки: 3);",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "23275ad89435d788127c55c1ed548d13ca613a97d89d7e881f69ab293f5d7924",
+                "db_touched": true,
+                "db_write_observed": true,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СохранитьНастройкиОбмена",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 2,
+                "meaning_total": 6,
+                "band": 2
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 6,
+                "judged": 6,
+                "total": 6,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "008058402aafa30059354b70231f2c15a2feab7017bae9f51894d0665f3dfeb3"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "323e3b2954e7f6196c80a681959a64ee4dd823d57bf625b81083553577514f97",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 6,
+                "total": 6,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "4b016c466cd65bfd3bc4fa37fb2e1f1b2158e038d7c67739421f28bab25258d4",
+                "db_touched": true,
+                "db_write_observed": true,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СохранитьНастройкиОбмена",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 6,
+                "meaning_total": 6,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  9,
+                  9,
+                  9
+                ],
+                "sizes": [
+                  16,
+                  32,
+                  64
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      9,
+                      9,
+                      9
+                    ],
+                    "sizes": [
+                      16,
+                      32,
+                      64
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      8,
+                      8,
+                      8
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 6,
+                "judged": 6,
+                "total": 6,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "a6300f1993bef63025b79aef9cbd4d13e205b9888a6e557f427e5068b65fcbfe"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-013",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "c7403b5a7965dbab1f74261570aa853545427c16e35992272a7de6283647666d",
+            "scores": {
+              "S": 10,
+              "M": 8.3,
+              "O": null,
+              "P": 10.0,
+              "Q": 9.43
+            },
+            "bands": {
+              "M": 6,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 5,
+                "total": 6,
+                "log": "тест4 FAIL;",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "4688d95ee7b4f31e40863df24ff063596cc476fa5ae95a685e31378f1d6b7ece",
+                "db_touched": true,
+                "db_write_observed": true,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ЗарезервироватьЗаказ",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 5,
+                "meaning_total": 6,
+                "band": 6
+              },
+              "O": {
+                "growth": null,
+                "p_opt": 0.0,
+                "metric": "",
+                "counts": [],
+                "sizes": [],
+                "entry_point": null,
+                "note": "замер не состоялся на размере базы 32: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.Тесты.Модуль(631)}: Недостача",
+                "unmeasured": "incomplete_profiles",
+                "fail_size": 32,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": null,
+                    "growth": null,
+                    "p_opt": 0.0,
+                    "metric": "",
+                    "counts": [],
+                    "sizes": [],
+                    "entry_point": null,
+                    "note": "замер не состоялся на размере базы 32: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.Тесты.Модуль(631)}: Недостача",
+                    "unmeasured": "execution_failed",
+                    "fail_size": 32
+                  },
+                  "rows": {
+                    "score": null,
+                    "growth": null,
+                    "p_opt": 0.0,
+                    "metric": "",
+                    "counts": [],
+                    "sizes": [],
+                    "entry_point": null,
+                    "note": "замер не состоялся на размере базы 64: КЛИЕНТ_ИСКЛЮЧЕНИЕ: {ОбщийМодуль.КодКандидата.Модуль(104)}: Преобразование значения к типу Число не может быть выполнено",
+                    "unmeasured": "execution_failed",
+                    "fail_size": 64
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "reason": "Нет замера: main, rows"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 6,
+                "judged": 6,
+                "total": 6,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "b698cbadcff474b36bd0e24ac717d9055edb5f69c39d06e5bb34743f9999eb97"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "10bc40e949d901dc8327b30edff1ab7deb6f0e96d3ebb63c0ef7822291a232a9",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 6,
+                "log": "тест1 {ОбщийМодуль.КодКандидата.Модуль(129)}: Поле объекта не обнаружено (Заказ);тест2 {ОбщийМодуль.КодКандидата.Модуль(129)}: Поле объекта не обнаружено (Заказ);тест3 {ОбщийМодуль.КодКандидата.Модуль(129)}: Поле объекта не обнаружено (Заказ);тест4 {ОбщийМодуль.КодКандидата.Модуль(129)}: Поле объекта не обнаружено (Заказ);тест5 {ОбщийМодуль.КодКандидата.Модуль(129)}: Поле объекта не обнаружено (Заказ);тест6 {ОбщийМодуль.КодКандидата.Модуль(129)}: Поле объекта не обнаружено (Заказ);",
+                "platform_errors": [
+                  "не обнаружено"
+                ],
+                "platform_error_tests": 6,
+                "run_key": "8e9aa02cd61691d1e4c55f2829df88affb44fc6690adaed463bd73213e639909",
+                "db_touched": true,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ЗарезервироватьЗаказ",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 6,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 6,
+                "total": 6,
+                "unverified_tests": 0,
+                "platform_error_tests": 6,
+                "platform_errors": [
+                  "не обнаружено"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "5a8781ab3b73a885a7625122cdd9e2a00e1a5d898fd2f7e209f4c011fa2a5037"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-014",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "2fe2bfe2fb81b20cf1c2d26f060d40509891b89abc189b2e8a931cc56afd6efb",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 5,
+                "log": "тест1 {ОбщийМодуль.Тесты.Модуль(127)}: Ошибка при вызове метода контекста (Записать): Ошибка при выполнении обработчика - 'ОбработкаПроведения': {Документ.СписаниеТоваров.МодульОбъекта(22)}: Метод объекта не обнаружен (ВыгрузитьЗначения);тест2 {ОбщийМодуль.Тесты.Модуль(127)}: Ошибка при вызове метода контекста (Записать): Ошибка при выполнении обработчика - 'ОбработкаПроведения': {Документ.СписаниеТоваров.МодульОбъекта(22)}: Метод объекта не обнаружен (ВыгрузитьЗначения);тест3 {ОбщийМодуль.Тесты.Модуль(127)}: Ошибка при вызове метода контекста (Записать): Ошибка при выполнении обработчика - 'ОбработкаПроведения': {Документ.СписаниеТоваров.МодульОбъекта(22)}: Метод объекта не обнаружен (ВыгрузитьЗначения);тест4 {ОбщийМодуль.Тесты.Модуль(127)}: Ошибка при вызове метода контекста (Записать): Ошибка при выполнении обработчика - 'ОбработкаПроведения': {Документ.СписаниеТоваров.МодульОбъекта(22)}: Метод объекта не обнаружен (ВыгрузитьЗначения);тест5 FAIL {ОбщийМодуль.Тесты.Модуль(142)}: Ошибка при вызове метода контекста (Записать): Ошибка при выполнении обработчика - 'ОбработкаПроведения': {Документ.СписаниеТоваров.МодульОбъекта(22)}: Метод объекта не обнаружен (ВыгрузитьЗначения);",
+                "platform_errors": [
+                  "Метод объекта не обнаружен"
+                ],
+                "platform_error_tests": 5,
+                "run_key": "0964c031a732be935c6880abd40fcfde66be44b8d5df37d2f04b7443ca842fb0",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": true,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ОбработкаПроведения",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 5,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 5,
+                "total": 5,
+                "unverified_tests": 0,
+                "platform_error_tests": 5,
+                "platform_errors": [
+                  "Метод объекта не обнаружен"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "e3a7cd947a78fc1f77159544a84e2aafae4d9eeccae7872a60042176c4231a6a"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "4066e9b629c7507145a8ba2db6c6af10359bcbc4a292ea08ec3f0a1b61798911",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 5,
+                "log": "тест1 {ОбщийМодуль.Тесты.Модуль(127)}: Ошибка при вызове метода контекста (Записать): Ошибка при выполнении обработчика - 'ОбработкаПроведения': {Документ.СписаниеТоваров.МодульОбъекта(15)}: Метод объекта не обнаружен (ВыгрузитьЗначения);тест2 {ОбщийМодуль.Тесты.Модуль(127)}: Ошибка при вызове метода контекста (Записать): Ошибка при выполнении обработчика - 'ОбработкаПроведения': {Документ.СписаниеТоваров.МодульОбъекта(15)}: Метод объекта не обнаружен (ВыгрузитьЗначения);тест3 {ОбщийМодуль.Тесты.Модуль(127)}: Ошибка при вызове метода контекста (Записать): Ошибка при выполнении обработчика - 'ОбработкаПроведения': {Документ.СписаниеТоваров.МодульОбъекта(15)}: Метод объекта не обнаружен (ВыгрузитьЗначения);тест4 {ОбщийМодуль.Тесты.Модуль(127)}: Ошибка при вызове метода контекста (Записать): Ошибка при выполнении обработчика - 'ОбработкаПроведения': {Документ.СписаниеТоваров.МодульОбъекта(15)}: Метод объекта не обнаружен (ВыгрузитьЗначения);тест5 FAIL {ОбщийМодуль.Тесты.Модуль(142)}: Ошибка при вызове метода контекста (Записать): Ошибка при выполнении обработчика - 'ОбработкаПроведения': {Документ.СписаниеТоваров.МодульОбъекта(15)}: Метод объекта не обнаружен (ВыгрузитьЗначения);",
+                "platform_errors": [
+                  "Метод объекта не обнаружен"
+                ],
+                "platform_error_tests": 5,
+                "run_key": "7abb05d242d86061efdc718fea9dbf851d889a6e7ee0e5eed3bcda6bca336130",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": true,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ОбработкаПроведения",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 5,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 5,
+                "total": 5,
+                "unverified_tests": 0,
+                "platform_error_tests": 5,
+                "platform_errors": [
+                  "Метод объекта не обнаружен"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "5325f18c52e51a865eca945357d8c8f33409008fed0d25c817653b47a5b57dca"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-015",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "0788476be5c980adb256dd6362989607c3eabd3f228a72663e29886d6c1c804c",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [
+                  "Неопознанный оператор"
+                ],
+                "root_causes": 1,
+                "engine_parsed": false
+              },
+              "M": {
+                "status": "candidate_error",
+                "passed": 0,
+                "total": 0,
+                "log": "Неопознанный оператор",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "49055948a878be56116ec2e3d9ac63718186f5c39f05a8aab16490045b5f22cf",
+                "db_touched": null,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [
+                  41
+                ],
+                "compile_errors": [
+                  "Неопознанный оператор"
+                ],
+                "entry_point": "ПометитьНеиспользуемые",
+                "infra_detail": "модуль кандидата не компилируется | create=0, load=0, update=0, check=101",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 0,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "reason": "не измерено: модуль не дошёл до базы, модуль кандидата не компилируется | create=0, load=0, update=0, check=101",
+                "unmeasured": "candidate_error",
+                "log": "Неопознанный оператор"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "2042ade67f4eb098bae0629d6b72b33b55a557fdeabda2016fbb6fb7e80b8a91"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "002004005afc5233ed695a611c4695bb285318fb939d8d10d332fcdb990e5479",
+            "scores": {
+              "S": 10,
+              "M": 1.5,
+              "O": null,
+              "P": 1.5,
+              "Q": 4.33
+            },
+            "bands": {
+              "M": 2,
+              "P": 4
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 2,
+                "total": 13,
+                "log": "тест3 {ОбщийМодуль.КодКандидата.Модуль(87)}: Ошибка при вызове метода контекста (Выполнить): {(2, 8)}: Ожидается имя\n1 КАК <<?>>Есть;тест4 {ОбщийМодуль.КодКандидата.Модуль(87)}: Ошибка при вызове метода контекста (Выполнить): {(2, 8)}: Ожидается имя\n1 КАК <<?>>Есть;тест5 {ОбщийМодуль.КодКандидата.Модуль(87)}: Ошибка при вызове метода контекста (Выполнить): {(2, 8)}: Ожидается имя\n1 КАК <<?>>Есть;тест6 {ОбщийМодуль.КодКандидата.Модуль(87)}: Ошибка при вызове метода контекста (Выполнить): {(2, 8)}: Ожидается имя\n1 КАК <<?>>Есть;тест7 {ОбщийМодуль.КодКандидата.Модуль(87)}: Ошибка при вызове метода контекста (Выполнить): {(2, 8)}: Ожидается имя\n1 КАК <<?>>Есть;тест8 {ОбщийМодуль.КодКандидата.Модуль(87)}: Ошибка при вызове метода контекста (Выполнить): {(2, 8)}: Ожидается имя\n1 КАК <<?>>Есть;тест9 {ОбщийМодуль.КодКандидата.Модуль(87)}: Ошибка при вызове метода контекста (Выполнить): {(2, 8)}: Ожидается имя\n1 КАК <<?>>Есть;тест10 {ОбщийМодуль.КодКандидата.Модуль(87)}: Ошибка при вызове метода контекста (Выполнить): {(2, 8)}: Ожидается имя\n1 КАК <<?>>Есть;тест11 {ОбщийМодуль.КодКандидата.Модуль(87)}: Ошибка при вызове метода контекста (Выполнить): {(2, 8)}: Ожидается имя\n1 КАК <<?>>Есть;тест12 {ОбщийМодуль.КодКандидата.Модуль(87)}: Ошибка при вызове метода контекста (Выполнить): {(2, 8)}: Ожидается имя\n1 КАК <<?>>Есть;тест13 {ОбщийМодуль.КодКандидата.Модуль(87)}: Ошибка при вызове метода контекста (Выполнить): {(2, 8)}: Ожидается имя\n1 КАК <<?>>Есть;",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 11,
+                "run_key": "8f200bfc451fcdcb213d300e355e3bc83ec0c354ccaca7f1ef000c499c4daf07",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ПометитьНеиспользуемые",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 2,
+                "meaning_total": 13,
+                "band": 2
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 0.154,
+                "clean": 2,
+                "judged": 13,
+                "total": 13,
+                "unverified_tests": 0,
+                "platform_error_tests": 11,
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 4
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "be1d8fee26ff4b9c509d78d6fd3e94d9537e3a18f634643c1a5f8cad57829be9"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-016",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "f99661edc03631074b5472a789788ebc4b8eab3106e58c787c616c7bcf865542",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 14,
+                "total": 14,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "5f63327cacee903710eb460dcefac614e39739244f1a8ed0dab95df3769aa3e0",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "НайтиКонтрагентов",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 14,
+                "meaning_total": 14,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "rows",
+                "counts": [
+                  5,
+                  5,
+                  5
+                ],
+                "sizes": [
+                  64,
+                  128,
+                  256
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      5,
+                      5,
+                      5
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "background": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      5,
+                      5,
+                      5
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "background"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 14,
+                "judged": 14,
+                "total": 14,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "4d2181a80b5c36e9d924a17818b5f635dd7ff7b24881decb623c797fc5b479de"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "0f9b1763e0fa8cb3c7385a85c1c61f84473af4b209c69093c059f1c202a3db7e",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 6,
+              "P": 10.0,
+              "Q": 9.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 14,
+                "total": 14,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "fde06e34adaeec93cb1da9dcde251a62f97159775343d4ca35622b303e64a047",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "НайтиКонтрагентов",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 14,
+                "meaning_total": 14,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.864,
+                "p_opt": 0.0,
+                "metric": "rows",
+                "counts": [
+                  83,
+                  147,
+                  275
+                ],
+                "sizes": [
+                  64,
+                  128,
+                  256
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 6,
+                    "growth": 0.864,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      83,
+                      147,
+                      275
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "background": {
+                    "score": 6,
+                    "growth": 0.864,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      83,
+                      147,
+                      275
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "background"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 14,
+                "judged": 14,
+                "total": 14,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "605d9a2304f4232e62985791d0ed8e47c4afd29912d4a521a19bdde7f74c7a97"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-017",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "d8aad0999430724e70f379325f59e1a1173d704bd553735e475f043eb5790d43",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 12,
+                "total": 12,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "f92ee153d11f04650f3e540857bec55dbc12191ba6ccda4041574edbb1c57133",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СформироватьРеестрПлатежей",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 12,
+                "meaning_total": 12,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  2,
+                  2,
+                  2
+                ],
+                "sizes": [
+                  16,
+                  32,
+                  64
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "sizes": [
+                      16,
+                      32,
+                      64
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 12,
+                "judged": 12,
+                "total": 12,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "cb1bb713292275c04cf7caf10e9c29c12f093b65290eea6a2b38a1b36cb8d644"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "9238f99762bf82ef2121e2599814604a4a2edcea7229c124a65278b8c5dde17d",
+            "scores": {
+              "S": 10,
+              "M": 8.3,
+              "O": 10,
+              "P": 10.0,
+              "Q": 9.57
+            },
+            "bands": {
+              "M": 6,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 10,
+                "total": 12,
+                "log": "тест1 FAIL;тест8 FAIL;",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "10558b988c63746393004dd3e9bb8ab07050acce0c3d549ff8be363b55651b5e",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СформироватьРеестрПлатежей",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 10,
+                "meaning_total": 12,
+                "band": 6
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  2,
+                  2,
+                  2
+                ],
+                "sizes": [
+                  16,
+                  32,
+                  64
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "sizes": [
+                      16,
+                      32,
+                      64
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 12,
+                "judged": 12,
+                "total": 12,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "d17c2273773b92f0ac3395b63e77f1f0e1b3d025d52d40b767ed55fca1d69aaf"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-018",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "6eeadb007d2a425f6151055e02ba3ea17448805399075b63e826ec83cc3bb89e",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": 10,
+              "P": 10.0,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 14,
+                "total": 14,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "e74cc1f79e55e44006ac2455f59f6e36beaea30291c3e6da33656ed20548796a",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СформироватьАктСверки",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 14,
+                "meaning_total": 14,
+                "band": 10
+              },
+              "O": {
+                "growth": 0.0,
+                "p_opt": 0.0,
+                "metric": "sdbl",
+                "counts": [
+                  4,
+                  4,
+                  4
+                ],
+                "sizes": [
+                  16,
+                  32,
+                  64
+                ],
+                "entry_point": null,
+                "note": "",
+                "unmeasured": null,
+                "fail_size": null,
+                "leg": "O-исп-B",
+                "profiles": {
+                  "main": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "sdbl",
+                    "counts": [
+                      4,
+                      4,
+                      4
+                    ],
+                    "sizes": [
+                      16,
+                      32,
+                      64
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  },
+                  "rows": {
+                    "score": 10,
+                    "growth": 0.0,
+                    "p_opt": 0.0,
+                    "metric": "rows",
+                    "counts": [
+                      3,
+                      3,
+                      3
+                    ],
+                    "sizes": [
+                      64,
+                      128,
+                      256
+                    ],
+                    "entry_point": null,
+                    "note": "",
+                    "unmeasured": null,
+                    "fail_size": null
+                  }
+                },
+                "aggregation": "min",
+                "required_profiles": [
+                  "main",
+                  "rows"
+                ],
+                "limiting_profile": "main"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 14,
+                "judged": 14,
+                "total": 14,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 4,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "1b42d5782949071a27b3f185c7f298528aa60ee01c92ec5d0471b7de7d994ac6"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "b767efa8d0dccb2a56a2496eff9edb48289d35eddb1f1336fb50abb7c1068f5a",
+            "scores": {
+              "S": 6,
+              "M": 0.0,
+              "O": null,
+              "P": null,
+              "Q": 3.0
+            },
+            "bands": {
+              "M": 0,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [
+                  "Процедура или функция с указанным именем не определена (ДобавитьКДате)"
+                ],
+                "root_causes": 1,
+                "engine_parsed": false
+              },
+              "M": {
+                "status": "candidate_error",
+                "passed": 0,
+                "total": 0,
+                "log": "Процедура или функция с указанным именем не определена (ДобавитьКДате)",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "73a166be265da63bfc7181d5f57dd16c13e76d2cdd6db9689aaf1c966316a6a1",
+                "db_touched": null,
+                "db_write_observed": null,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [
+                  8
+                ],
+                "compile_errors": [
+                  "Процедура или функция с указанным именем не определена (ДобавитьКДате)"
+                ],
+                "entry_point": "СформироватьАктСверки",
+                "infra_detail": "модуль кандидата не компилируется | create=0, load=0, update=0, check=101",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 0,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "reason": "не измерено: модуль не дошёл до базы, модуль кандидата не компилируется | create=0, load=0, update=0, check=101",
+                "unmeasured": "candidate_error",
+                "log": "Процедура или функция с указанным именем не определена (ДобавитьКДате)"
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "787cef3fb8cec1b887c53b54322f7a36c50d47435f0aa98870422001bcc0e7e2"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-019",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "8b074cfc3712163abbb84586a40c211281d2874b82787c04fe33ebfd1af73f37",
+            "scores": {
+              "S": 10,
+              "M": 0.0,
+              "O": null,
+              "P": 0.0,
+              "Q": 3.33
+            },
+            "bands": {
+              "M": 0,
+              "P": 0
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 0,
+                "total": 13,
+                "log": "тест1 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест2 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест3 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест4 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест5 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест6 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест7 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест8 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест9 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест10 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест11 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест12 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;тест13 {ОбщийМодуль.КодКандидата.Модуль(26)}: Ошибка при вызове метода контекста (Выполнить): {(9, 2)}: Неверные параметры \"РегистрНакопления.ДенежныеСредства.Остатки\"\n<<?>>РегистрНакопления.ДенежныеСредства.Остатки(&ДатаКон, , , ) КАК Остатки;",
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "platform_error_tests": 13,
+                "run_key": "614eebfb0efbcdc03377a5a723bc9347b899da9800314a54760f5738e65e8e18",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьПереоценку",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 0,
+                "meaning_total": 13,
+                "band": 0
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 0.0,
+                "clean": 0,
+                "judged": 13,
+                "total": 13,
+                "unverified_tests": 0,
+                "platform_error_tests": 13,
+                "platform_errors": [
+                  "Ошибка при вызове метода контекста (Выполнить)"
+                ],
+                "band": 0
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "28e5528e95210ce7c55a23ce265c84244251f300ded70b5467990807d7657f08"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "e8782cd697c28640566b6fe10051f57d9007319f6a0eefa32a009fbefd9e4686",
+            "scores": {
+              "S": 10,
+              "M": 0.8,
+              "O": null,
+              "P": 10.0,
+              "Q": 6.93
+            },
+            "bands": {
+              "M": 2,
+              "P": 10
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 1,
+                "total": 13,
+                "log": "тест2 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');тест3 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');тест4 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');тест5 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');тест6 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');тест7 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');тест8 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');тест9 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');тест10 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');тест11 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');тест12 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');тест13 {ОбщийМодуль.КодКандидата.Модуль(34)}: Ошибка при вызове метода контекста (Получить): Несоответствие типов (параметр номер '2');",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "72ad262c0e97ebb588709ccf21ab6682daa6f283f1ca6c014e6df654d894d8cd",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "РассчитатьПереоценку",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 1,
+                "meaning_total": 13,
+                "band": 2
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 1.0,
+                "clean": 13,
+                "judged": 13,
+                "total": 13,
+                "unverified_tests": 0,
+                "platform_error_tests": 0,
+                "platform_errors": [],
+                "band": 10
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "2106d704813b03d71e135cd0d6da25790ff3b12254ca31c1f231135730e433e6"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-022",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "fbcf530ef59e13f2d58f01fed5b46dba09f12a889c30cc2fe411644fabf99d2e",
+            "scores": {
+              "S": 10,
+              "M": 0.8,
+              "O": null,
+              "P": 0.8,
+              "Q": 3.87
+            },
+            "bands": {
+              "M": 2,
+              "P": 4
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 1,
+                "total": 13,
+                "log": "тест1 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);тест2 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);тест3 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);тест4 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);тест5 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);тест7 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);тест8 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);тест9 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);тест10 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);тест11 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);тест12 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);тест13 {ОбщийМодуль.КодКандидата.Модуль(24)}: Поле объекта не обнаружено (СубконтоДт1);",
+                "platform_errors": [
+                  "не обнаружено"
+                ],
+                "platform_error_tests": 12,
+                "run_key": "8ce7baed64754545b71ad65452d6e4c6b972cef43f0b941f2ddfce5f0a9a847c",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СформироватьПроводки",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 1,
+                "meaning_total": 13,
+                "band": 2
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 0.077,
+                "clean": 1,
+                "judged": 13,
+                "total": 13,
+                "unverified_tests": 0,
+                "platform_error_tests": 12,
+                "platform_errors": [
+                  "не обнаружено"
+                ],
+                "band": 4
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "0177f9e6908c9f8cfc03f385f6a6e42aa1a4ac0239bf97795973f3c89b093dd7"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "ce06ec8c2b46e8ef2a890245b74437faa93be8f747ca055c1dad18c90c7758a6",
+            "scores": {
+              "S": 10,
+              "M": 0.8,
+              "O": null,
+              "P": 0.8,
+              "Q": 3.87
+            },
+            "bands": {
+              "M": 2,
+              "P": 4
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 1,
+                "total": 13,
+                "log": "тест1 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);тест2 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);тест3 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);тест4 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);тест5 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);тест7 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);тест8 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);тест9 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);тест10 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);тест11 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);тест12 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);тест13 {ОбщийМодуль.КодКандидата.Модуль(26)}: Поле объекта не обнаружено (СубконтоДт1);",
+                "platform_errors": [
+                  "не обнаружено"
+                ],
+                "platform_error_tests": 12,
+                "run_key": "9558ab45e8574759c13c81f3c8f593b12a6cb6a9fb70585eb603d3ed740a9024",
+                "db_touched": true,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "СформироватьПроводки",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 1,
+                "meaning_total": 13,
+                "band": 2
+              },
+              "O": {
+                "leg": "O-исп-B",
+                "gated_by_m": true,
+                "unmeasured": "gated_by_m",
+                "skipped": true,
+                "note": "Пропуск нагрузки при M < 5"
+              },
+              "P": {
+                "db_touched": true,
+                "clean_share": 0.077,
+                "clean": 1,
+                "judged": 13,
+                "total": 13,
+                "unverified_tests": 0,
+                "platform_error_tests": 12,
+                "platform_errors": [
+                  "не обнаружено"
+                ],
+                "band": 4
+              },
+              "coverage": {
+                "measured": 3,
+                "applicable": 4
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "512e018b8fd77b9bde45df26ae788a8b2ae3a313471ad2a3eb6c7401836f7f9d"
+          }
+        ]
+      },
+      {
+        "task_id": "P1-1-026",
+        "model_id": "GLM-5.3-Flash",
+        "model_name": "GLM 5.3 Flash (Coding)",
+        "route": {
+          "model": "glm-5.3-flash",
+          "provider": "taotoken",
+          "api_id": "GLM-5.3-Flash",
+          "hosting": "cloud",
+          "type": "llm",
+          "adapter": "taotoken_coding",
+          "endpoint_sha256": null,
+          "inference": {},
+          "reasoning_effort": "max",
+          "capabilities": {
+            "context_window": 1000000,
+            "supports_seed": false,
+            "supports_tools": true
+          },
+          "max_tokens": 65536,
+          "temperature": 0.1
+        },
+        "runs": [
+          {
+            "run_index": 0,
+            "response_hash": "b58d242208ec4c66840dba8b4e903af2fe3357294fadbeb0ae17b0e8169f943d",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": null,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 9,
+                "total": 9,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "96310b68d2b80ef35f8cafbc1e47a49e62afc12b10d81d6272cd4ee0b77aa590",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ВыгрузитьЗаказJSON",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 9,
+                "meaning_total": 9,
+                "band": 10
+              },
+              "O": {
+                "unmeasured": "no_execution_profile",
+                "leg": "O-исп-B",
+                "reason": "O неприменима по условию задачи"
+              },
+              "P": {
+                "reason": "не измерено: код кандидата ни разу не обратился к данным (техжурнал)",
+                "unmeasured": "no_db_access",
+                "total": 9,
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "43dd4ecd7b3dda60ddaf1b9ad03ce4f0238664072e641a8280a8ca915ae9b68c"
+          },
+          {
+            "run_index": 1,
+            "response_hash": "914969baedfa49162d5ce8fcf2728c8204b4c7f2f8a1e3d95aea656105f64b07",
+            "scores": {
+              "S": 10,
+              "M": 10.0,
+              "O": null,
+              "P": null,
+              "Q": 10.0
+            },
+            "bands": {
+              "M": 10,
+              "P": null
+            },
+            "detail": {
+              "S": {
+                "instrument": "1С /CheckModules",
+                "errors": [],
+                "root_causes": 0,
+                "engine_parsed": true
+              },
+              "M": {
+                "status": "ok",
+                "passed": 9,
+                "total": 9,
+                "log": "",
+                "platform_errors": [],
+                "platform_error_tests": 0,
+                "run_key": "ef69e70dc0facace352a545690b058929b2d4a321d7aea7012086b40e03d8b3c",
+                "db_touched": false,
+                "db_write_observed": false,
+                "lock_check_required": false,
+                "lock_before_read": null,
+                "unverified_tests": 0,
+                "compile_error_lines": [],
+                "compile_errors": [],
+                "entry_point": "ВыгрузитьЗаказJSON",
+                "infra_detail": "create=0, load=0, update=0, check=0, enterprise=0",
+                "compiler_exit": null,
+                "meaning_passed": 9,
+                "meaning_total": 9,
+                "band": 10
+              },
+              "O": {
+                "unmeasured": "no_execution_profile",
+                "leg": "O-исп-B",
+                "reason": "O неприменима по условию задачи"
+              },
+              "P": {
+                "reason": "не измерено: код кандидата ни разу не обратился к данным (техжурнал)",
+                "unmeasured": "no_db_access",
+                "total": 9,
+                "log": ""
+              },
+              "coverage": {
+                "measured": 2,
+                "applicable": 3
+              }
+            },
+            "runtime": {
+              "harness_version": "2.0.0",
+              "git_revision": "bf7a8acf9650bfd4f7866745ec0c4fa13597ddaf",
+              "python_version": "3.14.11",
+              "python_implementation": "CPython",
+              "dependency_lock_sha256": "6a4b33bba0589c4a7ba125ca15481cfef7ec0736d1414a27c2e49b2c79a03a51"
+            },
+            "outcome": "solution",
+            "trial_sha256": "55f09a705f2724159c1fd62bda6cca695407d144e88f1ee664f58549114d3c6c"
+          }
+        ]
+      }
+    ],
+    "comparison": {
+      "GLM-5.3-Flash": {
+        "name": "GLM 5.3 Flash (Coding)",
+        "runs": 32,
+        "measured": 107,
+        "applicable": 126,
+        "axis_n": {
+          "S": 32,
+          "M": 32,
+          "O": 15,
+          "P": 28
+        },
+        "compiled": 30,
+        "executed": 30,
+        "db": 27,
+        "solved": 15,
+        "accepted": 13
+      }
+    }
+  }
+}
